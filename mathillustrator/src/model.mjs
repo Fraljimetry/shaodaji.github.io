@@ -3,12 +3,12 @@ import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlot
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 export {xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments} from './algebra.mjs?cut=round329';
-import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round325';
-import {compileRegionCondition} from './region_condition.mjs?cut=round327';
+import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round392';
+import {compileRegionCondition} from './region_condition.mjs?cut=round392';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round325';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round325';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round334';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round327';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round392';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round392';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -614,8 +614,8 @@ export function snapPoint(p,s){return p.map(v=>roundSnap(v,s));}
 /** Explicit functions share the same strict implicit-multiplication parser. */
 export function parseExpression(source,parameters={}){
  const names=Object.keys(parameters).filter(name=>name!=='x');
- const fn=parseCurveExpression(source,['x',...names]);
- return x=>fn({...parameters,x});
+ let signs=[];const fn=parseCurveExpression(source,['x',...names],v=>signs.push(Number.isFinite(v)?Math.sign(v):0));
+ const evaluate=x=>{signs=[];return fn({...parameters,x});};evaluate.discontinuitySigns=()=>signs;return evaluate;
 }
 export function functionSliderParameters(doc){return Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]));}
 /** Reject invisible *new* geometry without invalidating legacy v1 projects on import. */

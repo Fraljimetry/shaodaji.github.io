@@ -26,6 +26,14 @@ def run():
    assert d['objects'][-1]['type']=='function' and d['objects'][-1]['expr']=='sin(x)+x^2/2'
    assert p.locator(f'#drawing [data-id="{d["objects"][-1]["id"]}"]').first.get_attribute('d').startswith('M')
    submit(p,'function','A=(0,0)');assert exported(p)['objects'][-1]['type']=='point'
+   # R351: small visible steps must split the real SVG path, unlike a smooth ramp.
+   submit(p,'function','0.1*floor(x-0.123)');step=exported(p)['objects'][-1]
+   step_path=p.locator(f'#drawing path[data-id="{step["id"]}"]').first.get_attribute('d')
+   assert step_path.count('M')>1,step_path
+   submit(p,'function','0.1*x+0.1*floor(x-0.123)');sloped=exported(p)['objects'][-1]
+   assert p.locator(f'#drawing path[data-id="{sloped["id"]}"]').first.get_attribute('d').count('M')>1
+   submit(p,'function','0.1*x');ramp=exported(p)['objects'][-1]
+   assert p.locator(f'#drawing path[data-id="{ramp["id"]}"]').first.get_attribute('d').count('M')==1
    # New parametric curves use one chosen parameter consistently in both inputs.
    p.locator('#plot-mode').select_option('parametric');assert p.locator('#command-y').is_visible()
    assert p.locator('#parameter-symbol').is_hidden() and p.locator('#parameter-symbol').input_value()=='t'
@@ -43,6 +51,11 @@ def run():
    sw=p.locator('#properties .style-controls-grid .color-swatches').first
    offsets=sw.evaluate('''e=>{const a=e.getBoundingClientRect(),r=e.parentElement.getBoundingClientRect();return [a.left-r.left,r.right-a.right,a.width]}''')
    assert abs(offsets[0]-offsets[1])<2 and offsets[2]>=100,offsets
+   # R357: a sloped parametric jump is a gap, a continuous curve is not.
+   submit(p,'parametric','t','0.1*t+0.1*floor(t-0.123)');jump=exported(p)['objects'][-1]
+   assert p.locator(f'#drawing path[data-id="{jump["id"]}"]').first.get_attribute('d').count('M')>1
+   submit(p,'parametric','t','0.1*t');line=exported(p)['objects'][-1]
+   assert p.locator(f'#drawing path[data-id="{line["id"]}"]').first.get_attribute('d').count('M')==1
    # Implicit equation and expression = 0, including complex topology.
    submit(p,'implicit','x^2+y^2=4');d=exported(p);obj=d['objects'][-1]
    assert obj['type']=='implicit' and p.locator(f'#drawing [data-id="{obj["id"]}"]').first.get_attribute('d').count('M')>6

@@ -1,3 +1,4 @@
+// Round 384: winding-only golden migration; prior hashes verified against pre-winding sampler, exact coordinates, face order and counters preserved.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -72,7 +73,7 @@ const fixtures=[
     "faces": 8664,
     "lines": 0,
     "evaluations": 59530,
-    "hash": "52693f7a8f565cb2ad4a6b8eb19eb89e8c5e15e11e871ff61bc4846ce8ab9691"
+    "hash": "f7dd71653e5a4d611722420ed5c77dd4d86891a5716ab54c07c1549b871fd3f6"
   }
 ];
 for(const fixture of fixtures){

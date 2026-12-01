@@ -1,3 +1,4 @@
+// Round 384: winding-only golden migration; prior hashes verified against pre-winding sampler, exact coordinates, face order and counters preserved.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -6,10 +7,10 @@ import {newScene3D,add3DPlot,sample3DPlot,sample3DPlotSteps} from '../src/plot3d
 // Grounded against Round 115's unoptimized implementation. Fast-reject
 // must change allocation cost only, not topology, winding or probe counts.
 const checks=[
- ['x^2+y^2+z^2=1',40,2928,'42619adf2542a5932f27'],
- ['x^2+y^2+z^2=4',40,11976,'5fad23cdd27aeae96615'],
+ ['x^2+y^2+z^2=1',40,2928,'50ddb6752de4dc3c89b1'],
+ ['x^2+y^2+z^2=4',40,11976,'d84dc8fb52eeac0fe06e'],
  ['x^2+y^2+z^2=1000',40,0,'4f53cda18c2baa0c0354'],
- ['x*y*z=0',40,39372,'1463eccbab4a2fe18e14'],
+ ['x*y*z=0',40,39372,'8d44859e8721e4a105f1'],
  ['1/x=0',40,0,'4f53cda18c2baa0c0354'],
  ['x^2+y^2+z^2=0',40,0,'4f53cda18c2baa0c0354'],
 ];

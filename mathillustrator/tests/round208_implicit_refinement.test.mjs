@@ -1,3 +1,4 @@
+// Round 384: winding-only golden migration; prior hashes verified against pre-winding sampler, exact coordinates, face order and counters preserved.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -6,11 +7,11 @@ import {add3DPlot,newScene3D,sample3DPlot,sample3DPlotSteps} from '../src/plot3d
 // Exact Round 207 output baselines: the refinement optimization must not
 // change numeric roots, face order, cancellation, or evaluation accounting.
 const baseline=[
- ['x*y*z=0',40,null,null,'49b047d0c529e280e9570547c73f6fcfd4cbb5ff590c77024c28a29a3aeab7a5'],
+ ['x*y*z=0',40,null,null,'b5a76532a88bef47404cd40302f4a14b282e2e00ae40aeb5830f4c3b87d569f5'],
  ['1/x=0',40,null,null,'2f076f91274b0c5d4148e1c5b79fbfdb3ee071e6ec5d8effb1ca6a92506729c5'],
- ['x^2+y^2+z^2=4',30,'x>0',null,'b39d2ad1a257f5713ae9229a7f396d2b3416a1a6fe3845e63f8d3f6c337d85af'],
- ['x^2+y^2+z^2=4',40,null,{xMin:-2,xMax:2,yMin:-2,yMax:2,zMin:-2,zMax:2},'578e30741953c35b1106bebe673212c09c3f0d7dd2f61217b8e1c4eb098ce98f'],
- ['cos(x)*cos(phi*y)+cos(y)*cos(phi*z)+cos(z)*cos(phi*x)',22,null,{xMin:-5.1,xMax:5.1,yMin:-5.1,yMax:5.1,zMin:-5.1,zMax:5.1},'202d0295572d36721de3518eba1fa1f7ef7fd1eb002a3ecbac9d490d318f5265'],
+ ['x^2+y^2+z^2=4',30,'x>0',null,'84733ec67d619c02fa1bfbdce88111049cafaf5355b847619e16b853462e08b1'],
+ ['x^2+y^2+z^2=4',40,null,{xMin:-2,xMax:2,yMin:-2,yMax:2,zMin:-2,zMax:2},'f1ddbdac3621c00130cde5537b1dd80e8c6ae0eb21b4430c112407d89c6c8660'],
+ ['cos(x)*cos(phi*y)+cos(y)*cos(phi*z)+cos(z)*cos(phi*x)',22,null,{xMin:-5.1,xMax:5.1,yMin:-5.1,yMax:5.1,zMin:-5.1,zMax:5.1},'0a9adff0101c7f7be7f3bad2fc640e08010998ce33ef1cb4f0126a498f897131'],
 ];
 function fixture(expr,bounds,condition){
  const plot=add3DPlot(newScene3D(),'implicit3d',[expr],bounds??undefined);

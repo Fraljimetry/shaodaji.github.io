@@ -1,5 +1,5 @@
 """Round 35 real isolated Chromium: oblique and three-point geometry, pan, measures, colors and glyphs."""
-import json,math,os
+import json,math,os,time
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html,cmd,download
 
@@ -71,17 +71,35 @@ def run():
    p.locator(f'#objects [data-id="{ang["id"]}"]').click()
    assert 'Angle (degrees)' in p.locator('#properties').inner_text()
    value=float(p.locator('#properties .measurement-value').input_value());assert 0<value<180,value
-   # Move mode drag on empty canvas pans; click without drag still clears selection.
+   # Move mode drag on empty canvas pans. Stay clear of the lower-canvas
+   # transient notices and verify the actual hit target before each gesture.
    p.locator('[data-tool-choice="select"]').click()
-   box=p.locator('#drawing').bounding_box();x=box['x']+box['width']*.88;y=box['y']+box['height']*.90
-   before=p.locator('#drawing').inner_html()
-   p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+65,y-45,steps=8);p.mouse.up()
-   after=p.locator('#drawing').inner_html();assert before!=after,'Empty Move drag must pan scene'
+   box=p.locator('#drawing').bounding_box();x=box['x']+box['width']*.88;y=box['y']+box['height']*.25
+   # Rendering is scheduled with requestAnimationFrame. Wait for the actual
+   # polygon displacement, not incidental hover/selection markup changes.
+   polygon=p.locator(f'#drawing polygon[data-id="{rect["id"]}"], #drawing [data-id="{rect["id"]}"] polygon').first
+   polygon.wait_for(state='attached')
+   p.mouse.move(x,y)
+   p.wait_for_timeout(150)
+   assert p.evaluate('(xy)=>{const el=document.elementFromPoint(...xy);return !!el?.closest("#drawing")&&!el.closest("[data-id]");}',[x,y]),'Pan start must be blank canvas'
+   before=polygon.bounding_box()
+   p.mouse.down();p.mouse.move(x+65,y-45,steps=8);p.mouse.up()
+   deadline=time.monotonic()+5
+   while True:
+    after=polygon.bounding_box(timeout=1000)
+    if after and abs(after['x']-before['x']-65)<2 and abs(after['y']-before['y']+45)<2:break
+    assert time.monotonic()<deadline,('Empty Move drag must pan scene',before,after)
+    p.wait_for_timeout(50)
    assert p.locator('#drawing').get_attribute('data-tool')=='select','Pan gesture should not change the active tool'
-   # A Shift+drag on blank space must not pan (selection marquee instead).
-   before=p.locator('#drawing').get_attribute('viewBox')
-   p.mouse.move(x,y);p.keyboard.down('Shift');p.mouse.down();p.mouse.move(x-45,y-30,steps=6);p.mouse.up();p.keyboard.up('Shift')
-   assert p.locator('#drawing').get_attribute('viewBox')==before
+   # Shift+drag on blank space creates a marquee, without moving the geometry.
+   p.mouse.move(x,y)
+   p.wait_for_timeout(150)
+   before=polygon.bounding_box()
+   assert p.evaluate('(xy)=>{const el=document.elementFromPoint(...xy);return !!el?.closest("#drawing")&&!el.closest("[data-id]");}',[x,y]),'Marquee start must be blank canvas'
+   p.keyboard.down('Shift');p.mouse.down();p.mouse.move(x-45,y-30,steps=6);p.mouse.up();p.keyboard.up('Shift')
+   p.wait_for_timeout(150)
+   after=polygon.bounding_box()
+   assert abs(after['x']-before['x'])<1 and abs(after['y']-before['y'])<1,(before,after)
    # Bilingual labels, 390px viewport; rich SVG export of both new polygons.
    p.locator('#ui-language').select_option('zh')
    p.locator(f'#objects [data-id="{seg["id"]}"]').click()

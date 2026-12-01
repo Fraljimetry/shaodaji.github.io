@@ -1,3 +1,4 @@
+// Round 384: winding-only golden migration; prior hashes verified against pre-winding sampler, exact coordinates, face order and counters preserved.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -5,12 +6,12 @@ import {newScene3D, add3DPlot, sample3DPlot, sample3DPlotSteps, implicitGridCell
 // Full-mesh hashes captured from the unoptimized Round 205 source. These
 // include triangle coordinates, winding, ordering, evaluations and limits.
 const fixtures=[
- ['x^2+y^2+z^2=4',48,'39f6f7db58d0635b4fb7266df3314661a2950ae62c4b773d8ad0a579113dbad2'],
- ['x^2+y^2+z^2=4',80,'5e49c563cfdaeb888de1792dc141a717851a04f78d4c9604a3540eacb59c17e6'],
- ['x^2+y^2-z^2=1',48,'76bfe8787d735f69d29e7d11077d7bb37abc47ad28467afbfc1b2c4a3ac5a4b1'],
- ['x^2+y^2-z^2=1',80,'dbf94c2ca678cc12211587beddd16f5fcbb7f386ca5f410b5052f188540c73b3'],
- ['sin(x)*cos(y)+sin(z)=0',48,'91a4762b225d1b26deb264d1d3115e1c2f2b1761e9e689b7920d5c3c8048e505'],
- ['sin(x)*cos(y)+sin(z)=0',80,'8743ec431f7446ec572573521dfd4910f9df858e22890f0cbd682f0adb58ae24'],
+ ['x^2+y^2+z^2=4',48,'18fad9404d61fb5ac3d08c0b154ff773331eaccf3fb60011c83c0888141627b4'],
+ ['x^2+y^2+z^2=4',80,'a7bde0dfed55f416c7f14488f18e4273514d3f853bab4290c457b57f39cce513'],
+ ['x^2+y^2-z^2=1',48,'dd6358b3cbd4fe203ff46bd713c6ed98110f4c7ebc7a96336987f33a0038dbc1'],
+ ['x^2+y^2-z^2=1',80,'30f60d0d45b67833e2f28dad8a0b507c2d13212db215e659cebcfed049d392d0'],
+ ['sin(x)*cos(y)+sin(z)=0',48,'90de3808ca40bf0fb178cf39ef1b6b5fb5079fca7eaa46bfbe122672b4a2a2bb'],
+ ['sin(x)*cos(y)+sin(z)=0',80,'6eefa37b18f6e800f8d25245f20a9613e881566b71630ce89b353316ffa7ba6e'],
 ];
 for(const [expression,detail,golden] of fixtures){
  test(`R206 original exact implicit mesh ${expression} detail ${detail}`,()=>{

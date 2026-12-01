@@ -1,3 +1,4 @@
+// Round 384: winding-only golden migration; prior hashes verified against pre-winding sampler, exact coordinates, face order and counters preserved.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -49,7 +50,7 @@ const cases=
    "x^2+y^2+z^2=4"
   ],
   50,
-  "cae8dfca50f0106f10fdc13c7c260ca6cceef947878889ae0fa7bd73a5d82960"
+  "6339b4a051dbb9d35772233e7edd1da3d9f64d5a40900ffaf16591434448b832"
  ],
  [
   "implicit3d",
@@ -57,7 +58,7 @@ const cases=
    "sin(3*x)*cos(3*y)+z/2"
   ],
   38,
-  "311b3329e4cea9fe1c46c93bdc93fd5dc6cd6271333cb1d1ce4647409a2de795"
+  "55431a95306c94c68b392294272e55512ec3a78e6e7b734ff052980f334b6812"
  ],
  [
   "implicit3d",
@@ -65,7 +66,7 @@ const cases=
    "cos(x)*cos(phi*y)+cos(y)*cos(phi*z)+cos(z)*cos(phi*x)"
   ],
   34,
-  "4844704febc67d83a71a40dab139e7948fbdd55341603720814bbbae79a410fd"
+  "e0b3ee5f0d46009f5985242aa5dd09b1f0a67b0935a92141572149ab0660f01e"
  ],
  [
   "vector3d",

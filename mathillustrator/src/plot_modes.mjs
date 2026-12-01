@@ -13,7 +13,7 @@ const REAL_FUNCS={
  sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,sign:Math.sign,
  log:Math.log,ln:Math.log,log10:Math.log10,log2:Math.log2,exp:Math.exp,expm1:Math.expm1,log1p:Math.log1p,
  floor:Math.floor,ceil:Math.ceil,round:Math.round,trunc:Math.trunc,
- min:Math.min,max:Math.max,hypot:Math.hypot,atan2:Math.atan2,pow:Math.pow,mod:(x,y)=>((x%y)+y)%y,clamp
+ min:Math.min,max:Math.max,hypot:Math.hypot,atan2:Math.atan2,pow:Math.pow,mod:(x,y)=>{const r=x%y;return r===0?0:(r<0)!==(y<0)?r+y:r;},clamp
 };
 const REAL_FUNCTIONS=Object.keys(REAL_FUNCS);
 const COMPLEX_FUNCTIONS=['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','sec','csc','cot','sqrt','cbrt','abs','sign','log','ln','log10','log2','log1p','exp','expm1','conj','arg','re','im','norm','pow'];
@@ -65,7 +65,7 @@ const C={
  fun(name,args){const z=args[0], [x,y]=z,r=Math.hypot(x,y),a=Math.atan2(y,x);
   if(name==='pow')return C.pow(z,args[1]);
   if(name==='norm')return [r*r,0];
-  if(name==='sign')return r===0?[0,0]:[x/r,y/r];
+  if(name==='sign'){const m=Math.max(Math.abs(x),Math.abs(y));if(m===0)return [0,0];const u=x/m,v=y/m,h=Math.hypot(u,v);return [u/h,v/h];}
   if(name==='log10'||name==='log2'){const w=C.fun('log',[z]),d=Math.log(name==='log10'?10:2);return [w[0]/d,w[1]/d];}
   if(name==='log1p'){
    // Near zero, forming 1+z loses the small real component before log.
@@ -79,6 +79,17 @@ const C={
   }
   if(name==='cbrt')return C.pow(z,[1/3,0]);
   if(name==='sec'||name==='csc'||name==='cot')return C.div([1,0],C.fun(name==='sec'?'cos':name==='csc'?'sin':'tan',[z]));
+  // Real-axis limits must retain the side of the complex branch cut.
+  if(y===0){
+   const side=Object.is(y,-0)?-1:1, ax=Math.abs(x);
+   if(name==='asinh'||name==='atan')return [Math[name](x),y];
+   if(name==='asin')return ax<=1?[Math.asin(x),y]:[Math.sign(x)*Math.PI/2,side*Math.acosh(ax)];
+   if(name==='acos')return ax<=1?[Math.acos(x),-y]:[x>0?0:Math.PI,-side*Math.acosh(ax)];
+   if(name==='acosh')return x>=1?[Math.acosh(x),y]:x>=-1?[0,side*Math.acos(x)]:[Math.acosh(-x),side*Math.PI];
+   if(name==='atanh')return ax<=1?[Math.atanh(x),y]:[Math.atanh(1/x),side*Math.PI/2];
+  }
+  if(r<1e-8&&['asin','atan','asinh','atanh'].includes(name))return [x,y];
+  if(name==='asinh'&&x<0)return C.neg(C.fun('asinh',[C.neg(z)]));
   if(name==='asinh')return C.fun('log',[C.add(z,C.fun('sqrt',[C.add(C.mul(z,z),[1,0])]))]);
   if(name==='acosh')return C.fun('log',[C.add(z,C.mul(C.fun('sqrt',[C.add(z,[1,0])]),C.fun('sqrt',[C.sub(z,[1,0])])))]);
   if(name==='atanh')return C.mul([.5,0],C.sub(C.fun('log',[C.add([1,0],z)]),C.fun('log',[C.sub([1,0],z)])));
@@ -87,13 +98,19 @@ const C={
   if(name==='atan'){const iz=C.mul([0,1],z);return C.mul([0,-.5],C.sub(C.fun('log',[C.add([1,0],iz)]),C.fun('log',[C.sub([1,0],iz)])));}
   if(name==='re')return [x,0];if(name==='im')return [y,0];if(name==='conj')return [x,-y];
   if(name==='arg')return [a,0];if(name==='abs')return [r,0];
-  if(name==='log'||name==='ln')return [Math.log(r),a];
-  if(name==='exp'){const v=Math.exp(x);return [v*Math.cos(y),v*Math.sin(y)];}
-  if(name==='sqrt')return [Math.sqrt(r)*Math.cos(a/2),Math.sqrt(r)*Math.sin(a/2)];
+  if(name==='log'||name==='ln')return [Number.isFinite(r)?Math.log(r):Math.log(Math.max(Math.abs(x),Math.abs(y)))+Math.log(Math.hypot(x/Math.max(Math.abs(x),Math.abs(y)),y/Math.max(Math.abs(x),Math.abs(y)))),a];
+  if(name==='exp'){const v=Math.exp(x),c=Math.cos(y),s=Math.sin(y);if(Number.isFinite(v))return [v*c,v*s];const component=t=>t===0?t:Math.sign(t)*Math.exp(x+Math.log(Math.abs(t)));return [component(c),component(s)];}
+  if(name==='sqrt'){
+   const m=Math.max(Math.abs(x),Math.abs(y));if(m===0)return [0,y];
+   const u=x/m,v=y/m,h=Math.hypot(u,v),t=Math.sqrt(m)*Math.sqrt((h+Math.abs(u))/2);
+   return x>=0?[t,y/(2*t)]:[Math.abs(y)/(2*t),(y<0||Object.is(y,-0))?-t:t];
+  }
   if(name==='sin')return [Math.sin(x)*Math.cosh(y),Math.cos(x)*Math.sinh(y)];
   if(name==='cos')return [Math.cos(x)*Math.cosh(y),-Math.sin(x)*Math.sinh(y)];
   if(name==='sinh')return [Math.sinh(x)*Math.cos(y),Math.cosh(x)*Math.sin(y)];
   if(name==='cosh')return [Math.cosh(x)*Math.cos(y),Math.sinh(x)*Math.sin(y)];
+  if(name==='tan'&&Math.abs(y)>20){const e=Math.exp(-2*Math.abs(y)),d=1+2*e*Math.cos(2*x)+e*e;return [2*e*Math.sin(2*x)/d,Math.sign(y)*(1-e*e)/d];}
+  if(name==='tanh'&&Math.abs(x)>20){const e=Math.exp(-2*Math.abs(x)),d=1+2*e*Math.cos(2*y)+e*e;return [Math.sign(x)*(1-e*e)/d,2*e*Math.sin(2*y)/d];}
   if(name==='tan')return C.div(C.fun('sin',[z]),C.fun('cos',[z]));
   if(name==='tanh')return C.div(C.fun('sinh',[z]),C.fun('cosh',[z]));
   throw Error('Unsupported complex function: '+name);
@@ -102,16 +119,22 @@ const C={
 C.pow=(a,b)=>{
  if(b[0]===0&&b[1]===0)return [1,0];
  if(a[0]===0&&a[1]===0&&b[1]===0&&b[0]>0)return [0,0];
+ if(b[1]===0&&Number.isSafeInteger(b[0])&&Math.abs(b[0])<=64){let n=Math.abs(b[0]),v=[1,0],f=b[0]<0?C.div([1,0],a):a;while(n){if(n%2)v=C.mul(v,f);n=Math.floor(n/2);if(n)f=C.mul(f,f);}return v;}
  return C.fun('exp',[C.mul(b,C.fun('log',[a]))]);
 };
-function compile(source,variables,complex=false){
+function compile(source,variables,complex=false,onDenominator=null,zeroSet=false){
  const allowed=new Set(variables);const ts=tokenize(source,variables.filter(name=>!TOKENS.includes(name))),ops=complex?C:R,functions=complex?COMPLEX_FUNCTIONS:REAL_FUNCTIONS;
+ // Track the evaluated base of positive even powers when used as a divisor.
+ // A squared linear factor never changes sign, but its base does. Store the
+ // value during evaluation: no repeated expression evaluation or extra probes.
+ const powerBases=onDenominator&&!complex?new WeakMap():null;
+ const constants=new WeakMap(),zeroBases=new WeakMap(),divisorFactors=new WeakMap();
  let i=0;const peek=()=>ts[i],take=()=>ts[i++];
  function atom(){
   const t=take();if(!t)throw Error('Incomplete expression.');
   if(t.kind==='+'||t.kind==='-'){const n=expr(3);return vars=>t.kind==='-'?ops.neg(n(vars)):n(vars);}
   if(t.kind==='('){const n=expr(0);if(take()?.kind!==')')throw Error('Missing closing parenthesis.');return n;}
-  if(t.kind==='num')return ()=>ops.num(t.value);
+  if(t.kind==='num'){const fn=()=>ops.num(t.value);constants.set(fn,t.value);return fn;}
   if(t.kind==='word'){
    const name=t.value;
    if(allowed.has(name))return vars=>ops.fromVar(name,vars);
@@ -126,7 +149,10 @@ function compile(source,variables,complex=false){
     // overwhelmingly common unary functions, avoid allocating an argument
     // array and spreading it on every sample. Keep the complex interpreter
     // and multi-argument semantics unchanged.
-    if(!complex&&args.length===1){const arg=args[0],operation=REAL_FUNCS[name];return vars=>operation(arg(vars));}
+    if(!complex&&args.length===1){const arg=args[0],operation=REAL_FUNCS[name];
+     const fn=onDenominator&&['tan','sec','csc','cot','sign'].includes(name)?vars=>{const v=arg(vars);onDenominator(name==='tan'||name==='sec'?Math.cos(v):name==='sign'?v:Math.sin(v));return operation(v);}:vars=>operation(arg(vars));
+     if(onDenominator&&name==='abs')divisorFactors.set(fn,divisorFactors.get(arg)||[arg]);return fn;}
+
     return vars=>ops.fun(name,args.map(fn=>fn(vars)));
    }
    throw Error('Unknown symbol: '+name);
@@ -146,31 +172,39 @@ function compile(source,variables,complex=false){
   if(!complex){
    if(op==='+')left=vars=>prev(vars)+right(vars);
    else if(op==='-')left=vars=>prev(vars)-right(vars);
-   else if(op==='*')left=vars=>prev(vars)*right(vars);
-   else if(op==='/')left=vars=>prev(vars)/right(vars);
-   else left=vars=>prev(vars)**right(vars);
+   else if(op==='*'){left=vars=>prev(vars)*right(vars);if(onDenominator)divisorFactors.set(left,[...(divisorFactors.get(prev)||[prev]),...(divisorFactors.get(right)||[right])]);}
+   else if(op==='/')left=onDenominator?vars=>{const a=prev(vars),b=right(vars);onDenominator(b);const base=powerBases.get(right);if(base)onDenominator(base.value);for(const factor of divisorFactors.get(right)||[])onDenominator(factor(vars));return a/b;}:vars=>prev(vars)/right(vars);
+   else if(powerBases){
+    const state={value:1};
+    left=vars=>{const a=prev(vars),b=right(vars);state.value=Number.isInteger(b)&&b>0&&b%2===0?a:1;if(b<0)onDenominator(a);return a**b;};
+    powerBases.set(left,state);
+   }else left=vars=>prev(vars)**right(vars);
+   if(zeroSet&&op==='^'&&Number.isSafeInteger(constants.get(right))&&constants.get(right)>0)zeroBases.set(left,zeroBases.get(prev)||prev);
   }else left=vars=>op==='+'?ops.add(prev(vars),right(vars)):op==='-'?ops.sub(prev(vars),right(vars)):op==='*'?ops.mul(prev(vars),right(vars)):op==='/'?ops.div(prev(vars),right(vars)):ops.pow(prev(vars),right(vars));
  }return left;}
- const result=expr(0);if(i!==ts.length)throw Error('Unexpected token: '+ts[i].value);return result;
+ const result=expr(0);if(i!==ts.length)throw Error('Unexpected token: '+ts[i].value);return zeroSet?(zeroBases.get(result)||result):result;
 }
-export function parseCurveExpression(source,variables=['x']){
+export function parseCurveExpression(source,variables=['x'],onDenominator=null,zeroSet=false){
  if(!Array.isArray(variables)||variables.length>70||variables.some(v=>typeof v!=='string'||!/^[A-Za-z][A-Za-z0-9_]*$/.test(v)||(!['x','y','z','t','u','v'].includes(v)&&(REAL_FUNCTIONS.includes(v.toLowerCase())||Object.hasOwn(CONSTANTS,v.toLowerCase())))))throw Error('Invalid expression variables.');
- return compile(source,variables);
+ return compile(source,variables,false,onDenominator,zeroSet);
 }
 /** parameter undefined means compatibility with imported legacy u=v curves only. */
 export function parseParametric(xExpr,yExpr,parameter,parameters={}){
  if(parameter!==undefined&&!['t','u','v'].includes(parameter))throw Error('Parameter must be t, u or v.');
  const vars=parameter?[parameter]:['u','v'];
  const active=Object.fromEntries(Object.entries(parameters).filter(([name])=>!vars.includes(name)));
- const fx=parseCurveExpression(xExpr,[...vars,...Object.keys(active)]),fy=parseCurveExpression(yExpr,[...vars,...Object.keys(active)]);
- return s=>{const values=parameter?{...active,[parameter]:s}:{...active,u:s,v:s};return [fx(values),fy(values)];};
+ let signs=[];const observe=v=>signs.push(Number.isFinite(v)?Math.sign(v):0);
+ const fx=parseCurveExpression(xExpr,[...vars,...Object.keys(active)],observe),fy=parseCurveExpression(yExpr,[...vars,...Object.keys(active)],observe);
+ const fn=s=>{signs=[];const values=parameter?{...active,[parameter]:s}:{...active,u:s,v:s};return [fx(values),fy(values)];};
+ fn.discontinuitySigns=()=>signs;return fn;
 }
-export function parseImplicit(source,parameters={}){
+export function parseImplicit(source,parameters={},zeroSet=false){
  if(typeof source!=='string'||source.length>801)throw Error('Implicit equation is too long.');
  const pieces=source.split('=');if(pieces.length>2)throw Error('Use at most one equals sign.');
  const active=Object.fromEntries(Object.entries(parameters).filter(([name])=>!['x','y'].includes(name)));
  const variables=['x','y',...Object.keys(active)];
- const left=parseCurveExpression(pieces[0],variables);
+ const reduce=zeroSet&&(pieces.length===1||/^\s*0\s*$/.test(pieces[1]));
+ const left=parseCurveExpression(pieces[0],variables,null,reduce);
  const right=pieces.length===2?parseCurveExpression(pieces[1],variables):()=>0;
  return (x,y)=>left({...active,x,y})-right({...active,x,y});
 }
@@ -209,9 +243,11 @@ export function sampleVectorField(fn,region,{density=12,normalized=false,maxEval
   const x=region.xMin+(i+.5)*dx,y=region.yMin+(j+.5)*dy;
   let v;try{v=fn(x,y);}catch{continue;}
   if(!Array.isArray(v)||v.length!==2||!v.every(valid))continue;
-  const magnitude=Math.hypot(...v);if(!valid(magnitude)||magnitude<1e-12)continue;
+  const rawMagnitude=Math.hypot(...v);if(rawMagnitude<1e-12)continue;
+  const magnitude=Number.isFinite(rawMagnitude)?rawMagnitude:Number.MAX_VALUE;
   const length=normalized?scale:scale*Math.min(1.6,magnitude);
-  const ux=v[0]/magnitude,uy=v[1]/magnitude;
+  const m=Math.max(Math.abs(v[0]),Math.abs(v[1])),h=Number.isFinite(rawMagnitude)?1:Math.hypot(v[0]/m,v[1]/m);
+  const ux=Number.isFinite(rawMagnitude)?v[0]/rawMagnitude:(v[0]/m)/h,uy=Number.isFinite(rawMagnitude)?v[1]/rawMagnitude:(v[1]/m)/h;
   arrows.push({start:[x-ux*length*.5,y-uy*length*.5],end:[x+ux*length*.5,y+uy*length*.5],magnitude});
  }
  return {arrows,limited:false,evaluations:nx*ny};
@@ -333,7 +369,8 @@ export function sampleParametricPlot(fn,start,end,project,{quality='balanced',ma
  if(!Number.isInteger(maxEvaluations)||maxEvaluations<100||maxEvaluations>1000000)throw Error('Invalid plotting budget.');
  const [steps,depth]=levels[quality],segments=[];let evaluations=0,limited=false,breaks=0,chain=[];
  const flush=()=>{if(chain.length>1)segments.push(chain);chain=[];};
- const sample=s=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const p=fn(s);if(!Array.isArray(p)||p.length!==2||!p.every(valid))return null;const q=project(p);return Array.isArray(q)&&q.length===2&&q.every(x=>valid(x)&&Math.abs(x)<1e7)?q:null;}catch{return null;}};
+ const signatures=new WeakMap();
+ const sample=s=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const p=fn(s);if(!Array.isArray(p)||p.length!==2||!p.every(valid))return null;const q=project(p);if(!Array.isArray(q)||q.length!==2||!q.every(x=>valid(x)&&Math.abs(x)<1e7))return null;if(fn.discontinuitySigns)signatures.set(q,fn.discontinuitySigns());return q;}catch{return null;}};
  const add=p=>{if(p&&(!chain.length||chain.at(-1)[0]!==p[0]||chain.at(-1)[1]!==p[1]))chain.push(p);};
  function trace(a,pa,b,pb,level){
   if(limited)return;
@@ -342,14 +379,34 @@ export function sampleParametricPlot(fn,start,end,project,{quality='balanced',ma
    if(level<depth){trace(a,pa,mid,pm,level+1);flush();trace(mid,pm,b,pb,level+1);}else{flush();breaks++;}
    return;
   }
+  const sig=signatures.get(pa),other=signatures.get(pb),middle=signatures.get(pm);
+  if(sig?.some((v,i)=>!v||v!==other?.[i]||v!==middle?.[i])){if(level<depth){trace(a,pa,mid,pm,level+1);trace(mid,pm,b,pb,level+1);}else{flush();breaks++;}return;}
   const jump=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);
   const error=Math.hypot(pm[0]-(pa[0]+pb[0])/2,pm[1]-(pa[1]+pb[1])/2);
-  if((jump>200||error>2.5)&&level<depth){trace(a,pa,mid,pm,level+1);trace(mid,pm,b,pb,level+1);return;}
+  // Detect a persistent localized jump in either projected coordinate. A
+  // vector residual is invariant under screen rotation, unlike axis tests.
+  if((jump>200||error>=0.25)&&level<depth){trace(a,pa,mid,pm,level+1);trace(mid,pm,b,pb,level+1);return;}
+  if(error>=0.25){
+   const q1=sample(a+(mid-a)/2),q3=sample(mid+(b-mid)/2);
+   if(!q1||!q3){flush();breaks++;return;}
+   const points=[pa,q1,pm,q3,pb],delta=(p,q)=>[q[0]-p[0],q[1]-p[1]];
+   const ds=points.slice(1).map((p,i)=>delta(points[i],p));
+   const median=k=>{const v=ds.map(d=>d[k]).sort((x,y)=>x-y);return (v[1]+v[2])/2;};
+   const slope=[median(0),median(1)],norm=d=>Math.hypot(...d);
+   const residual=ds.map(d=>norm(delta(slope,d))),peak=Math.max(...residual),idx=residual.indexOf(peak);
+   if(peak>=0.5&&residual.every((v,i)=>i===idx||v<=peak*0.1)){
+    const probe=sample(a+(b-a)*(idx+0.5)/4);
+    if(!probe){flush();breaks++;return;}
+    const half=slope.map(x=>x/2);
+    const r1=norm(delta(half,delta(points[idx],probe))),r2=norm(delta(half,delta(probe,points[idx+1])));
+    if(Math.max(r1,r2)>=peak*0.85&&Math.min(r1,r2)<=peak*0.15){flush();breaks++;return;}
+   }
+  }
   if(jump>300||error>15){flush();breaks++;return;}
   add(pa);add(pb);
  }
  let a=start,pa=sample(start);
- for(let i=1;i<=steps;i++){const b=start+(end-start)*i/steps,pb=sample(b);trace(a,pa,b,pb,0);if(limited)break;a=b;pa=pb;}
+ for(let i=1;i<=steps;i++){const b=i===steps?end:start+(end-start)*i/steps,pb=sample(b);trace(a,pa,b,pb,0);if(limited)break;a=b;pa=pb;}
  flush();return {segments,evaluations,limited,breaks};
 }
 /** Bounded marching squares with edge-root verification.
@@ -373,7 +430,7 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
   evaluations++;try{const v=fn(xAtPx(px),yAtPx(py));return valid(v)?v:NaN;}catch{return NaN;}
  };
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)vals[idx(i,j)]=at(width*i/nx,height*j/ny);
- const segments=[],edgeCache=new Map();
+ const segments=[],edgeCache=new Map(),zeroEdges=new Map();
  const interpolate=(a,b,fa,fb)=>{
   const denom=fa-fb,t=!valid(denom)||denom===0?.5:Math.max(0,Math.min(1,fa/denom));
   return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -396,7 +453,12 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
    // bisect. At a pole the amplitude instead grows, so no contour exists.
    const shrink=valid(initialJump)?Math.abs(fl-fh)<initialJump*.75:
      Math.max(Math.abs(fl),Math.abs(fh))<initialScale*.75;
-   if(!limited&&!result&&shrink)result=interpolate(lo,hi,fl,fh);
+   if(!limited&&!result&&shrink){
+    // A contracting bracket alone can still straddle a small jump.
+    // Verify that the interpolated candidate improves both residuals.
+    const candidate=interpolate(lo,hi,fl,fh),fc=at(...candidate);
+    if(!limited&&valid(fc)&&Math.abs(fc)<=Math.min(Math.abs(fl),Math.abs(fh))*.05)result=candidate;
+   }
   }
   edgeCache.set(key,result);return result;
  }
@@ -405,6 +467,15 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
   const p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
   const z=[vals[idx(i,j)],vals[idx(i+1,j)],vals[idx(i+1,j+1)],vals[idx(i,j+1)]];
   if(z.some(v=>!valid(v))){breaks++;continue;}
+  // Exact grid-aligned zeros on the positive side are invisible to the
+  // ordinary negative/positive marching rule. Record only verified zero
+  // edges next to strictly positive samples; an all-zero cell is not a line.
+  for(let e=0;e<4;e++){
+   const k=(e+1)%4;
+   if(z[e]!==0||z[k]!==0||z[(e+2)%4]<=0||z[(e+3)%4]<=0)continue;
+   const a=p[e],b=p[k],key=[a.join(','),b.join(',')].sort().join('|');
+   if(!zeroEdges.has(key)&&at((a[0]+b[0])/2,(a[1]+b[1])/2)===0)zeroEdges.set(key,[a,b]);
+  }
   const crossings=[];let unresolved=false;
   for(let e=0;e<4;e++){
    const k=(e+1)%4;if((z[e]<0)===(z[k]<0))continue;
@@ -421,6 +492,11 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
    const same=(center<0)===(z[0]<0);
    segments.push([crossings[0],crossings[same?1:3]],[crossings[same?2:1],crossings[same?3:2]]);
   }
+ }
+ // An adjacent negative cell may already have emitted the same edge.
+ if(zeroEdges.size&&!limited){
+  for(const [a,b] of segments)zeroEdges.delete([a.join(','),b.join(',')].sort().join('|'));
+  for(const edge of zeroEdges.values())segments.push(edge);
  }
  return limited?{segments:[],evaluations,limited:true,breaks}:{segments,evaluations,limited:false,breaks};
 }

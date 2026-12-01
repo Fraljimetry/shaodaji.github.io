@@ -68,6 +68,54 @@ def main():
                 assert saved['scene3d']==before['scene3d'] and saved['settings']==before['settings'], 'JSON export lost 3D scene or settings'
                 assert state()==before, 'export unexpectedly mutated document state'
                 results.append({'cycle':i,'svgFaces':len(polys),'png':[width,height],'svgBytes':len(svg),'pngBytes':len(png)})
+            # R349: a normalized vector field must not disappear at the old
+            # world-coordinate cutoff. Check the actual SVG arrowheads too.
+            for value in ('999999','1000000','1000001','10^100'):
+                page.locator('#new').click()
+                if not page.locator('#scene3d-enable').is_checked():
+                    page.locator('#scene3d-enable').check()
+                page.locator('#plot-mode').select_option('vector3d')
+                for selector in ('#command','#command-y','#command-z'):
+                    page.locator(selector).fill(value)
+                page.locator('#command-form button').click()
+                page.wait_for_function('JSON.parse(window.__round36Snapshot()).scene3d.plots.length===1')
+                page.wait_for_function("document.querySelectorAll('#drawing polygon').length===125")
+                finish()
+                plot=state()['scene3d']['plots'][0]
+                assert plot['normalized'] and plot['density']==5,plot
+                _,svg=export('SVG')
+                root=ET.fromstring(svg)
+                assert len(root.findall('.//{http://www.w3.org/2000/svg}polygon'))==125,value
+                print('PASS normalized 3D vector preview and SVG:',value,flush=True)
+            # R350: one column of eight cells crosses the off-grid pole.
+            page.locator('#new').click()
+            if not page.locator('#scene3d-enable').is_checked():
+                page.locator('#scene3d-enable').check()
+            page.locator('#plot-mode').select_option('surface3d')
+            page.locator('#scene3d-detail').fill('8')
+            page.locator('#scene3d-detail').dispatch_event('change')
+            page.locator('#command').fill('0.01/(x-0.123)')
+            page.locator('#command-form button').click()
+            page.wait_for_function("document.querySelectorAll('#drawing polygon').length===112")
+            finish()
+            _,svg=export('SVG')
+            assert len(ET.fromstring(svg).findall('.//{http://www.w3.org/2000/svg}polygon'))==112
+            print('PASS 3D pole separation preview and SVG',flush=True)
+            # R354: the equivalent parametric surface must also exclude the pole strip.
+            page.locator('#new').click()
+            if not page.locator('#scene3d-enable').is_checked():
+                page.locator('#scene3d-enable').check()
+            page.locator('#plot-mode').select_option('parametric3d')
+            page.locator('#scene3d-detail').fill('8')
+            page.locator('#scene3d-detail').dispatch_event('change')
+            for selector,expression in zip(('#command','#command-y','#command-z'),('u/pi*2-2','v/pi*2-2','0.01/(u-0.123)')):
+                page.locator(selector).fill(expression)
+            page.locator('#command-form button').click()
+            page.wait_for_function("document.querySelectorAll('#drawing polygon').length===112")
+            finish()
+            _,svg=export('SVG')
+            assert len(ET.fromstring(svg).findall('.//{http://www.w3.org/2000/svg}polygon'))==112
+            print('PASS parametric pole separation preview and SVG',flush=True)
             assert not errors,errors
             print(json.dumps({'round':107,'chromium':'isolated','cycles':CYCLES,'exports':3*CYCLES,'results':results,'pageErrors':errors,'passed':True},indent=2))
         finally: browser.close()

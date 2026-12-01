@@ -26,6 +26,6 @@ with sync_playwright() as pw:
                     r = page.locator('#render-info').bounding_box()
                     assert abs(s['x'] + s['width']/2 - f['x'] - f['width']/2) < 1, (viewport, saved, message, f, s)
                     assert s['x'] + s['width'] <= r['x'] + 1, (s,r)
-        print('32 footer center and non-overlap checks passed')
+        print('ROUND345_FOOTER_CENTER_PASS: 32 footer center and non-overlap checks passed')
     finally:
         browser.close()

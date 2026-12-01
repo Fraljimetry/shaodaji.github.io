@@ -1,11 +1,11 @@
-import {createWeightedCache} from './plot_cache.mjs?cut=round331';
+import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,inRegion,clipConditionTriangle} from './region_condition.mjs?cut=round327';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round392';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round327';
+import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round392';
 const ok=x=>typeof x==='number'&&Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
@@ -50,7 +50,7 @@ export function set3DFixRegion(scene,enabled){
 }
 
 const color=/^#[0-9a-fA-F]{6}$/;
-export function parse3D(plot){
+export function parse3D(plot,denominatorSigns=null,zeroSet=false){
  if(plot.kind==='domain3d'){
   const fn=parseComplexExpression(plot.a);
   return (x,y)=>{const [re,im]=fn(x,y);if(!ok(re)||!ok(im))return [x,y,NaN];
@@ -58,17 +58,20 @@ export function parse3D(plot){
    const result=[x,y,z];result.domainRGB=plot.colorMode==='solid'?null:domainColor(re,im,plot.colorMode);return result;};
  }
  if(plot.kind==='surface3d'){
-  const f=parseCurveExpression(plot.a,['x','y']),vars={x:0,y:0};
-  return (x,y)=>{vars.x=x;vars.y=y;return [x,y,f(vars)];};
+  let signs=null;
+  const f=parseCurveExpression(plot.a,['x','y'],denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null),vars={x:0,y:0};
+  return (x,y)=>{vars.x=x;vars.y=y;signs=null;const point=[x,y,f(vars)];if(signs)denominatorSigns.set(point,signs);return point;};
  }
  if(plot.kind==='parametric3d'){
-  const fx=parseCurveExpression(plot.a,['u','v']),fy=parseCurveExpression(plot.b,['u','v']),fz=parseCurveExpression(plot.c,['u','v']);
+  let signs=null;
+  const observe=denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null;
+  const [fx,fy,fz]=[plot.a,plot.b,plot.c].map(s=>parseCurveExpression(s,['u','v'],observe));
   const vars={u:0,v:0};
-  return (u,v)=>{vars.u=u;vars.v=v;return [fx(vars),fy(vars),fz(vars)];};
+  return (u,v)=>{vars.u=u;vars.v=v;signs=null;const point=[fx(vars),fy(vars),fz(vars)];if(signs)denominatorSigns.set(point,signs);return point;};
  }
  if(plot.kind==='implicit3d'){
   const parts=plot.a.split('=');if(parts.length>2)throw Error('3D implicit expression has too many equal signs.');
-  const left=parseCurveExpression(parts[0],['x','y','z']);const right=parts.length===2?parseCurveExpression(parts[1],['x','y','z']):()=>0;
+  const left=parseCurveExpression(parts[0],['x','y','z'],null,zeroSet&&(parts.length===1||/^\s*0\s*$/.test(parts[1])));const right=parts.length===2?parseCurveExpression(parts[1],['x','y','z']):()=>0;
   // The sampler calls this synchronously millions of times. Reuse the
   // variable record instead of allocating two temporary objects per call.
   // Expression closures only read their argument during evaluation.
@@ -157,7 +160,8 @@ function makeCamera(bounds,options,width,height){
  // projection frame: the next orbit gets its own camera and its own cache.
  const projectedVertices=new WeakMap();
  function turn(point){
-  const px=(point[0]-center[0])/span[0],py=(point[1]-center[1])/span[1],pz=(point[2]-center[2])/span[2];
+  const normalized=(i,axis)=>span[i]!==0?(point[i]-center[i])/span[i]:2*((point[i]-bounds[axis+'Min'])/(bounds[axis+'Max']-bounds[axis+'Min']))-1;
+  const px=normalized(0,'x'),py=normalized(1,'y'),pz=normalized(2,'z');
   const x=px*cos-py*sin,depth=px*sin+py*cos;
   return [x,depth*sp-pz*cp,depth*cp+pz*sp];
  }
@@ -265,10 +269,18 @@ function countInteriorSeams(faces,bounds){
  * the cache or exports. The synchronous public sampler drains the same work. */
 export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
  const condition=compileRegionCondition(plot.regionCondition,3);
- const fn=parse3D(plot),b=plot.kind==='domain3d'&&plot.heightMode==='argument'&&plot.bounds.zMin===0?{...plot.bounds,zMin:-Math.PI,zMax:Math.PI}:plot.bounds,faces=[],lines=[],cap=MAX_MESH_FACES;let evaluations=0,limited=false,allFiniteSamples=false,roundoffVertices=0;
+ const denominatorSigns=['surface3d','parametric3d'].includes(plot.kind)?new WeakMap():null;
+ const fn=parse3D(plot,denominatorSigns,true),b=plot.kind==='domain3d'&&plot.heightMode==='argument'&&plot.bounds.zMin===0?{...plot.bounds,zMin:-Math.PI,zMax:Math.PI}:plot.bounds,faces=[],lines=[],cap=MAX_MESH_FACES;let evaluations=0,limited=false,allFiniteSamples=false,roundoffVertices=0;
  const safeEval=(...args)=>{evaluations++;let value;try{value=fn(...args);}catch{return null;}return finitePoint(value)?value:null;};
- const pushTriangle=(a,c,d)=>{
+ const pushTriangle=(a,c,d,reverse=false)=>{
   if(![a,c,d].every(finitePoint))return;
+  // A sign-changing real divisor indicates a possible pole between samples.
+  // Reject the original triangle before clipping can hide that crossing.
+  const signs=denominatorSigns?.get(a);
+  if(signs){
+   const other=denominatorSigns.get(c),last=denominatorSigns.get(d);
+   if(!other||!last||signs.some((sign,i)=>!sign||sign!==other[i]||sign!==last[i]))return;
+  }
   // Preserve per-face phase colors across any region-clipped subtriangles.
   const rgb=plot.kind==='domain3d'?a.domainRGB:null;
   const faceColor=rgb?'#'+rgb.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''):null;
@@ -276,9 +288,12 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
   // rectangular bounds. Their triangles need no six-plane clipping pass.
   const clipped=plot.kind==='implicit3d'?[[a,c,d]]:clipTriangle([a,c,d],b);
   for(const vertices of (condition?clipped.flatMap(t=>clipConditionTriangle(t,condition)):clipped)){
-   if(!validTriangle(...vertices,plot.kind==='implicit3d'))continue;
+   const extent=plot.kind==='domain3d'?Math.max(b.xMax-b.xMin,b.yMax-b.yMin):Math.max(b.xMax-b.xMin,b.yMax-b.yMin,b.zMax-b.zMin);
+   if(extent<0.01&&extent>0){const [v0,v1,v2]=vertices;const ab=minus(v1,v0).map(v=>v/extent),ac=minus(v2,v0).map(v=>v/extent);if(!(Math.hypot(...cross(ab,ac))>1e-14))continue;}
+   else if(!validTriangle(...vertices,plot.kind==='implicit3d'))continue;
    if(faces.length>=cap){limited=true;return;}
    if(faceColor)vertices.color=faceColor;
+   if(reverse)[vertices[1],vertices[2]]=[vertices[2],vertices[1]];
    faces.push(vertices);
   }
  };
@@ -329,6 +344,9 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
   // Every tetrahedron in adjacent cubes must agree on whether a crossing
   // is genuine. Cache validated edge roots by shared lattice-vertex pair.
   const verifiedEdges=new Map(),latticeSize=stride**3;
+  // Discontinuous primitives require stronger evidence than bracket shrinkage.
+  // Keep the established smooth-expression mesh and evaluation contract.
+  const verifyJump=/(?:sign|floor|ceil|round|trunc|mod|atan2)\s*\(/i.test(plot.a);
   const at=(i,j,k)=>[b.xMin+(b.xMax-b.xMin)*i/n,b.yMin+(b.yMax-b.yMin)*j/n,b.zMin+(b.zMax-b.zMin)*k/n];
   // Work directly in scalar coordinates; allocate no temporary 3-vector per
   // sample. Yield for each row, not each plane, to keep heavy meshes cancelable.
@@ -419,6 +437,21 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
        if(!result&&!limited&&jump()<initialJump*.72){
         const t=Math.max(0,Math.min(1,(fl/scale)/(fl/scale-fh/scale)));
         result=[lx+(hx-lx)*t,ly+(hy-ly)*t,lz+(hz-lz)*t];
+        if(verifyJump){
+         // Seek a residual substantially below the original bracket scale.
+         // Refinement is shared by every tetrahedron using this edge.
+         const target=Math.min(Math.abs(z[u]),Math.abs(z[w]))*.001;
+         let candidate=result;result=null;
+         for(let probe=0;probe<24&&!limited;probe++){
+          let fc;try{fc=fn(...candidate);}catch{fc=NaN;}evaluations++;
+          if(evaluations>MAX_3D_EVALUATIONS){limited=true;break;}
+          if(!ok(fc))break;
+          if(fc===0||Math.abs(fc)<=target){result=candidate;break;}
+          if((fl<0)===(fc<0)){[lx,ly,lz]=candidate;fl=fc;}
+          else{[hx,hy,hz]=candidate;fh=fc;}
+          candidate=[(lx+hx)/2,(ly+hy)/2,(lz+hz)/2];
+         }
+        }
        }
       }
       verifiedEdges.set(key,result);return result;
@@ -426,16 +459,29 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
      // Construct crossings in the same order as before, but avoid the
      // temporary edge-pair list and repeated linear lookups for each face.
      // An invalid crossing rejects the entire tetrahedron (no hanging faces).
+     // Orient every implicit triangle toward the positive side of the field.
+     // The inside-to-outside lattice direction lies across the tetrahedral
+     // zero plane; use scaled coordinates to avoid tiny cross products.
+     const from=pts[ids[inside[0]]],to=pts[ids[outside[0]]];
+     const emitOriented=(p,q,r)=>{
+      const u=q.map((x,i)=>x-p[i]),v=r.map((x,i)=>x-p[i]),w=to.map((x,i)=>x-from[i]);
+      const scale=Math.max(...u.map(Math.abs),...v.map(Math.abs),...w.map(Math.abs));
+      if(scale>0&&Number.isFinite(scale)){
+       const [a,b,c]=u.map(x=>x/scale),[d,e,f]=v.map(x=>x/scale),[g,h,j]=w.map(x=>x/scale);
+       if((b*f-c*e)*g+(c*d-a*f)*h+(a*e-b*d)*j<0){pushTriangle(p,q,r,true);return;}
+      }
+      pushTriangle(p,q,r);
+     };
      if(inside.length===1){
       const u=inside[0],p=edge(u,outside[0]),q=edge(u,outside[1]),r=edge(u,outside[2]);
-      if(p&&q&&r)pushTriangle(p,q,r);
+      if(p&&q&&r)emitOriented(p,q,r);
      }else if(outside.length===1){
       const w=outside[0],p=edge(inside[0],w),q=edge(inside[1],w),r=edge(inside[2],w);
-      if(p&&q&&r)pushTriangle(p,r,q);
+      if(p&&q&&r)emitOriented(p,r,q);
      }else{
       const [u,v]=inside,[w,x]=outside;
       const p=edge(u,w),q=edge(u,x),s=edge(v,w),r=edge(v,x);
-      if(p&&q&&r&&s){pushTriangle(p,q,r);pushTriangle(p,r,s);}
+      if(p&&q&&r&&s){emitOriented(p,q,r);emitOriented(p,r,s);}
      }
     }
    }yield;
@@ -448,11 +494,14 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
      b.yMin+(b.yMax-b.yMin)*(j+.5)/n,
      b.zMin+(b.zMax-b.zMin)*(k+.5)/n];
     let vec;try{vec=fn(...center);}catch{}evaluations++;
-    if(!finitePoint(vec))continue;const mag=Math.hypot(...vec);if(mag<1e-10||!ok(mag))continue;
+    // Vector components are not world coordinates: only their endpoints
+    // need geometric bounds. Keep the finite magnitude and near-zero policy.
+    if(!Array.isArray(vec)||vec.length!==3||!vec.every(ok))continue;
+    const mag=Math.hypot(...vec);if(mag<1e-10||!ok(mag))continue;
     const length=Math.min((b.xMax-b.xMin)/n,(b.yMax-b.yMin)/n,(b.zMax-b.zMin)/n)*.35*(plot.normalized?1:Math.min(1.8,mag));
     const unit=vec.map(v=>v/mag);
     const endpoints=[center.map((v,q)=>v-unit[q]*length*.5),center.map((v,q)=>v+unit[q]*length*.5)];
-    if(endpoints.every(p=>inBounds(p,b)&&inRegion(condition,...p)))lines.push({endpoints,magnitude:mag});
+    if(endpoints.every(p=>inBounds(p,b))&&segmentInRegion(condition,...endpoints))lines.push({endpoints,magnitude:mag});
    }yield;
   }
  }
@@ -509,7 +558,7 @@ function meshBytes(mesh){return mesh.faces.length*3*3*8+mesh.lines.length*2*3*8+
 // Cache only the inputs that affect sampled geometry (and phase colors).
 // Name, opacity, visibility, solid color and the edit Lock must NOT trigger
 // an expensive new implicit solve when their controls change.
-export const meshKey=(plot,detail)=>JSON.stringify([
+export const meshKey=(plot,detail)=>samplingKey([
  plot.kind,plot.a,plot.b,plot.c,plot.bounds,plot.regionCondition||'',
  plot.kind==='parametric3d'?[plot.uMin,plot.uMax,plot.vMin,plot.vMax]:null,
  plot.kind==='vector3d'?[plot.density,plot.normalized]:null,

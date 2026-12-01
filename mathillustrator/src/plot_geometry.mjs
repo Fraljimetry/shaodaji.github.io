@@ -67,6 +67,17 @@ export function recognizedPlotGeometry(o){
  }
  if(o.type==='implicit'){
   const parts=String(o.expr).split('=');if(parts.length>2)return null;
+  // Recognize translated sums of squares before expanding them, avoiding
+  // loss of the small radius in the constant coefficient.
+  if(parts.length===2){
+   const match=clean(parts[0]).match(/^\(([^()]+)\)\^2\+\(([^()]+)\)\^2$/);
+   if(match){const a=polynomial2(match[1]),b=polynomial2(match[2]),r=polynomial2(parts[1]);
+    if(a&&b&&r&&r.slice(1).every(zero)&&r[0]>0&&a.slice(3).every(zero)&&b.slice(3).every(zero)){
+     const pair=a[1]!==0&&a[2]===0&&b[1]===0&&b[2]!==0?[a,b]:b[1]!==0&&b[2]===0&&a[1]===0&&a[2]!==0?[b,a]:null;
+     if(pair&&Math.abs(pair[0][1])===Math.abs(pair[1][2])){const center=[-pair[0][0]/pair[0][1],-pair[1][0]/pair[1][2]],radius=Math.sqrt(r[0])/Math.abs(pair[0][1]);if(center.every(Number.isFinite)&&Number.isFinite(radius)&&radius>0)return {kind:'circle',center,radius};}
+    }
+   }
+  }
   const a=polynomial2(parts[0]),b=parts.length===2?polynomial2(parts[1]):[0,0,0,0,0,0];
   if(!a||!b)return null;const p=add(a,b,-1);
   return circleFromCoefficients(p)||lineFromCoefficients(p);

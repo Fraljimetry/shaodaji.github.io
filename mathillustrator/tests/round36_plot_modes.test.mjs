@@ -50,3 +50,38 @@ test('Round36 model: two new curve types, property validation, legacy v1 compati
  const color=clone(d);assert.equal(color.objects[0].style.stroke,'#000000');
  assert.ok(a.id!==b.id);
 });
+
+// Exact grid edges must be retained regardless of sign or viewport side.
+test('Round368 implicit exact grid edges, sign invariance and zero-field controls',()=>{
+ for(const quality of ['fast','balanced','detailed'])for(const a of [48,96,144])for(const s of [1,-1])for(const root of [0,192,a])for(const axis of [0,1]){
+  const r=sampleImplicitPlot((x,y)=>s*([x,y][axis]-root),x=>x,y=>y,192,192,{quality});
+  assert.equal(r.limited,false);assert.ok(r.segments.length,JSON.stringify({quality,root,s,axis}));
+  const keys=r.segments.map(seg=>seg.map(p=>p.join(',')).sort().join('|'));
+  assert.equal(new Set(keys).size,keys.length);
+  assert.ok(r.segments.flat().every(p=>Math.abs(p[axis]-root)<1e-8));
+  const length=r.segments.reduce((n,[p,q])=>n+Math.hypot(p[0]-q[0],p[1]-q[1]),0);
+  assert.ok(Math.abs(length-192)<1e-8);
+ }
+ for(const fn of [()=>0,()=>1,()=>-1])assert.equal(sampleImplicitPlot(fn,x=>x,y=>y,192,192).segments.length,0);
+ // Two sampled zeros do not establish a zero edge if its midpoint is nonzero.
+ const r=sampleImplicitPlot((x,y)=>x+(y%12===0?0:1),x=>x,y=>y,192,192);
+ assert.ok(r.segments.length===0);
+});
+
+// A contracting sign bracket is insufficient evidence of a zero.
+test('Round369 implicit interpolation verifies residuals rather than sign jumps',()=>{
+ for(const quality of ['fast','balanced','detailed'])for(const a of [81.13,96.47,111.83])for(const e of [.001,.01,.1,1]){
+  const f=x=>x<a?x-a-e:x-a+e;
+  for(const scale of [1,-1,1e-100,1e100]){
+   const r=sampleImplicitPlot(x=>scale*f(x),x=>x,y=>y,192,192,{quality});
+   assert.equal(r.limited,false);assert.equal(r.segments.length,0,JSON.stringify({quality,a,e,scale}));
+  }
+ }
+ for(const quality of ['fast','balanced','detailed'])for(const a of [81.13,96.47,111.83])for(const scale of [1,-1,1e-100,1e100]){
+  const r=sampleImplicitPlot(x=>scale*(x-a)*(1+(x-a)**2/100),x=>x,y=>y,192,192,{quality});
+  assert.equal(r.limited,false);assert.ok(r.segments.length>0);
+  assert.ok(r.segments.flat().every(p=>Math.abs(p[0]-a)<1e-5));
+  const length=r.segments.reduce((n,[p,q])=>n+Math.hypot(p[0]-q[0],p[1]-q[1]),0);
+  assert.ok(Math.abs(length-192)<1e-6);
+ }
+});

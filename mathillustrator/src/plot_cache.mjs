@@ -30,11 +30,16 @@ export function createPlotArtifactCache({maxEntries=32,maxCharacters=1200000}={}
  return {get(key,compute){const hit=cache.lookup(key);if(hit!==undefined)return hit;
   const {content,limited}=compute();const value=Object.freeze({content,limited:!!limited});cache.store(key,value);return value;},stats:cache.stats,clear:cache.clear};
 }
+/** Preserve signed zero in sampling identity without colliding with string values. */
+export function samplingKey(value){
+ return JSON.stringify(value,(_key,v)=>Object.is(v,-0)?"~negative-zero":
+  typeof v==="string"&&v.startsWith("~")?"~"+v:v);
+}
 /** Explicit sampling dependencies; appearance and selection are not sampling inputs. */
 export function plotArtifactKey(plot,parameters,settings,view,size,pixelBudget){
- if(plot.type==='domainColoring'||(plot.type==='implicit'&&plot.colorRange===true))return JSON.stringify([
+ if(plot.type==='domainColoring'||(plot.type==='implicit'&&plot.colorRange===true))return samplingKey([
   plot.type==='implicit'?'implicit-color-range':'domainColoring',plot.expr,plot.region,plot.resolution??768,
   plot.colorMode??(plot.type==='implicit'?'range':'phase-modulus'),plot.regionCondition||'',parameters,pixelBudget]);
- return JSON.stringify([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,
+ return samplingKey([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,
   parameters,settings.plotQuality,settings.plotBudget,settings.implicitGrid,view.cx,view.cy,view.scale,size.w,size.h]);
 }

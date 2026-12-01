@@ -15,7 +15,8 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
  const flush=()=>{if(current.length>1)segments.push(current);current=[];};
  const gap=()=>{flush();breaks++;};
  const limit=Math.min(height*8,1e6);
- const get=px=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const y=fn(xAtPixel(px)),sy=yAtWorld(y);return Number.isFinite(y)&&Number.isFinite(sy)&&Math.abs(sy)<limit?[px,sy]:null;}catch{return null;}};
+ const signatures=new WeakMap();
+ const get=px=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const y=fn(xAtPixel(px)),sy=yAtWorld(y);if(!Number.isFinite(y)||!Number.isFinite(sy)||Math.abs(sy)>=limit)return null;const p=[px,sy];if(fn.discontinuitySigns)signatures.set(p,fn.discontinuitySigns());return p;}catch{return null;}};
  const add=p=>{if(!p)return;if(!current.length||current.at(-1)[0]!==p[0])current.push(p);};
  const trace=(left,right,middle,level)=>{
   const [pa,a]=left,[pb,b]=right,[pm,m]=middle;
@@ -24,10 +25,37 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
    if(level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);gap();trace(middle,right,r,level+1);}else gap();
    return;
   }
+  const sig=signatures.get(a),other=signatures.get(b),midSig=signatures.get(m);
+  if(sig?.some((v,i)=>!v||v!==other?.[i]||v!==midSig?.[i])){if(level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);}else gap();return;}
   const jump=Math.abs(a[1]-b[1]),error=Math.abs(m[1]-(a[1]+b[1])/2);
-  const suspect=jump>height*0.65||error>Math.max(5,height*0.018);
+  // A visible two-level jump can be below the ordinary curvature threshold.
+  // Refine exact plateaus only; do not classify steep slopes by magnitude alone.
+  const plateau=jump>=0.5&&(m[1]===a[1]||m[1]===b[1]);
+  const suspect=jump>height*0.65||error>Math.max(5,height*0.018)||plateau||error>=0.25;
   if(suspect&&level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);return;}
-  if(suspect){gap();return;}
+  if(plateau){
+   // At the refinement limit, distinguish a two-level step from a sampled ramp.
+   const q1=get((pa+pm)/2),q3=get((pm+pb)/2);
+   if(!q1||!q3||[q1,q3].every(q=>q[1]===a[1]||q[1]===b[1])){gap();return;}
+  }
+  // A jump on a slope leaves one concentrated residual after removing the
+  // local background slope. Require persistence on a finer probe, so a
+  // continuous corner or ordinary steep ramp is not rejected by slope alone.
+  if(error>=0.25&&!plateau){
+   const q1=get((pa+pm)/2),q3=get((pm+pb)/2);
+   if(!q1||!q3){gap();return;}
+   const points=[a,q1,m,q3,b];
+   const dy=points.slice(1).map((p,i)=>p[1]-points[i][1]);
+   const sorted=[...dy].sort((x,y)=>x-y),slope=(sorted[1]+sorted[2])/2;
+   const residual=dy.map(v=>Math.abs(v-slope)),peak=Math.max(...residual),idx=residual.indexOf(peak);
+   if(peak>=0.5&&residual.every((v,i)=>i===idx||v<=peak*0.1)){
+    const l=points[idx],r=points[idx+1],mid=get((l[0]+r[0])/2);
+    if(!mid){gap();return;}
+    const halves=[mid[1]-l[1]-slope/2,r[1]-mid[1]-slope/2].map(Math.abs);
+    if(Math.max(...halves)>=peak*0.85&&Math.min(...halves)<=peak*0.15){gap();return;}
+   }
+  }
+  if(jump>height*0.65||error>Math.max(5,height*0.018)){gap();return;}
   add(a);add(b);
  };
  let prev=[0,get(0)];
