@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {parseComplexExpression} from '../src/plot_modes.mjs';
 import {newScene3D,add3DPlot,sample3DPlot,sample3DPlotSteps,parse3D} from '../src/plot3d.mjs';
 
 // Goldens captured using unmodified Round 208 (before the evaluator fast paths).
@@ -94,9 +95,22 @@ const cases=
    "z^2+1"
   ],
   36,
-  "d26a4ddcf43c712c9300dd487caf65df23f013f430b3e520a1f04fa62e19ae7b"
+  "8d8123cf68371880a91e7b5d374cb0cbb3998c7cca73b777a8f6b63e91ec523c"
  ]
 ];
+// Round 394: the domain3d golden matches the Round 347 sampler with its
+// polar exponentiation replaced solely by the independent polynomial oracle.
+// Keep the exact mesh hash and separately test the polynomial over both grids.
+test('R394 complex polynomial preserves real-axis phase and exact grid values',()=>{
+ const evaluate=parseComplexExpression('z^2+1');
+ for(const n of [36,64])for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+  const x=-4+8*i/n,y=-4+8*j/n;
+  assert.deepEqual(evaluate(x,y),[x*x-y*y+1,2*x*y+0]);
+ }
+ for(const y of [-3,-2,2,3]){
+  const [re,im]=evaluate(0,y);assert.ok(re<0);assert.equal(Math.atan2(im,re),Math.PI);
+ }
+});
 for (const [kind,inputs,detail,expected] of cases){
  test(`R209 exact Round208 mesh parity: ${kind} / ${inputs.join(',')}`,()=>{
   const scene=newScene3D(),plot=add3DPlot(scene,kind,inputs);

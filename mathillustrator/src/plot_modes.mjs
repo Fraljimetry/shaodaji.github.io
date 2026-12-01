@@ -421,7 +421,14 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
  if(!['fast','balanced','detailed'].includes(quality)||!Number.isInteger(cellPx)||cellPx<6||cellPx>24)throw Error('Invalid implicit plot detail.');
  if(!Number.isInteger(maxEvaluations)||maxEvaluations<100||maxEvaluations>1000000)throw Error('Invalid plotting budget.');
  const factor={fast:1.5,balanced:1,detailed:.7}[quality],step=cellPx*factor;
- const nx=Math.max(1,Math.ceil(width/step)),ny=Math.max(1,Math.ceil(height/step));
+ let nx=Math.max(1,Math.ceil(width/step)),ny=Math.max(1,Math.ceil(height/step));
+ // On small plots, spend spare budget on a finer uniform grid. Avoid
+ // introducing nonconforming cell boundaries or changing single-cell probes.
+ if(nx>=4&&ny>=4){
+  const refinedStep=Math.max(2.5,Math.sqrt(width*height/(maxEvaluations/5)));
+  const rx=Math.max(nx,Math.ceil(width/refinedStep)),ry=Math.max(ny,Math.ceil(height/refinedStep));
+  if((rx+1)*(ry+1)<=maxEvaluations/5){nx=rx;ny=ry;}
+ }
  if((nx+1)*(ny+1)>maxEvaluations)return {segments:[],evaluations:0,breaks:0,limited:true};
  let evaluations=0,breaks=0,limited=false;const vals=new Float64Array((nx+1)*(ny+1));
  const idx=(x,y)=>y*(nx+1)+x;

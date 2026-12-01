@@ -22,17 +22,17 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
   const [pa,a]=left,[pb,b]=right,[pm,m]=middle;
   if(!a||!b||!m){
    if(!a&&!b&&!m){gap();return;}
-   if(level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);gap();trace(middle,right,r,level+1);}else gap();
+   if(level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);gap();trace(middle,right,r,level+1);}else gap();
    return;
   }
   const sig=signatures.get(a),other=signatures.get(b),midSig=signatures.get(m);
-  if(sig?.some((v,i)=>!v||v!==other?.[i]||v!==midSig?.[i])){if(level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);}else gap();return;}
+  if(sig?.some((v,i)=>!v||v!==other?.[i]||v!==midSig?.[i])){if(level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);}else gap();return;}
   const jump=Math.abs(a[1]-b[1]),error=Math.abs(m[1]-(a[1]+b[1])/2);
   // A visible two-level jump can be below the ordinary curvature threshold.
   // Refine exact plateaus only; do not classify steep slopes by magnitude alone.
   const plateau=jump>=0.5&&(m[1]===a[1]||m[1]===b[1]);
   const suspect=jump>height*0.65||error>Math.max(5,height*0.018)||plateau||error>=0.25;
-  if(suspect&&level<depth&&pb-pa>0.35){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);return;}
+  if(suspect&&level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);return;}
   if(plateau){
    // At the refinement limit, distinguish a two-level step from a sampled ramp.
    const q1=get((pa+pm)/2),q3=get((pm+pb)/2);
@@ -56,10 +56,17 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
    }
   }
   if(jump>height*0.65||error>Math.max(5,height*0.018)){gap();return;}
-  add(a);add(b);
+  add(a);add(m);add(b);
  };
  let prev=[0,get(0)];
- for(let px=step;px<=width+step;px+=step){const x=Math.min(width,px),next=[x,get(x)],mid=[(prev[0]+x)/2,get((prev[0]+x)/2)];trace(prev,next,mid,0);prev=next;if(x===width)break;}
+ // Deterministic nonuniform spacing reduces coherent sampling aliases.
+ // Retain the original sample-count ceiling on large viewports.
+ const stride=Math.max(Math.min(step,{fast:0.65,balanced:0.45,detailed:0.3}[quality]),width/chosen.maxSamples);
+ for(let i=0;prev[0]<width&&!limited;i++){
+  const x=Math.min(width,prev[0]+stride*(i%2===0?0.83:1.17));
+  const next=[x,get(x)],mid=[(prev[0]+x)/2,get((prev[0]+x)/2)];
+  trace(prev,next,mid,0);prev=next;
+ }
  flush();return {segments,evaluations,breaks,limited};
 }
 export function plotPath(segments){return segments.map(points=>'M'+points.map((p,i)=>`${i?'L':''}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ')).join(' ');}

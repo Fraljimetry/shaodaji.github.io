@@ -40,6 +40,8 @@ const fixtures=[
     "evaluations": 1369,
     "hash": "1f37657a74f78f3006c67667313e08632f503973002787f18ba936ac30b05f69"
   },
+  // Round 394: exact polynomial reference on the Round 347 sampler verified
+  // phase branch selection, all face coordinates/colors, and evaluation counts.
   {
     "kind": "domain3d",
     "expr": [
@@ -49,7 +51,7 @@ const fixtures=[
     "faces": 2536,
     "lines": 0,
     "evaluations": 1369,
-    "hash": "d1e934e6e9a4399759bf327d15fb7bacb228b4cc1cbf68407f90f20ddd86c824"
+    "hash": "72cba41f7798e1616c8a604c43444553252fb5bec6434c0f5659a48336220d7a"
   },
   {
     "kind": "vector3d",
