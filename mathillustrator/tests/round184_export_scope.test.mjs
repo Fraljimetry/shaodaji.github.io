@@ -28,8 +28,11 @@ test('export budget status is isolated from editor state even on failure',()=>{
 });
 test('projected vector arrow geometry is shared and preserves width and cutoff',()=>{
  assert.equal(projectedArrow({start:[0,0],end:[.49,0]}),null);
- assert.deepEqual(projectedArrow({start:[0,0],end:[10,0]}),{a:[0,0],b:[10,0],width:1.5,left:[4,-2.4000000000000004],right:[4,2.4000000000000004]});
- const arrow=projectedArrow({start:[0,0],end:[0,10],width:6});assert.equal(arrow.width,6);assert.equal(arrow.left[1],-2);assert.equal(arrow.right[1],-2);
+ const ordinary=projectedArrow({start:[0,0],end:[10,0]});
+ assert.deepEqual(ordinary.a,[0,0]);assert.deepEqual(ordinary.b,[10,0]);assert.equal(ordinary.width,1.5);
+ assert.deepEqual(ordinary.left,[4,-2.4000000000000004]);assert.deepEqual(ordinary.right,[4,2.4000000000000004]);
+ assert.deepEqual(ordinary.shaftEnd,[4.6,0]);
+ const arrow=projectedArrow({start:[0,0],end:[0,10],width:6});assert.equal(arrow.width,6);assert.equal(arrow.left[1],3);assert.equal(arrow.right[1],3);assert.deepEqual(arrow.b,[0,10]);assert.deepEqual(arrow.shaftEnd,[0,3.7]);
 });
 
 test('3D projected arrow vertices exclude painter depth from SVG polygon coordinates',()=>{

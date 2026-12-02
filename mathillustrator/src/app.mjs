@@ -23,7 +23,7 @@ import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,re
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round54';
 import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round407';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
-import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round395';
+import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round410';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
 import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round395';
@@ -37,9 +37,9 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const plotCache=createPlotArtifactCache({maxCharacters:12_000_000});
 const labelCache=createLabelLayoutCache();
 let plotLimitedInScene=false;
-const glyph={select:'<path d="M5 3L5 22L10 16L14 23L17 21L13 14L21 13Z"/>',pan:'<path d="M12 2V22M2 12H22M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',point:'<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',segment:'<path d="M4 20L20 4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>',arrow:'<path d="M3 20L21 4M13 4h8v8"/>',circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',rectangle:'<path d="M4 6H20V18H4Z"/><circle cx="4" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/>',polygon:'<path d="M6 3L18 3L22 12L18 21L6 21L2 12Z"/><circle cx="6" cy="3" r="2" fill="currentColor"/><circle cx="18" cy="3" r="2" fill="currentColor"/><circle cx="22" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="21" r="2" fill="currentColor"/><circle cx="6" cy="21" r="2" fill="currentColor"/><circle cx="2" cy="12" r="2" fill="currentColor"/>',polyline:'<path d="M3 17L8 5L14 13L21 4"/><circle cx="3" cy="17" r="2" fill="currentColor"/><circle cx="8" cy="5" r="2" fill="currentColor"/><circle cx="14" cy="13" r="2" fill="currentColor"/><circle cx="21" cy="4" r="2" fill="currentColor"/>',freehand:'<path d="M2 20C8-6 12 30 22 3"/>',text:'<path d="M3 6V3h18v3M12 3v18M8 21h8"/>'};
+const glyph={select:'<path d="M5 3L5 22L10 16L14 23L17 21L13 14L21 13Z"/>',pan:'<path d="M12 2V22M2 12H22M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',point:'<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',segment:'<path d="M4 20L20 4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>',arrow:'<path d="M3 20L21 4M13 4h8v8"/>',circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',rectangle:'<path d="M4 6H20V18H4Z"/><circle cx="4" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/><circle cx="4" cy="18" r="2" fill="currentColor"/>',polygon:'<path d="M6 3L18 3L22 12L18 21L6 21L2 12Z"/><circle cx="6" cy="3" r="2" fill="currentColor"/><circle cx="18" cy="3" r="2" fill="currentColor"/><circle cx="22" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="21" r="2" fill="currentColor"/><circle cx="6" cy="21" r="2" fill="currentColor"/><circle cx="2" cy="12" r="2" fill="currentColor"/>',polyline:'<path d="M3 17L8 5L14 13L21 4"/><circle cx="3" cy="17" r="2" fill="currentColor"/><circle cx="8" cy="5" r="2" fill="currentColor"/><circle cx="14" cy="13" r="2" fill="currentColor"/><circle cx="21" cy="4" r="2" fill="currentColor"/>',freehand:'<path d="M2 20C8-6 12 30 22 3"/>',text:'<path d="M3 6V3h18v3M12 3v18M8 21h8"/>'};
 glyph.slider='<path d="M3 12H21"/><circle cx="11" cy="12" r="3.3" fill="none"/>';
-glyph.parallelogram='<path d="M3 18L16 18L21 6L8 6Z"/><circle cx="3" cy="18" r="2" fill="currentColor"/><circle cx="16" cy="18" r="2" fill="currentColor"/><circle cx="21" cy="6" r="2" fill="currentColor"/>';
+glyph.parallelogram='<path d="M3 18L16 18L21 6L8 6Z"/><circle cx="3" cy="18" r="2" fill="currentColor"/><circle cx="16" cy="18" r="2" fill="currentColor"/><circle cx="21" cy="6" r="2" fill="currentColor"/><circle cx="8" cy="6" r="2" fill="currentColor"/>';
 glyph.line='<path d="M2 22L22 2"/><circle cx="7" cy="17" r="2" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="2" fill="currentColor" stroke="none"/>';glyph.ellipse='<ellipse cx="12" cy="12" rx="9" ry="7.2"/><circle cx="6.6" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12" r="2" fill="currentColor" stroke="none"/>'; glyph.bezier='<path d="M4 19C5 6 19 6 20 19"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="19" r="2" fill="currentColor"/>';glyph.regularPolygon='<path d="M12 1.5L21.99 8.76L18.18 20.49L5.82 20.49L2.01 8.76Z"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>';glyph.angle='<path d="M3.5 5L8.5 19H21M7 14.8Q10.6 13.8 12.6 19"/><circle cx="3.5" cy="5" r="2" fill="currentColor"/><circle cx="8.5" cy="19" r="2" fill="currentColor"/><circle cx="21" cy="19" r="2" fill="currentColor"/>';glyph.node='<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 12h8"/>';glyph.morphism='<rect x="2" y="8.5" width="5" height="7"/><rect x="17" y="8.5" width="5" height="7"/><path d="M9 12H15M12 9l3 3-3 3"/>'; 
 glyph.arrow='<path d="M4 20L20 4M12 4H20V12"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>';
 glyph.bezier='<path d="M3 19C5 4 19 4 21 19"/><circle cx="3" cy="19" r="2" fill="currentColor"/><circle cx="5" cy="4" r="2" fill="currentColor"/><circle cx="19" cy="4" r="2" fill="currentColor"/><circle cx="21" cy="19" r="2" fill="currentColor"/>';
@@ -709,6 +709,25 @@ function decoratedHeads(group,path,mode,stroke,width,latex=false,lineStyle='soli
  }
 }
 
+// Keep filled vector tips at the analytic endpoint. The shaft ends inside
+// the head, rather than extending its full stroke width to the sharp tip.
+function renderStraightArrow(a,b,o,sty,mk){
+ const head=arrowHeadPoints(b,a,sty['stroke-width']);
+ const item=el('g',{opacity:sty.opacity});
+ if(!head.length)return item;
+ const base=[(head[1][0]+head[2][0])/2,(head[1][1]+head[2][1])/2];
+ const end=[base[0]+(b[0]-base[0])*.15,base[1]+(b[1]-base[1])*.15];
+ const path=mk('path',{d:`M${a.join(' ')} L${end.join(' ')}`,fill:'none',opacity:1,'stroke-linecap':'butt'});
+ // Align the final dash with the head; never leave a gap at its base.
+ const pattern=o.style.linePattern;
+ if(pattern==='dashed'||pattern==='dotted'){
+  const period=pattern==='dashed'?12:7, on=pattern==='dashed'?7:2;
+  path.setAttribute('stroke-dashoffset',on*.5-Math.hypot(end[0]-a[0],end[1]-a[1])%period);
+ }
+ item.append(path,el('polygon',{class:'arrowhead',points:head.map(q=>q.join(',')).join(' '),fill:o.style.stroke,stroke:'none','pointer-events':'none'}));
+ return item;
+}
+
 // A fill is an opt-in for newly supported closed curves. Existing polygon
 // projects keep their historical fill, and legacy ellipses keep ellipseFilled.
 function fillableClosedShape(o,resolver=null){
@@ -788,9 +807,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   let source=o;
   while(source?.type==='transformCopy')source=resolver.object(source.refs?.[0]);
   if(source?.type==='arrow'){
-   const head=arrowHeadPoints(b,a,o.style.width);
-   item=el('g');item.append(mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],fill:'none'}));
-   if(head.length)item.append(el('polygon',{class:'arrowhead',points:head.map(q=>q.join(',')).join(' '),fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'}));
+   item=renderStraightArrow(a,b,o,sty,mk);
   }else item=mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],fill:'none'});
  }else if(o.type==='transformCopy'&&geometricCircle(o,resolver)){
   // A similarity image of a circle remains exactly circular, even at high zoom.
@@ -824,9 +841,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    if(!clipped)return;[a,b]=clipped;
   }
   if(o.type==='arrow'){
-   const head=arrowHeadPoints(b,a,o.style.width);
-   item=el('g');item.append(mk('path',{d:`M${a.join(' ')} L${b.join(' ')}`,fill:'none'}));
-   if(head.length)item.append(el('polygon',{class:'arrowhead',points:head.map(q=>q.join(',')).join(' '),fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'}));
+   item=renderStraightArrow(a,b,o,sty,mk);
   }else if(o.type==='tangentCircle'){
    item=el('g');item.append(mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],fill:'none'}));
    const feet=circleTangents(resolver.at(o.refs[0]),resolver.circle(o.refs[1]));
@@ -951,20 +966,24 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   const region=o.region,condition=compileRegionCondition(o.regionCondition,2),options={density:o.density,normalized:o.normalized,maxEvaluations:doc.settings.plotBudget};
   const result=sampleVectorField(parseVectorField(o.xExpr,o.yExpr,functionSliderParameters(doc)),region,options);
   if(result.limited)plotLimitedInScene=true;
-  const parts=[],colored=o.colorRange===true;
+  const colored=o.colorRange===true,pattern=o.style.linePattern;
   const magnitudes=colored?result.arrows.map(arrow=>arrow.magnitude):[];
   const low=magnitudes.length?Math.min(...magnitudes):0,high=magnitudes.length?Math.max(...magnitudes):1;
-  if(colored)item=mk('g',{fill:'none'});
-  for(const arrow of result.arrows){
-   if(!segmentInRegion(condition,arrow.start,arrow.end))continue;
-   const a=project(arrow.start),b=project(arrow.end),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  item=el('g',{opacity:sty.opacity});
+  for(const sample of result.arrows){
+   if(!segmentInRegion(condition,sample.start,sample.end))continue;
+   const a=project(sample.start),b=project(sample.end),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
    if(len<1||!Number.isFinite(len)||len>1e5)continue;
-   const dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len,h=Math.min(9,Math.max(4,len*.28));
-   const d=`M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}M${(b[0]-h*dx+h*.42*dy).toFixed(2)} ${(b[1]-h*dy-h*.42*dx).toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}L${(b[0]-h*dx-h*.42*dy).toFixed(2)} ${(b[1]-h*dy+h*.42*dx).toFixed(2)}`;
-   if(colored)item.append(el('path',{d,stroke:rampColor(arrow.magnitude,low,high),'stroke-width':sty['stroke-width'],fill:'none'}));
-   else parts.push(d);
+   const arrow=projectedArrow({start:a,end:b,width:sty['stroke-width']});if(!arrow)continue;
+   const color=colored?rampColor(sample.magnitude,low,high):sty.stroke;
+   const shaft=el('path',{class:'field-arrow-shaft',d:`M${a.join(' ')}L${arrow.shaftEnd.join(' ')}`,stroke:color,'stroke-width':arrow.width,fill:'none','stroke-linecap':'butt'});
+   if(pattern==='dashed'||pattern==='dotted'){
+    const period=pattern==='dashed'?12:7,on=pattern==='dashed'?7:2;
+    shaft.setAttribute('stroke-dasharray',`${on} 5`);
+    shaft.setAttribute('stroke-dashoffset',on*.5-Math.hypot(arrow.shaftEnd[0]-a[0],arrow.shaftEnd[1]-a[1])%period);
+   }
+   item.append(shaft,el('polygon',{class:'field-arrowhead',points:[b,arrow.left,arrow.right].map(p=>p.join(',')).join(' '),fill:color,stroke:'none','pointer-events':'none'}));
   }
-  if(!colored)item=mk('path',{d:parts.join(''),fill:'none'});
  }else if(o.type==='domainColoring'){
   const region=o.region,condition=compileRegionCondition(o.regionCondition,2),key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
   const {content:uri,limited}=plotCache.get(key,()=>{
@@ -989,7 +1008,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  }
  if(!item)return;if(sty.opacity===0)item.setAttribute('pointer-events','none');item.dataset.id=o.id;item.classList.add('clickable');if(isSel)item.classList.add('selected-shape');if(uiPrefs.selectionPreview!==false&&o.id===hoverPickId)item.classList.add('pick-preview');svg.append(item);
  if(!exporting&&sty.opacity>0&&(['segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','freehand','polyline','spline','function','parametric','implicit','vectorField','bezier','angle','morphism'].includes(o.type)||o.type==='transformCopy'&&geometricLine(o,resolver))){
-  const paths=isRasterPlot(o)?[]:o.type==='vectorField'&&o.colorRange===true?[...item.querySelectorAll('path')]:[item.tagName.toLowerCase()==='g'?item.querySelector('path'):item];
+  const paths=isRasterPlot(o)?[]:o.type==='vectorField'?[...item.querySelectorAll('path')]:[item.tagName.toLowerCase()==='g'?item.querySelector('path'):item];
   for(const path of paths){if(!path)continue;const hit=path.cloneNode(false);hit.removeAttribute('marker-end');hit.removeAttribute('class');hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width',Math.max(12,Number(o.style.width)+8));hit.setAttribute('opacity','1');hit.setAttribute('fill','none');hit.dataset.id=o.id;svg.append(hit);}
  }
  // Optional geometric labels follow the referenced world anchors on every redraw.
@@ -1030,9 +1049,11 @@ function face3DElement(face){
 }
 function line3DElements(field){
  const arrow=projectedArrow(field);if(!arrow)return [];
- const {a,b,width,left,right}=arrow;
- const shaft=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:field.color,'stroke-width':width,opacity:field.opacity,'pointer-events':'none'});
- return [shaft,el('polygon',{points:[b,left,right].map(p=>p.join(',')).join(' '),fill:field.color,opacity:field.opacity,'pointer-events':'none'})];
+ const {a,b,width,left,right,shaftEnd}=arrow;
+ const group=el('g',{class:'field-arrow-3d',opacity:field.opacity,'pointer-events':'none'});
+ group.append(el('line',{x1:a[0],y1:a[1],x2:shaftEnd[0],y2:shaftEnd[1],stroke:field.color,'stroke-width':width,'stroke-linecap':'butt'}),
+  el('polygon',{points:[b,left,right].map(p=>p.join(',')).join(' '),fill:field.color,stroke:'none'}));
+ return [group];
 }
 function append3DPrimitive(target,primitive){
  if(primitive.kind==='face')target.append(face3DElement(primitive.value));
@@ -1162,10 +1183,11 @@ function paint3DCanvasPrimitive(ctx,primitive,paintState){
   ctx.fillStyle=face3DFill(f);if(paintState.alpha!==f.opacity){ctx.globalAlpha=f.opacity;paintState.alpha=f.opacity;}ctx.fill();
  }else{
   const f=primitive.value,arrow=projectedArrow(f);if(!arrow)return;
-  const {a,b,width,left,right}=arrow;
-  if(paintState.alpha!==f.opacity){ctx.globalAlpha=f.opacity;paintState.alpha=f.opacity;}ctx.strokeStyle=f.color;ctx.fillStyle=f.color;ctx.lineWidth=width;
-  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(left[0],left[1]);ctx.lineTo(right[0],right[1]);ctx.closePath();ctx.fill();
+  const {outline}=arrow;
+  if(paintState.alpha!==f.opacity){ctx.globalAlpha=f.opacity;paintState.alpha=f.opacity;}ctx.fillStyle=f.color;
+  ctx.beginPath();ctx.moveTo(outline[0][0],outline[0][1]);
+  for(const p of outline.slice(1))ctx.lineTo(p[0],p[1]);
+  ctx.closePath();ctx.fill();
  }
 }
 let renderInfoSource='Ready';

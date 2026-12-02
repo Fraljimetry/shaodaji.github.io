@@ -75,8 +75,13 @@ export function isolatedRenderStatus(getStatus,setStatus,render){
 /** Identical projected arrow geometry for SVG and dense canvas painting. */
 export function projectedArrow(field){
  // Projected points also carry depth; SVG polygon vertices must be 2D.
- const a=field.start.slice(0,2),b=field.end.slice(0,2),width=field.width??1.5,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
- if(len<.5)return null;
- const head=6*Math.max(.7,Math.min(2,Math.sqrt(width/1.5))),ux=dx/len,uy=dy/len;
- return {a,b,width,left:[b[0]-head*ux+head*.4*uy,b[1]-head*uy-head*.4*ux],right:[b[0]-head*ux-head*.4*uy,b[1]-head*uy+head*.4*ux]};
+ const a=field.start.slice(0,2),b=field.end.slice(0,2),requested=field.width??1.5,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ if(!Number.isFinite(len)||len<.5||!Number.isFinite(requested)||requested<=0)return null;
+ const head=Math.min(len*.7,Math.max(requested*1.5,6*Math.max(.7,Math.min(2,Math.sqrt(requested/1.5))))),ux=dx/len,uy=dy/len;
+ const half=Math.min(head*.67,Math.max(head*.4,requested*.65)),width=Math.min(requested,half*1.6);
+ const base=[b[0]-head*ux,b[1]-head*uy],left=[base[0]+half*uy,base[1]-half*ux],right=[base[0]-half*uy,base[1]+half*ux];
+ const shaftEnd=[base[0]+head*.1*ux,base[1]+head*.1*uy];
+ // Single silhouette for Canvas, so translucent shaft/head overlap cannot darken.
+ const offset=[uy*width/2,-ux*width/2],shift=(p,k)=>[p[0]+k*offset[0],p[1]+k*offset[1]];
+ return {a,b,width,left,right,shaftEnd,outline:[shift(a,1),shift(base,1),left,b,right,shift(base,-1),shift(a,-1)]};
 }
