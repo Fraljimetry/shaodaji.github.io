@@ -140,6 +140,7 @@ const zh=Object.freeze({
  "Expand Properties": "展开属性",
  "Drag to resize; arrow keys to adjust width/height": "拖动调整大小；方向键调整宽度与高度",
  "Drag or use arrow keys; Shift for larger steps; double-click to reset": "拖动或用方向键调整；Shift 加速；双击重置",
+ "Finish construction": "完成绘制",
  "Drag to reorder; Alt+Up/Down": "拖动调整顺序；Alt+上/下移动",
  "Collapse sections using their arrows. Drag the grip to reorder; with the grip focused, use Alt+↑/↓.": "点击箭头收起分区；拖动把手调整顺序，聚焦把手后可按 Alt+↑/↓。",
  "Settings / 设置": "设置",

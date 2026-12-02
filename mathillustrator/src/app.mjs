@@ -1,7 +1,7 @@
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round395';
+import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round407';
 import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round395';
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round395';
 import {attachInputAssistant} from './input_assist.mjs?cut=mi266';
@@ -21,7 +21,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round395';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,enforce3DVisibility,set3DFixRegion,parse3DRangeExpression,rampColor} from './plot3d.mjs?cut=round395';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round395';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round54';
-import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round342';
+import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round407';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round395';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
@@ -183,7 +183,7 @@ const geometryCategories=[
  {id:'transformations',title:'Transformations',tools:['translation','reflection','rotation','dilation','circleInversion']},
  {id:'curves',title:'Curves & loci',tools:['polyline','bezier','spline','closedSpline','freehand','locus']}
 ];
-const touchContacts=new Set();let touchBlocked=false,pendingTouchTap=null,lastMoveCanvasTap=null;
+const touchContacts=new Map();let pinch=null;let touchBlocked=false,pendingTouchTap=null,lastMoveCanvasTap=null;
 let currentMorphismLabels=new Map();
 const selectedIds=new Set();
 const constructionEmphasis=new Set(); // transient reference highlighting, never persisted
@@ -1198,6 +1198,7 @@ function cancelSceneRender(){
  if(sceneRenderTask){sceneRenderTask.cancel();sceneRenderTask=null;}
 }
 function render(){
+ const finish=$("finish-construction");finish.hidden=in3D()||!((tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));
  if(frame){cancelAnimationFrame(frame);frame=0;}
  cancelSceneRender();
  const start=performance.now(),svg=$('drawing');plotLimitedInScene=false;
@@ -1340,12 +1341,25 @@ const PLOT3D_ACTION_PATHS={
  Unlock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/>',
  Delete:'<path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>'
 };
+// Touch/pen drag grips use pointer capture rather than native HTML drag/drop.
+function touchReorder(grip,source,findTarget,commit){
+ let pointer=null,target=null,startY=0,moved=false;
+ const clear=()=>{target?.classList.remove('object-drop-target');target=null;source.classList.remove('object-dragging');pointer=null;};
+ const locate=e=>{const next=findTarget(document.elementFromPoint(e.clientX,e.clientY));if(next===target)return;target?.classList.remove('object-drop-target');target=next;if(target&&target!==source)target.classList.add('object-drop-target');};
+ grip.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||pointer!==null||!e.isPrimary)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;startY=e.clientY;moved=false;grip.setPointerCapture(pointer);source.classList.add('object-dragging');});
+ grip.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;if(Math.abs(e.clientY-startY)>6)moved=true;if(moved)locate(e);});
+ grip.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;if(moved)locate(e);const dest=target,changed=moved;clear();if(changed&&dest&&dest!==source){const b=dest.getBoundingClientRect();commit(dest,e.clientY<b.top+b.height/2);}});
+ for(const name of ['pointercancel','lostpointercapture'])grip.addEventListener(name,e=>{if(e.pointerId===pointer)clear();});
+ grip.addEventListener('dragstart',e=>{if(pointer!==null)e.preventDefault();});
+}
 let activeObjectDrag=null;
 function addObjectOrderGrip(row,id,dimension){
  const grip=document.createElement('button');grip.type='button';grip.className='object-order-grip';grip.draggable=true;
  grip.textContent='⠿';grip.title=translated('Drag to reorder; Alt+Up/Down',uiPrefs.language);
  grip.setAttribute('aria-label',`${translated('Drag to reorder; Alt+Up/Down',uiPrefs.language)}: ${dimension==='3d'?'3D ':''}${id}`);
  grip.onclick=event=>event.stopPropagation();
+ const key=dimension==='3d'?'plot3d':'id';
+ touchReorder(grip,row,node=>{const dest=node?.closest('.object');return dest?.parentElement===row.parentElement&&dest.dataset[key]?dest:null;},(dest,before)=>update(()=>reorderVisible(dimension==='3d'?doc.scene3d.plots:doc.objects,id,dest.dataset[key],before)));
  grip.addEventListener('dragstart',event=>{
   activeObjectDrag={id,dimension};event.dataTransfer?.setData('text/plain',id);
   if(event.dataTransfer)event.dataTransfer.effectAllowed='move';
@@ -1472,7 +1486,7 @@ function navigateToObject(id){
   $('object-search').value='';renderList({resetScroll:false});
  }
  if(document.body.classList.contains('left-collapsed')){$('left-collapse').click();}
- if(document.body.classList.contains('mobile-left-open')===false&&window.matchMedia('(max-width:700px)').matches){$('left-collapse').click();}
+ if(document.body.classList.contains('mobile-left-open')===false&&window.matchMedia('(max-width:700px), (max-width:1200px) and (pointer:coarse)').matches){$('left-collapse').click();}
  const index=listedObjects.findIndex(o=>o.id===id);
  if(index!==-1)focusListIndex(index);
 }
@@ -2032,6 +2046,7 @@ function algebraSliderGrip(row,name){
  const grip=document.createElement('button');grip.type='button';grip.className='object-order-grip';grip.draggable=true;grip.textContent='⠿';
  grip.title=translated('Drag to reorder; Alt+Up/Down',uiPrefs.language);grip.setAttribute('aria-label','Drag to reorder: '+name);
  grip.onclick=e=>e.stopPropagation();
+ touchReorder(grip,row,node=>{const dest=node?.closest('.object[data-slider]');return dest?.parentElement===row.parentElement?dest:null;},(dest,before)=>update(()=>{const list=doc.algebra.sliders,from=list.findIndex(x=>x.name===name),to=list.findIndex(x=>x.name===dest.dataset.slider);if(from<0||to<0)return;const [moving]=list.splice(from,1);list.splice(list.findIndex(x=>x.name===dest.dataset.slider)+(before?1:0),0,moving);}));
  grip.ondragstart=e=>{activeAlgebraSliderDrag=name;e.dataTransfer?.setData('text/plain',name);if(e.dataTransfer)e.dataTransfer.effectAllowed='move';row.classList.add('object-dragging');};
  grip.ondragend=()=>{activeAlgebraSliderDrag=null;document.querySelectorAll('.object-drop-target,.object-dragging').forEach(el=>el.classList.remove('object-drop-target','object-dragging'));};
  grip.onkeydown=e=>{if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const up=e.key==='ArrowUp';if(update(()=>{const list=doc.algebra.sliders,index=list.findIndex(x=>x.name===name),target=index+(up?1:-1);if(index>=0&&target>=0&&target<list.length)[list[index],list[target]]=[list[target],list[index]];})){requestAnimationFrame(()=>[...document.querySelectorAll('#objects [data-slider], #algebra-list [data-slider]')].find(r=>r.dataset.slider===name)?.querySelector('.object-order-grip')?.focus());}};
@@ -2511,7 +2526,54 @@ function constructionVertex(world){
  return attached?attached.world:snapPoint(world,effectiveSnapSettings());
 }
 function afterOneConstruction(){if(uiPrefs.autoPan!==false)selectTool('pan');}
+// Two canvas contacts own the gesture until both fingers have lifted.
+function pinchGeometry(){
+ const [a,b]=touchContacts.values();if(!a||!b)return null;
+ return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(a[0]-b[0],a[1]-b[1])};
+}
+function cancelCameraDrag(){
+ if(!cameraDrag)return;
+ const before=cameraDrag;cameraDrag=null;orbitRenderQueued=false;
+ const o=doc.scene3d.options;o.yaw=before.yaw;o.pitch=before.pitch;
+ try{if($('drawing').hasPointerCapture(before.pointerId))$('drawing').releasePointerCapture(before.pointerId);}catch{}
+ scheduleRender();
+}
+function interruptTouch(){
+ touchBlocked=true;pendingTouchTap=null;lastMoveCanvasTap=null;
+ if(drag)cancelDrag();
+ cancelCameraDrag();
+ if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}
+}
+function startPinch(){
+ const g=pinchGeometry();if(!g||g.d<1)return;
+ pinch={...g,document:doc,mode3d:in3D(),scale:in3D()?doc.scene3d.options.zoom:view.scale,anchor:unproject(g.x,g.y),cx:view.cx,cy:view.cy};
+}
+function movePinch(){
+ if(!pinch||touchContacts.size!==2||pinch.document!==doc||pinch.mode3d!==in3D())return;
+ const g=pinchGeometry();if(!g||g.d<1)return;
+ const factor=g.d/pinch.d;
+ if(pinch.mode3d){doc.scene3d.options.zoom=Math.max(.25,Math.min(5,pinch.scale*factor));}
+ else{view.scale=Math.max(1e-12,Math.min(1000,pinch.scale*factor));view.cx=pinch.anchor[0]-(g.x-size.w/2)/view.scale;view.cy=pinch.anchor[1]+(g.y-size.h/2)/view.scale;}
+ scheduleRender();
+}
+function finishPinch(cancel=false){
+ const session=pinch;pinch=null;
+ if(!session||session.document!==doc)return;
+ if(!session.mode3d){if(cancel){view.scale=session.scale;view.cx=session.cx;view.cy=session.cy;scheduleRender();}return;}
+ const o=doc.scene3d.options,next=o.zoom;o.zoom=session.scale;
+ if(!cancel&&next!==session.scale)update(()=>{o.zoom=next;},{refreshList:false});else scheduleRender();
+}
 function pointerDown(e){
+ if(e.pointerType==='touch'){
+  if(!$('tikzcd-dialog').hidden||!$('export-menu').hidden)return;
+  touchContacts.set(e.pointerId,xyEvent(e));
+  if(touchContacts.size>1||!e.isPrimary||touchBlocked){
+   if(!touchBlocked){interruptTouch();if(touchContacts.size===2)startPinch();}
+   else if(touchContacts.size>2)finishPinch();
+   for(const id of touchContacts.keys()){try{$('drawing').setPointerCapture(id);}catch{}}
+   e.preventDefault();return;
+  }
+ }
  if(!in3D()&&e.button===0&&e.isPrimary&&!drag){
   const [sx,sy]=xyEvent(e),handle=e.target.closest?.('[data-slider-handle]');
   // A hover repaint can replace the SVG circle between pointermove and down.
@@ -2539,21 +2601,8 @@ function pointerDown(e){
  if(in3D()){if(e.button!==0||cameraDrag)return;stopAutoOrbit();const [x,y]=xyEvent(e);cameraDrag={pointerId:e.pointerId,x,y,yaw:doc.scene3d.options.yaw,pitch:doc.scene3d.options.pitch};orbitRenderQueued=false;if(sceneRenderPending)cancelSceneRender();try{$('drawing').setPointerCapture(e.pointerId);}catch{}return;}
 
  if(!$('tikzcd-dialog').hidden||!$('export-menu').hidden)return;
- // Touch drawing must wait for release; otherwise the first finger of a pinch
- // silently inserts a point/vertex before the second pointer arrives.
- if(e.pointerType==='touch'){
-  touchContacts.add(e.pointerId);
-  if(touchContacts.size>1||!e.isPrimary){
-   touchBlocked=true;pendingTouchTap=null;
-   if(drag)cancelDrag();
-   if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}
-   return;
-  }
-  if(touchBlocked)return;
- }
  if(e.button!==0||!e.isPrimary||drag)return;const [sx,sy]=xyEvent(e),world=unproject(sx,sy),pt=['select','pan'].includes(tool)?world:tool==='point'?constructionPoint(world):constructionVertex(world);
  $('drawing').focus();hover=pt;setHoverPick(null);
- if(tool==='slider'){const used=new Set((doc.algebra?.sliders??[]).map(s=>s.name));let n=1;while(used.has('a'+n)||doc.objects.some(o=>o.name==='a'+n))n++;const name='a'+n;update(()=>createSlider(doc,name,{xy:world}));return;}
  if(e.pointerType==='touch'&&!['select','pan','freehand'].includes(tool)){
   pendingTouchTap={pointerId:e.pointerId,sx,sy,moved:false,hitId:e.target.closest?.('[data-id]')?.dataset.id||null};
   try{$('drawing').setPointerCapture(e.pointerId);}catch{}
@@ -2728,6 +2777,7 @@ function r50ObjectTap(e,pt){
  }
 }
 function performConstructionTap(e,pt){
+ if(tool==='slider'){const used=new Set((doc.algebra?.sliders??[]).map(s=>s.name));let n=1;while(used.has('a'+n)||doc.objects.some(o=>o.name==='a'+n))n++;const name='a'+n;update(()=>createSlider(doc,name,{xy:unproject(...xyEvent(e))}));return;}
  if(['pointOnObject','tangentCircle','parabola','generalIntersection','reflection','rotation','translation','dilation','circleInversion','locus'].includes(tool)){r50ObjectTap(e,pt);return;}
  if(tool==='point'){const ok=update(()=>selected=addPoint(doc,pt).id);if(ok)afterOneConstruction();}
  else if(['parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circleIntersection','circleCircleIntersection'].includes(tool)){
@@ -2907,6 +2957,8 @@ function r50MoveConstrained(o,world){
  if(projected)o.parameter=projected.parameter;
 }
 function pointerMove(e){
+ if(e.pointerType==='touch'&&touchBlocked){if(touchContacts.has(e.pointerId)){touchContacts.set(e.pointerId,xyEvent(e));if(!pinch&&touchContacts.size===2)startPinch();if(pinch)movePinch();}return;}
+ if(e.pointerType==='touch'&&touchContacts.has(e.pointerId))touchContacts.set(e.pointerId,xyEvent(e));
  if(in3D()){if(cameraDrag?.pointerId===e.pointerId){const [x,y]=xyEvent(e);const o=doc.scene3d.options;o.yaw=Math.max(-180,Math.min(180,cameraDrag.yaw-(x-cameraDrag.x)*.32));o.pitch=Math.max(-89,Math.min(89,cameraDrag.pitch+(y-cameraDrag.y)*.28));scheduleRender();}return;}
 
  if(e.pointerType==='touch') {
@@ -2966,13 +3018,24 @@ function pointerMove(e){
 }
 function cancelDrag(){
  const abandoned=drag;
- if(['point','label','freehand-move','slider'].includes(abandoned?.kind)){doc=JSON.parse(abandoned.before);documentGeneration++;}
+ if(['point','label','freehand-move','slider','slider-position'].includes(abandoned?.kind)){doc=JSON.parse(abandoned.before);documentGeneration++;}
  if(abandoned?.kind==='pan'){view.cx=abandoned.cx;view.cy=abandoned.cy;}
  drag=null;
  if(abandoned){try{if($('drawing').hasPointerCapture(abandoned.pointerId))$('drawing').releasePointerCapture(abandoned.pointerId);}catch{}}
  renderAll();
 }
 function pointerUp(e){
+ if(e?.pointerType==='touch'&&touchBlocked){
+  if(e.type==='lostpointercapture'&&$('drawing').hasPointerCapture(e.pointerId))return;
+  if(touchContacts.has(e.pointerId)){
+   if(pinch&&e.type==='pointerup'){touchContacts.set(e.pointerId,xyEvent(e));movePinch();}
+   finishPinch(e.type!=='pointerup');touchContacts.delete(e.pointerId);
+   if(touchContacts.size===2)startPinch();
+  }
+  if(!touchContacts.size)touchBlocked=false;
+  return;
+ }
+ if(e?.pointerType==='touch'&&in3D())touchContacts.delete(e.pointerId);
  if(in3D()){if(cameraDrag?.pointerId===e.pointerId){const before=cameraDrag;cameraDrag=null;orbitRenderQueued=false;try{if($('drawing').hasPointerCapture(e.pointerId))$('drawing').releasePointerCapture(e.pointerId);}catch{}const o=doc.scene3d.options,nextYaw=o.yaw,nextPitch=o.pitch;o.yaw=before.yaw;o.pitch=before.pitch;if(e.type==='pointerup')update(()=>{o.yaw=nextYaw;o.pitch=nextPitch;});else scheduleRender();}return;}
 
  if(e?.pointerType==='touch'){
@@ -3458,6 +3521,7 @@ function setupInterface(){
   heading.append(grip);
   function updateGrip(){grip.title=translated('Drag to reorder; Alt+Up/Down',uiPrefs.language);grip.setAttribute('aria-label',`${translated('Reorder section',uiPrefs.language)}: ${translated(name,uiPrefs.language)}`);}
   section.refreshGrip=updateGrip;updateGrip();
+  touchReorder(grip,section,node=>{const dest=node?.closest('.toolgroup,.controls,.geometry-subgroup');return dest?.parentElement===section.parentElement&&dest!==settingsGroup?dest:null;},(dest,before)=>{const parent=section.parentElement;parent.insertBefore(section,before?dest:dest.nextSibling);if(parent===palette)palette.append(settingsGroup);saveOrder();});
   grip.addEventListener('dragstart',event=>{
    clearDropTarget();dragged=section;section.classList.add('moving');event.dataTransfer.effectAllowed='move';
    event.dataTransfer.setData('text/plain',id);event.stopPropagation();
@@ -3690,6 +3754,7 @@ function setupDockablePanels(mobile,propertiesLayout){
 }
 
 function initialise(){
+ $('finish-construction').onclick=()=>{if(!in3D())finishDraft();};
  // Convert static numeric fields before wiring change handlers. The original
  // min/max/step attributes still enforce the same semantic constraints.
  for(const input of document.querySelectorAll('label.field input[type="number"]'))numericEditor(input);
@@ -3729,9 +3794,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  // a phantom active contact that blocks the next legitimate tap.
  document.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||svg.contains(e.target)||!touchContacts.size)return;
-  touchBlocked=true;pendingTouchTap=null;
-  if(drag)cancelDrag();
-  if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}
+  finishPinch(true);interruptTouch();
  },{capture:true});
  const endOutside=e=>{if(e.pointerType==='touch'&&touchContacts.has(e.pointerId))pointerUp(e);};
  window.addEventListener('pointerup',endOutside);
@@ -3884,15 +3947,15 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  $('tikzcd-apply').onclick=()=>{try{const d=validateDoc(importTikzCd($('tikzcd-input').value));if(!localizedConfirm('Replace the current illustration with the imported diagram?'))return;const ok=update(()=>{doc=d;selected=null;});if(ok){$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();notice('Imported a semantic tikz-cd diagram.');}}catch(e){notice('Import failed: '+e.message);}};
  $('conflict-load').onclick=()=>{if(!localizedConfirm('Replace this tab with the newer local project? Download your current version first if needed.'))return;try{const latest=localStorage.getItem(STORAGE);if(!latest)throw Error('No saved project found.');stopAutoOrbit();if(drag)cancelDrag();doc=validateDoc(JSON.parse(latest));if(doc.scene3d)enforce3DVisibility(doc.scene3d);documentRevision++;documentGeneration++;clearDraft();clearTimeout(saveTimer);dirty=false;lastStored=latest;setStorageConflict(false);saveStatus('Loaded newer local project');documentHistory.clear();detachTrashDependencies();selected=null;selectedIds.clear();syncHistory();renderAll();}catch(e){notice('Cannot load other tab: '+e.message);}};
  $('conflict-overwrite').onclick=()=>{if(!localizedConfirm('Overwrite the other tab’s local project with this tab’s version? This may discard its changes.'))return;try{lastStored=localStorage.getItem(STORAGE);setStorageConflict(false);enqueueSave();}catch(e){notice(e.message);}};
- window.addEventListener('blur',()=>{pendingTouchTap=null;touchContacts.clear();touchBlocked=false;if(drag)cancelDrag();if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}});
+ window.addEventListener('blur',()=>{finishPinch(true);pendingTouchTap=null;touchContacts.clear();touchBlocked=false;cancelCameraDrag();if(drag)cancelDrag();if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playingSliders.size){stopAllSliderPlayback();renderAlgebra();renderProperties();}
   // A gesture in progress has not committed an undoable transaction. Do not
   // allow autosave or tab switching to preserve its temporary coordinates.
-  if(document.visibilityState==='hidden'){stopAutoOrbit();pendingTouchTap=null;touchContacts.clear();touchBlocked=false;if(drag)cancelDrag();if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}if(dirty&&!storageConflict)persistNow();}
+  if(document.visibilityState==='hidden'){stopAutoOrbit();finishPinch(true);pendingTouchTap=null;touchContacts.clear();touchBlocked=false;cancelCameraDrag();if(drag)cancelDrag();if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}if(dirty&&!storageConflict)persistNow();}
  });
  // Browser teardown may not wait for an asynchronous lock; use the original
  // compare-and-write as a last-chance, explicitly non-atomic backup attempt.
- window.addEventListener('pagehide',()=>{stopAutoOrbit();if(dirty&&!storageConflict)commitLatest();});
+ window.addEventListener('pagehide',()=>{stopAutoOrbit();finishPinch(true);cancelCameraDrag();pendingTouchTap=null;touchContacts.clear();touchBlocked=false;if(drag)cancelDrag();if(dirty&&!storageConflict)commitLatest();});
  window.addEventListener('storage',e=>{
   // StorageEvents are queued asynchronously; their newValue may describe an
   // obsolete intermediate write. Read the latest storage value rather than
@@ -3922,7 +3985,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  };
  $('scene3d-yaw').addEventListener('focus',stopAutoOrbit);
  $('zoom-out').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=Math.max(.25,doc.scene3d.options.zoom/1.3);});else{if(drag)cancelDrag();view.scale=Math.max(1e-12,view.scale/1.3);render();}};$('zoom-in').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=Math.min(5,doc.scene3d.options.zoom*1.3);});else{if(drag)cancelDrag();view.scale=Math.min(1000,view.scale*1.3);render();}};$('zoom-reset').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=1;doc.scene3d.options.yaw=-38;doc.scene3d.options.pitch=26;});else{if(drag)cancelDrag();view={cx:0,cy:0,scale:48};render();}};$('fit').onclick=fit;
- const mobile=window.matchMedia('(max-width:700px)');
+ const mobile=window.matchMedia('(max-width:700px), (max-width:1200px) and (pointer:coarse)');
  const refreshPanelWidths=setupPanelResizing(mobile);
  const propertyLayout=setupPropertiesLayout(mobile);
  const dockPanels=setupDockablePanels(mobile,propertyLayout,refreshPanelWidths);

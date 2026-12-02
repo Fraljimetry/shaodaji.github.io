@@ -2,7 +2,7 @@ import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round3
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round395';
 import {compileRegionCondition} from './region_condition.mjs?cut=round395';
 import {parse3DRangeExpression} from './plot3d.mjs?cut=round395';
-import {localizeUI,translated} from './i18n.mjs?cut=round342';
+import {localizeUI,translated} from './i18n.mjs?cut=round407';
 
 export function rangeHint(opts={}){
  if(opts.hint)return opts.hint;
