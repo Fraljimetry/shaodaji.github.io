@@ -1016,12 +1016,12 @@ function draw3DBase(svg,result,{exporting=false}={}){
 function face3DFill(face){
  // The hot raster path shades hundreds of thousands of faces per orbit.
  // Avoid RGB array/map allocations while retaining the exact channels and
- // mathematical operations of the previous implementation.
+ // channel arithmetic. Limit solid-surface whitening for white-background contrast.
  const color=face.color;
  const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
  if(face.rangeColor){const factor=.38+.62*face.shade;return `rgb(${Math.round(r*factor)},${Math.round(g*factor)},${Math.round(b*factor)})`;}
  if(face.domainColoring){const factor=.74+.26*face.shade;return `rgb(${Math.round(r*factor)},${Math.round(g*factor)},${Math.round(b*factor)})`;}
- const factor=.1+.56*face.shade;
+ const factor=.05+.35*face.shade;
  return `rgb(${Math.round(r+(255-r)*factor)},${Math.round(g+(255-g)*factor)},${Math.round(b+(255-b)*factor)})`;
 }
 function face3DElement(face){
