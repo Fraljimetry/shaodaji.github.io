@@ -193,6 +193,9 @@ let gridSnapOverride=null; // transient tool-context preference, never written i
 let draftMeasure=null,draftReference=null,trash=[],doc=newDoc(),selected=null,tool='select',drag=null,draftStart=null,draftPoints=[],hover=null,view={cx:0,cy:0,scale:48},size={w:900,h:600},saveTimer=null,dirty=false,lastRender=0,frame=0,draftNode=null,lastStored=null,storageConflict=false,documentRevision=0,documentGeneration=0;
 const STORAGE='mathillustrator-project-v1',SETTINGS='mathillustrator-ui-v1',TRASH='mathillustrator-trash-v1';
 /** Existing editor choice wins; otherwise follow the site theme key when present. */
+// Keep this breakpoint aligned with the responsive stylesheet.
+const MOBILE_LAYOUT_QUERY = '(max-width:700px), (pointer:coarse)';
+
 function initialSiteTheme(){
  try{const own=JSON.parse(localStorage.getItem(SETTINGS)||'{}').theme;if(['light','dark'].includes(own))return own;}catch{}
  for(const name of ['theme','site-theme','shaodaji-theme','shaodaji_theme']){
@@ -1545,7 +1548,7 @@ function navigateToObject(id){
   $('object-search').value='';renderList({resetScroll:false});
  }
  if(document.body.classList.contains('left-collapsed')){$('left-collapse').click();}
- if(document.body.classList.contains('mobile-left-open')===false&&window.matchMedia('(max-width:700px), (max-width:1200px) and (pointer:coarse)').matches){$('left-collapse').click();}
+ if(document.body.classList.contains('mobile-left-open')===false&&window.matchMedia(MOBILE_LAYOUT_QUERY).matches){$('left-collapse').click();}
  const index=listedObjects.findIndex(o=>o.id===id);
  if(index!==-1)focusListIndex(index);
 }
@@ -4045,7 +4048,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  };
  $('scene3d-yaw').addEventListener('focus',stopAutoOrbit);
  $('zoom-out').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=Math.max(.25,doc.scene3d.options.zoom/1.3);});else{if(drag)cancelDrag();view.scale=Math.max(1e-12,view.scale/1.3);render();}};$('zoom-in').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=Math.min(5,doc.scene3d.options.zoom*1.3);});else{if(drag)cancelDrag();view.scale=Math.min(1000,view.scale*1.3);render();}};$('zoom-reset').onclick=()=>{if(in3D())update(()=>{doc.scene3d.options.zoom=1;doc.scene3d.options.yaw=-38;doc.scene3d.options.pitch=26;});else{if(drag)cancelDrag();view={cx:0,cy:0,scale:48};render();}};$('fit').onclick=fit;
- const mobile=window.matchMedia('(max-width:700px), (max-width:1200px) and (pointer:coarse)');
+ const mobile=window.matchMedia(MOBILE_LAYOUT_QUERY);
  const refreshPanelWidths=setupPanelResizing(mobile);
  const propertyLayout=setupPropertiesLayout(mobile);
  const dockPanels=setupDockablePanels(mobile,propertyLayout,refreshPanelWidths);
@@ -4067,7 +4070,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
   const right=document.body.classList.contains('mobile-right-open');
   if(!left&&!right)return;
   const drawer=left?document.querySelector('.leftpanel'):document.querySelector('.rightpanel');
-  if(drawer?.contains(event.target))return;
+  if(drawer?.contains(event.target)||(!$('object-action-menu').hidden&&$('object-action-menu').contains(event.target)))return;
   document.body.classList.remove('mobile-left-open','mobile-right-open');
   syncPanelButtons();event.preventDefault();event.stopImmediatePropagation();
  },true);
@@ -4081,6 +4084,16 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  const resize=new ResizeObserver(()=>{const b=svg.getBoundingClientRect();size={w:Math.max(1,Math.round(b.width)),h:Math.max(1,Math.round(b.height))};scheduleRender();});resize.observe(svg);
  // Toolbar height varies with font metrics, window width and localized labels.
  // Avoid hard-coded mobile drawer offsets that overlap the toolbar after wrapping.
+ // On touch devices the software keyboard can shrink only the visual viewport.
+ // Keep drawers and dialogs inside that visible area without changing pinch zoom.
+ const viewport=window.visualViewport;
+ function syncVisibleHeight(){
+  const editing=document.activeElement?.matches('input:not([type=checkbox]):not([type=range]):not([type=color]),textarea,select');
+  const root=document.documentElement;
+  if(mobile.matches&&editing&&viewport&&Math.abs(viewport.scale-1)<.01&&viewport.height<window.innerHeight-60)root.style.setProperty('--mi-visible-height',`${Math.floor(viewport.height)}px`);
+  else root.style.removeProperty('--mi-visible-height');
+ }
+ viewport?.addEventListener('resize',syncVisibleHeight);document.addEventListener('focusin',syncVisibleHeight);document.addEventListener('focusout',()=>requestAnimationFrame(syncVisibleHeight));mobile.addEventListener('change',syncVisibleHeight);
  const bar=document.querySelector('.appbar'),barResize=new ResizeObserver(()=>{document.documentElement.style.setProperty('--appbar-height',`${bar.getBoundingClientRect().height}px`);dockPanels.apply();});barResize.observe(bar);
  document.documentElement.style.setProperty('--appbar-height',`${bar.getBoundingClientRect().height}px`);renderAll();
 }

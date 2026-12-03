@@ -22,7 +22,7 @@ def run():
             page.set_viewport_size({'width':width,'height':height})
             settle()
             b = canvas()
-            assert abs(b['width']-(width-84)) <= 1, (width, b)
+            assert abs(b['width']-(width)) <= 1, (width, b)
             assert b['height'] > 180, (width, height, b)
             for selector in ['#export-open','#save','#left-collapse','#right-collapse']:
                 r=page.locator(selector).bounding_box()
@@ -51,13 +51,15 @@ def run():
         tap('#left-collapse')
         page.set_viewport_size({'width':1366,'height':1024})
         settle()
-        assert not page.locator('body').evaluate("el => el.classList.contains('mobile-left-open')")
-        assert page.locator('#command').is_visible() and page.locator('#scene3d-enable').is_visible()
+        assert page.locator('body').evaluate("el => el.classList.contains('mobile-left-open')")
+        assert page.locator('#command').is_visible() and not page.locator('#scene3d-enable').is_visible()
+        assert abs(canvas()['width']-1366)<=1
+        tap('#left-collapse')
         page.set_viewport_size({'width':820,'height':1180})
         settle()
-        assert abs(canvas()['width']-736)<=1
+        assert abs(canvas()['width']-820)<=1
         assert not errors, errors
-        print('PASS drawer cleanup on desktop/compact transition', flush=True)
+        print('PASS large touch tablet and orientation transition', flush=True)
         desktop = browser.new_page(viewport={'width':1100,'height':800})
         desktop.set_content(inline_html(), wait_until='load')
         assert desktop.locator('#command').is_visible() and desktop.locator('#scene3d-enable').is_visible()
