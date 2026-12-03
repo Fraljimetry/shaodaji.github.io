@@ -128,8 +128,10 @@ const glyphDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="${GLYPH_POINT_RADIUS}" fil
 const glyphDots=(positions)=>positions.map(([x,y])=>glyphDot(x,y)).join('');
 const glyphCrossSectionCircle=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
 const angleBase='<path d="M3.5 5L8.5 19H21"/>';
-glyph.angle=angleBase+'<path d="M7 14.8Q10.6 13.8 12.6 19"/>'+glyphDots([[3.5,5],[8.5,19],[21,19]]);
-glyph.fixedAngle='<path d="M3 5L9 20L22 20"/><path d="M5.657483913 11.643709782A9 9 0 0 1 18 20"/>'+glyphDots([[3,5],[9,20],[22,20]]);
+const angleArc=r=>`<path d="M${8.5-5*r/Math.hypot(5,14)} ${19-14*r/Math.hypot(5,14)}A${r} ${r} 0 0 1 ${8.5+r} 19"/>`;
+const angleDots=glyphDots([[3.5,5],[8.5,19],[21,19]]);
+glyph.angle=angleBase+angleArc(6)+angleDots;
+glyph.fixedAngle=angleBase+angleArc(6)+angleArc(10)+angleDots;
 // Same source construction shown by a more distant, oblique external point.
 // Match the Circle glyph scale: the tangent target circle uses radius 8.
 const tangentCenter=[15,14], tangentRadius=8, tangentSource=[2.8,3.2];
