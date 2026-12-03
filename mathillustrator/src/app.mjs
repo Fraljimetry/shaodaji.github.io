@@ -50,7 +50,7 @@ glyph.circleDiameter='<circle cx="12" cy="12" r="8"/><path d="M4 12H20"/><circle
 glyph.circleThrough3='<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><circle cx="4" cy="12" r="2" fill="currentColor"/>';
 glyph.triangle='<path d="M12 3L21 20H3Z"/><circle cx="12" cy="3" r="2" fill="currentColor"/><circle cx="21" cy="20" r="2" fill="currentColor"/><circle cx="3" cy="20" r="2" fill="currentColor"/>';
 glyph.spline='<path d="M3 19Q7 2 12 12T21 4"/><circle cx="3" cy="19" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="21" cy="4" r="2" fill="currentColor"/>';
-glyph.closedSpline='<path d="M4 18C1 14 3 8 8 8C11 8 11 2 15 4C18 5 21 9 20 12C19 15 23 19 18 20C13 23 9 18 4 18Z"/><circle cx="4" cy="18" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/>'; 
+glyph.closedSpline='<path d="M12 4 C16 4 21 14 20 18 C19 22 5 22 4 18 C3 14 8 4 12 4 Z"/><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="2" fill="currentColor" stroke="none"/>';
 glyph.quadrilateral='<path d="M3 4L21 5L12 11L5 21Z"/><circle cx="3" cy="4" r="2" fill="currentColor"/><circle cx="21" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="11" r="2" fill="currentColor"/><circle cx="5" cy="21" r="2" fill="currentColor"/>';
 // A fixed, keyboard-operable palette only changes ordinary document colors.
 // Custom hues remain available via native <input type=color> controls.
