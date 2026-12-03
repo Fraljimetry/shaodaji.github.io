@@ -25,6 +25,10 @@ def run():
    data=raster.get_attribute('href');assert data.startswith('data:image/png;base64,')
    raw=base64.b64decode(data.split(',',1)[1]);assert raw[:8]==b'\x89PNG\r\n\x1a\n' and len(raw)>12000
    before=hashlib.sha256(raw).hexdigest()
+   page.locator('#scene3d-mesh').uncheck();done()
+   assert raster.get_attribute('href')!=data
+   page.locator('#scene3d-mesh').check();done()
+   assert raster.get_attribute('href')==data
    # Rapid repeated camera edits cancel outstanding frame tasks; finish with a
    # settled final orientation and check the screen is not stuck on an old frame.
    for yaw in [-80,-45,-10,30,80,130,-100,65,10,35,90,0]:

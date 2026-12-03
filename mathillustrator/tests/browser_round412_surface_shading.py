@@ -52,9 +52,41 @@ def run():
             keys=('fill','fill-opacity','stroke','stroke-width','stroke-opacity')
             assert sorted(tuple(e.get(k) for k in keys) for e in exported)==sorted(tuple(f[:5]) for f in faces)
             assert state()==before
-            page.locator('#scene3d-lighting').uncheck();settled()
-            assert len(set(f[0] for f in attrs()))==1
-            page.locator('#scene3d-lighting').check();settled()
+            assert page.locator('#scene3d-lighting').count()==0
+            page.locator('#scene3d-mesh').uncheck();settled()
+            assert all(f[2]=='none' for f in attrs())
+            assert [f[0] for f in attrs()]==[f[0] for f in faces]
+            page.locator('#export-open').click()
+            with page.expect_download() as d:page.locator('#export-options button',has_text='SVG').click()
+            off=ET.fromstring(d.value.path().read_bytes()).findall('.//{http://www.w3.org/2000/svg}polygon')
+            assert len(off)==len(faces) and all(e.get('stroke')=='none' for e in off)
+            assert sorted(e.get('fill') for e in off)==sorted(f[0] for f in faces)
+            page.locator('#export-open').click()
+            with page.expect_download() as d:page.locator('#export-options button',has_text='JSON project').click()
+            saved=json.loads(d.value.path().read_bytes())
+            assert saved['scene3d']['options']['mesh'] is False
+            assert saved['scene3d']['options']['lighting'] is True
+            def reopen(project):
+                page.locator('#open-file').set_input_files({'name':'mesh-test.json','mimeType':'application/json','buffer':json.dumps(project).encode()})
+                page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")
+                settled()
+            # Reopen an actual exported project after changing its current state.
+            page.locator('#scene3d-mesh').check();settled()
+            reopen(saved)
+            page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.options.mesh===false")
+            settled()
+            assert not page.locator('#scene3d-mesh').is_checked()
+            assert all(f[2]=='none' for f in attrs())
+            assert [f[0] for f in attrs()]==[f[0] for f in faces]
+            # Pre-R417 JSON: lighting is restored and mesh defaults to on.
+            legacy=json.loads(json.dumps(saved));legacy['scene3d']['options'].pop('mesh');legacy['scene3d']['options']['lighting']=False
+            reopen(legacy)
+            page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.options.mesh===true")
+            settled()
+            assert state()['scene3d']['options']['lighting'] is True
+            assert page.locator('#scene3d-mesh').is_checked()
+            assert attrs()==faces
+            print('PASS actual JSON mesh persistence and legacy lighting migration',flush=True)
             page.locator('#scene3d-opacity').fill('0.5');page.locator('#scene3d-opacity').dispatch_event('change');settled()
             assert all(abs(float(f[1])-.5)<1e-9 and abs(float(f[4])-.12)<1e-9 for f in attrs())
             page.locator('#properties .plot-color-options').get_by_text('Color range').click();settled()
@@ -81,7 +113,13 @@ def run():
                     assert state()['scene3d']['plots'][0]['color']==color
                     assert len({f[2] for f in attrs()})==1,(mode,color)
                     assert all(f[2] in ('#000000','#ffffff') and float(f[3])==.45 for f in attrs()),(mode,color)
-                print('PASS solid surface type',mode,flush=True)
+                with_mesh=attrs()
+                page.locator('#scene3d-mesh').uncheck();settled()
+                assert all(f[2]=='none' for f in attrs()),mode
+                assert [(f[0],f[5]) for f in attrs()]==[(f[0],f[5]) for f in with_mesh],mode
+                page.locator('#scene3d-mesh').check();settled()
+                assert attrs()==with_mesh,mode
+                print('PASS solid surface type and mesh toggle',mode,flush=True)
             assert not errors,errors
             print(f'PASS R412: {len(colors)} colors, four surface types, SVG material parity, lighting, opacity, gradient/domain exclusion; no page errors',flush=True)
         finally:browser.close()

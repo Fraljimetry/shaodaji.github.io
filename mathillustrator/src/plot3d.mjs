@@ -8,7 +8,7 @@ import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './re
 import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round395';
 const ok=x=>typeof x==='number'&&Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
-export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
+export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:true,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
 export const MAX_VISIBLE_3D_PLOTS=3;
 /** One stable warm-to-cool magnitude/height ramp, independent of camera angle.
  * A constant scalar field maps to purple; invalid input never yields malformed SVG. */
@@ -87,7 +87,7 @@ export function parse3D(plot,denominatorSigns=null,zeroSet=false){
 }
 export function validate3D(scene){
  if(!scene||typeof scene!=='object'||Array.isArray(scene)||!Array.isArray(scene.plots)||scene.plots.length>80||!Number.isSafeInteger(scene.nextId)||scene.nextId<1)throw Error('Invalid 3D scene.');
- const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
+ const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes','mesh'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
  if(o.fixRegion!==undefined&&typeof o.fixRegion!=='boolean')throw Error('Invalid 3D fixed-region flag.');
  if(o.fixedBounds!==undefined){
   const r=o.fixedBounds;
@@ -697,7 +697,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    for(let i=1;i+1<projected.length;i++){
     const p0=projected[0],p1=projected[i],p2=projected[i+1];
     if(faces.length>=totalFaceBudget||plotFaceCount>=perPlotFaces){limited=true;break;}
-    faces.push({points:[p0,p1,p2],depth:((0+p0[2])+p1[2]+p2[2])/3,shade:opt.lighting?worldFaceShade(triangle):1,color:plot.colorRange?rampColor((triangle[0][2]+triangle[1][2]+triangle[2][2])/3,plot.bounds.zMin,plot.bounds.zMax):(plot.kind==='domain3d'&&plot.colorMode==='solid'?plot.color:(triangle.color||plot.color)),rangeColor:plot.colorRange===true,domainColoring:plot.kind==='domain3d'&&!plot.colorRange&&plot.colorMode!=='solid',opacity:opt.opacity*plot.opacity});
+    faces.push({points:[p0,p1,p2],depth:((0+p0[2])+p1[2]+p2[2])/3,shade:worldFaceShade(triangle),color:plot.colorRange?rampColor((triangle[0][2]+triangle[1][2]+triangle[2][2])/3,plot.bounds.zMin,plot.bounds.zMax):(plot.kind==='domain3d'&&plot.colorMode==='solid'?plot.color:(triangle.color||plot.color)),rangeColor:plot.colorRange===true,domainColoring:plot.kind==='domain3d'&&!plot.colorRange&&plot.colorMode!=='solid',opacity:opt.opacity*plot.opacity});
     plotFaceCount++;
    }
    if((++count&63)===0)yield;

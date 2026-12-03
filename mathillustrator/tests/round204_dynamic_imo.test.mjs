@@ -48,5 +48,6 @@ test('R204 deletion closure and undo-style snapshot restoration',()=>{
  const affectedA=affected(doc,'o1');assert.ok(affectedA.size>20,`too few dependents ${affectedA.size}`);
  assert.equal(remove(doc,'o1'),affectedA.size);
  for(const o of doc.objects)for(const id of o.refs||[])assert.ok(doc.objects.some(candidate=>candidate.id===id),`${o.id} has dangling parent ${id}`);
- assert.deepEqual(validateDoc(JSON.parse(before)),source);
+ const expected=clone(source);expected.scene3d.options.mesh=true;
+ assert.deepEqual(validateDoc(JSON.parse(before)),expected);
 });

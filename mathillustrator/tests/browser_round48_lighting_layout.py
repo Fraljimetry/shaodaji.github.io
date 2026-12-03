@@ -50,14 +50,10 @@ def run():
    # The same faces have stronger brightness variation under illumination.
    lit=page.locator('#drawing polygon').evaluate_all('(els)=>els.map(e=>e.getAttribute("fill")).filter(s=>s&&s.startsWith("rgb"))')
    assert len(lit)>200
-   print('stage lighting off',flush=True);page.locator('#scene3d-lighting').uncheck();ready()
-   unlit=page.locator('#drawing polygon').evaluate_all('(els)=>els.map(e=>e.getAttribute("fill")).filter(s=>s&&s.startsWith("rgb"))')
-   assert len(lit)==len(unlit)
-   def brightness(s):return sum(map(int,s[4:-1].split(',')))
-   diff=[brightness(off)-brightness(on) for on,off in zip(lit,unlit)]
-   assert max(diff)>70,max(diff)
-   assert min(diff)>=-5,min(diff)
-   page.locator('#scene3d-lighting').check();ready()
+   assert page.locator('#scene3d-lighting').count()==0
+   page.locator('#scene3d-mesh').uncheck();ready()
+   assert page.locator('#drawing polygon').evaluate_all('(els)=>els.map(e=>e.getAttribute("fill")).filter(s=>s&&s.startsWith("rgb"))')==lit
+   page.locator('#scene3d-mesh').check();ready()
    # Four parametric inputs stay 2x2 but each label and value share one baseline.
    print('stage parametric3d',flush=True);add('parametric3d','u','v','u*v')
    for i in range(1,5):

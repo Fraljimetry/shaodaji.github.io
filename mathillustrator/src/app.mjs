@@ -13,15 +13,15 @@ import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selecti
 import {measureGeometry} from './geometry_measurements.mjs?cut=round395';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round54';
 import {canvasShortcut,shortcutForTool} from './keyboard_shortcuts.mjs?cut=round54';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round395';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round417';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round146';
 import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round395';
 import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round395';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round395';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,enforce3DVisibility,set3DFixRegion,parse3DRangeExpression,rampColor} from './plot3d.mjs?cut=round395';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,enforce3DVisibility,set3DFixRegion,parse3DRangeExpression,rampColor} from './plot3d.mjs?cut=round417';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round395';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round54';
-import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round407';
+import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round417';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round410';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
@@ -1069,15 +1069,15 @@ function face3DFill(face){
 // Neutral mesh ink depends only on the solid base color, never face lighting.
 // Both renderers use the same width and alpha; other coloring modes are untouched.
 const SOLID_MESH_WIDTH=.45, SOLID_MESH_ALPHA=.24;
-function face3DMesh(face){
- if(face.rangeColor||face.domainColoring)return null;
+function face3DMesh(face,showMesh){
+ if(!showMesh||face.rangeColor||face.domainColoring)return null;
  const c=face.color;
  const base=.2126*parseInt(c.slice(1,3),16)+.7152*parseInt(c.slice(3,5),16)+.0722*parseInt(c.slice(5,7),16);
  return base<128?'#ffffff':'#000000';
 }
-function face3DElement(face){
+function face3DElement(face,showMesh){
  const points=face.points.map(p=>p.slice(0,2).map(v=>v.toFixed(2)).join(',')).join(' ');
- const mesh=face3DMesh(face);
+ const mesh=face3DMesh(face,showMesh);
  return el('polygon',mesh?{points,fill:face3DFill(face),'fill-opacity':face.opacity,stroke:mesh,'stroke-width':SOLID_MESH_WIDTH,'stroke-opacity':face.opacity*SOLID_MESH_ALPHA,'stroke-linejoin':'round','pointer-events':'none'}:{points,fill:face3DFill(face),opacity:face.opacity,stroke:'none','pointer-events':'none'});
 }
 function line3DElements(field){
@@ -1088,14 +1088,14 @@ function line3DElements(field){
   el('polygon',{points:[b,left,right].map(p=>p.join(',')).join(' '),fill:field.color,stroke:'none'}));
  return [group];
 }
-function append3DPrimitive(target,primitive){
- if(primitive.kind==='face')target.append(face3DElement(primitive.value));
+function append3DPrimitive(target,primitive,showMesh){
+ if(primitive.kind==='face')target.append(face3DElement(primitive.value,showMesh));
  else for(const child of line3DElements(primitive.value))target.append(child);
 }
 function draw3DScene(svg,{exporting=false}={}){
  const result=project3DScene(doc.scene3d,size.w,size.h);
  draw3DBase(svg,result,{exporting});
- for(const primitive of result.primitives)append3DPrimitive(svg,primitive);
+ for(const primitive of result.primitives)append3DPrimitive(svg,primitive,doc.scene3d.options.mesh!==false);
  plotLimitedInScene=result.limited;
  return result;
 }
@@ -1208,13 +1208,13 @@ function dense3DCanvas(result){
  ctx.scale(canvas.width/size.w,canvas.height/size.h);
  return {canvas,ctx};
 }
-function paint3DCanvasPrimitive(ctx,primitive,paintState){
+function paint3DCanvasPrimitive(ctx,primitive,paintState,showMesh){
  if(primitive.kind==='face'){
   const f=primitive.value,p=f.points;
   ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);ctx.lineTo(p[1][0],p[1][1]);ctx.lineTo(p[2][0],p[2][1]);
   // Canvas fill() implicitly closes this triangle; omit a redundant API call.
   ctx.fillStyle=face3DFill(f);if(paintState.alpha!==f.opacity){ctx.globalAlpha=f.opacity;paintState.alpha=f.opacity;}ctx.fill();
-  const mesh=face3DMesh(f);
+  const mesh=face3DMesh(f,showMesh);
   if(mesh&&f.opacity>0){ctx.closePath();ctx.strokeStyle=mesh;ctx.lineWidth=SOLID_MESH_WIDTH;ctx.lineJoin='round';ctx.globalAlpha=f.opacity*SOLID_MESH_ALPHA;ctx.stroke();ctx.globalAlpha=f.opacity;}
  }else{
   const f=primitive.value,arrow=projectedArrow(f);if(!arrow)return;
@@ -1293,8 +1293,8 @@ function render(){
    const deadline=performance.now()+(raster?10:7);
    const end=Math.min(result.primitives.length,next+(raster?6000:250));
    for(;next<end;next++){
-    if(raster)paint3DCanvasPrimitive(raster.ctx,result.primitives[next],paintState);
-    else append3DPrimitive(fragment,result.primitives[next]);
+    if(raster)paint3DCanvasPrimitive(raster.ctx,result.primitives[next],paintState,snapshot.options.mesh!==false);
+    else append3DPrimitive(fragment,result.primitives[next],snapshot.options.mesh!==false);
     if((next&63)===63&&performance.now()>=deadline){next++;break;}
    }
    if(fragment)staged.append(fragment);
@@ -2272,7 +2272,7 @@ function sync3DInterface(){
  $('scene3d-theme').value=$('theme').value;
  $('scene3d-export-transparent').checked=!!doc.settings.exportTransparent;
  const options=doc.scene3d?.options;
- if(options)for(const [id,key] of [['scene3d-projection','projection'],['scene3d-detail','detail'],['scene3d-yaw','yaw'],['scene3d-pitch','pitch'],['scene3d-opacity','opacity'],['scene3d-cube','cube'],['scene3d-lighting','lighting'],['scene3d-grid','grid'],['scene3d-axes','axes']]){
+ if(options)for(const [id,key] of [['scene3d-projection','projection'],['scene3d-detail','detail'],['scene3d-yaw','yaw'],['scene3d-pitch','pitch'],['scene3d-opacity','opacity'],['scene3d-cube','cube'],['scene3d-mesh','mesh'],['scene3d-grid','grid'],['scene3d-axes','axes']]){
   const input=$(id);if(input.type==='checkbox')input.checked=options[key];else input.value=['yaw','pitch'].includes(key)&&Number.isFinite(options[key])?String(Number(options[key].toFixed(2))):options[key];
  }
  const select=$('plot-mode'),prior=select.value,desired=enabled?
@@ -2350,7 +2350,7 @@ function setupSettings(){
    if(k==='page'&&value==='infinite')doc.settings.exportRegion='viewport';
   },['exportRegion','exportScale','exportTransparent'].includes(k)?{refreshList:false,renderCanvas:false}:{});
  }
- for(const [id,key] of [['scene3d-projection','projection'],['scene3d-detail','detail'],['scene3d-yaw','yaw'],['scene3d-pitch','pitch'],['scene3d-opacity','opacity'],['scene3d-cube','cube'],['scene3d-lighting','lighting'],['scene3d-grid','grid'],['scene3d-axes','axes']]){
+ for(const [id,key] of [['scene3d-projection','projection'],['scene3d-detail','detail'],['scene3d-yaw','yaw'],['scene3d-pitch','pitch'],['scene3d-opacity','opacity'],['scene3d-cube','cube'],['scene3d-mesh','mesh'],['scene3d-grid','grid'],['scene3d-axes','axes']]){
   $(id).onchange=()=>{
    if(!in3D()||!doc.scene3d)return;
    const node=$(id);let value;

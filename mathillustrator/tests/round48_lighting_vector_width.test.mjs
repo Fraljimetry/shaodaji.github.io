@@ -14,7 +14,7 @@ test('R48 stable two-sided lighting adds substantial world-space contrast in mul
  assert.deepEqual(lit.map(f=>[f.color,f.shade]).sort(),turned.map(f=>[f.color,f.shade]).sort(),'orbit may not change world-space light or color');
  scene.options.lighting=false;
  const unlit=project3DScene(scene,720,530).faces;
- assert.ok(unlit.every(f=>f.shade===1));
+ assert.deepEqual(unlit.map(f=>[f.color,f.shade]).sort(),turned.map(f=>[f.color,f.shade]).sort());
  scene.options.lighting=true;assert.equal(project3DScene(scene,720,530).faces.length,lit.length);
 });
 test('R48 3D vector width defaults, serializes, validates, and never invalidates the cached vector mesh',()=>{

@@ -17,7 +17,7 @@ test('Round43 world-fixed lighting is invariant under camera yaw/pitch, not obje
  s.options.yaw=180;s.options.pitch=-80;
  const moved=project3DScene(s,700,500).faces.map(face=>face.shade).sort((a,b)=>a-b);
  assert.deepEqual(original,moved);
- s.options.lighting=false;assert.ok(project3DScene(s,700,500).faces.every(face=>face.shade===1));
+ s.options.lighting=false;assert.deepEqual(project3DScene(s,700,500).faces.map(face=>face.shade).sort((a,b)=>a-b),original);
 });
 test('Round43 3D axes and floor grid can be independently enabled without changing geometry',()=>{
  const s=litScene();const plain=project3DScene(s,640,480);

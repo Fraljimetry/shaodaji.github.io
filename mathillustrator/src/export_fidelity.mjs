@@ -3,7 +3,7 @@
  * Do not silently flatten geometry after quantization or exceed TeX's bounded
  * dimensions. This check is deliberately conservative; JSON/SVG stay available.
  */
-import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round395';
+import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round417';
 import {regularPolygonVertices} from './geometry.mjs?cut=round395';
 
 export const TIKZ_DECIMALS = 5;

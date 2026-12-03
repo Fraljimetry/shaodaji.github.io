@@ -402,6 +402,7 @@ const zh=Object.freeze({
  "3D detail": "三维精度",
  "Reference cube": "参考立方体",
  "Lighting": "光照",
+ "Mesh": "网格",
  "3D opacity": "三维不透明度",
  "Function surface": "函数曲面",
  "Parametric surface": "参数曲面",

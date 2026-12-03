@@ -33,12 +33,12 @@ for(const [name,goldens] of cases){
   }
  });
 }
-test('R210 repeated lighting toggles preserve exact settled output',()=>{
+test('R210 legacy lighting flags and mesh toggles preserve exact settled output',()=>{
  const scene=sceneFor('mixed');const baseline=hash(project3DScene(scene,1000,700));
  for(let i=0;i<20;i++){
-  scene.options.lighting=false;const unlit=project3DScene(scene,1000,700);
-  assert.ok(unlit.faces.every(f=>f.shade===1));
-  scene.options.lighting=true;
+  scene.options.lighting=false;scene.options.mesh=false;const unlit=project3DScene(scene,1000,700);
+  assert.equal(hash(unlit),baseline);
+  scene.options.lighting=true;scene.options.mesh=true;
   assert.equal(hash(project3DScene(scene,1000,700)),baseline);
  }
 });
