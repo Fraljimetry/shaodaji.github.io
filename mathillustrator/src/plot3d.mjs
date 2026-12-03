@@ -8,7 +8,7 @@ import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './re
 import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round395';
 const ok=x=>typeof x==='number'&&Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
-export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:true,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
+export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
 export const MAX_VISIBLE_3D_PLOTS=3;
 /** One stable warm-to-cool magnitude/height ramp, independent of camera angle.
  * A constant scalar field maps to purple; invalid input never yields malformed SVG. */

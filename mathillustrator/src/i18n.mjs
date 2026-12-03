@@ -400,7 +400,7 @@ const zh=Object.freeze({
  "Camera yaw": "镜头水平角",
  "Camera pitch": "镜头俯仰角",
  "3D detail": "三维精度",
- "Reference cube": "参考立方体",
+ "Cube": "立方体",
  "Lighting": "光照",
  "Mesh": "网格",
  "3D opacity": "三维不透明度",

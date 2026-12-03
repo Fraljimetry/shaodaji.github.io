@@ -30,6 +30,10 @@ def run():
                 return polygons.evaluate_all("ps=>ps.map(p=>[p.getAttribute('fill'),p.getAttribute('fill-opacity'),p.getAttribute('stroke'),p.getAttribute('stroke-width'),p.getAttribute('stroke-opacity'),p.getAttribute('points')])")
             def luma(s):
                 r,g,b=map(int,s[4:-1].split(','));return .2126*r+.7152*g+.0722*b
+            assert not page.locator('#scene3d-mesh').is_checked()
+            assert all(f[2]=='none' for f in attrs())
+            assert state()['scene3d']['options']['lighting'] is True
+            page.locator('#scene3d-mesh').check();settled()
             colors=page.locator('[data-color-swatches="plot3d"] button[data-color]').evaluate_all("bs=>bs.map(b=>b.dataset.color)")
             colors=list(dict.fromkeys(colors+['#000000','#ffffff','#a8b8c8','#e4c7ef','#123abc']))
             for color in colors:
@@ -108,6 +112,9 @@ def run():
                 if mode=='domain3d':
                     assert all(f[2]=='none' for f in attrs()),'phase coloring must be unchanged'
                     page.locator('#properties select').filter(has=page.locator('option[value="solid"]')).select_option('solid');settled()
+                assert not page.locator('#scene3d-mesh').is_checked()
+                assert all(f[2]=='none' for f in attrs())
+                page.locator('#scene3d-mesh').check();settled()
                 for color in ('#000000','#22c55e','#94a3b8'):
                     picker=page.locator('#properties input[type=color]');picker.fill(color);picker.dispatch_event('change');settled()
                     assert state()['scene3d']['plots'][0]['color']==color
