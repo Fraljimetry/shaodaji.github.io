@@ -1361,5 +1361,5 @@ html.three-d #object-search{display:block!important}
 
 /* Round 413: keep canvas keyboard focus without a visible perimeter. */
 #drawing:focus{outline:none;box-shadow:none}
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field > .canvas-background-toggle{box-sizing:border-box;flex:0 0 39px;width:39px!important;min-width:39px!important;max-width:39px!important;height:29px;min-height:29px;padding:2px;margin-left:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);display:grid;place-items:stretch}
-.canvas-background-toggle::before{content:"";background:var(--canvas-swatch,#ffffff);border:1px solid var(--muted);border-radius:2px}
+.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field > .canvas-background-toggle{box-sizing:border-box;flex:0 0 39px;width:39px!important;min-width:39px!important;max-width:39px!important;height:29px;min-height:29px;padding:6px 4px;margin-left:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);display:grid;place-items:stretch}
+.canvas-background-toggle::before{content:"";background:var(--canvas-swatch,#ffffff);border:1px solid #777;border-radius:0}

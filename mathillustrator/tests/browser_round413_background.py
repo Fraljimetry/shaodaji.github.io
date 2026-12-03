@@ -1,5 +1,6 @@
 """Black/white canvas toggle, theme independence and creation defaults."""
-import json, os
+import json, os, io
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html
 
@@ -20,6 +21,27 @@ def run():
                 fg='#ffffff' if theme=='dark' else '#000000'
                 def check_colors(bg,fg):
                     s=state()['settings'];assert (s['background'],s['stroke'],s['fill'])==(bg,fg,fg),s
+                check_colors(bg,fg)
+                # Compare the toggle with the original native color input in the
+                # same CSS slot. Compare decoded pixels, not browser-specific hashes.
+                def check_swatch(selector):
+                    button=page.locator(selector)
+                    for color in ('#ffffff','#000000'):
+                        if state()['settings']['background']!=color:button.click()
+                        button.evaluate("e=>e.blur()");page.mouse.move(0,0)
+                        actual=Image.open(io.BytesIO(button.screenshot())).convert('RGB')
+                        button.evaluate("(e,c)=>{const n=document.createElement('input');n.type='color';n.id='native-reference';n.value=c;e.after(n);e.style.display='none';}",color)
+                        native=page.locator('#native-reference')
+                        try:
+                            expected=Image.open(io.BytesIO(native.screenshot())).convert('RGB')
+                            assert actual.size==expected.size,(selector,theme,color,actual.size,expected.size)
+                            assert ImageChops.difference(actual,expected).getbbox() is None,(selector,theme,color)
+                        finally:native.evaluate('e=>{e.previousElementSibling.style.display="";e.remove()}')
+                    if state()['settings']['background']!=bg:button.click()
+                check_swatch('#background')
+                page.locator('#scene3d-enable').check()
+                check_swatch('#scene3d-background')
+                page.locator('#scene3d-enable').uncheck()
                 check_colors(bg,fg)
                 page.locator('#drawing').focus()
                 assert page.locator('#drawing').evaluate('e=>getComputedStyle(e).outlineStyle')=='none'

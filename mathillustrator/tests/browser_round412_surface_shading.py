@@ -38,6 +38,7 @@ def run():
                 assert state()['scene3d']['plots'][0]['color']==color
                 faces=attrs(); assert len(faces)>100
                 assert max(luma(f[0]) for f in faces)-min(luma(f[0]) for f in faces)>25,color
+                assert len({f[2] for f in faces})==1,color
                 for fill,alpha,stroke,width,stroke_alpha,_ in faces:
                     assert stroke in ('#000000','#ffffff') and float(width)==.45
                     assert abs(float(stroke_alpha)-float(alpha)*.24)<1e-9
@@ -78,6 +79,7 @@ def run():
                 for color in ('#000000','#22c55e','#94a3b8'):
                     picker=page.locator('#properties input[type=color]');picker.fill(color);picker.dispatch_event('change');settled()
                     assert state()['scene3d']['plots'][0]['color']==color
+                    assert len({f[2] for f in attrs()})==1,(mode,color)
                     assert all(f[2] in ('#000000','#ffffff') and float(f[3])==.45 for f in attrs()),(mode,color)
                 print('PASS solid surface type',mode,flush=True)
             assert not errors,errors

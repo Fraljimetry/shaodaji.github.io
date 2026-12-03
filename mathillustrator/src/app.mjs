@@ -1066,15 +1066,14 @@ function face3DFill(face){
  const shade=face.shade, gain=.46+.54*shade, lift=.02+.34*shade*shade;
  return `rgb(${Math.round(r*gain+(255-r)*lift)},${Math.round(g*gain+(255-g)*lift)},${Math.round(b*gain+(255-b)*lift)})`;
 }
-// Neutral mesh ink adapts to shaded luminance, not to a named color.
+// Neutral mesh ink depends only on the solid base color, never face lighting.
 // Both renderers use the same width and alpha; other coloring modes are untouched.
 const SOLID_MESH_WIDTH=.45, SOLID_MESH_ALPHA=.24;
 function face3DMesh(face){
  if(face.rangeColor||face.domainColoring)return null;
- const c=face.color, shade=face.shade;
+ const c=face.color;
  const base=.2126*parseInt(c.slice(1,3),16)+.7152*parseInt(c.slice(3,5),16)+.0722*parseInt(c.slice(5,7),16);
- const luminance=base*(.46+.54*shade)+(255-base)*(.02+.34*shade*shade);
- return luminance<128?'#ffffff':'#000000';
+ return base<128?'#ffffff':'#000000';
 }
 function face3DElement(face){
  const points=face.points.map(p=>p.slice(0,2).map(v=>v.toFixed(2)).join(',')).join(' ');

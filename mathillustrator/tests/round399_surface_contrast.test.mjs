@@ -23,8 +23,9 @@ test('every solid RGB channel stays bounded, monotonic and gains contrast',()=>{
   const old=shade=>base.map(v=>Math.round(v+(255-v)*(.05+.35*shade)));
   assert.ok(luma(high)-luma(low)>luma(old(1))-luma(old(.26))+10,color);
   for(const shade of [.26,.5,.75,1]){
-   const face={color,shade},ink=mesh(face),light=luma(rgb(fill(face)));
-   assert.ok(Math.abs((ink==='#ffffff'?255:0)-light)>=126,color);
+   const face={color,shade},ink=mesh(face);
+   assert.equal(ink,luma(base)<128?'#ffffff':'#000000',color);
+   assert.equal(ink,mesh({...face,shade:0}),color);
   }
  }
  assert.equal(fill({color:'#000000',shade:1}),'rgb(92,92,92)');
