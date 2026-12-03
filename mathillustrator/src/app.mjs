@@ -200,6 +200,29 @@ function initialSiteTheme(){
 }
 let selected3d=null, selectedSlider=null, cameraDrag=null;
 let autoOrbit=null,autoOrbitFrame=0,autoOrbitSpeed=6;
+// Background is independent of the interface theme after startup.
+const isBlackCanvas=()=>doc.settings.background==='#000000';
+const canvasForeground=()=>isBlackCanvas()?'#ffffff':'#000000';
+const canvasControlForeground=()=>isBlackCanvas()?'#ffffff':'#334155';
+function setCanvasBackground(background){
+ const color=background==='#000000'?'#000000':'#ffffff';
+ doc.settings.background=color;
+ doc.settings.stroke=doc.settings.fill=canvasForeground();
+}
+function normalizeLoadedBackground(){
+ const background=doc.settings.background.toLowerCase();
+ if(!['#000000','#ffffff'].includes(background)){setCanvasBackground('#ffffff');return;}
+ doc.settings.background=background;
+ const contrast=canvasForeground();
+ for(const key of ['stroke','fill'])if(doc.settings[key].toLowerCase()===background)doc.settings[key]=contrast;
+}
+function syncBackgroundButtons(){
+ for(const id of ['background','scene3d-background']){
+  const button=$(id);button.value=doc.settings.background;
+  button.style.setProperty('--canvas-swatch',doc.settings.background);
+  button.setAttribute('aria-pressed',String(isBlackCanvas()));
+ }
+}
 const in3D=()=>doc.settings.plot3dEnabled===true;
 let uiPrefs={language:'en',font:'system',autoPan:true,selectionPreview:true,fast3DOrbit:true,sections:[],geometryGroups:[],collapsed:{}};
 const {field, propertyChoice, propertyCheck, propertyName, lockedProperties, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl}=createPropertyControls({document,language:()=>uiPrefs.language,notice,appendColorSwatches});
@@ -1035,17 +1058,28 @@ function draw3DBase(svg,result,{exporting=false}={}){
 function face3DFill(face){
  // The hot raster path shades hundreds of thousands of faces per orbit.
  // Avoid RGB array/map allocations while retaining the exact channels and
- // channel arithmetic. Limit solid-surface whitening for white-background contrast.
+ // channel arithmetic. Solid colors use a shared shadow-to-highlight ramp.
  const color=face.color;
  const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
  if(face.rangeColor){const factor=.38+.62*face.shade;return `rgb(${Math.round(r*factor)},${Math.round(g*factor)},${Math.round(b*factor)})`;}
  if(face.domainColoring){const factor=.74+.26*face.shade;return `rgb(${Math.round(r*factor)},${Math.round(g*factor)},${Math.round(b*factor)})`;}
- const factor=.05+.35*face.shade;
- return `rgb(${Math.round(r+(255-r)*factor)},${Math.round(g+(255-g)*factor)},${Math.round(b+(255-b)*factor)})`;
+ const shade=face.shade, gain=.46+.54*shade, lift=.02+.34*shade*shade;
+ return `rgb(${Math.round(r*gain+(255-r)*lift)},${Math.round(g*gain+(255-g)*lift)},${Math.round(b*gain+(255-b)*lift)})`;
+}
+// Neutral mesh ink adapts to shaded luminance, not to a named color.
+// Both renderers use the same width and alpha; other coloring modes are untouched.
+const SOLID_MESH_WIDTH=.45, SOLID_MESH_ALPHA=.24;
+function face3DMesh(face){
+ if(face.rangeColor||face.domainColoring)return null;
+ const c=face.color, shade=face.shade;
+ const base=.2126*parseInt(c.slice(1,3),16)+.7152*parseInt(c.slice(3,5),16)+.0722*parseInt(c.slice(5,7),16);
+ const luminance=base*(.46+.54*shade)+(255-base)*(.02+.34*shade*shade);
+ return luminance<128?'#ffffff':'#000000';
 }
 function face3DElement(face){
  const points=face.points.map(p=>p.slice(0,2).map(v=>v.toFixed(2)).join(',')).join(' ');
- return el('polygon',{points,fill:face3DFill(face),opacity:face.opacity,stroke:'none','pointer-events':'none'});
+ const mesh=face3DMesh(face);
+ return el('polygon',mesh?{points,fill:face3DFill(face),'fill-opacity':face.opacity,stroke:mesh,'stroke-width':SOLID_MESH_WIDTH,'stroke-opacity':face.opacity*SOLID_MESH_ALPHA,'stroke-linejoin':'round','pointer-events':'none'}:{points,fill:face3DFill(face),opacity:face.opacity,stroke:'none','pointer-events':'none'});
 }
 function line3DElements(field){
  const arrow=projectedArrow(field);if(!arrow)return [];
@@ -1181,6 +1215,8 @@ function paint3DCanvasPrimitive(ctx,primitive,paintState){
   ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);ctx.lineTo(p[1][0],p[1][1]);ctx.lineTo(p[2][0],p[2][1]);
   // Canvas fill() implicitly closes this triangle; omit a redundant API call.
   ctx.fillStyle=face3DFill(f);if(paintState.alpha!==f.opacity){ctx.globalAlpha=f.opacity;paintState.alpha=f.opacity;}ctx.fill();
+  const mesh=face3DMesh(f);
+  if(mesh&&f.opacity>0){ctx.closePath();ctx.strokeStyle=mesh;ctx.lineWidth=SOLID_MESH_WIDTH;ctx.lineJoin='round';ctx.globalAlpha=f.opacity*SOLID_MESH_ALPHA;ctx.stroke();ctx.globalAlpha=f.opacity;}
  }else{
   const f=primitive.value,arrow=projectedArrow(f);if(!arrow)return;
   const {outline}=arrow;
@@ -2032,10 +2068,10 @@ function drawSliderHandles(svg){
  for(const item of doc.algebra?.sliders??[]){if(!item.visible)continue;
   const [x,y]=project(item.xy),width=148,ratio=(item.value-item.min)/(item.max-item.min);
   const group=el('g',{'data-slider-control':item.name,opacity:item.opacity??1});
-  if(item.border!==false)group.append(el('rect',{x:x-9,y:y-25,width:width+18,height:47,rx:7,fill:'var(--panel-bg, #f8fafc)',stroke:'#94a3b8','stroke-width':1,opacity:.94,'pointer-events':'none'}));
-  group.append(el('text',{x,y:y-8,fill:'#334155','font-size':12,'pointer-events':'none'},`${item.name} = ${Number(item.value.toPrecision(7))}`));
+  if(item.border!==false)group.append(el('rect',{x:x-9,y:y-25,width:width+18,height:47,rx:7,fill:doc.settings.background,stroke:'#94a3b8','stroke-width':1,opacity:.94,'pointer-events':'none'}));
+  group.append(el('text',{x,y:y-8,fill:canvasControlForeground(),'font-size':12,'pointer-events':'none'},`${item.name} = ${Number(item.value.toPrecision(7))}`));
   group.append(el('line',{x1:x,x2:x+width,y1:y+10,y2:y+10,stroke:'#64748b','stroke-width':3,'stroke-linecap':'round','pointer-events':'none'}));
-  group.append(el('circle',{cx:x+width*ratio,cy:y+10,r:8,fill:item.color??'#2563eb',stroke:'#fff','stroke-width':2,'data-slider-handle':item.name,style:'cursor:ew-resize;touch-action:none'}));
+  group.append(el('circle',{cx:x+width*ratio,cy:y+10,r:8,fill:item.color??'#2563eb',stroke:canvasControlForeground(),'stroke-width':2,'data-slider-handle':item.name,style:'cursor:ew-resize;touch-action:none'}));
   svg.append(group);
  }
 }
@@ -2233,7 +2269,6 @@ function sync3DInterface(){
  const enabled=in3D();syncAutoOrbitButton();document.documentElement.classList.toggle('three-d',enabled);$('scene3d-enable').checked=enabled;
  $('objects').hidden=enabled;$('objects-3d').hidden=!enabled;
  $('scene3d-fix-region').checked=doc.scene3d?.options.fixRegion===true;
- $('scene3d-background').value=doc.settings.background;
  $('scene3d-export-scale').value=String(doc.settings.exportScale);
  $('scene3d-theme').value=$('theme').value;
  $('scene3d-export-transparent').checked=!!doc.settings.exportTransparent;
@@ -2255,7 +2290,7 @@ function sync3DInterface(){
 }
 function syncSettings(){
  syncSelectedObjectFillControls();
- for(const [id,k]of [['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-quality','plotQuality'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-transparent','exportTransparent'],['background','background']]){
+ for(const [id,k]of [['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-quality','plotQuality'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-transparent','exportTransparent']]){
   const input=$(id);if(!input)continue;if(input.type==='checkbox')input.checked=!!doc.settings[k];else input.value=doc.settings[k];
  }
  sync3DInterface();
@@ -2266,11 +2301,12 @@ function syncSettings(){
  // A drawing preset owns the common construction defaults too. Without these
  // checks the UI says "General" after the user has customized anchor snapping,
  // polygon sides or point-label visibility. Page/export/theme are independent.
- const matching=Object.entries(PRESETS).find(([name,preset])=>Object.entries(preset).every(([k,v])=>doc.settings[k]===v)
+ const matching=Object.entries(PRESETS).find(([name,preset])=>Object.entries(preset).every(([k,v])=>doc.settings[k]===((k==='stroke'||k==='fill')&&isBlackCanvas()?'#ffffff':v))
   &&Object.entries(PRESET_MODULES[name]).every(([k,v])=>doc.settings.modules[k]===v)
   &&doc.settings.snapAnchors===true&&doc.settings.snapObjects===true&&doc.settings.polygonSides===6&&doc.settings.showLabels===true&&doc.settings.labelPlacement==='avoid');
  syncColorSwatches();
  $('preset').value=matching?.[0]||'Custom';
+ syncBackgroundButtons();
 }
 // Fill is an attribute of the current selected object, not a new-object default.
 // An existing document's per-type defaults remain untouched for JSON compatibility.
@@ -2306,8 +2342,8 @@ function setupSettings(){
  }
 
  const preset=$('preset');for(const name of [...Object.keys(PRESETS),'Custom']){const option=document.createElement('option');option.value=name;option.textContent=name;if(name==='Custom')option.disabled=true;preset.append(option);}
- preset.value='General';preset.onchange=()=>{if(preset.value!=='Custom')update(()=>{if(doc.settings.pointSize!==PRESETS[preset.value].pointSize)preserveInheritedPointSizes(doc);Object.assign(doc.settings,clone(PRESETS[preset.value]));doc.settings.modules={...PRESET_MODULES[preset.value]};doc.settings.snapAnchors=true;doc.settings.snapObjects=true;doc.settings.polygonSides=6;doc.settings.showLabels=true;doc.settings.labelPlacement='avoid';});};
- for(const [id,k]of [['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-quality','plotQuality'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-transparent','exportTransparent'],['background','background']]){
+ preset.value='General';preset.onchange=()=>{if(preset.value!=='Custom')update(()=>{if(doc.settings.pointSize!==PRESETS[preset.value].pointSize)preserveInheritedPointSizes(doc);Object.assign(doc.settings,clone(PRESETS[preset.value]));setCanvasBackground(doc.settings.background);doc.settings.modules={...PRESET_MODULES[preset.value]};doc.settings.snapAnchors=true;doc.settings.snapObjects=true;doc.settings.polygonSides=6;doc.settings.showLabels=true;doc.settings.labelPlacement='avoid';});};
+ for(const [id,k]of [['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-quality','plotQuality'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-transparent','exportTransparent']]){
   if(!$(id))continue;$(id).onchange=()=>update(()=>{
    const input=$(id);const value=input.type==='checkbox'?input.checked:input.dataset.numericExpression==='true'?numericExpression(input.value,numericOptions(input)):(['exportScale','plotBudget'].includes(k)?Number(input.value):input.value);
    if(k==='pointSize'&&value!==doc.settings.pointSize)preserveInheritedPointSizes(doc);
@@ -2328,7 +2364,7 @@ function setupSettings(){
    update(()=>{doc.scene3d.options[key]=value;});
   };
  }
- $('scene3d-background').onchange=()=>update(()=>{doc.settings.background=$('scene3d-background').value;});
+ for(const id of ['background','scene3d-background'])$(id).onclick=()=>update(()=>setCanvasBackground(canvasForeground()));
  $('scene3d-export-scale').onchange=()=>update(()=>{doc.settings.exportScale=Number($('scene3d-export-scale').value);},{refreshList:false,renderCanvas:false});
  $('scene3d-export-transparent').onchange=()=>update(()=>{doc.settings.exportTransparent=$('scene3d-export-transparent').checked;},{refreshList:false,renderCanvas:false});
  $('scene3d-theme').onchange=()=>{$('theme').value=$('scene3d-theme').value;$('theme').onchange();};
@@ -3799,7 +3835,8 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
    const index=entries.indexOf(document.activeElement);if(entries.length)entries[e.key==='Home'?0:e.key==='End'?entries.length-1:(index+entries.length+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1))%entries.length].focus();}});
  let old=null;
  try{old=localStorage.getItem(STORAGE);lastStored=old;saveStatus(old?'Recovered local project':'Local backup ready');}catch(e){saveStatus('Not saved locally · download JSON');notice('Browser storage is restricted: use Save to download JSON.');}
- if(old){try{doc=upgradeRecoveredLegacyPalette(validateDoc(JSON.parse(old)));if(doc.scene3d)enforce3DVisibility(doc.scene3d);}catch(e){setStorageConflict(true,'corrupt');notice('Recovered empty editor. Corrupt saved data is preserved until you explicitly choose Keep this tab.');}}
+ if(old){try{doc=upgradeRecoveredLegacyPalette(validateDoc(JSON.parse(old)));normalizeLoadedBackground();if(doc.scene3d)enforce3DVisibility(doc.scene3d);}catch(e){setCanvasBackground(initialSiteTheme()==='dark'?'#000000':'#ffffff');setStorageConflict(true,'corrupt');notice('Recovered empty editor. Corrupt saved data is preserved until you explicitly choose Keep this tab.');}}
+ else setCanvasBackground(initialSiteTheme()==='dark'?'#000000':'#ffffff');
  // Reject whole malformed deletion snapshots rather than restoring partial dependency sets.
  try{const stored=JSON.parse(localStorage.getItem(TRASH)||'[]');if(Array.isArray(stored)){
   const record=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
@@ -3910,7 +3947,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
   let raisedDomainBudget=false;
   const success=update(()=>{
    let curve;
-   if(in3D()){const c=$('command-z').value.trim();if(!doc.scene3d)doc.scene3d=newScene3D();const plot=add3DPlot(doc.scene3d,mode,[value,y,c],undefined,doc.settings.namingConvention);selected3d=plot.id;}
+   if(in3D()){const c=$('command-z').value.trim();if(!doc.scene3d)doc.scene3d=newScene3D();const plot=add3DPlot(doc.scene3d,mode,[value,y,c],undefined,doc.settings.namingConvention);plot.color=canvasForeground();selected3d=plot.id;}
    else if(mode==='parametric'){parseParametric(value,y,'t',functionSliderParameters(doc));curve=append(doc,{type:'parametric',xExpr:value,yExpr:y,parameter:'t',tMin:0,tMax:2*Math.PI});}
    else if(mode==='implicit'){parseImplicit(value,functionSliderParameters(doc));curve=append(doc,{type:'implicit',expr:value});}
    else if(mode==='vectorField'||mode==='domainColoring'){
@@ -3930,8 +3967,8 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
   });
   if(success){plotInput.value='';plotY.value='';$('command-z').value='';if(!in3D())selectTool('select');if(raisedDomainBudget)notice('High-resolution domain coloring raised Plot budget to 1,000,000 evaluations. Adjust it in Plotting settings.');}
  };
- $('new').onclick=()=>{if(!localizedConfirm('Start a new illustration? Download the current project first if needed.'))return;update(()=>{doc=newDoc();selected=null;view={cx:0,cy:0,scale:48};});};
- $('open').onclick=()=>$('open-file').click();$('open-file').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>12e6)throw Error('Project JSON exceeds 12 MB safety limit.');const readingRevision=documentRevision,readingGeneration=documentGeneration;const imported=validateDoc(JSON.parse(await file.text()));if(imported.scene3d)enforce3DVisibility(imported.scene3d);if(readingRevision!==documentRevision||readingGeneration!==documentGeneration)throw Error('The current project changed while reading this file. Import canceled to protect newer edits.');if(!localizedConfirm('Replace the current illustration with this JSON project?'))return;update(()=>{doc=imported;selected=null;});notice('Project opened.');}catch(err){notice('Open failed: '+err.message);}finally{e.target.value='';}};
+ $('new').onclick=()=>{if(!localizedConfirm('Start a new illustration? Download the current project first if needed.'))return;update(()=>{const background=doc.settings.background;doc=newDoc();setCanvasBackground(background);selected=null;view={cx:0,cy:0,scale:48};});};
+ $('open').onclick=()=>$('open-file').click();$('open-file').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>12e6)throw Error('Project JSON exceeds 12 MB safety limit.');const readingRevision=documentRevision,readingGeneration=documentGeneration;const imported=validateDoc(JSON.parse(await file.text()));if(imported.scene3d)enforce3DVisibility(imported.scene3d);if(readingRevision!==documentRevision||readingGeneration!==documentGeneration)throw Error('The current project changed while reading this file. Import canceled to protect newer edits.');if(!localizedConfirm('Replace the current illustration with this JSON project?'))return;update(()=>{doc=imported;normalizeLoadedBackground();selected=null;});notice('Project opened.');}catch(err){notice('Open failed: '+err.message);}finally{e.target.value='';}};
  // Tutorial gallery: fetch only six bundled files, validate before replacement and
  // never silently overwrite an existing or concurrently edited project.
  const galleryId=new URLSearchParams(window.location.search).get('example');
@@ -3946,7 +3983,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
    if(currentRevision!==documentRevision||currentGeneration!==documentGeneration)throw Error('Project changed while loading example.');
    if(!localizedConfirm('Replace the current illustration with this JSON project?'))return;
    if(drag)cancelDrag();
-   const ok=update(()=>{doc=project;selected=null;selected3d=null;
+   const ok=update(()=>{doc=project;normalizeLoadedBackground();selected=null;selected3d=null;
     view=galleryId==='spirograph'?{cx:0,cy:0,scale:44}:galleryId==='circle-inversion'?{cx:0,cy:0,scale:48}:{cx:0,cy:0,scale:51};
    });
    if(ok){
@@ -3967,7 +4004,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  $('tikzcd-open').onclick=()=>{if(drag)cancelDrag();$('tikzcd-dialog').hidden=false;$('tikzcd-input').focus();};
  $('tikzcd-close').onclick=()=>{$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();};
  $('tikzcd-apply').onclick=()=>{try{const d=validateDoc(importTikzCd($('tikzcd-input').value));if(!localizedConfirm('Replace the current illustration with the imported diagram?'))return;const ok=update(()=>{doc=d;selected=null;});if(ok){$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();notice('Imported a semantic tikz-cd diagram.');}}catch(e){notice('Import failed: '+e.message);}};
- $('conflict-load').onclick=()=>{if(!localizedConfirm('Replace this tab with the newer local project? Download your current version first if needed.'))return;try{const latest=localStorage.getItem(STORAGE);if(!latest)throw Error('No saved project found.');stopAutoOrbit();if(drag)cancelDrag();doc=validateDoc(JSON.parse(latest));if(doc.scene3d)enforce3DVisibility(doc.scene3d);documentRevision++;documentGeneration++;clearDraft();clearTimeout(saveTimer);dirty=false;lastStored=latest;setStorageConflict(false);saveStatus('Loaded newer local project');documentHistory.clear();detachTrashDependencies();selected=null;selectedIds.clear();syncHistory();renderAll();}catch(e){notice('Cannot load other tab: '+e.message);}};
+ $('conflict-load').onclick=()=>{if(!localizedConfirm('Replace this tab with the newer local project? Download your current version first if needed.'))return;try{const latest=localStorage.getItem(STORAGE);if(!latest)throw Error('No saved project found.');stopAutoOrbit();if(drag)cancelDrag();doc=validateDoc(JSON.parse(latest));normalizeLoadedBackground();if(doc.scene3d)enforce3DVisibility(doc.scene3d);documentRevision++;documentGeneration++;clearDraft();clearTimeout(saveTimer);dirty=false;lastStored=latest;setStorageConflict(false);saveStatus('Loaded newer local project');documentHistory.clear();detachTrashDependencies();selected=null;selectedIds.clear();syncHistory();renderAll();}catch(e){notice('Cannot load other tab: '+e.message);}};
  $('conflict-overwrite').onclick=()=>{if(!localizedConfirm('Overwrite the other tab’s local project with this tab’s version? This may discard its changes.'))return;try{lastStored=localStorage.getItem(STORAGE);setStorageConflict(false);enqueueSave();}catch(e){notice(e.message);}};
  window.addEventListener('blur',()=>{finishPinch(true);pendingTouchTap=null;touchContacts.clear();touchBlocked=false;cancelCameraDrag();if(drag)cancelDrag();if(draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playingSliders.size){stopAllSliderPlayback();renderAlgebra();renderProperties();}
