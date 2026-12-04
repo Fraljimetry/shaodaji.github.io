@@ -29,12 +29,17 @@ import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from
 import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round395';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
 import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
-import {createPlotArtifactCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
+import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
 import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mjs?cut=round54';
 import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round54';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 // Large raster PNGs must remain cacheable: otherwise every redraw recomputes millions of samples.
-const plotCache=createPlotArtifactCache({maxCharacters:12_000_000});
+const plotCache=createWeightedCache({maxEntries:32,maxWeight:12_000_000,weight:artifact=>artifact.content.length});
+// Keep sampled paths, budget status and label anchors in one bounded entry.
+function cachedPlotArtifact(key,compute){
+ const hit=plotCache.lookup(key);if(hit!==undefined)return hit;
+ const artifact=Object.freeze(compute());plotCache.store(key,artifact);return artifact;
+}
 const labelCache=createLabelLayoutCache();
 let plotLimitedInScene=false;
 const glyph={select:'<path d="M5 3L5 22L10 16L14 23L17 21L13 14L21 13Z"/>',pan:'<path d="M12 2V22M2 12H22M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',point:'<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',segment:'<path d="M4 20L20 4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>',arrow:'<path d="M3 20L21 4M13 4h8v8"/>',circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',rectangle:'<path d="M4 6H20V18H4Z"/><circle cx="4" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/><circle cx="4" cy="18" r="2" fill="currentColor"/>',polygon:'<path d="M6 3L18 3L22 12L18 21L6 21L2 12Z"/><circle cx="6" cy="3" r="2" fill="currentColor"/><circle cx="18" cy="3" r="2" fill="currentColor"/><circle cx="22" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="21" r="2" fill="currentColor"/><circle cx="6" cy="21" r="2" fill="currentColor"/><circle cx="2" cy="12" r="2" fill="currentColor"/>',polyline:'<path d="M3 18L9 6L15 18L21 6"/><circle cx="3" cy="18" r="2" fill="currentColor"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="18" r="2" fill="currentColor"/><circle cx="21" cy="6" r="2" fill="currentColor"/>',freehand:'<path d="M2 20C8-6 12 30 22 3"/>',text:'<path d="M3 6V3h18v3M12 3v18M8 21h8"/>'};
@@ -621,23 +626,45 @@ function latexDisplay(o,x,y,fontSize,{anchor='start',vertical='baseline',color=o
 }
 /** A single anchor rule shared by displayed-label layout, canvas and SVG export.
  * Do not use raw SVG bounding boxes: they depend on frame-specific DOM state. */
+// Pick a visible sample near the viewport center, leaving room for the label.
+function visibleLabelAnchor(segments){
+ let best=null,score=Infinity;
+ for(const segment of segments)for(const p of segment){
+  if(!p?.every(Number.isFinite)||p[0]<0||p[0]>size.w||p[1]<0||p[1]>size.h)continue;
+  const edge=p[0]>size.w-40||p[1]<20?size.w+size.h:0;
+  const d=Math.hypot(p[0]-size.w/2,p[1]-size.h/2)+edge;
+  if(d<score){best=p;score=d;}
+ }
+ return best;
+}
+function curveArtifact(o){
+  const key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
+  return cachedPlotArtifact(key,()=>{
+   const options={quality:doc.settings.plotQuality,maxEvaluations:doc.settings.plotBudget??80000};
+   const plot=o.type==='function'?sampleExplicitPlot(parseExpression(o.expr,functionSliderParameters(doc)),px=>unproject(px,0)[0],y=>project([0,y])[1],size.w,size.h,options):
+    o.type==='parametric'?sampleParametricPlot(o.polar?polarParametric(o):parseParametric(o.xExpr,o.yExpr,o.parameter,functionSliderParameters(doc)),o.tMin,o.tMax,project,options):
+    sampleImplicitPlot(parseImplicit(o.expr,functionSliderParameters(doc),true),px=>unproject(px,0)[0],py=>unproject(0,py)[1],size.w,size.h,{...options,cellPx:doc.settings.implicitGrid??12});
+   return {content:plotPath(plot.segments),limited:plot.limited,anchor:visibleLabelAnchor(plot.segments)};
+  });
+ }
 function geometryLabelAnchor(o,resolver){
- // A transformed copy's label belongs to its *image*, not to the midpoint of
- // the source and its transformation reference (which may be a circle/line).
- if(o.type==='transformCopy'){
-  const image=r50Shape(o,resolver,96).filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite));
-  return image.length?project(image[Math.floor((image.length-1)/2)]):null;
+ if(['function','parametric'].includes(o.type)||(o.type==='implicit'&&!o.colorRange))return curveArtifact(o).anchor;
+ if(geometricLine(o,resolver)){
+  const line=resolver.line(o);if(!line)return null;
+  const a=project(line.a),b=project([line.a[0]+line.d[0]*line.length,line.a[1]+line.d[1]*line.length]);
+  const points=line.domain==='infinite'?clipInfiniteLine(a,b,size.w,size.h):line.domain==='ray'?clipRay(a,b,size.w,size.h):[a,b];
+  return points?[(points[0][0]+points[1][0])/2,(points[0][1]+points[1][1])/2]:null;
  }
- if(o.type==='function'){
-  try{const y=parseExpression(o.expr,functionSliderParameters(doc))(view.cx);return Number.isFinite(y)?project([view.cx,y]):null;}catch{return null;}
+ if(['transformCopy','locus','circularArc','parabola','hyperbola','fixedAngle'].includes(o.type)){
+  const path=o.type==='locus'?r50Locus(o):r50Shape(o,resolver,Math.min(160,Math.max(80,Math.ceil(size.w/7))));
+  return visibleLabelAnchor([path.map(p=>p?.length===2?project(p):null)]);
  }
- if(o.type==='parametric'){try{return project(parseParametric(o.xExpr,o.yExpr,o.parameter,functionSliderParameters(doc))((o.tMin+o.tMax)/2));}catch{return null;}}
- if(o.type==='implicit'&&!o.colorRange)return null;
- if(o.type==='vectorField'||isRasterPlot(o))return project([(o.region.xMin+o.region.xMax)/2,(o.region.yMin+o.region.yMax)/2]);
- if(o.type==='freehand')return o.path?.length?project(o.path[Math.floor(o.path.length/2)]):null;
- if(['parallelThrough','perpendicularThrough','tangentCircle','fixedLength'].includes(o.type)){
-  const line=resolver.line(o);return line?project(line.a):null;
+ if(o.type==='vectorField'||isRasterPlot(o)){
+  const a=project([o.region.xMin,o.region.yMax]),b=project([o.region.xMax,o.region.yMin]);
+  const left=Math.max(0,a[0]),right=Math.min(size.w,b[0]),top=Math.max(0,a[1]),bottom=Math.min(size.h,b[1]);
+  return left<=right&&top<=bottom?[(left+right)/2,(top+bottom)/2]:null;
  }
+ if(o.type==='freehand')return visibleLabelAnchor([(o.path||[]).map(project)]);
  const p=resolver.points(o);
  if(!p.length||!p.every(Boolean))return null;
  if(o.type==='ellipse'&&p.length===3)return project([(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]);
@@ -819,9 +846,10 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    item.append(el('circle',{cx:x,cy:y,r:Math.max(6,radius),fill:'transparent',stroke:'none'}));
    item.append(el('path',{d:`M${x-radius} ${y-radius}L${x+radius} ${y+radius}M${x-radius} ${y+radius}L${x+radius} ${y-radius}`,stroke:o.style.stroke,'stroke-width':Math.max(1.5,radius*.34),'stroke-linecap':'round',fill:'none',opacity:sty.opacity,'pointer-events':'none'}));
   }else item=el('circle',{cx:x,cy:y,r:radius,stroke:o.style.stroke,fill:pointShape==='empty'?'transparent':o.style.stroke,'stroke-width':pointShape==='empty'?Math.max(1.5,radius*.30):1,opacity:sty.opacity});
-  if(doc.settings.showLabels){const label=labelPositions?.get(o.id),lx=label?.x??x+8,ly=label?.y??y-9;
-   if(o.pointLabel&&o.pointLabelMode==='latex')svg.append(latexDisplay({ ...o,text:displayedLabel,textMode:'latex' },lx,ly,12,{anchor:label?.anchor||'start',exporting}));
-   else svg.append(el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':label?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'},displayedLabel));}
+  if(doc.settings.showLabels&&sty.opacity>0){const placed=labelPositions?.get(o.id),lx=placed?.x??x+8,ly=placed?.y??y-9;
+   const label=o.pointLabel&&o.pointLabelMode==='latex'?latexDisplay({...o,text:displayedLabel,textMode:'latex'},lx,ly,12,{anchor:placed?.anchor||'start',exporting}):el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':placed?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity},displayedLabel);
+   label.classList.add('point-display-label');label.setAttribute('aria-label',displayedLabel);label.setAttribute('pointer-events','none');svg.append(label);}
+
  }else if(o.type==='transformCopy'&&geometricLine(o,resolver)){
   // Affine images of straight objects are exact geometric lines, not short
   // sampled strokes that visually stop while their analytic line continues.
@@ -971,7 +999,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  }else if(o.type==='implicit'&&o.colorRange===true){
   const region=o.region,parameters=functionSliderParameters(doc),condition=compileRegionCondition(o.regionCondition,2);
   const key=plotArtifactKey(o,parameters,doc.settings,view,size,MAX_DOMAIN_PIXELS);
-  const {content:uri,limited}=plotCache.get(key,()=>{
+  const {content:uri,limited}=cachedPlotArtifact(key,()=>{
    const result=sampleImplicitColors(parseImplicit(o.expr,parameters),region,{resolution:o.resolution??768,mode:o.colorMode??'range',maxEvaluations:MAX_DOMAIN_PIXELS,includes:(x,y)=>inRegion(condition,x,y)});
    if(result.limited)return {content:'',limited:true};
    return {content:rasterPlotUri(result),limited:false};
@@ -979,14 +1007,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   if(limited)plotLimitedInScene=true;
   item=rasterRegionImage(region,uri,o.style.opacity);
  }else if(['function','parametric','implicit'].includes(o.type)){
-  const key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
-  const {content:path,limited}=plotCache.get(key,()=>{
-   const options={quality:doc.settings.plotQuality,maxEvaluations:doc.settings.plotBudget??80000};
-   const plot=o.type==='function'?sampleExplicitPlot(parseExpression(o.expr,functionSliderParameters(doc)),px=>unproject(px,0)[0],y=>project([0,y])[1],size.w,size.h,options):
-    o.type==='parametric'?sampleParametricPlot(o.polar?polarParametric(o):parseParametric(o.xExpr,o.yExpr,o.parameter,functionSliderParameters(doc)),o.tMin,o.tMax,project,options):
-    sampleImplicitPlot(parseImplicit(o.expr,functionSliderParameters(doc),true),px=>unproject(px,0)[0],py=>unproject(0,py)[1],size.w,size.h,{...options,cellPx:doc.settings.implicitGrid??12});
-   return {content:plotPath(plot.segments),limited:plot.limited};
-  });
+  const {content:path,limited}=curveArtifact(o);
   if(limited)plotLimitedInScene=true;
   item=mk('path',{d:path,fill:'none'});
 
@@ -1014,7 +1035,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   }
  }else if(o.type==='domainColoring'){
   const region=o.region,condition=compileRegionCondition(o.regionCondition,2),key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
-  const {content:uri,limited}=plotCache.get(key,()=>{
+  const {content:uri,limited}=cachedPlotArtifact(key,()=>{
    const result=sampleDomainColors(parseComplexExpression(o.expr,functionSliderParameters(doc)),region,{resolution:o.resolution??768,mode:o.colorMode??'phase-modulus',maxEvaluations:MAX_DOMAIN_PIXELS});
    if(result.limited)return {content:'',limited:true};
    if(condition)for(let j=0;j<result.height;j++)for(let i=0;i<result.width;i++){
@@ -1041,13 +1062,15 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  }
  // Optional geometric labels follow the referenced world anchors on every redraw.
  // SVG export uses the exact same path; project JSON stores only author text/mode.
- if(doc.settings.showLabels&&o.displayLabel&&!pointRole(o,id=>resolver.object(id))&&!['node','morphism','text'].includes(o.type)){
+ if(doc.settings.showLabels&&sty.opacity>0&&o.displayLabel&&!pointRole(o,id=>resolver.object(id))&&!['node','morphism','text'].includes(o.type)){
   const anchor=geometryLabelAnchor(o,resolver);
   if(anchor&&anchor.every(Number.isFinite)&&anchor[0]>-250&&anchor[0]<size.w+250&&anchor[1]>-100&&anchor[1]<size.h+100){
-   const placed=labelPositions?.get(o.id),[x,y]=placed?[placed.x,placed.y]:[anchor[0]+9,anchor[1]-10],mode=o.displayLabelMode||'plain';
-   const label=mode==='latex'?latexDisplay({...o,text:o.displayLabel,textMode:'latex'},x,y,13,{anchor:placed?.anchor||'start',exporting})
-    :el('text',{x,y,'text-anchor':placed?.anchor||'start','font-size':13,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'},o.displayLabel);
-   if(label){label.setAttribute('pointer-events','none');label.setAttribute('class','geometry-display-label');svg.append(label);}
+   const placed=labelPositions?.get(o.id),mode=o.displayLabelMode||'plain';
+   const align=placed?.anchor||(anchor[0]>size.w-40?'end':'start');
+   const [x,y]=placed?[placed.x,placed.y]:[anchor[0]+(align==='end'?-9:9),anchor[1]+(anchor[1]<24?20:-10)];
+   const label=mode==='latex'?latexDisplay({...o,text:o.displayLabel,textMode:'latex'},x,y,13,{anchor:align,exporting})
+    :el('text',{x,y,'text-anchor':align,'font-size':13,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'},o.displayLabel);
+   if(label){label.setAttribute('pointer-events','none');label.classList.add('geometry-display-label');label.setAttribute('aria-label',o.displayLabel);svg.append(label);}
   }
  }
  // Label hit rectangles are raised after ALL objects have rendered, rather
@@ -1131,7 +1154,7 @@ function draw(svg,{exporting=false}={}){
  if(doc.settings.showLabels&&doc.settings.labelPlacement==='avoid'){
   const build=()=>{
    const entries=[];
-   for(const o of doc.objects){if(!geometricPoint(o,resolver)||o.hidden||o.style?.opacity===0)continue;
+   for(const o of doc.objects){if(!geometricPoint(o,resolver)||!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0)continue;
     const p=resolver.at(o.id);if(!p)continue;const [x,y]=project(p);
     if(x < -100||x > size.w+100||y < -100||y > size.h+100)continue;
     entries.push({id:o.id,x,y,text:o.pointLabel||o.name});
@@ -1139,7 +1162,7 @@ function draw(svg,{exporting=false}={}){
    // Geometry display labels join the same collision budget as point labels;
    // new projects avoid text-to-text overlaps without changing author content.
    for(const o of doc.objects){
-    if(o.hidden||o.style?.opacity===0||!o.displayLabel||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
+    if(!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0||!o.displayLabel||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
     const anchor=geometryLabelAnchor(o,resolver);
     if(!anchor||!anchor.every(Number.isFinite)||anchor[0]<-100||anchor[0]>size.w+100||anchor[1]<-100||anchor[1]>size.h+100)continue;
     entries.push({id:o.id,x:anchor[0],y:anchor[1],text:o.displayLabel});
@@ -1161,7 +1184,7 @@ function draw(svg,{exporting=false}={}){
  // Keep labels legible above subsequently painted diagram nodes and routes;
  // preserve the relative order of all authored labels. SVG export uses this
  // same painted order. Only the transparent handles are editor-only.
- for(const label of [...svg.querySelectorAll('.morphism-label')])svg.append(label);
+ for(const label of [...svg.querySelectorAll('.morphism-label,.point-display-label,.geometry-display-label')])svg.append(label);
  if(!exporting)drawSliderHandles(svg);
  // Final hit targets are on top of every scene item, including other labels;
  // the actual LaTeX/plain glyphs are not obscured by any invisible stroke hit.
