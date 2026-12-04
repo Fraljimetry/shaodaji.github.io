@@ -96,6 +96,7 @@ def command_specs(profile, cases):
             ('browser-orbit-detail', [py, 'tests/browser_round45_3d_interaction.py'], 180, 'browser'),
             ('browser-dense-preview-export', [py, 'tests/browser_round205_3d_performance.py'], 150, 'browser'),
             ('browser-export-fidelity', [py, 'tests/browser_round108_export_fidelity.py'], 150, 'browser'),
+            ('browser-export-guides', [py, 'tests/browser_round432_export_guides.py'], 150, 'browser'),
             ('browser-export-cancellation', [py, 'tests/browser_round109_export_interruptions.py'], 120, 'browser'),
             ('browser-scene-lifecycle', [py, 'tests/browser_round106_3d_lifecycle.py'], 150, 'browser'),
             ('browser-3d-gpu-fallback', [py, 'tests/browser_gpu3d_acceleration.py'], 150, 'browser'),

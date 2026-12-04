@@ -1156,7 +1156,7 @@ function draw(svg,{exporting=false}={}){
  // on-screen drag handle's automatic-placement state with export-only layout.
  if(!exporting)currentMorphismLabels=computedMorphismLabels;
  for(const o of doc.objects)if(isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes);
- drawBackground(svg,!exporting,exporting,true);
+ drawBackground(svg,true,exporting,true);
  for(const o of doc.objects)if(!isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes);
  // Keep labels legible above subsequently painted diagram nodes and routes;
  // preserve the relative order of all authored labels. SVG export uses this
