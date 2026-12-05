@@ -1,0 +1,2 @@
+# Rounds 470–471 — Mobile construction and touch targets (delivery consolidation)
+Original browser log records PASS for segment, circle, polyline, and switching an incomplete construction. Palette target checks report 48 visible targets at each of 320×568, 390×844, 820×1180 and 844×390. The script asserts dimensions of at least 44 CSS pixels. See tests/browser_round470_mobile_workflow.py. No runtime changes.

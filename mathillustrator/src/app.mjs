@@ -2457,13 +2457,20 @@ function geometryHitCandidates(e,sx,sy,accept=()=>true){
   getObject:id=>get(doc,id),accept,visible:o=>!o.hidden&&o.style?.opacity!==0});
 }
 function geometryHit(e,sx,sy,accept=()=>true){return geometryHitCandidates(e,sx,sy,accept)[0]||null;}
+// In Move mode, retain the chosen movable object while it remains under the pointer.
+function moveHit(e,sx,sy){
+ const hits=geometryHitCandidates(e,sx,sy),o=selected&&get(doc,selected);
+ if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&o&&hits.includes(o.id)&&!objectEffectivelyLocked(o.id)&&!o.xyExpr&&['point','node','text','pointOnObject','freehand'].includes(o.type))return o.id;
+ return hits[0]||null;
+}
 /** Preview the same semantic target used by a click, not merely the top SVG layer. */
 function hoverPick(e,sx,sy){
  if(drag||in3D())return null;
  const anchor=hitTestPoint(sx,sy),resolver=createResolver(doc);
  const point=get(doc,anchor),pointValid=point&&!point.hidden&&point.style?.opacity!==0&&geometricPoint(point,resolver);
  const mode=tool;
- if(['select','pan'].includes(mode))return geometryHit(e,sx,sy);
+ if(mode==='select')return moveHit(e,sx,sy);
+ if(mode==='pan')return geometryHit(e,sx,sy);
  if(mode==='pointOnObject'&&!draftReference)return geometryHit(e,sx,sy,o=>r50SourceShape(o,resolver,70).length>=2);
  if(['reflection','rotation','translation','dilation','circleInversion','tangentCircle','parabola','locus','generalIntersection'].includes(mode)){
   if(!draftReference){
@@ -2728,7 +2735,9 @@ function pointerDown(e){
   // A selected morphism's label handle has priority over point and path hits.
   // This must be checked before the generic overlapping-object selection logic.
   const labelId=e.target.closest('[data-label-handle]')?.getAttribute('data-label-handle');
-  const actualHit=labelId||geometryHit(e,sx,sy);
+  const actualHit=labelId||moveHit(e,sx,sy);
+  const touchHits=e.pointerType==='touch'&&!labelId?geometryHitCandidates(e,sx,sy):[];
+  const overlapHold=touchHits.length>1?{ids:touchHits,from:touchHits.includes(selected)?selected:actualHit,at:performance.now(),moved:false}:null;
   const now=performance.now(),previous=lastMoveCanvasTap;
   const plainClick=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey;
   const doubleHit=plainClick&&actualHit&&previous?.id===actualHit&&
@@ -2739,15 +2748,18 @@ function pointerDown(e){
    // Defer point navigation until release: a fast select-then-drag shares
    // the same second pointerdown as a double-click. Do not swallow that drag.
    const point=get(doc,actualHit);
-   if(point&&!point.hidden&&!point.locked&&['point','node','text','pointOnObject'].includes(point.type)){
+   if(point&&!point.hidden&&!objectEffectivelyLocked(point.id)&&!point.xyExpr&&['point','node','text','pointOnObject'].includes(point.type)){
     select(actualHit);
     drag={kind:'point',pointerId:e.pointerId,id:actualHit,before:JSON.stringify(doc),
-     sx,sy,moved:false,excluded:affected(doc,actualHit),doubleNavigate:true};
+     sx,sy,moved:false,excluded:affected(doc,actualHit),doubleNavigate:true,overlapHold};
     try{$('drawing').setPointerCapture(e.pointerId);}catch{}
     e.preventDefault();return;
    }
    // Other objects have no point-drag gesture; navigate immediately.
-   select(actualHit);navigateToObject(actualHit);e.preventDefault();return;
+   select(actualHit);
+   if(overlapHold){drag={kind:'selected-object',pointerId:e.pointerId,id:actualHit,sx,sy,doubleNavigate:true,overlapHold};try{$('drawing').setPointerCapture(e.pointerId);}catch{}}
+   else navigateToObject(actualHit);
+   e.preventDefault();return;
   }
   const labelObject=labelId&&get(doc,labelId);
   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&labelObject?.type==='morphism'&&!labelObject.locked&&labelObject.text){
@@ -2767,12 +2779,13 @@ function pointerDown(e){
   }else if(!id){
    drag=(e.shiftKey||e.ctrlKey||e.metaKey)&&e.pointerType!=='touch'
     ?{kind:'marquee',pointerId:e.pointerId,sx,sy,ex:sx,ey:sy,additive:true}
-    :{kind:'pan',pointerId:e.pointerId,sx,sy,cx:view.cx,cy:view.cy,emptyMove:true};
+    :{kind:'pan',pointerId:e.pointerId,sx,sy,cx:view.cx,cy:view.cy,emptyMove:true,touchMarqueeAt:e.pointerType==='touch'?performance.now():null};
   }else{
    select(id);
    const o=get(doc,id);if(o&&!o.hidden&&!objectEffectivelyLocked(o.id)&&!o.xyExpr&&['point','node','text','pointOnObject'].includes(o.type))drag={kind:'point',pointerId:e.pointerId,id,before:JSON.stringify(doc),sx,sy,moved:false,excluded:affected(doc,id)};
    else if(o?.type==='freehand'&&!objectEffectivelyLocked(o.id))drag={kind:'freehand-move',pointerId:e.pointerId,id,before:JSON.stringify(doc),sx,sy,path:o.path.map(p=>[...p]),rawPath:o.rawPath?.map(p=>[...p])};
   }
+  if(overlapHold&&plainClick){if(!drag)drag={kind:'selected-object',pointerId:e.pointerId,id:actualHit,sx,sy};drag.overlapHold=overlapHold;}
  }else if(tool==='pan'){
   const id=uiPrefs.autoPan!==false?geometryHit(e,sx,sy):null;
   const obj=id&&get(doc,id);
@@ -3086,6 +3099,7 @@ function pointerMove(e){
  // coordinates or alter construction previews while another pointer is captured.
  if(e.isPrimary===false||(drag&&drag.pointerId!==e.pointerId))return;
  const [sx,sy]=xyEvent(e),world=unproject(sx,sy);
+ if(drag?.overlapHold&&Math.hypot(sx-drag.sx,sy-drag.sy)>3)drag.overlapHold.moved=true;
  if(drag?.kind==='slider-position'){
   const item=doc.algebra?.sliders.find(s=>s.name===drag.name);
   if(item){const dx=(sx-drag.sx)/view.scale,dy=-(sy-drag.sy)/view.scale;
@@ -3106,6 +3120,14 @@ function pointerMove(e){
   if(obj&&['point','node','text','pointOnObject'].includes(obj.type))drag={kind:'point',pointerId:e.pointerId,id:pending.id,before:JSON.stringify(doc),sx:pending.sx,sy:pending.sy,moved:true,excluded:affected(doc,pending.id)};
   else if(obj?.type==='freehand'&&!objectEffectivelyLocked(obj.id))drag={kind:'freehand-move',pointerId:e.pointerId,id:pending.id,before:JSON.stringify(doc),sx:pending.sx,sy:pending.sy,path:obj.path.map(p=>[...p]),rawPath:obj.rawPath?.map(p=>[...p])};
   else drag={kind:'selected-object',pointerId:e.pointerId,id:pending.id};
+ }
+ // In Move mode, a stationary hold on empty canvas followed by a drag
+ // is the touch equivalent of Shift-marquee. A quick drag remains a pan.
+ if(drag?.kind==='pan'&&drag.touchMarqueeAt!=null&&Math.hypot(sx-drag.sx,sy-drag.sy)>4){
+  if(performance.now()-drag.touchMarqueeAt>=550){
+   view.cx=drag.cx;view.cy=drag.cy;
+   drag={kind:'marquee',pointerId:drag.pointerId,sx:drag.sx,sy:drag.sy,ex:sx,ey:sy,additive:true};
+  }else drag.touchMarqueeAt=null;
  }
  if(drag?.kind==='marquee'){drag.ex=sx;drag.ey=sy;}
  if(drag?.kind==='pan'){view.cx=drag.cx-(sx-drag.sx)/view.scale;view.cy=drag.cy+(sy-drag.sy)/view.scale;}
@@ -3171,6 +3193,14 @@ function pointerUp(e){
  if(!drag||e?.pointerId!==undefined&&e.pointerId!==drag.pointerId)return;
  if(e?.type==='pointercancel'||e?.type==='lostpointercapture'){cancelDrag();return;}
  const completed=drag;drag=null;
+ const hold=completed.overlapHold;
+ if(hold&&!hold.moved&&performance.now()-hold.at>=550&&Math.hypot(xyEvent(e)[0]-completed.sx,xyEvent(e)[1]-completed.sy)<=3){
+  lastMoveCanvasTap=null;
+  // Restore any sub-threshold freehand movement; selection itself is not an edit.
+  if(completed.kind==='freehand-move'){drag=completed;cancelDrag();}
+  select(cycleSelection(hold.ids,hold.from));return;
+ }
+ if(completed.kind==='selected-object'&&completed.doubleNavigate&&!hold?.moved&&Math.hypot(xyEvent(e)[0]-completed.sx,xyEvent(e)[1]-completed.sy)<=3)navigateToObject(completed.id);
  if(completed.kind==='slider'||completed.kind==='slider-position'){try{if(completed.kind==='slider-position'){const moved=doc.algebra?.sliders.find(s=>s.name===completed.name);if(moved){const [endX,endY]=xyEvent(e);moved.xy=snapPoint([completed.xy[0]+(endX-completed.sx)/view.scale,completed.xy[1]-(endY-completed.sy)/view.scale],effectiveSnapSettings());}}recalculateAlgebra(doc);validateDoc(doc);commitEdit(completed.before);renderAlgebra();renderList();renderProperties();scheduleRender();}catch(err){doc=JSON.parse(completed.before);notice(err.message);renderAll();}return;}
  if(lastMoveCanvasTap&&['point','label','pan','marquee'].includes(completed.kind)&&Math.hypot(xyEvent(e)[0]-completed.sx,xyEvent(e)[1]-completed.sy)>9)lastMoveCanvasTap=null;
  // Browser pointerup is authoritative: the last position is not guaranteed to

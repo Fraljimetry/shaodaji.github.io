@@ -956,13 +956,14 @@ function setOcrMode(active) {
   if (ocrMode) {
     hideSelectionToolbar();
     window.getSelection()?.removeAllRanges();
-    // Reveal Formula OCR as soon as selection mode becomes active.
-    // This happens before the drag and well before WASM inference can block
-    // the main thread, so the user already sees where progress/results live.
-    autoOpenRightSection('ocr-section');
-    setOcrStatus(formulaExtractionMode === 'image' ? t('Drag to select · Esc cancels', '拖动框选 · Esc 取消') : t('Drag to select (vector) · Esc cancels', '拖动框选（矢量）· Esc 取消')); 
-    if (matchMedia('(max-width: 860px)').matches) shell.classList.add('mobile-right-open');
-    else shell.classList.remove('right-collapsed');
+    // Mobile drawers cover the PDF; expose results only after the crop.
+    if (matchMedia('(max-width: 860px)').matches) {
+      shell.classList.remove('mobile-right-open', 'mobile-left-open');
+    } else {
+      autoOpenRightSection('ocr-section');
+      shell.classList.remove('right-collapsed');
+    }
+    setOcrStatus(formulaExtractionMode === 'image' ? t('Drag to select · Esc cancels', '拖动框选 · Esc 取消') : t('Drag to select (vector) · Esc cancels', '拖动框选（矢量）· Esc 取消'));
   } else if (!mathOcrLoading) {
     setOcrStatus(mathOcrInitializationFailed
       ? t('Formula OCR unavailable · Reset OCR to retry', '公式 OCR 不可用 · 可重置后重试')

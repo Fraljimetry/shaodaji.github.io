@@ -6220,6 +6220,7 @@ function renderBibliographyIndex() {
         renderBibliographyCitations();
         bibliographyFirstClickWasExpanded = null;
       }
+      if (matchMedia('(max-width: 860px)').matches) shell.classList.remove('mobile-left-open', 'mobile-right-open');
       const target={page:entry.page,ratio:Number(entry.ratio)||0};
       await goToMatchedLocation(target.page,target.ratio,entry.label);
       updateBacklinksForTarget(entry.label,target);

@@ -1376,7 +1376,10 @@ async function importReadingDataFile(file) {
       });
       await refreshLocalLibrary();
       activatePanel('history-panel', false);
-      if (matchMedia('(max-width: 860px)').matches) shell.classList.add('mobile-left-open');
+      if (matchMedia('(max-width: 860px)').matches) {
+        shell.classList.add('mobile-left-open');
+        shell.classList.remove('mobile-right-open');
+      }
       else shell.classList.remove('left-collapsed');
       showNotice(evidenceRecovery.count
         ? t('Reading data and saved OCR evidence imported. Select the matching PDF.', '已导入阅读数据及 OCR 证据。请选择匹配的 PDF。')

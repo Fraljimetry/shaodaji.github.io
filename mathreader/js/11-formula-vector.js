@@ -1581,10 +1581,10 @@ function bindOcrLayer(layer) {
   if (!layer || layer.dataset.boundOcr === '1') return;
   layer.dataset.boundOcr = '1';
   layer.addEventListener('pointerdown', (event) => {
-    if (!ocrMode || mathOcrLoading) return;
+    if (!ocrMode || mathOcrLoading || ocrDrag || event.isPrimary === false) return;
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
-    autoOpenRightSection('ocr-section');
+    if (!matchMedia('(max-width: 860px)').matches) autoOpenRightSection('ocr-section');
     setOcrStatus(t('Selecting formula…', '正在框选公式……'));
     const start = ocrPoint(event, layer);
     ocrDrag = { layer, start, rect: { left: start.x, top: start.y, width: 0, height: 0 }, pointerId: event.pointerId };
@@ -1600,6 +1600,7 @@ function bindOcrLayer(layer) {
     if (!ocrDrag || ocrDrag.layer !== layer || event.pointerId !== ocrDrag.pointerId) return;
     event.preventDefault();
     const drag = ocrDrag;
+    if (!cancelled) drag.rect = updateOcrSelectionBox(layer, drag.start, ocrPoint(event, layer));
     ocrDrag = null;
     try { layer.releasePointerCapture(event.pointerId); } catch (_) {}
     layer.classList.remove('is-selecting');
@@ -1615,9 +1616,11 @@ function bindOcrLayer(layer) {
     const crop = cropSelectedFormula(sourceCanvas, layer, drag.rect);
     const cropMs = ocrNow() - startedAt;
     resetOcrBoxes();
+    if (matchMedia('(max-width: 860px)').matches) autoOpenRightSection('ocr-section');
     recognizeMathCrop(crop, page, kind, layer, drag.rect, { startedAt, cropMs });
   };
   layer.addEventListener('pointerup', (event) => finish(event, false));
   layer.addEventListener('pointercancel', (event) => finish(event, true));
+  layer.addEventListener('lostpointercapture', (event) => finish(event, true));
 }
 

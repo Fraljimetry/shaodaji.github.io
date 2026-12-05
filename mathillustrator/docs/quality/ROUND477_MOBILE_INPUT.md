@@ -1,0 +1,2 @@
+# Round 477 — Mobile input
+Same four Chromium touch viewports: algebra point definitions, simulated visualViewport height reduction, visible-height CSS property, scrolling focused input into visible bounds, submission after resize, no uncaught page errors. All four configurations passed. Keyboard height simulated; actual IME, complex expression input and physical devices unverified. No runtime changes. Full regression outstanding.

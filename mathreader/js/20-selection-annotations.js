@@ -127,6 +127,7 @@ function positionSelectionToolbar(rect) {
   let top = rect.top - toolbarRect.height - margin;
   if (top < 64) top = Math.min(window.innerHeight - toolbarRect.height - margin, rect.bottom + margin);
   selectionToolbar.style.left = `${Math.round(left)}px`;
+  top = Math.max(margin, Math.min(top, window.innerHeight - toolbarRect.height - margin));
   selectionToolbar.style.top = `${Math.round(top)}px`;
 }
 

@@ -1,0 +1,7 @@
+# Round 463 — Extended construction audit
+
+Executed existing real Chromium scenarios against the Round 462 working tree (no runtime changes). The atlas contains 136 objects, 39 distinct object types and 212 references. Atlas import/render, theme switching, slider playback, SVG/PNG export and JSON reopening passed. Dynamic IMO scenario reported 67 objects, 24 drags, undo/redo, JSON and SVG/PNG/JPEG/WebP. Non-point transforms (7), unnamed algebra (18 objects/2 sliders), slider construction, hover/drag and universal picking reported PASS. Export fidelity reported PASS in light and dark themes.
+
+Atlas interaction scenario reported 5 unobstructed draggable points, successful property edit, 120 samples, maximum 200 SVG nodes, zero page errors. Atlas soak reported 400 iterations, 20 snapshots, 17 distinct slider values, maximum 200 nodes, 39.24 seconds, zero page errors; sampled heap MiB 19.06, 20.89, 21.19, 21.11, 21.29. This is bounded evidence, not a long-duration leak guarantee.
+
+Batch tool timed out; only five scripts have captured zero process exit codes (285, 287, 290, 292, 264). Other named completed scenarios printed their terminal PASS markers but process exit status was not captured. Clipboard and 2D/3D sweep were not reached. Full Node regression, Firefox, Safari and physical mobile testing remain outstanding. Crowded coincident-point drag from Round 462 is not specifically resolved; unobstructed atlas drag works. No runtime defect confirmed in this round. No overlay issued.

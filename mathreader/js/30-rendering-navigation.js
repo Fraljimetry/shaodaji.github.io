@@ -103,6 +103,17 @@ function activeReaderLandingFor(page) {
 }
 function invalidateReaderLanding() { activeReaderLanding = null; }
 
+// Bound the raster backing store on touch-first devices without changing CSS
+// geometry, PDF coordinates, zoom state, or the desktop resolution policy.
+function readerRasterScale(viewport) {
+  const preferred = Math.min(window.devicePixelRatio || 1, 2);
+  if (!window.matchMedia?.('(pointer:coarse)').matches) return preferred;
+  const width = Math.max(1, viewport.width);
+  const height = Math.max(1, viewport.height);
+  return Math.min(preferred, 4096 / width, 4096 / height,
+    Math.sqrt(8_000_000 / width / height));
+}
+
 async function renderPage(pageNum, targetCanvas, wrap, kind = 'primary') {
   if (!pdfDoc) return;
   const page = await pdfDoc.getPage(pageNum);
@@ -114,10 +125,10 @@ async function renderPage(pageNum, targetCanvas, wrap, kind = 'primary') {
   targetSurface.style.width = `${viewport.width}px`;
   targetSurface.style.height = `${viewport.height}px`;
   applySinglePageHorizontalOverflow(targetSurface, wrap, viewport.width);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = readerRasterScale(viewport);
   const context = targetCanvas.getContext('2d', { alpha: false });
-  targetCanvas.width = Math.floor(viewport.width * dpr);
-  targetCanvas.height = Math.floor(viewport.height * dpr);
+  targetCanvas.width = Math.max(1, Math.floor(viewport.width * dpr));
+  targetCanvas.height = Math.max(1, Math.floor(viewport.height * dpr));
   targetCanvas.style.width = `${viewport.width}px`;
   targetCanvas.style.height = `${viewport.height}px`;
   const renderContext = { canvasContext: context, viewport, transform: dpr === 1 ? null : [dpr,0,0,dpr,0,0] };
@@ -263,10 +274,10 @@ async function renderContinuousPage(pageNum, generation, { retry = true } = {}) 
       surface.style.removeProperty('margin-left');
       surface.style.removeProperty('margin-right');
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = readerRasterScale(viewport);
     const ctx = pageCanvas.getContext('2d', { alpha: false });
-    pageCanvas.width = Math.floor(viewport.width * dpr);
-    pageCanvas.height = Math.floor(viewport.height * dpr);
+    pageCanvas.width = Math.max(1, Math.floor(viewport.width * dpr));
+    pageCanvas.height = Math.max(1, Math.floor(viewport.height * dpr));
     pageCanvas.style.width = `${viewport.width}px`;
     pageCanvas.style.height = `${viewport.height}px`;
     await page.render({ canvasContext: ctx, viewport, transform: dpr === 1 ? null : [dpr,0,0,dpr,0,0] }).promise;
@@ -769,6 +780,7 @@ function continuousFitWidthMismatch() {
 async function stabilizeFitWidthLayout(anchorOverride = null) {
   if (!pdfDoc || zoomMode !== 'fit-width' || fitWidthStabilizing) return;
   fitWidthStabilizing = true;
+  const sourceDoc = pdfDoc, sourceFlow = readingFlow, serial = readerNavigationSerial;
   try {
     clearTimeout(readerWidthTimer);
     // On tab/history return the browser may expose scrollTop=0 for the first
@@ -787,7 +799,7 @@ async function stabilizeFitWidthLayout(anchorOverride = null) {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       await nextFrame(); await nextFrame();
       if (attempt) await new Promise((resolve) => setTimeout(resolve, 90 * attempt));
-      if (!pdfDoc || zoomMode !== 'fit-width') return;
+      if (pdfDoc !== sourceDoc || readingFlow !== sourceFlow || readerNavigationSerial !== serial || zoomMode !== 'fit-width') return;
       lastObservedReaderWidth = Math.round(primaryCanvasWrap?.clientWidth || 0);
       if (readingFlow === 'continuous') {
         // Initial/open rendering already builds to the current measured width.

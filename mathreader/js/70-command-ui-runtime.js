@@ -471,7 +471,7 @@ document.addEventListener('selectionchange', capturePdfSelection);
 // events themselves are not sufficient: programmatic navigation also fires
 // them, and would erase the anchor before asynchronous PDF.js repaint finishes.
 for (const type of ['wheel', 'touchstart', 'pointerdown']) {
-  primaryCanvasWrap.addEventListener(type, invalidateReaderLanding, { passive: true });
+  primaryCanvasWrap.addEventListener(type, () => { cancelResumeFitWidth(); invalidateReaderLanding(); }, { passive: true });
 }
 primaryCanvasWrap.addEventListener('scroll', () => {
   hideSelectionToolbar();
@@ -507,7 +507,7 @@ documentPersonalNoteInput?.addEventListener('input',()=>{ documentPersonalNote=d
 
 function rightPanelNavigationTop(section) {
   if (!rightSidebar || !section) return 0;
-  const stickyHeight = 0;
+  const stickyHeight = matchMedia('(max-width: 860px)').matches ? (document.getElementById('mobile-right-close')?.offsetHeight || 0) : 0;
   const breathingRoom = 18;
   return Math.max(0, section.offsetTop - stickyHeight - breathingRoom);
 }
@@ -531,23 +531,50 @@ mobileLeftToggle?.addEventListener('click', () => toggleLeftSidePanel());
 mobileRightToggle?.addEventListener('click', () => toggleRightSidePanel());
 document.getElementById('mobile-left-close')?.addEventListener('click', () => toggleLeftSidePanel());
 document.getElementById('mobile-right-close')?.addEventListener('click', () => toggleRightSidePanel());
+document.getElementById('mobile-panel-backdrop')?.addEventListener('click', () => {
+  shell.classList.remove('mobile-left-open', 'mobile-right-open');
+});
+matchMedia('(max-width: 860px)').addEventListener('change', (event) => {
+  if (!event.matches) shell.classList.remove('mobile-left-open', 'mobile-right-open');
+});
 new MutationObserver(synchronizeMobileToggleState).observe(shell, {attributes:true,attributeFilter:['class']});
 synchronizeMobileToggleState();
 
+// Only destination actions dismiss a drawer. Tabs, editing controls and
+// bibliography expansion must stay open. Bubble after the row handler so
+// canceled interactions (including long presses) do not dismiss it.
+const mobileDestinationSelector = '.outline-item,.structure-item,.structure-proof,.equation-index-item,.bibliography-citation-item,.search-result,.bookmark-jump,.reading-trail-jump,.backlink-item';
+function dismissMobileDrawerForDestination(event) {
+  if (event.defaultPrevented || !matchMedia('(max-width: 860px)').matches) return;
+  const target = event.target.closest?.(mobileDestinationSelector);
+  if (!target || target.disabled || !target.closest('.sidebar')) return;
+  shell.classList.remove('mobile-left-open', 'mobile-right-open');
+}
+shell.addEventListener('click', dismissMobileDrawerForDestination);
+// Bibliography's double-click handler prevents default deliberately; keep
+// dismissal tied to its explicit navigation handler instead.
+
+function toggleMobileSidePanel(side) {
+  if (!matchMedia('(max-width: 860px)').matches) return false;
+  shell.classList.toggle(`mobile-${side}-open`);
+  shell.classList.remove(`mobile-${side === 'left' ? 'right' : 'left'}-open`);
+  // Overlay drawers never change PDF width. Do not start a display transition,
+  // rebuild the continuous document, or invalidate a navigation in progress.
+  return true;
+}
+
 function toggleLeftSidePanel() {
+  if (toggleMobileSidePanel('left')) return;
   runDisplayTransition(() => {
-    if (matchMedia('(max-width: 860px)').matches) {
-      shell.classList.toggle('mobile-left-open'); shell.classList.remove('mobile-right-open');
-    } else shell.classList.toggle('left-collapsed');
+    shell.classList.toggle('left-collapsed');
     if (pdfDoc) persistDocumentState();
   }, { delay: 220 });
 }
 
 function toggleRightSidePanel() {
+  if (toggleMobileSidePanel('right')) return;
   runDisplayTransition(() => {
-    if (matchMedia('(max-width: 860px)').matches) {
-      shell.classList.toggle('mobile-right-open'); shell.classList.remove('mobile-left-open');
-    } else shell.classList.toggle('right-collapsed');
+    shell.classList.toggle('right-collapsed');
     if (pdfDoc) persistDocumentState();
   }, { delay: 220 });
 }
@@ -804,6 +831,9 @@ window.addEventListener('drop', (event) => {
 });
 
 window.addEventListener('resize', () => {
+  // Fit-width depends on the reader width, not the mobile browser chrome height.
+  // Share the ResizeObserver path instead of scheduling a second PDF rebuild.
+  if (zoomMode === 'fit-width') { scheduleReaderWidthReflow(); return; }
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => { if (pdfDoc && zoomMode !== 'custom' && !displayTransitionActive) runDisplayTransition(() => {}, { renderReference: true }); }, 180);
 });
@@ -813,27 +843,36 @@ if ('ResizeObserver' in window && primaryCanvasWrap) {
   readerWidthObserver.observe(primaryCanvasWrap);
 }
 
-window.addEventListener('pageshow', () => {
-  if (pdfDoc && zoomMode === 'fit-width') {
-    const anchor = readingFlow === 'continuous' && continuousSavedAnchor ? { ...continuousSavedAnchor } : null;
+// A background return can emit both pageshow and visibilitychange. Coalesce
+// them, and never apply a delayed anchor to a different navigation or PDF.
+let resumeFitWidthTimer = null;
+function cancelResumeFitWidth() {
+  clearTimeout(resumeFitWidthTimer);
+  resumeFitWidthTimer = null;
+}
+function scheduleResumeFitWidth() {
+  cancelResumeFitWidth();
+  if (!pdfDoc || document.hidden || zoomMode !== 'fit-width') return;
+  const sourceDoc = pdfDoc, sourceFlow = readingFlow, serial = readerNavigationSerial;
+  const anchor = sourceFlow === 'continuous' && continuousSavedAnchor ? { ...continuousSavedAnchor } : null;
+  resumeFitWidthTimer = setTimeout(() => {
+    resumeFitWidthTimer = null;
+    if (document.hidden || pdfDoc !== sourceDoc || readingFlow !== sourceFlow
+        || readerNavigationSerial !== serial || zoomMode !== 'fit-width') return;
     lastObservedReaderWidth = 0;
-    setTimeout(() => stabilizeFitWidthLayout(anchor), 40);
-    setTimeout(() => stabilizeFitWidthLayout(anchor), 320);
-  }
-});
+    void stabilizeFitWidthLayout(anchor).catch(error => console.warn('MathReader resume layout failed.', error));
+  }, 60);
+}
+window.addEventListener('pageshow', scheduleResumeFitWidth);
 document.addEventListener('visibilitychange', () => {
-  if (!pdfDoc) return;
   if (document.hidden) {
+    cancelResumeFitWidth();
+    if (!pdfDoc) return;
     if (readingFlow === 'continuous') continuousSavedAnchor = captureContinuousAnchor() || continuousSavedAnchor;
     persistDocumentState();
     return;
   }
-  if (zoomMode === 'fit-width') {
-    const anchor = readingFlow === 'continuous' && continuousSavedAnchor ? { ...continuousSavedAnchor } : null;
-    lastObservedReaderWidth = 0;
-    setTimeout(() => stabilizeFitWidthLayout(anchor), 60);
-    setTimeout(() => stabilizeFitWidthLayout(anchor), 360);
-  }
+  scheduleResumeFitWidth();
 });
 
 loadDisplayPreferences();
@@ -877,8 +916,30 @@ async function initializeLocalLibrary() {
   }
 }
 
-window.addEventListener('pagehide', () => persistDocumentState());
+window.addEventListener('pagehide', () => { cancelResumeFitWidth(); persistDocumentState(); });
 initializeLocalLibrary();
 schedulePdfCorePreload();
 
 installManualPageIndexOcrMenu();
+
+// Keyboard/browser chrome changes affect overlays only, not the PDF layout.
+function updateMobileOverlayViewport() {
+  const style = document.documentElement.style;
+  const viewport = window.visualViewport;
+  if (!viewport || !window.matchMedia('(max-width:860px)').matches || viewport.scale !== 1) {
+    for (const key of ['--mobile-visual-top', '--mobile-visual-height', '--mobile-keyboard-inset']) style.removeProperty(key);
+    return;
+  }
+  const values = {
+    '--mobile-visual-top': `${Math.max(0, viewport.offsetTop)}px`,
+    '--mobile-visual-height': `${Math.max(0, viewport.height)}px`,
+    '--mobile-keyboard-inset': `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`,
+  };
+  for (const [key, value] of Object.entries(values)) {
+    if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
+  }
+}
+window.visualViewport?.addEventListener('resize', updateMobileOverlayViewport);
+window.visualViewport?.addEventListener('scroll', updateMobileOverlayViewport);
+window.addEventListener('resize', updateMobileOverlayViewport);
+updateMobileOverlayViewport();

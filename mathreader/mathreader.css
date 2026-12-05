@@ -686,3 +686,94 @@ html[data-theme="dark"] .sidebar-right textarea::placeholder{color:#8797a4;opaci
 /* v432 · settings actions stay compact within the right workspace. */
 .settings-section .settings-action{min-height:29px;margin:5px 0 3px;font-size:10px;text-align:center}
 .settings-section .settings-group-heading:not(:first-child){margin-top:13px}
+
+/* Mobile overlay drawers: no loss of reading width or overlapping sticky controls. */
+.mobile-panel-backdrop{display:none}
+@media(max-width:860px){
+  .reader-main{grid-template-rows:auto minmax(0,1fr)}
+  .reader-shell.mobile-left-open .mobile-panel-backdrop,
+  .reader-shell.mobile-right-open .mobile-panel-backdrop{
+    display:block;position:absolute;inset:0;z-index:19;width:100%;height:100%;
+    padding:0;border:0;background:rgba(0,0,0,.28);cursor:pointer
+  }
+  .reader-shell .sidebar{overscroll-behavior:contain;scrollbar-gutter:auto}
+  .reader-shell.mobile-left-open .sidebar-left,
+  .reader-shell.mobile-right-open .sidebar-right{overflow-y:auto;overflow-x:hidden}
+  .mobile-panel-close{height:44px;min-height:44px;width:100%;margin:0!important;
+    border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:right;
+    padding:0 12px;background:var(--surface);font-size:13px}
+  .sidebar-tabs{top:44px}
+  .toolbar-group{flex-wrap:wrap}
+  .reader-toolbar{min-width:0}
+  .reader-shell .sidebar input:not([type=checkbox]):not([type=radio]),
+  .reader-shell .sidebar textarea,.reader-shell .sidebar select,
+  .page-control input{font-size:16px}
+}
+@media(max-width:860px) and (pointer:coarse){
+  .reader-toolbar .tool-button,.reader-toolbar .zoom-label,.page-control input{min-height:44px;height:44px}
+  .reader-toolbar .tool-button{min-width:44px}
+  .sidebar-tab,.sidebar .secondary-action,.sidebar .search-row button,
+  .sidebar .outline-item,.sidebar .bookmark-jump,.sidebar .history-open{min-height:44px}
+  .sidebar-tab{font-size:12px}
+  .outline-overflow-button,.section-collapse-button{min-width:36px;min-height:36px}
+}
+
+/* Mobile layout and touch controls: keep narrow drawer tracks within their client box. */
+@media(max-width:860px){
+  .sidebar-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sidebar-tab{min-width:0;overflow-wrap:anywhere}
+  .sidebar .panel-heading{flex-wrap:wrap;gap:4px 8px}
+  .sidebar .bibliography-title,.sidebar .structure-item,.sidebar .outline-item{overflow-wrap:anywhere}
+  .sidebar .outline-edit-actions{max-width:calc(min(310px,86vw) - 16px);flex-wrap:wrap}
+}
+@media(max-width:860px) and (pointer:coarse){
+  .header-actions .icon-button{min-width:44px;min-height:44px;height:44px}
+  .brand-mark{min-width:44px;min-height:44px}
+  .sidebar .outline-edit-row{grid-template-columns:minmax(0,1fr) 44px}
+  .sidebar .outline-overflow-button,.sidebar .section-collapse-button{min-width:44px;min-height:44px}
+  .sidebar .equation-index-item,.sidebar .structure-item,.sidebar .structure-proof,
+  .sidebar .bibliography-jump,.sidebar .bibliography-expand,.sidebar .outline-edit-button,
+  .sidebar .history-remove,.sidebar .bookmark-remove,.sidebar .bookmark-edit{min-height:44px}
+  .sidebar .history-item{grid-template-columns:minmax(0,1fr) 44px}
+  .sidebar .history-remove,.sidebar .bookmark-remove,.sidebar .bookmark-edit{min-width:44px}
+  .bibliography-context-action{min-height:44px}
+}
+
+/* Mobile mathematical selection actions remain reachable on short screens. */
+@media(max-width:860px) and (pointer:coarse){
+  .selection-toolbar{width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .selection-toolbar button{min-height:44px;font-size:12px}
+}
+
+/* Mobile reference and dialogs: independent scroll surfaces, full-width reading. */
+@media(max-width:860px){
+  .reference-pane{inset:0;grid-template-rows:auto minmax(0,1fr)}
+  .reference-label{min-height:48px;gap:8px;padding:2px 8px}
+  .reference-label>span{min-width:0;overflow-wrap:anywhere}
+  .reference-controls{flex:none}
+  .reference-controls button{width:44px;height:44px;font-size:16px}
+  .reader-shell .sidebar{bottom:var(--mobile-keyboard-inset,0px)}
+  .command-palette{top:var(--mobile-visual-top,0px);bottom:auto;height:var(--mobile-visual-height,100vh);padding:8px;place-items:start center}
+  .command-palette-card{display:flex;flex-direction:column;width:min(34rem,100%);max-height:100%;min-height:0}
+  .command-palette input{font-size:16px;flex:none}
+  .command-list{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+  .document-ocr-gate{padding:8px;overflow:auto;place-items:safe center}
+  .document-ocr-card{max-height:100%;overflow:auto;padding:16px;overscroll-behavior:contain}
+  .document-ocr-actions button{min-height:44px;overflow-wrap:anywhere}
+}
+@media(max-width:860px) and (pointer:coarse){
+  .command-item,.settings-section .settings-group>summary,.settings-section .segmented-control button,
+  .settings-section .settings-action,.settings-section .toggle-setting,.settings-section .export-setting-option,
+  .settings-section .display-setting select,.settings-section .settings-group-heading button{min-height:44px}
+  .settings-section .range-setting input[type=range]{min-height:32px}
+}
+
+/* Touch readers retain native browser accessibility zoom; OCR selection
+   keeps its own touch-action:none on the active overlay. */
+@media(pointer:coarse){
+  .canvas-wrap{touch-action:pan-x pan-y pinch-zoom;scrollbar-gutter:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .reader-shell .sidebar{transition:none}
+  .header-actions .icon-button,.reader-toolbar .tool-button{transition:none}
+}

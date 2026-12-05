@@ -1,0 +1,17 @@
+'use strict';
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const text = fs.readFileSync(require('node:path').join(__dirname,'../js/70-command-ui-runtime.js'),'utf8');
+const code = text.slice(text.indexOf('let resumeFitWidthTimer = null;'),text.indexOf('\nloadDisplayPreferences();'));
+let calls=[], jobs=new Map(), id=0, saved=0, events={};
+const ctx=vm.createContext({pdfDoc:{},readingFlow:'continuous',zoomMode:'fit-width',readerNavigationSerial:1,continuousSavedAnchor:{page:7,ratio:.42},lastObservedReaderWidth:300,document:{hidden:false,addEventListener:(n,f)=>events[n]=f},window:{addEventListener:(n,f)=>events[n]=f},setTimeout:f=>{jobs.set(++id,f);return id},clearTimeout:i=>jobs.delete(i),stabilizeFitWidthLayout:async a=>calls.push(a),captureContinuousAnchor:()=>({page:8,ratio:.2}),persistDocumentState:()=>saved++,console});
+vm.runInContext(code,ctx);
+const tick=()=>{const pending=[...jobs.values()];jobs.clear();pending.forEach(f=>f())};
+events.pageshow();events.visibilitychange();assert.equal(jobs.size,1);tick();assert.equal(calls.length,1);assert.equal(calls[0].page,7);
+events.pageshow();ctx.readerNavigationSerial++;tick();assert.equal(calls.length,1);
+events.pageshow();ctx.pdfDoc={};tick();assert.equal(calls.length,1);
+events.pageshow();ctx.readingFlow='single';tick();assert.equal(calls.length,1);
+ctx.readingFlow='continuous';events.pageshow();vm.runInContext('cancelResumeFitWidth()',ctx);tick();assert.equal(calls.length,1);
+events.pageshow();ctx.document.hidden=true;events.visibilitychange();tick();assert.equal(calls.length,1);assert.equal(saved,1);assert.equal(ctx.continuousSavedAnchor.page,8);
+ctx.document.hidden=false;events.visibilitychange();tick();assert.equal(calls.length,2);assert.equal(calls[1].page,8);
+events.pageshow();ctx.zoomMode='custom';tick();assert.equal(calls.length,2);
+console.log('PASS: mobile resume coalescing, stale navigation/document/flow, gesture cancellation, hidden persistence, restored anchor, zoom protection');

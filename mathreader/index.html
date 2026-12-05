@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#fbfaf7">
   <title>MathReader | Shaoda Ji</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="mathreader.css?v=433">
+  <link rel="stylesheet" href="mathreader.css?v=468">
   <script>
     (() => {
       try {
@@ -97,6 +97,7 @@
   <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden>
 
   <main class="reader-shell" id="reader-shell">
+    <button class="mobile-panel-backdrop" id="mobile-panel-backdrop" type="button" tabindex="-1" aria-label="Close side panel" data-en-title="Close side panel" data-zh-title="关闭侧栏"></button>
     <aside class="sidebar sidebar-left" id="left-sidebar" aria-label="Document navigation">
       <button class="mobile-panel-close" type="button" id="mobile-left-close" aria-label="Close Contents" data-en="Close ×" data-zh="关闭 ×">Close ×</button>
       <div class="sidebar-tabs" role="tablist" aria-label="Document tools">
@@ -608,6 +609,6 @@
     <div><strong data-en="Drop PDF to open" data-zh="松开以打开 PDF">Drop PDF to open</strong><span data-en="The file will stay on this device." data-zh="文件仅保留在本设备。">The file will stay on this device.</span></div>
   </div>
 
-  <script type="module" src="mathreader.js?v=455"></script>
+  <script type="module" src="mathreader.js?v=468"></script>
 </body>
 </html>
