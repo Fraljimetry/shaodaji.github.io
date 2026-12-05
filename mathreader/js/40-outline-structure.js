@@ -1207,6 +1207,11 @@ function nativeOutlineTwoColumnPage(lines) {
 
 function positionOutlineEditActions(trigger, actions) {
   if (!trigger || !actions) return;
+  if (window.matchMedia('(max-width:860px)').matches) {
+    actions.style.removeProperty('left');
+    actions.style.removeProperty('top');
+    return;
+  }
   const rect = trigger.getBoundingClientRect();
   const sidebar = trigger.closest('.sidebar') || trigger.closest('.sidebar-left');
   const sidebarRect = sidebar?.getBoundingClientRect?.();

@@ -6094,11 +6094,9 @@ function openBibliographyContextMenu(entry, row, clientX, clientY, trigger) {
       () => void updateConfirmedBibliographyLink(entry));
   }
   document.body.append(menu);
-  const bounds = menu.getBoundingClientRect();
   const x = Number.isFinite(clientX) ? clientX : 0;
   const y = Number.isFinite(clientY) ? clientY : 0;
-  menu.style.left = `${Math.max(6, Math.min(x, window.innerWidth - bounds.width - 6))}px`;
-  menu.style.top = `${Math.max(6, Math.min(y, window.innerHeight - bounds.height - 6))}px`;
+  positionReaderContextMenu(menu, x, y, 6);
   const listeners = new AbortController();
   bibliographyContextMenuState = {menu, listeners, trigger};
   document.addEventListener('pointerdown', (event) => {
@@ -6113,7 +6111,9 @@ function openBibliographyContextMenu(entry, row, clientX, clientY, trigger) {
       items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
     }
   }, {signal:listeners.signal});
-  document.addEventListener('scroll', () => closeBibliographyContextMenu(), {capture:true, signal:listeners.signal});
+  document.addEventListener('scroll', (event) => {
+    if (!menu.contains(event.target)) closeBibliographyContextMenu();
+  }, {capture:true, signal:listeners.signal});
   window.addEventListener('resize', () => closeBibliographyContextMenu(), {signal:listeners.signal});
   menu.querySelector('button')?.focus();
 }

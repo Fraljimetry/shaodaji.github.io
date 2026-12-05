@@ -121,13 +121,21 @@ function hideSelectionToolbar() {
 function positionSelectionToolbar(rect) {
   selectionToolbar.classList.remove('is-hidden');
   const margin = 8;
+  const mobile = window.matchMedia('(max-width:860px)').matches;
+  const viewport = mobile ? window.visualViewport : null;
+  const x = viewport?.offsetLeft ?? 0;
+  const y = viewport?.offsetTop ?? 0;
+  const width = viewport?.width ?? window.innerWidth;
+  const height = viewport?.height ?? window.innerHeight;
+  selectionToolbar.style.maxHeight = mobile ? `${Math.max(0, height - 2 * margin)}px` : '';
+  selectionToolbar.style.maxWidth = mobile ? `${Math.max(0, width - 2 * margin)}px` : '';
   const toolbarRect = selectionToolbar.getBoundingClientRect();
   let left = rect.left + rect.width / 2 - toolbarRect.width / 2;
-  left = Math.max(margin, Math.min(left, window.innerWidth - toolbarRect.width - margin));
+  left = Math.max(x + margin, Math.min(left, x + width - toolbarRect.width - margin));
   let top = rect.top - toolbarRect.height - margin;
-  if (top < 64) top = Math.min(window.innerHeight - toolbarRect.height - margin, rect.bottom + margin);
+  if (top < y + 64) top = rect.bottom + margin;
+  top = Math.max(y + margin, Math.min(top, y + height - toolbarRect.height - margin));
   selectionToolbar.style.left = `${Math.round(left)}px`;
-  top = Math.max(margin, Math.min(top, window.innerHeight - toolbarRect.height - margin));
   selectionToolbar.style.top = `${Math.round(top)}px`;
 }
 

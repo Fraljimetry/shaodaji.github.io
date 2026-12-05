@@ -1,3 +1,21 @@
+// Keep transient menus inside the visible viewport on mobile, including zoom.
+function positionReaderContextMenu(menu, x, y, margin) {
+  const v = window.matchMedia('(max-width:860px)').matches ? window.visualViewport : null;
+  const left = v?.offsetLeft ?? 0;
+  const top = v?.offsetTop ?? 0;
+  const width = v?.width ?? window.innerWidth;
+  const height = v?.height ?? window.innerHeight;
+  if (v) {
+    menu.style.maxWidth = `${Math.max(0, width - 2 * margin)}px`;
+    menu.style.minWidth = '0';
+    menu.style.maxHeight = `${Math.max(0, height - 2 * margin)}px`;
+    menu.style.overflowY = 'auto';
+  }
+  const rect = menu.getBoundingClientRect();
+  menu.style.left = `${Math.max(left + margin, Math.min(x, left + width - rect.width - margin))}px`;
+  menu.style.top = `${Math.max(top + margin, Math.min(y, top + height - rect.height - margin))}px`;
+}
+
 // MathReader · Core state, persistence, document OCR, preferences, and base UI.
 const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -2334,9 +2352,7 @@ function installManualPageIndexOcrMenu() {
     });
     menu.append(button);
     document.body.append(menu);
-    const rect = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(8, Math.min(event.clientX, window.innerWidth - rect.width - 8))}px`;
-    menu.style.top = `${Math.max(8, Math.min(event.clientY, window.innerHeight - rect.height - 8))}px`;
+    positionReaderContextMenu(menu, event.clientX, event.clientY, 8);
     manualPageIndexOcrMenu = menu;
     button.focus();
   });
@@ -2345,6 +2361,7 @@ function installManualPageIndexOcrMenu() {
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeManualPageIndexOcrMenu(); });
   primaryCanvasWrap.addEventListener('scroll', closeManualPageIndexOcrMenu, {passive:true});
+  window.addEventListener('resize', closeManualPageIndexOcrMenu);
 }
 
 async function ensurePdfJs() {

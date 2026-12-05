@@ -77,15 +77,22 @@ function applyContinuousHorizontalOverflow(pageMetrics) {
   }
 }
 
+// Match the actual compact mobile canvas padding, preserving desktop geometry.
+function readerFitExtent(wrap, axis, kind = 'primary') {
+  const mobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width:860px)').matches;
+  const extent = axis === 'width' ? wrap.clientWidth : wrap.clientHeight;
+  return Math.max(mobile ? 1 : (kind === 'reference' ? 180 : 220), extent - (mobile ? 8 : (kind === 'reference' ? 38 : 46)));
+}
+
 function pageScale(baseViewport, wrap, kind = 'primary') {
   let scale;
   if (kind === 'reference') {
-    scale = Math.max(180, wrap.clientWidth - 38) / baseViewport.width;
+    scale = readerFitExtent(wrap, 'width', 'reference') / baseViewport.width;
   } else if (zoomMode === 'fit-width') {
-    scale = Math.max(220, wrap.clientWidth - 46) / baseViewport.width;
+    scale = readerFitExtent(wrap, 'width') / baseViewport.width;
   } else if (zoomMode === 'fit-page') {
-    const maxWidth = Math.max(220, wrap.clientWidth - 46);
-    const maxHeight = Math.max(220, wrap.clientHeight - 46);
+    const maxWidth = readerFitExtent(wrap, 'width');
+    const maxHeight = readerFitExtent(wrap, 'height');
     scale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height);
   } else scale = zoomScale;
   return Math.max(.35, Math.min(scale, 4));
@@ -376,9 +383,9 @@ function restoreContinuousAnchor(anchor) {
 
 function continuousScale(baseViewport) {
   if (zoomMode === 'custom') return Math.max(.35, Math.min(zoomScale, 4));
-  const width = Math.max(220, continuousLayoutWidth || (primaryCanvasWrap.clientWidth - 46));
+  const width = (continuousLayoutWidth || readerFitExtent(primaryCanvasWrap, 'width'));
   if (zoomMode === 'fit-page') {
-    const height = Math.max(220, continuousLayoutHeight || (primaryCanvasWrap.clientHeight - 46));
+    const height = (continuousLayoutHeight || readerFitExtent(primaryCanvasWrap, 'height'));
     return Math.max(.35, Math.min(Math.min(width / baseViewport.width, height / baseViewport.height), 4));
   }
   return Math.max(.35, Math.min(width / baseViewport.width, 4));
@@ -466,8 +473,8 @@ async function buildInitialContinuousDocument({ anchor = null } = {}) {
   await nextFrame();
   if (generation !== continuousGeneration || !pdfDoc) return;
 
-  continuousLayoutWidth = Math.max(220, primaryCanvasWrap.clientWidth - 46);
-  continuousLayoutHeight = Math.max(220, primaryCanvasWrap.clientHeight - 46);
+  continuousLayoutWidth = readerFitExtent(primaryCanvasWrap, 'width');
+  continuousLayoutHeight = readerFitExtent(primaryCanvasWrap, 'height');
 
   const pageMetrics = await Promise.all(Array.from({ length: pdfDoc.numPages }, async (_, index) => {
     const page = await pdfDoc.getPage(index + 1);
@@ -632,8 +639,8 @@ async function buildContinuousDocument({ restore = false, anchor = null } = {}) 
   // Keep the old continuous document on screen while asynchronous PDF metadata
   // is fetched. Clearing it before this await lets the scroll container collapse
   // to zero height for a frame, which visibly flashes page 1 during +/- zoom.
-  continuousLayoutWidth = Math.max(220, primaryCanvasWrap.clientWidth - 46);
-  continuousLayoutHeight = Math.max(220, primaryCanvasWrap.clientHeight - 46);
+  continuousLayoutWidth = readerFitExtent(primaryCanvasWrap, 'width');
+  continuousLayoutHeight = readerFitExtent(primaryCanvasWrap, 'height');
   // Build exact page metrics while the old document stays visible. Using one
   // current-page estimate for every placeholder makes mixed-size pages change
   // height as they render, which then forces a second anchor correction and
@@ -767,7 +774,7 @@ function nextFrame() {
 
 function continuousFitWidthMismatch() {
   if (readingFlow !== 'continuous' || zoomMode !== 'fit-width' || !primaryCanvasWrap) return false;
-  const expected = Math.max(220, primaryCanvasWrap.clientWidth - 46);
+  const expected = readerFitExtent(primaryCanvasWrap, 'width');
   if (Math.abs(expected - continuousLayoutWidth) > 2) return true;
   for (const record of continuousPageNodes.values()) {
     if (!record.rendered) continue;

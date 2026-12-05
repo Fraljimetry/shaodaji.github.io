@@ -122,10 +122,12 @@ function snapshotKindForQuery(query) {
 
 async function referenceRenderedPage(pageNumber) {
   if (!pdfDoc || !pageNumber) return null;
+  const sourceDoc = pdfDoc;
+  const cache = referencePageRenderCache;
   const key=`${currentFileKey||'pdf'}:${pageNumber}`;
   if (referencePageRenderCache.has(key)) return referencePageRenderCache.get(key);
   const promise=(async()=>{
-    const page=await pdfDoc.getPage(pageNumber);
+    const page=await sourceDoc.getPage(pageNumber);
     const base=page.getViewport({scale:1});
     const renderWidth=760; const scale=renderWidth/Math.max(1,base.width); const viewport=page.getViewport({scale});
     const canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(viewport.width)); canvas.height=Math.max(1,Math.round(viewport.height));
@@ -134,16 +136,17 @@ async function referenceRenderedPage(pageNumber) {
   })();
   referencePageRenderCache.set(key,promise);
   if (referencePageRenderCache.size>6) referencePageRenderCache.delete(referencePageRenderCache.keys().next().value);
-  try { return await promise; } catch (error) { referencePageRenderCache.delete(key); throw error; }
+  try { return await promise; } catch (error) { if (cache.get(key) === promise) cache.delete(key); throw error; }
 }
 
 async function referenceSnapshotData(target, kind='generic') {
   if (!pdfDoc || !target?.page) return null;
+  const sourceDoc = pdfDoc, sourceKey = currentFileKey;
   const ratio = Math.max(0, Math.min(1, Number(target.ratio) || 0));
   const normalizedKind=['equation','bibliography','structure'].includes(kind)?kind:'generic';
   const key = `${currentFileKey || 'pdf'}:${target.page}:${Math.round(ratio * 180)}:${normalizedKind}`;
   if (referenceSnapshotCache.has(key)) return referenceSnapshotCache.get(key);
-  const full=await referenceRenderedPage(target.page); if (!full) return null;
+  const full=await referenceRenderedPage(target.page); if (!full || pdfDoc !== sourceDoc || currentFileKey !== sourceKey) return null;
   const config={equation:{height:150,lead:.50},structure:{height:310,lead:.28},bibliography:{height:210,lead:.34},generic:{height:240,lead:.40}}[normalizedKind];
   const cropHeight=Math.min(full.height,config.height); const targetY=Math.round(ratio*full.height);
   const cropY=Math.max(0,Math.min(full.height-cropHeight,Math.round(targetY-cropHeight*config.lead)));
@@ -155,11 +158,29 @@ async function referenceSnapshotData(target, kind='generic') {
 }
 
 async function referencePreviewData(query, originPage, originRatio) {
+  const sourceDoc = pdfDoc, sourceKey = currentFileKey;
   const target = await resolveReferenceTarget(query, originPage, originRatio);
-  if (!target) return null;
+  if (!target || pdfDoc !== sourceDoc || currentFileKey !== sourceKey) return null;
   const kind=snapshotKindForQuery(query);
   const snapshot = await referenceSnapshotData(target,kind);
-  return { target, snapshot, kind };
+  return pdfDoc === sourceDoc && currentFileKey === sourceKey ? { target, snapshot, kind } : null;
+}
+
+function positionMobileReferencePreview(link, preview) {
+  const v = window.visualViewport;
+  const margin = 8;
+  const width = v?.width ?? window.innerWidth;
+  const height = v?.height ?? window.innerHeight;
+  const left = v?.offsetLeft ?? 0;
+  const top = v?.offsetTop ?? 0;
+  preview.style.maxWidth = `${Math.max(0, width - 2 * margin)}px`;
+  preview.style.maxHeight = `${Math.max(0, height - 2 * margin)}px`;
+  preview.style.setProperty('--reference-preview-image-height', `${Math.max(0, height - 72)}px`);
+  const r = link.getBoundingClientRect();
+  const card = preview.getBoundingClientRect();
+  const y = r.bottom + margin + card.height <= top + height - margin ? r.bottom + margin : r.top - card.height - margin;
+  preview.style.left = `${Math.max(left + margin, Math.min(r.left, left + width - card.width - margin))}px`;
+  preview.style.top = `${Math.max(top + margin, Math.min(y, top + height - card.height - margin))}px`;
 }
 
 function attachReferencePreview(link, query, originPage, originRatio = null) {
@@ -170,10 +191,12 @@ function attachReferencePreview(link, query, originPage, originRatio = null) {
     referencePreview.classList.add('is-hidden');
     referencePreviewActiveLink = link;
     const serial = ++referencePreviewSerial;
+    const sourceDoc = pdfDoc, sourceKey = currentFileKey;
+    const isCurrent = () => serial === referencePreviewSerial && referencePreviewActiveLink === link && link.isConnected && pdfDoc === sourceDoc && currentFileKey === sourceKey;
     referencePreviewTimer = setTimeout(async () => {
       try {
         const data = await referencePreviewData(query, originPage, originRatio);
-        if (!data || serial !== referencePreviewSerial || referencePreviewActiveLink !== link || !link.isConnected ||
+        if (!data || !isCurrent() ||
             (mode === 'pointer' && !link.matches(':hover')) ||
             (mode === 'focus' && document.activeElement !== link)) return;
         referencePreview.replaceChildren();
@@ -184,11 +207,21 @@ function attachReferencePreview(link, query, originPage, originRatio = null) {
         if (data.snapshot?.url) {
           const wrap = document.createElement('div'); wrap.className='reference-preview-image-wrap';
           const image = document.createElement('img'); image.className='reference-preview-image'; image.alt=t(`Preview of ${query}`,`${query} 的预览`); image.src=data.snapshot.url;
-          const marker = document.createElement('span'); marker.className='reference-preview-target'; marker.style.top=`${Math.round((data.snapshot.targetOffset || .42) * 100)}%`;
+          const marker = document.createElement('span'); marker.className='reference-preview-target'; marker.style.top=`${Math.round((data.snapshot.targetOffset ?? .42) * 100)}%`;
+          try { await image.decode(); } catch (_) { return; }
+          if (!isCurrent()) return;
           wrap.append(image, marker); referencePreview.append(wrap);
         } else {
           const fallback = document.createElement('span'); fallback.className='reference-preview-fallback'; fallback.textContent=t('Visual preview unavailable.','无法显示可视预览。'); referencePreview.append(fallback);
         }
+        if (window.matchMedia('(max-width:860px)').matches) {
+          referencePreview.classList.remove('is-hidden');
+          positionMobileReferencePreview(link, referencePreview);
+          return;
+        }
+        referencePreview.style.removeProperty('max-width');
+        referencePreview.style.removeProperty('max-height');
+        referencePreview.style.removeProperty('--reference-preview-image-height');
         const r = link.getBoundingClientRect();
         const width = Math.min(480, window.innerWidth - 16);
         const left = Math.max(8, Math.min(window.innerWidth - width - 8, r.left));
@@ -241,7 +274,12 @@ function setCommandPaletteSelection(index) {
     return;
   }
   commandPaletteSelectionIndex = ((index % buttons.length) + buttons.length) % buttons.length;
-  buttons[commandPaletteSelectionIndex].classList.add('is-current');
+  const selected = buttons[commandPaletteSelectionIndex];
+  selected.classList.add('is-current');
+  const item = selected.getBoundingClientRect();
+  const list = commandList.getBoundingClientRect();
+  if (item.top < list.top) commandList.scrollTop += item.top - list.top;
+  else if (item.bottom > list.bottom) commandList.scrollTop += item.bottom - list.bottom;
 }
 
 function renderCommandPalette() {
@@ -926,20 +964,30 @@ installManualPageIndexOcrMenu();
 function updateMobileOverlayViewport() {
   const style = document.documentElement.style;
   const viewport = window.visualViewport;
-  if (!viewport || !window.matchMedia('(max-width:860px)').matches || viewport.scale !== 1) {
-    for (const key of ['--mobile-visual-top', '--mobile-visual-height', '--mobile-keyboard-inset']) style.removeProperty(key);
+  if (!viewport || !window.matchMedia('(max-width:860px)').matches) {
+    for (const key of ['--mobile-visual-top', '--mobile-visual-height', '--mobile-visual-left', '--mobile-visual-width', '--mobile-keyboard-inset']) style.removeProperty(key);
     return;
   }
   const values = {
     '--mobile-visual-top': `${Math.max(0, viewport.offsetTop)}px`,
     '--mobile-visual-height': `${Math.max(0, viewport.height)}px`,
-    '--mobile-keyboard-inset': `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`,
+    '--mobile-visual-left': `${Math.max(0, viewport.offsetLeft)}px`,
+    '--mobile-visual-width': `${Math.max(0, viewport.width)}px`,
+    '--mobile-keyboard-inset': `${viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0}px`,
   };
   for (const [key, value] of Object.entries(values)) {
     if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
   }
 }
-window.visualViewport?.addEventListener('resize', updateMobileOverlayViewport);
-window.visualViewport?.addEventListener('scroll', updateMobileOverlayViewport);
+function handleReaderVisualViewportChange() {
+  updateMobileOverlayViewport();
+  if (!window.matchMedia('(max-width:860px)').matches) return;
+  closeManualPageIndexOcrMenu();
+  closeBibliographyContextMenu();
+  hideReferencePreview();
+  hideSelectionToolbar();
+}
+window.visualViewport?.addEventListener('resize', handleReaderVisualViewportChange);
+window.visualViewport?.addEventListener('scroll', handleReaderVisualViewportChange);
 window.addEventListener('resize', updateMobileOverlayViewport);
 updateMobileOverlayViewport();

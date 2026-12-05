@@ -534,6 +534,7 @@ async function openPdfSource({ data, meta, cachedRecord = null, cacheBlob = null
     lineCache = new Map();
     referencePageRenderCache = new Map();
     referenceSnapshotCache.clear();
+    hideReferencePreview();
     bibliographyExpanded = new Set();
     currentSelection = null;
     setOcrMode(false);

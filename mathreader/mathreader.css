@@ -115,7 +115,7 @@ html[data-theme="dark"] .textLayer ::selection{background:rgba(121,188,228,.42)}
 
 .ocr-preview-wrap,.ocr-result pre,.note-preview,.structure-index,.command-list,.bibliography-index,.equation-index,.document-map-list,.ocr-rendered-preview{scrollbar-gutter:stable}
 .selection-toolbar{position:fixed;z-index:120;display:grid;gap:5px;width:min(238px,calc(100vw - 16px));padding:6px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:10px}.selection-toolbar-label{overflow:hidden;padding:0 3px;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}.selection-toolbar-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.selection-toolbar button{min-width:0;min-height:28px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--paper);cursor:pointer;font-size:10px;font-weight:700}.selection-toolbar button:hover{border-color:var(--accent);background:var(--surface-soft)}
-@media(max-width:860px){.selection-toolbar-label{display:none}.selection-toolbar{right:8px!important;left:auto!important;width:min(238px,calc(100vw - 16px));max-width:none}}
+@media(max-width:860px){.selection-toolbar-label{display:none}.selection-toolbar{width:min(238px,calc(100vw - 16px));max-width:none}}
 
 /* Rectangle formula extraction */
 .ocr-tool-button.is-active{border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft)}
@@ -388,7 +388,7 @@ html[data-theme="dark"] .annotation-highlight{background:rgba(244,194,64,.28);bo
 .reference-preview strong{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reference-preview .reference-preview-meta{flex:0 0 auto;color:var(--muted);font-size:.74rem}
 .reference-preview-image-wrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:.42rem;background:#fff}
-.reference-preview-image{display:block;width:100%;height:auto;max-height:13.5rem;object-fit:contain;background:#fff}
+.reference-preview-image{display:block;width:auto;max-width:100%;height:auto;max-height:13.5rem;margin-inline:auto;background:#fff}
 .reference-preview-fallback{display:block;padding:.7rem;color:var(--muted);overflow-wrap:anywhere}
 .search-result-equation code{display:block;margin-top:.3rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem}
 /* v114: compact command actions and visual reference snapshots */
@@ -753,7 +753,7 @@ html[data-theme="dark"] .sidebar-right textarea::placeholder{color:#8797a4;opaci
   .reference-controls{flex:none}
   .reference-controls button{width:44px;height:44px;font-size:16px}
   .reader-shell .sidebar{bottom:var(--mobile-keyboard-inset,0px)}
-  .command-palette{top:var(--mobile-visual-top,0px);bottom:auto;height:var(--mobile-visual-height,100vh);padding:8px;place-items:start center}
+  .command-palette{top:var(--mobile-visual-top,0px);left:var(--mobile-visual-left,0px);right:auto;width:var(--mobile-visual-width,100vw);bottom:auto;height:var(--mobile-visual-height,100vh);padding:8px;place-items:start center}
   .command-palette-card{display:flex;flex-direction:column;width:min(34rem,100%);max-height:100%;min-height:0}
   .command-palette input{font-size:16px;flex:none}
   .command-list{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
@@ -776,4 +776,112 @@ html[data-theme="dark"] .sidebar-right textarea::placeholder{color:#8797a4;opaci
 @media(prefers-reduced-motion:reduce){
   .reader-shell .sidebar{transition:none}
   .header-actions .icon-button,.reader-toolbar .tool-button{transition:none}
+}
+
+/* v469–470: compact mobile landing and reader chrome, without shrinking touch targets. */
+@media(max-width:860px){
+  .app-header{height:52px;padding-inline:8px;gap:6px}
+  .reader-shell{height:calc(100vh - 52px);height:calc(100dvh - 52px)}
+  .header-actions #theme-label{display:none}
+  .reader-main:has(#welcome:not(.is-hidden)) .reader-toolbar{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-block:2px;gap:4px
+  }
+  .reader-main:has(#welcome:not(.is-hidden)) .toolbar-left{justify-content:flex-start}
+  .reader-main:has(#welcome:not(.is-hidden)) .toolbar-right{justify-content:flex-end}
+  .reader-main:has(#welcome:not(.is-hidden)) .toolbar-group>:not(.mobile-panel-toggle){display:none!important}
+  .welcome{padding:16px 16px;align-content:safe center}
+  .welcome-emblem{width:48px;height:48px;margin-bottom:8px;border-radius:12px}
+  .welcome-emblem-icon img{width:56px;height:56px}
+  .welcome-kicker{margin-bottom:4px}
+  .welcome h1{font-size:clamp(22px,5.5vw,30px);line-height:1.12}
+  .welcome .welcome-copy{margin:8px 0 12px;line-height:1.4;font-size:13px}
+  .welcome-open{min-height:44px;margin-bottom:12px}
+  .welcome-features,.welcome .drop-hint{display:none}
+  .welcome-recent{margin-bottom:8px}
+  .welcome .privacy-note{margin-top:6px;font-size:11px;line-height:1.4}
+}
+@media(max-width:860px) and (max-height:480px){
+  .welcome{align-content:start;padding-block:10px}
+  .welcome-emblem{display:none}
+}
+
+/* v471–473: compact reading chrome and height-aware secondary surfaces. */
+@media(max-width:860px){
+  .reader-toolbar{padding:2px 4px;gap:3px}
+  .reader-toolbar .toolbar-group{flex-wrap:nowrap;gap:2px}
+  .reader-toolbar .tool-button{padding-inline:3px;flex:none}
+  .reader-toolbar .page-control{gap:2px;margin:0;min-width:0;flex:none}
+  .reader-toolbar .page-control input{width:44px}
+  .reader-toolbar .crossdoc-return{width:44px;max-width:44px;font-size:0}
+  .reader-toolbar .crossdoc-return::before{content:'↩';font-size:18px}
+  .reader-toolbar .zoom-label{min-width:64px;padding-inline:4px}
+  .primary-pane{grid-template-rows:minmax(0,1fr)}
+  .primary-pane>.pane-label{display:none}
+  .canvas-wrap,.canvas-wrap.continuous-mode{padding:4px;justify-content:safe center}
+  .reference-label{min-height:46px;padding:0 4px;gap:4px}
+  .reference-controls{gap:2px}
+  .sidebar-panel{padding:8px}
+  .sidebar-right{padding-inline:8px}
+  .workspace-section{padding-block:8px}
+  .sidebar-tabs{padding-top:0}
+  .welcome:has(.welcome-recent:not(.is-hidden)){align-content:start}
+  .welcome-recent{padding:6px}
+  .welcome-recent-heading span{display:none}
+  .selection-toolbar{gap:3px;padding:4px}
+  .selection-toolbar-grid{gap:3px}
+}
+@media(min-width:560px) and (max-width:860px){
+  .reader-toolbar{grid-template-columns:minmax(0,1fr) auto}
+  .toolbar-left{justify-content:flex-start}
+}
+@media(max-width:559px){
+  .reader-toolbar{grid-template-columns:minmax(0,1fr)}
+  .toolbar-left,.toolbar-right{justify-content:center}
+}
+@media(max-width:860px) and (max-height:480px){
+  .sidebar-tabs{position:static}
+  .selection-toolbar{width:min(420px,calc(100vw - 16px))}
+  .selection-toolbar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .selection-toolbar button{overflow-wrap:anywhere}
+  .welcome{padding-block:8px}
+  .welcome h1{font-size:22px}
+  .welcome .welcome-copy{margin-block:4px 8px}
+}
+
+/* v474: selection placement follows the visible viewport, including native zoom. */
+@media(max-width:860px){
+  .selection-toolbar{right:auto;overflow-y:auto;overscroll-behavior:contain}
+}
+/* v475: a drawer is one scroll surface; avoid nested touch scroll traps. */
+@media(max-width:860px){
+  .sidebar .structure-index,.sidebar .equation-index,.sidebar .bibliography-index,.sidebar .document-map-list{max-height:none;overflow:visible}
+}
+@media(max-width:860px) and (pointer:coarse){
+  .welcome-recent-item,.sidebar .bibliography-external{min-height:44px}
+  .sidebar .bibliography-external{display:inline-flex;align-items:center}
+}
+
+/* v477: context menus retain touch targets and scroll within the viewport. */
+@media(max-width:860px) and (pointer:coarse){
+  .page-ocr-context-menu>button{min-height:44px}
+  .bibliography-context-menu,.page-ocr-context-menu{overflow-wrap:anywhere;overscroll-behavior:contain}
+}
+
+/* v480: mobile edit actions participate in drawer flow, not transformed fixed positioning. */
+@media(max-width:860px){
+  .sidebar .outline-edit-actions{display:none;position:static;grid-column:1/-1;grid-row:2;max-width:100%;min-width:0;box-shadow:none;margin-block:3px;flex-wrap:wrap}
+  .sidebar .outline-edit-row.has-edit-menu .outline-edit-actions{display:flex}
+  .sidebar .outline-edit-button{min-width:44px;min-height:44px;overflow-wrap:anywhere}
+}
+/* v481: keep reference previews within the visible mobile viewport. */
+@media(max-width:860px){
+  .reference-preview{overflow:hidden}
+  .reference-preview-image{max-height:min(13.5rem, var(--reference-preview-image-height, 13.5rem))}
+}
+
+/* v488: scanned-document decisions must remain reachable in the visible viewport. */
+@media(max-width:860px){
+  .document-ocr-gate{position:fixed;inset:auto;top:var(--mobile-visual-top,0px);left:var(--mobile-visual-left,0px);width:var(--mobile-visual-width,100vw);height:var(--mobile-visual-height,100vh);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .document-ocr-card{min-width:0;min-height:0;overflow-wrap:anywhere}
+  .document-ocr-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
