@@ -23,38 +23,48 @@ function compile(source){
  const parts=svg.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
  if(!parts||parts.length!==4||parts.some(n=>!Number.isFinite(n))||parts[2]<=0||parts[3]<=0)throw Error('Math SVG geometry is invalid.');
  // MathJax SVG uses 1000 units per em; its local font cache includes glyph paths.
- const result={svg:svg.cloneNode(true),parts};cache.set(source,result);
+ const template=svg.cloneNode(true);
+ const elements=[template,...template.querySelectorAll('*')];
+ const ids=new Set(elements.slice(1).filter(e=>e.hasAttribute('id')).map(e=>e.getAttribute('id')));
+ const edits=[];
+ for(const [index,element] of elements.entries()){
+  for(const attr of element.attributes){
+   const value=attr.value;
+   if((index&&attr.name==='id')||((attr.name==='href'||attr.name==='xlink:href')&&value.startsWith('#')&&ids.has(value.slice(1)))||value.includes('url(#')){
+    edits.push({index,name:attr.name,namespace:attr.namespaceURI,value});
+   }
+  }
+ }
+ const result={svg:template,parts,ids,edits};cache.set(source,result);
  if(cache.size>CACHE_LIMIT)cache.delete(cache.keys().next().value);
  return result;
 }
 export function validateLatexInput(source){compile(source);return true;}
 export function mathMetrics(source,fontSize=17){
- const {parts}=compile(source);
+ return metrics(compile(source).parts,fontSize);
+}
+function metrics(parts,fontSize){
  return {width:parts[2]*fontSize/1000,height:parts[3]*fontSize/1000,
   ascent:-parts[1]*fontSize/1000,descent:(parts[1]+parts[3])*fontSize/1000};
 }
 /** Returns an actual SVG subtree with embedded path glyphs and accurate bounds. */
 export function renderLatexSvg(source,x,y,fontSize=17,{anchor='start',vertical='baseline',color='#000',opacity=1}={}){
- const {svg}=compile(source),m=mathMetrics(source,fontSize);
+ const {svg,parts,ids,edits}=compile(source),m=metrics(parts,fontSize);
  const left=x-(anchor==='middle'?m.width/2:anchor==='end'?m.width:0);
  const top=vertical==='middle'?y-m.height/2:y-m.ascent;
  const copy=svg.cloneNode(true);
  // fontCache:'local' yields standalone <defs>/<use> glyphs, but cloned
  // cached labels would otherwise duplicate IDs when displayed twice in one
  // SVG export. Namespace both definitions and their references per instance.
- const mapped=new Map(),instance=`mi-math-${++nextMathInstance}-`;
- for(const element of copy.querySelectorAll('[id]')){
-  const id=element.getAttribute('id');
-  mapped.set(id,instance+id);element.setAttribute('id',instance+id);
- }
- if(mapped.size){
-  for(const element of [copy,...copy.querySelectorAll('*')]){
-   for(const attr of [...element.attributes]){
-    let value=attr.value;
-    if((attr.name==='href'||attr.name==='xlink:href')&&value.startsWith('#')&&mapped.has(value.slice(1)))value='#'+mapped.get(value.slice(1));
-    else if(value.includes('url(#'))value=value.replace(/url\(#([^)]+)\)/g,(_whole,id)=>mapped.has(id)?`url(#${mapped.get(id)})`:_whole);
-    if(value!==attr.value)element.setAttributeNS(attr.namespaceURI,attr.name,value);
-   }
+ const instance=`mi-math-${++nextMathInstance}-`;
+ if(edits.length){
+  const elements=[copy,...copy.querySelectorAll('*')];
+  for(const {index,name,namespace,value} of edits){
+   let next=value;
+   if(index&&name==='id')next=instance+value;
+   else if((name==='href'||name==='xlink:href')&&value.startsWith('#')&&ids.has(value.slice(1)))next='#'+instance+value.slice(1);
+   else if(value.includes('url(#'))next=value.replace(/url\(#([^)]+)\)/g,(_whole,id)=>ids.has(id)?`url(#${instance}${id})`:_whole);
+   if(next!==value)elements[index].setAttributeNS(namespace,name,next);
   }
  }
  copy.setAttribute('x',String(left));copy.setAttribute('y',String(top));

@@ -15,8 +15,9 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
  const flush=()=>{if(current.length>1)segments.push(current);current=[];};
  const gap=()=>{flush();breaks++;};
  const limit=Math.min(height*8,1e6);
- const signatures=new WeakMap();
- const get=px=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const y=fn(xAtPixel(px)),sy=yAtWorld(y);if(!Number.isFinite(y)||!Number.isFinite(sy)||Math.abs(sy)>=limit)return null;const p=[px,sy];if(fn.discontinuitySigns)signatures.set(p,fn.discontinuitySigns());return p;}catch{return null;}};
+ const signatures=new WeakMap();let hasSignatures=false;
+ const jumpLimit=height*0.65,errorLimit=Math.max(5,height*0.018);
+ const get=px=>{if(evaluations>=maxEvaluations){limited=true;return null;}evaluations++;try{const y=fn(xAtPixel(px)),sy=yAtWorld(y);if(!Number.isFinite(y)||!Number.isFinite(sy)||Math.abs(sy)>=limit)return null;const p=[px,sy];if(fn.discontinuitySigns){signatures.set(p,fn.discontinuitySigns());hasSignatures=true;}return p;}catch{return null;}};
  const add=p=>{if(!p)return;if(!current.length||current.at(-1)[0]!==p[0])current.push(p);};
  const trace=(left,right,middle,level)=>{
   const [pa,a]=left,[pb,b]=right,[pm,m]=middle;
@@ -25,13 +26,13 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
    if(level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);gap();trace(middle,right,r,level+1);}else gap();
    return;
   }
-  const sig=signatures.get(a),other=signatures.get(b),midSig=signatures.get(m);
+  const sig=hasSignatures?signatures.get(a):undefined,other=hasSignatures?signatures.get(b):undefined,midSig=hasSignatures?signatures.get(m):undefined;
   if(sig?.some((v,i)=>!v||v!==other?.[i]||v!==midSig?.[i])){if(level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);}else gap();return;}
   const jump=Math.abs(a[1]-b[1]),error=Math.abs(m[1]-(a[1]+b[1])/2);
   // A visible two-level jump can be below the ordinary curvature threshold.
   // Refine exact plateaus only; do not classify steep slopes by magnitude alone.
   const plateau=jump>=0.5&&(m[1]===a[1]||m[1]===b[1]);
-  const suspect=jump>height*0.65||error>Math.max(5,height*0.018)||plateau||error>=0.25;
+  const suspect=jump>jumpLimit||error>errorLimit||plateau||error>=0.25;
   if(suspect&&level<depth&&pb-pa>0.0625){const l=[(pa+pm)/2,get((pa+pm)/2)],r=[(pm+pb)/2,get((pm+pb)/2)];trace(left,middle,l,level+1);trace(middle,right,r,level+1);return;}
   if(plateau){
    // At the refinement limit, distinguish a two-level step from a sampled ramp.
@@ -55,7 +56,7 @@ export function sampleExplicitPlot(fn, xAtPixel, yAtWorld, width, height, option
     if(Math.max(...halves)>=peak*0.85&&Math.min(...halves)<=peak*0.15){gap();return;}
    }
   }
-  if(jump>height*0.65||error>Math.max(5,height*0.018)){gap();return;}
+  if(jump>jumpLimit||error>errorLimit){gap();return;}
   add(a);add(m);add(b);
  };
  let prev=[0,get(0)];

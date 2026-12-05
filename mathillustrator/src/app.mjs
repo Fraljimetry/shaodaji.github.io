@@ -1,32 +1,32 @@
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round420';
-import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round395';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round395';
+import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round458';
+import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round458';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round458';
 import {attachInputAssistant} from './input_assist.mjs?cut=mi266';
-import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue} from './algebra.mjs?cut=round329';
-import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round395';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round395';
+import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue} from './algebra.mjs?cut=round447';
+import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round458';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round458';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
-import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round395';
-import {measureGeometry} from './geometry_measurements.mjs?cut=round395';
+import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round458';
+import {measureGeometry} from './geometry_measurements.mjs?cut=round458';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round54';
 import {canvasShortcut,shortcutForTool} from './keyboard_shortcuts.mjs?cut=round54';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round419';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round458';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round146';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round395';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round395';
-import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round395';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,enforce3DVisibility,set3DFixRegion,parse3DRangeExpression,rampColor} from './plot3d.mjs?cut=round419';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round395';
-import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round54';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round458';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round458';
+import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,enforce3DVisibility,set3DFixRegion,parse3DRangeExpression,rampColor} from './plot3d.mjs?cut=round458';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
+import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
 import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round420';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
-import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round410';
+import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round458';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round395';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round458';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
 import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
 import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
@@ -34,7 +34,8 @@ import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mj
 import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round54';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 // Large raster PNGs must remain cacheable: otherwise every redraw recomputes millions of samples.
-const plotCache=createWeightedCache({maxEntries:32,maxWeight:12_000_000,weight:artifact=>artifact.content.length});
+// Retain ordinary multi-curve scenes without increasing the raster character budget.
+const plotCache=createWeightedCache({maxEntries:128,maxWeight:12_000_000,weight:artifact=>artifact.content.length});
 // Keep sampled paths, budget status and label anchors in one bounded entry.
 function cachedPlotArtifact(key,compute){
  const hit=plotCache.lookup(key);if(hit!==undefined)return hit;
@@ -545,11 +546,15 @@ function desc(o,nameById=null){
  if(o.path)return `${o.path.length} path points`;
  return o.type;
 }
+let guideCache=null;
 function drawBackground(svg,includeGrid=true,exporting=false,guidesOnly=false){if(!guidesOnly&&!(exporting&&doc.settings.exportTransparent))svg.append(el('rect',{x:0,y:0,width:size.w,height:size.h,fill:doc.settings.background||'#fff'}));
  const settings=doc.settings;if(!guidesOnly&&settings.page!=='infinite'&&!exporting){
   const r=pageRect(size,settings.page);svg.append(el('rect',{x:r.x,y:r.y,width:r.width,height:r.height,fill:'none',stroke:'#94a3b8','stroke-width':1.5,'stroke-dasharray':'5 4',opacity:.8}));
  }
  if(!includeGrid)return;
+ const key=JSON.stringify([view.cx,view.cy,view.scale,size.w,size.h,settings.snapStep,settings.grid,settings.showAxes,exporting]);
+ if(guideCache?.key===key){svg.append(guideCache.fragment.cloneNode(true));return;}
+ const target=svg;svg=document.createDocumentFragment();
  const minX=view.cx-size.w/(2*view.scale),maxX=view.cx+size.w/(2*view.scale),minY=view.cy-size.h/(2*view.scale),maxY=view.cy+size.h/(2*view.scale);
  let step=Number(settings.snapStep)||.5;while(step*view.scale<24)step*=2;while(step*view.scale>100)step/=2;
  if(settings.grid){const g=el('g',{'stroke':'#9daec1','stroke-width':.65,opacity:.28,'pointer-events':'none'});for(let x=Math.ceil(minX/step)*step,n=0;x<=maxX&&n<150;x+=step,n++){const [sx]=project([x,0]);g.append(el('line',{x1:sx,y1:0,x2:sx,y2:size.h}));}for(let y=Math.ceil(minY/step)*step,n=0;y<=maxY&&n<150;y+=step,n++){const [,sy]=project([0,y]);g.append(el('line',{x1:0,y1:sy,x2:size.w,y2:sy}));}svg.append(g);}
@@ -561,6 +566,7 @@ function drawBackground(svg,includeGrid=true,exporting=false,guidesOnly=false){i
   if(zy>=0&&zy<=size.h)hits.append(el('line',{x1:0,y1:zy,x2:size.w,y2:zy,'data-axis':'axis-x','pointer-events':'stroke'}));
   if(zx>=0&&zx<=size.w)hits.append(el('line',{x1:zx,y1:0,x2:zx,y2:size.h,'data-axis':'axis-y','pointer-events':'stroke'}));svg.append(hits);
  }
+ guideCache={key,fragment:svg.cloneNode(true)};target.append(svg);
 }
 function attr(o,selectHighlight=false){return {stroke:o.style?.stroke||'#000000','stroke-width':Math.max(.15,Number(o.style?.width)||2)+(selectHighlight?0.6:0),fill:o.style?.fill||'none',opacity:o.style?.opacity??1};}
 /** Explicit author newlines are SVG text lines, not collapsed whitespace.
@@ -818,21 +824,19 @@ function visiblePlotRegion(){
  const a=unproject(0,size.h),b=unproject(size.w,0);
  return {xMin:a[0],xMax:b[0],yMin:a[1],yMax:b[1]};
 }
-function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphismLabels=null,morphismRoutes=null){
+// Keep point rendering independent of reference projection and generic stroke setup.
+function finishRenderedObject(svg,item,o,isSel,opacity){
+ if(opacity===0)item.setAttribute('pointer-events','none');
+ item.dataset.id=o.id;
+ item.classList.add('clickable');if(isSel)item.classList.add('selected-shape');if(uiPrefs.selectionPreview!==false&&o.id===hoverPickId)item.classList.add('pick-preview');
+ svg.append(item);
+}
+function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphismLabels=null,morphismRoutes=null,labelFrame){
  if(!isObjectVisible(doc,o,resolver.object))return;
  const pointObject=geometricPoint(o,resolver);
- const isSel=(selectedIds.has(o.id)||selected===o.id||constructionEmphasis.has(o.id)||draftReference===o.id)&&!exporting,sty=attr(o,isSel),p=resolver.points(o);
- const coords=p.every(Boolean)?p.map(project):null;
- // Avoid building large, fully offscreen SVG subtrees. This is deliberately
- // conservative: control-point hulls bound Béziers, and labels/node boxes are
- // excluded because they have their own independent pixel dimensions.
- const cullMargin=Math.max(28,(Number(o.style.width)||2)*2+12);
- if(coords&&['segment','arrow','polygon','polyline','bezier','angle'].includes(o.type)
-   &&bboxOutsideViewport(coords,size.w,size.h,cullMargin))return;
- if(o.type==='circle'&&coords?.length===2&&circleOutsideViewport(coords[0],
-    Math.hypot(coords[1][0]-coords[0][0],coords[1][1]-coords[0][1]),size.w,size.h,cullMargin))return;
- const mk=(tag,a)=>el(tag,{...sty,...a});let item=null;
+ const isSel=(selectedIds.has(o.id)||selected===o.id||constructionEmphasis.has(o.id)||draftReference===o.id)&&!exporting;
  if(pointObject){
+  let item;const opacity=o.style?.opacity??1;
   const pt=resolver.at(o.id);if(!pt)return;const [x,y]=project(pt);
   const radius=Number(o.style.pointSize??doc.settings.pointSize)||5;
   const displayedLabel=o.pointLabel||o.name;
@@ -844,13 +848,26 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    // Keep a transparent circular hit target even though the visible glyph is a cross.
    item=el('g');
    item.append(el('circle',{cx:x,cy:y,r:Math.max(6,radius),fill:'transparent',stroke:'none'}));
-   item.append(el('path',{d:`M${x-radius} ${y-radius}L${x+radius} ${y+radius}M${x-radius} ${y+radius}L${x+radius} ${y-radius}`,stroke:o.style.stroke,'stroke-width':Math.max(1.5,radius*.34),'stroke-linecap':'round',fill:'none',opacity:sty.opacity,'pointer-events':'none'}));
-  }else item=el('circle',{cx:x,cy:y,r:radius,stroke:o.style.stroke,fill:pointShape==='empty'?'transparent':o.style.stroke,'stroke-width':pointShape==='empty'?Math.max(1.5,radius*.30):1,opacity:sty.opacity});
-  if(doc.settings.showLabels&&sty.opacity>0){const placed=labelPositions?.get(o.id),lx=placed?.x??x+8,ly=placed?.y??y-9;
-   const label=o.pointLabel&&o.pointLabelMode==='latex'?latexDisplay({...o,text:displayedLabel,textMode:'latex'},lx,ly,12,{anchor:placed?.anchor||'start',exporting}):el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':placed?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity},displayedLabel);
-   label.classList.add('point-display-label');label.setAttribute('aria-label',displayedLabel);label.setAttribute('pointer-events','none');svg.append(label);}
+   item.append(el('path',{d:`M${x-radius} ${y-radius}L${x+radius} ${y+radius}M${x-radius} ${y+radius}L${x+radius} ${y-radius}`,stroke:o.style.stroke,'stroke-width':Math.max(1.5,radius*.34),'stroke-linecap':'round',fill:'none',opacity,'pointer-events':'none'}));
+  }else item=el('circle',{cx:x,cy:y,r:radius,stroke:o.style.stroke,fill:pointShape==='empty'?'transparent':o.style.stroke,'stroke-width':pointShape==='empty'?Math.max(1.5,radius*.30):1,opacity});
+  if(doc.settings.showLabels&&opacity>0){const placed=labelPositions?.get(o.id),lx=placed?.x??x+8,ly=placed?.y??y-9;
+   const label=o.pointLabel&&o.pointLabelMode==='latex'?latexDisplay({...o,text:displayedLabel,textMode:'latex'},lx,ly,12,{anchor:placed?.anchor||'start',exporting}):el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':placed?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity},displayedLabel);
+   label.classList.add('point-display-label');label.setAttribute('aria-label',displayedLabel);label.setAttribute('pointer-events','none');labelFrame.labels.push(label);}
 
- }else if(o.type==='transformCopy'&&geometricLine(o,resolver)){
+  finishRenderedObject(svg,item,o,isSel,opacity);return;
+ }
+ const sty=attr(o,isSel),p=resolver.points(o);
+ const coords=p.every(Boolean)?p.map(project):null;
+ // Avoid building large, fully offscreen SVG subtrees. This is deliberately
+ // conservative: control-point hulls bound Béziers, and labels/node boxes are
+ // excluded because they have their own independent pixel dimensions.
+ const cullMargin=Math.max(28,(Number(o.style.width)||2)*2+12);
+ if(coords&&['segment','arrow','polygon','polyline','bezier','angle'].includes(o.type)
+   &&bboxOutsideViewport(coords,size.w,size.h,cullMargin))return;
+ if(o.type==='circle'&&coords?.length===2&&circleOutsideViewport(coords[0],
+    Math.hypot(coords[1][0]-coords[0][0],coords[1][1]-coords[0][1]),size.w,size.h,cullMargin))return;
+ const mk=(tag,a)=>el(tag,{...sty,...a});let item=null;
+ if(o.type==='transformCopy'&&geometricLine(o,resolver)){
   // Affine images of straight objects are exact geometric lines, not short
   // sampled strokes that visually stop while their analytic line continues.
   const line=resolver.line(o);
@@ -980,7 +997,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
     if(o.textMode!=='latex')appendTextLines(label,o.text,lx,ly,15,{centered:true});
     label.classList.add('morphism-label');
     label.dataset.id=o.id; // Preserve object identity after hoisting labels above other SVG elements.
-    item.append(label);
+    labelFrame.labels.push(label);
     if(!exporting&&!o.locked&&tool==='select'){
      // The drawn glyph can contain unpainted holes (e.g. \varphi). A transparent
      // hit box across its real text bounds makes the visible label draggable
@@ -992,7 +1009,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
      const hit=el('rect',{x:lx-w/2-4,y:top-4,width:w+8,height:h+8,
       fill:'transparent','pointer-events':'all','data-id':o.id,'data-label-handle':o.id,
       'aria-label':translated('Drag arrow label',uiPrefs.language)});
-     hit.style.cursor='move';item.append(hit);
+     hit.style.cursor='move';labelFrame.handles.push(hit);
     }
    }
   }
@@ -1055,7 +1072,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   const targets=['line','path','polyline','polygon','circle','ellipse'].includes(item.tagName.toLowerCase())?[item]:[...item.querySelectorAll('line,path,polyline,polygon,circle,ellipse')];
   for(const target of targets)if(target.getAttribute('stroke')!=='none')target.setAttribute('stroke-dasharray',dash);
  }
- if(!item)return;if(sty.opacity===0)item.setAttribute('pointer-events','none');item.dataset.id=o.id;item.classList.add('clickable');if(isSel)item.classList.add('selected-shape');if(uiPrefs.selectionPreview!==false&&o.id===hoverPickId)item.classList.add('pick-preview');svg.append(item);
+ if(!item)return;finishRenderedObject(svg,item,o,isSel,sty.opacity);
  if(!exporting&&sty.opacity>0&&(['segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','freehand','polyline','spline','function','parametric','implicit','vectorField','bezier','angle','morphism'].includes(o.type)||o.type==='transformCopy'&&geometricLine(o,resolver))){
   const paths=isRasterPlot(o)?[]:o.type==='vectorField'?[...item.querySelectorAll('path')]:[item.tagName.toLowerCase()==='g'?item.querySelector('path'):item];
   for(const path of paths){if(!path)continue;const hit=path.cloneNode(false);hit.removeAttribute('marker-end');hit.removeAttribute('class');hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width',Math.max(12,Number(o.style.width)+8));hit.setAttribute('opacity','1');hit.setAttribute('fill','none');hit.dataset.id=o.id;svg.append(hit);}
@@ -1063,14 +1080,14 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  // Optional geometric labels follow the referenced world anchors on every redraw.
  // SVG export uses the exact same path; project JSON stores only author text/mode.
  if(doc.settings.showLabels&&sty.opacity>0&&o.displayLabel&&!pointRole(o,id=>resolver.object(id))&&!['node','morphism','text'].includes(o.type)){
-  const anchor=geometryLabelAnchor(o,resolver);
+  const anchor=labelFrame.anchor(o);
   if(anchor&&anchor.every(Number.isFinite)&&anchor[0]>-250&&anchor[0]<size.w+250&&anchor[1]>-100&&anchor[1]<size.h+100){
    const placed=labelPositions?.get(o.id),mode=o.displayLabelMode||'plain';
    const align=placed?.anchor||(anchor[0]>size.w-40?'end':'start');
    const [x,y]=placed?[placed.x,placed.y]:[anchor[0]+(align==='end'?-9:9),anchor[1]+(anchor[1]<24?20:-10)];
    const label=mode==='latex'?latexDisplay({...o,text:o.displayLabel,textMode:'latex'},x,y,13,{anchor:align,exporting})
     :el('text',{x,y,'text-anchor':align,'font-size':13,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity:sty.opacity,'pointer-events':'none'},o.displayLabel);
-   if(label){label.setAttribute('pointer-events','none');label.classList.add('geometry-display-label');label.setAttribute('aria-label',o.displayLabel);svg.append(label);}
+   if(label){label.setAttribute('pointer-events','none');label.classList.add('geometry-display-label');label.setAttribute('aria-label',o.displayLabel);labelFrame.labels.push(label);}
   }
  }
  // Label hit rectangles are raised after ALL objects have rendered, rather
@@ -1127,9 +1144,15 @@ function draw3DScene(svg,{exporting=false}={}){
  plotLimitedInScene=result.limited;
  return result;
 }
+// Avoid invalidating SVG viewport geometry when only scene content changes.
+function syncDrawingSize(svg){
+ for(const [name,value] of [['viewBox',`0 0 ${size.w} ${size.h}`],['width',String(size.w)],['height',String(size.h)]]){
+  if(svg.getAttribute(name)!==value)svg.setAttribute(name,value);
+ }
+}
 function draw(svg,{exporting=false}={}){
- if(in3D()){svg.setAttribute('viewBox',`0 0 ${size.w} ${size.h}`);svg.setAttribute('width',size.w);svg.setAttribute('height',size.h);draw3DScene(svg,{exporting});return;}
- svg.setAttribute('viewBox',`0 0 ${size.w} ${size.h}`);svg.setAttribute('width',size.w);svg.setAttribute('height',size.h);
+ if(in3D()){syncDrawingSize(svg);draw3DScene(svg,{exporting});return;}
+ syncDrawingSize(svg);
  // Complex-plane rasters are a backdrop: grid/axes and all foreground objects must remain legible.
  drawBackground(svg,false,exporting);
  const resolver=createResolver(doc);
@@ -1148,6 +1171,12 @@ function draw(svg,{exporting=false}={}){
  // Morphism labels follow their explicit geometric anchor, distance and shifts.
  // No global collision avoidance: preserve deterministic placement and manual edits.
  const computedMorphismLabels=new Map();
+ // Frame-local anchors never survive edits, viewport changes or exports.
+ const anchors=new Map();
+ const labelFrame={labels:[],handles:[],anchor(o){
+  if(!anchors.has(o.id))anchors.set(o.id,geometryLabelAnchor(o,resolver));
+  return anchors.get(o.id);
+ }};
  // Optional screen-space point-label decluttering. Keep the exact same layout
  // in editor and SVG/raster export; never hide labels or change model text.
  let labels=null;
@@ -1163,7 +1192,7 @@ function draw(svg,{exporting=false}={}){
    // new projects avoid text-to-text overlaps without changing author content.
    for(const o of doc.objects){
     if(!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0||!o.displayLabel||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
-    const anchor=geometryLabelAnchor(o,resolver);
+    const anchor=labelFrame.anchor(o);
     if(!anchor||!anchor.every(Number.isFinite)||anchor[0]<-100||anchor[0]>size.w+100||anchor[1]<-100||anchor[1]>size.h+100)continue;
     entries.push({id:o.id,x:anchor[0],y:anchor[1],text:o.displayLabel});
    }
@@ -1178,17 +1207,17 @@ function draw(svg,{exporting=false}={}){
  // Exports may run while an editing gesture is active. Never overwrite the
  // on-screen drag handle's automatic-placement state with export-only layout.
  if(!exporting)currentMorphismLabels=computedMorphismLabels;
- for(const o of doc.objects)if(isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes);
+ for(const o of doc.objects)if(isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes,labelFrame);
  drawBackground(svg,true,exporting,true);
- for(const o of doc.objects)if(!isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes);
+ for(const o of doc.objects)if(!isRasterPlot(o))renderObject(svg,o,resolver,exporting,labels,computedMorphismLabels,morphismRoutes,labelFrame);
  // Keep labels legible above subsequently painted diagram nodes and routes;
  // preserve the relative order of all authored labels. SVG export uses this
  // same painted order. Only the transparent handles are editor-only.
- for(const label of [...svg.querySelectorAll('.morphism-label,.point-display-label,.geometry-display-label')])svg.append(label);
+ for(const label of labelFrame.labels)svg.append(label);
  if(!exporting)drawSliderHandles(svg);
  // Final hit targets are on top of every scene item, including other labels;
  // the actual LaTeX/plain glyphs are not obscured by any invisible stroke hit.
- if(!exporting&&tool==='select')for(const hit of [...svg.querySelectorAll('[data-label-handle]')])svg.append(hit);
+ if(!exporting&&tool==='select')for(const hit of labelFrame.handles)svg.append(hit);
  // Points are picked geometrically at pointerdown. No extra SVG circle per point:
  // avoids doubling the DOM and still selects points beneath later filled polygons.
  if(!exporting){const preview=draftPoints.length?draftPoints:(draftStart?[draftStart]:[]);
@@ -1254,7 +1283,7 @@ function paint3DCanvasPrimitive(ctx,primitive,paintState,showMesh){
  }
 }
 let renderInfoSource='Ready';
-function setRenderInfo(message){renderInfoSource=message;$('render-info').textContent=translated(message,uiPrefs.language);}
+function setRenderInfo(message){renderInfoSource=message;const node=$('render-info'),text=translated(message,uiPrefs.language);if(node.textContent!==text)node.textContent=text;}
 // Rendering stays cooperative, but a 16 ms animation-frame wait between each
 // off-screen batch makes high-detail implicit scenes feel stalled. Only complete
 // scenes become visible, so cancellable event-loop tasks are appropriate here.
@@ -1283,7 +1312,7 @@ function cancelSceneRender(){
  if(sceneRenderTask){sceneRenderTask.cancel();sceneRenderTask=null;}
 }
 function render(){
- const finish=$("finish-construction");finish.hidden=in3D()||!((tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));
+ const finish=$("finish-construction"),hideFinish=in3D()||!((tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));if(finish.hidden!==hideFinish)finish.hidden=hideFinish;
  if(frame){cancelAnimationFrame(frame);frame=0;}
  cancelSceneRender();
  const start=performance.now(),svg=$('drawing');plotLimitedInScene=false;
@@ -1303,7 +1332,7 @@ function render(){
  const paintResult=result=>{
   if(epoch!==sceneRenderEpoch)return;
   sceneRenderTask=null;
-  svg.setAttribute('viewBox',`0 0 ${size.w} ${size.h}`);svg.setAttribute('width',size.w);svg.setAttribute('height',size.h);
+  syncDrawingSize(svg);
   // Stage an entire frame off-DOM. Painting chunks directly into the visible
   // SVG caused black/white flicker and dramatic apparent lighting changes
   // (front faces appeared only after hundreds of earlier, farther faces).
@@ -3382,11 +3411,12 @@ async function exportImage(type){
  const width=Math.max(1,Math.round(result.width*factor)),height=Math.max(1,Math.round(result.height*factor));
  if(width>16384||height>16384||width*height>36e6)throw Error('Raster output exceeds the 36-megapixel / 16384-pixel limit. Lower export resolution or resize the viewport.');
  const src=URL.createObjectURL(new Blob([result.text],{type:'image/svg+xml;charset=utf-8'}));
+ let can;
  try{
   const img=new Image();
   await awaitExportStage((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('SVG rasterization failed.'));img.src=src;},'SVG rasterization');
   assertExportFresh(signature);
-  const can=document.createElement('canvas');can.width=width;can.height=height;
+  can=document.createElement('canvas');can.width=width;can.height=height;
   const ctx=can.getContext('2d');if(!ctx)throw Error('Canvas 2D unavailable.');
   // Match exact rounded output dimensions, including fractional A4/Letter crop
   // lengths; multiplying by `factor` can leave an unintended edge pixel.
@@ -3398,7 +3428,11 @@ async function exportImage(type){
   assertExportFresh(signature);
   if(blob.type!==mime)throw Error(type.toUpperCase()+' export is unsupported by this browser.');
   download(blob,datedExportName(type==='jpeg'?'jpg':type));
- }finally{URL.revokeObjectURL(src);}
+ }finally{
+  // Release the temporary raster backing store on success, failure or cancellation.
+  if(can){can.width=0;can.height=0;}
+  URL.revokeObjectURL(src);
+ }
 }
 function latexEscape(s){const map={'\\':'\\textbackslash{}','#':'\\#','$':'\\$','%':'\\%','&':'\\&','_':'\\_','{':'\\{','}':'\\}'};map['^']='\\textasciicircum{}';map['~']='\\textasciitilde{}';return [...String(s)].map(c=>map[c]||c).join('');}
 const texPoint=tikzPoint;

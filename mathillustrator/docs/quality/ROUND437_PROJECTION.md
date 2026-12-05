@@ -1,0 +1,7 @@
+# Round 437 — projection hot path
+
+Baseline: delivered Round 436. Hoist frame-invariant projection constants and normalization helper; replace WeakMap has/get with a single get, retaining cached null. Transitive import query revisions ensure consistent browser module identity. No sampling or mathematical changes intended.
+
+Actual verification (Node v22.16.0, Linux): 983/983 full tests, 12/12 targeted. Comparative projection hashes: 39/39 equal (9 dense perspective, 30 detail-32 across implicit, explicit and vector plots, both projections). Dense perspective detail 80 median 258.94 -> 224.98 ms (13.1% reduction), seven measured iterations after two warm-ups. Detail-32 median (three measured): implicit perspective 36.83 -> 43.35 ms; orthographic 32.96 -> 26.83 ms; surface perspective 1.77 -> 1.86 ms; orthographic 1.85 -> 1.91 ms; vectors 0.16 -> 0.16 and 0.15 -> 0.15 ms. Full detail-80 comparative run timed out after completing perspective; not certified for dense orthographic. Timings are synchronous projection only, not interactive FPS. Chromium isolated Round 107 export: two cycles, six exports, zero page errors; vector magnitude and pole checks passed. No physical GPU/mobile or deployed HTTP test.
+
+Reproduce smaller comparative benchmark with `node tests/round437_projection_benchmark.mjs <absolute-round436-project-directory> <absolute-round437-project-directory>`. It requires both versions and asserts exact projected output equality. Timing is informational, not a pass threshold.

@@ -47,8 +47,12 @@ export function splitAlgebraArguments(source){
  result.push(source.slice(start).trim());return result;
 }
 
-export function evaluateAlgebra(source,values={}){
+const TOKEN_CACHE_LIMIT=1024;
+const tokenCache=new Map();
+function tokenizeAlgebra(source){
  if(typeof source!=='string'||!source.trim()||source.length>400)throw Error('Expression must contain 1–400 characters.');
+ const cached=tokenCache.get(source);
+ if(cached){tokenCache.delete(source);tokenCache.set(source,cached);return cached;}
  const tokens=[];let s=source.replaceAll('π','pi').replaceAll('φ','phi').replaceAll('ϕ','phi'),i=0;
  while(i<s.length){if(/\s/.test(s[i])){i++;continue;}
   const chunk=s.slice(i),m=chunk.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+\-]?\d+)?/);
@@ -58,6 +62,11 @@ export function evaluateAlgebra(source,values={}){
   if('+-*/^(),'.includes(s[i])){tokens.push({type:s[i]});i++;continue;}
   throw Error('Unsupported expression character.');
  }
+ if(tokenCache.size>=TOKEN_CACHE_LIMIT)tokenCache.delete(tokenCache.keys().next().value);
+ tokenCache.set(source,tokens);return tokens;
+}
+export function evaluateAlgebra(source,values={}){
+ const tokens=tokenizeAlgebra(source);
  let cursor=0;const peek=()=>tokens[cursor]?.type;
  function atom(){const t=tokens[cursor++];if(!t)throw Error('Incomplete expression.');
   if(t.type==='+'||t.type==='-'){const n=expression(3);return t.type==='-'?-n:n;}

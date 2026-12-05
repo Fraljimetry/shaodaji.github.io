@@ -259,7 +259,8 @@ function rasterDimensions(region,resolution){
 }
 function interpolateStops(stops,t){
  const scaled=clamp(t,0,1)*(stops.length-1),segment=Math.min(stops.length-2,Math.floor(scaled)),mix=scaled-segment;
- return stops[segment].map((start,index)=>Math.round(start+(stops[segment+1][index]-start)*mix));
+ const lo=stops[segment],hi=stops[segment+1];
+ return [Math.round(lo[0]+(hi[0]-lo[0])*mix),Math.round(lo[1]+(hi[1]-lo[1])*mix),Math.round(lo[2]+(hi[2]-lo[2])*mix)];
 }
 function normalizedScalar(value,min,max){
  if(!(valid(value)&&valid(min)&&valid(max))||!(max>min))return .5;
@@ -358,7 +359,7 @@ export function sampleDomainColors(fn,region,{resolution=128,mode='phase-modulus
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
   let result;try{result=fn(region.xMin+(i+.5)*(region.xMax-region.xMin)/width,region.yMax-(j+.5)*(region.yMax-region.yMin)/height);}catch{}
   const rgb=Array.isArray(result)?domainColor(result[0],result[1],mode):null;
-  if(rgb)rgba.set(rgb,(j*width+i)*4);
+  if(rgb){const offset=(j*width+i)*4;rgba[offset]=rgb[0];rgba[offset+1]=rgb[1];rgba[offset+2]=rgb[2];rgba[offset+3]=rgb[3];}
  }
  return {rgba,width,height,limited:false,evaluations:width*height};
 }
@@ -470,10 +471,13 @@ export function sampleImplicitPlot(fn,xAtPx,yAtPx,width,height,{quality='balance
   edgeCache.set(key,result);return result;
  }
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const a0=vals[idx(i,j)],a1=vals[idx(i+1,j)],a2=vals[idx(i+1,j+1)],a3=vals[idx(i,j+1)];
+  if(!valid(a0)||!valid(a1)||!valid(a2)||!valid(a3)){breaks++;continue;}
+  // Strictly same-sign cells have neither crossings nor exact-zero edges.
+  if((a0>0&&a1>0&&a2>0&&a3>0)||(a0<0&&a1<0&&a2<0&&a3<0))continue;
   const x0=width*i/nx,x1=width*(i+1)/nx,y0=height*j/ny,y1=height*(j+1)/ny;
   const p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-  const z=[vals[idx(i,j)],vals[idx(i+1,j)],vals[idx(i+1,j+1)],vals[idx(i,j+1)]];
-  if(z.some(v=>!valid(v))){breaks++;continue;}
+  const z=[a0,a1,a2,a3];
   // Exact grid-aligned zeros on the positive side are invisible to the
   // ordinary negative/positive marching rule. Record only verified zero
   // edges next to strictly positive samples; an all-zero cell is not a line.

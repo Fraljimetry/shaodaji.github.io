@@ -1,11 +1,11 @@
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round395';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round458';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round395';
+import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round458';
 const ok=x=>typeof x==='number'&&Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
@@ -159,9 +159,11 @@ function makeCamera(bounds,options,width,height){
  // Adjacent world triangles reuse their vertex arrays. Cache only during this
  // projection frame: the next orbit gets its own camera and its own cache.
  const projectedVertices=new WeakMap();
+ const perspectiveMode=options.projection==='perspective',scale=Math.min(width,height)*.32*options.zoom;
+ const halfWidth=width/2,halfHeight=height/2;
+ const normalize=(value,i,axis)=>span[i]!==0?(value-center[i])/span[i]:2*((value-bounds[axis+'Min'])/(bounds[axis+'Max']-bounds[axis+'Min']))-1;
  function turn(point){
-  const normalized=(i,axis)=>span[i]!==0?(point[i]-center[i])/span[i]:2*((point[i]-bounds[axis+'Min'])/(bounds[axis+'Max']-bounds[axis+'Min']))-1;
-  const px=normalized(0,'x'),py=normalized(1,'y'),pz=normalized(2,'z');
+  const px=normalize(point[0],0,'x'),py=normalize(point[1],1,'y'),pz=normalize(point[2],2,'z');
   const x=px*cos-py*sin,depth=px*sin+py*cos;
   return [x,depth*sp-pz*cp,depth*cp+pz*sp];
  }
@@ -169,20 +171,21 @@ function makeCamera(bounds,options,width,height){
  // camera space, not by clamping the denominator or mirroring hidden geometry.
  const nearDepth=3;
  function projectTurn([x,y,depth]){
-  const perspective=options.projection==='perspective'?3.5/(3.5-depth):1,scale=Math.min(width,height)*.32*options.zoom;
-  const value=[width/2+x*scale*perspective,height/2+y*scale*perspective,depth];
+  const perspective=perspectiveMode?3.5/(3.5-depth):1;
+  const value=[halfWidth+x*scale*perspective,halfHeight+y*scale*perspective,depth];
   return value.every(ok)?value:null;
  }
  function project(point){
-  if(projectedVertices.has(point))return projectedVertices.get(point);
+  const cached=projectedVertices.get(point);
+  if(cached!==undefined)return cached;
   const turned=turn(point);
-  const value=options.projection==='perspective'&&turned[2]>nearDepth?null:projectTurn(turned);
+  const value=perspectiveMode&&turned[2]>nearDepth?null:projectTurn(turned);
   projectedVertices.set(point,value);return value;
  }
  function projectPrimitive(points){
   const projected=points.map(project);
   if(projected.every(Boolean))return projected;
-  if(options.projection!=='perspective')return [];
+  if(!perspectiveMode)return [];
   const turned=points.map(turn);
   if(!turned.every(p=>p.every(ok)))return [];
   const inside=p=>p[2]<=nearDepth;

@@ -1,0 +1,3 @@
+# Round 451 — Vector-field sampling
+
+Candidate: compute overflow normalization only for non-finite magnitudes. Compared with Round 450 in Node using nine alternating timed batches of 150 density-40 samples after three warmups. Median milliseconds, baseline/candidate: radial 22.43/22.13; rotation 24.54/25.40; oscillatory 28.24/27.48; overflow 27.32/26.60; invalid 14.17/13.86; zero 10.32/10.03. All 72 deep equality checks passed across density, normalization, and evaluation-budget settings. Targeted tests: 13/13 passed. Candidate rejected because gains are small and inconsistent. Restored plot_modes.mjs byte-for-byte and checked syntax. No full regression or browser run in this round. Installed baseline remains Round 433.

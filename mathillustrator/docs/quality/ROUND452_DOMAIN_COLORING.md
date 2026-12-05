@@ -1,0 +1,3 @@
+# Round 452 — Domain coloring
+Candidate: skip initial modulus computation in phase contours/checker/sectors; use exact component zero check. Rejected as mixed performance across palettes. Runtime restored byte-for-byte.
+Node benchmark: 256x256, z^2+1, three warmups, nine alternating measured iterations, median ms baseline/candidate: phase 13.30/14.26; phase-modulus 16.59/16.14; contours 15.71/16.73; phase-contours 16.77/15.53; phase-checker 15.43/15.67; phase-sectors 15.64/11.30. Exact 600 scalar color comparisons including nonfinite and subnormal inputs; six raster comparisons exact. Targeted candidate regression 10/10 passed. Full regression/browser not rerun. Installed baseline remains 433; no overlay.
