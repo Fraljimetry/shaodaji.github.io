@@ -1,8 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();
 vm.runInContext(source,ctx,{timeout:10000});
 const item=(page,ratio,confidence,extras={})=>({page,ratio,confidence,text:'x+y=1 (1.2)',label:'(1.2)',confirmedColonMargin:true,explicitParenthesized:true,candidateXStartRatio:.92,candidateXEndRatio:.97,candidateAtLineEnd:true,...extras});
 const stale=item(4,.15,99,{meticulousPageVerified:true,marginLocationVerifiedV385:true});

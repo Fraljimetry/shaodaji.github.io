@@ -1,10 +1,10 @@
 // MathReader v354: no-Network continuous-page optimization parity and CSS cleanup.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const newSource = fs.readFileSync(path.join(root, 'js/30-rendering-navigation.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const newSource = readSource('js/30-rendering-navigation.js');
 const oldSource = "function applyContinuousHorizontalOverflow(pageMetrics) {\n  if (!continuousStack || !primaryCanvasWrap) return;\n  const available = Math.max(1, primaryCanvasWrap.clientWidth);\n  const maxPageWidth = Math.max(0, ...(pageMetrics || []).map((item) => Number(item?.width) || 0));\n  const overflow = maxPageWidth > available;\n  if (!overflow) {\n    continuousStack.style.removeProperty('width');\n    continuousStack.style.removeProperty('min-width');\n    continuousStack.style.removeProperty('align-items');\n    for (const record of continuousPageNodes.values()) {\n      record.frame?.style.removeProperty('width');\n      record.frame?.style.removeProperty('min-width');\n    }\n    return;\n  }\n  // Give the scrolling document a real non-negative width equal to its widest\n  // page. Frames share that width, while individual page surfaces may remain\n  // centered inside it. This avoids an unreachable negative-left overflow.\n  const documentWidth = Math.ceil(maxPageWidth);\n  continuousStack.style.width = `${documentWidth}px`;\n  continuousStack.style.minWidth = `${documentWidth}px`;\n  continuousStack.style.alignItems = 'flex-start';\n  for (const record of continuousPageNodes.values()) {\n    record.frame?.style.setProperty('width', `${documentWidth}px`);\n    record.frame?.style.setProperty('min-width', `${documentWidth}px`);\n  }\n}\n\nfunction updateCurrentPageFromContinuousScroll() {\n  if (readingFlow !== 'continuous' || !pdfDoc || !continuousPageNodes.size) return;\n  const wrapRect = primaryCanvasWrap.getBoundingClientRect();\n  const anchor = wrapRect.top + Math.min(140, wrapRect.height * .24);\n  let bestPage = currentPage;\n  let bestDistance = Infinity;\n  for (const [pageNum, record] of continuousPageNodes) {\n    const rect = record.frame.getBoundingClientRect();\n    if (rect.bottom < wrapRect.top || rect.top > wrapRect.bottom) continue;\n    const distance = Math.abs(rect.top - anchor);\n    if (distance < bestDistance) { bestDistance = distance; bestPage = pageNum; }\n  }\n  if (bestPage !== currentPage) {\n    currentPage = bestPage;\n    updateNavigationState();\n  }\n}"; // copied verbatim from v353 as an independent parity oracle
 // Extract only the two original functions. All other source remains untouched.
 const extract = (s, name, next) => { const start = s.indexOf(`function ${name}(`); const end = s.indexOf(`\nfunction ${next}(`, start); return s.slice(start, end < 0 ? s.length : end); };
@@ -87,7 +87,7 @@ const huge=Array.from({length:155000},(_,i)=>({width:800+(i%150)}));
 check(mockWidths(widthNew,huge).stack.width==='949px','overflow max on large corpus');
 // The accidental second modal block at the end of the 860px rule is removed;
 // the original responsive padding and header rule remain scoped to 860px.
-const css=fs.readFileSync(path.join(root,'mathreader.css'),'utf8');
+const css=readSource('mathreader.css');
 check(!css.includes('.formula-ocr-init-overlay'), 'blocking formula OCR initialization overlay absent');
 check(!css.includes('.reference-pane/* Formula model startup'),'orphaned selector still present');
 check(css.includes('@media(max-width:860px)') && css.includes('.canvas-wrap{padding:14px}') && css.includes('.header-actions .header-help{min-width:34px') && !css.includes('.header-actions .icon-button:first-child{display:none}'), 'v362 mobile reader/help rules lost');

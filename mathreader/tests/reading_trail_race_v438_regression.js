@@ -2,10 +2,9 @@
 // Production navigation functions, deterministic delayed reading-trail lookups.
 // These are state-machine tests, not browser/PDF certification.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const src = fs.readFileSync(path.join(__dirname, '../js/30-rendering-navigation.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/30-rendering-navigation.js');
 const begin = src.indexOf('function navigationTargetLeadPx() {');
 const end = src.indexOf('\nfunction renderReferenceStack() {', begin);
 assert(begin >= 0 && end > begin, 'production navigation slice');

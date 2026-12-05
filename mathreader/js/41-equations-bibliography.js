@@ -3873,7 +3873,7 @@ async function buildEquationLabelIndex({ forceImageOcr = false, initialImageOcr 
       updateEquationDetectionProgress(finish, generation, true);
       logEquationDetectionTiming(equationDetectionProgress, sourceKey);
     })().catch((error) => {
-      console.warn('MathReader posterior equation OCR was unavailable.', error);
+      console.warn('MathReader posterior equation OCR unavailable.', error);
       if (generation === equationDetectionGeneration && pdfDoc === sourceDoc && currentFileKey === sourceKey) {
         updateEquationDetectionProgress({ phase: 'partial', elapsedMs: equationDetectionNowMs() - started, error: String(error?.message || error) }, generation, true);
         logEquationDetectionTiming(equationDetectionProgress, sourceKey);
@@ -5877,7 +5877,7 @@ async function loadConfirmedBibliographyLinks(sourceId) {
     const raw = await dbMetaGet(bibliographyLinkStorageKey(sourceId));
     if (currentFileKey === sourceId) confirmedBibliographyLinks = normalizeConfirmedBibliographyLinks(raw);
   } catch (error) {
-    console.warn('MathReader could not load confirmed bibliography links.', error);
+    console.warn('MathReader confirmed bibliography links load failed.', error);
   }
 }
 

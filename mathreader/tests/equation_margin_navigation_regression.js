@@ -1,11 +1,11 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const index = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8').replace(/\r\n/g, '\n');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8').replace(/\r\n/g, '\n');
+const {readSource} = require('./support/source.cjs');
+const index = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
 const fnSource = index.match(/async function equationMarginOcrLines\([\s\S]*?\n\}\n/);
 assert.ok(fnSource, 'margin OCR helper found');
 const canvases = [];

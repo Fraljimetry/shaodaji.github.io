@@ -2,8 +2,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});
-vm.runInContext(fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8'),ctx,{timeout:20000});
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'),ctx,{timeout:20000});
 const candidates=[
   {label:'Theorem 4.1',page:10,ratio:.12,declarationXStartRatio:.10},
   {label:'Lemma 4.2',page:10,ratio:.83,declarationXStartRatio:.10},

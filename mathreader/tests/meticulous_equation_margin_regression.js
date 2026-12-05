@@ -1,7 +1,8 @@
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const core=fs.readFileSync(path.join(root,'js/00-core.js'),'utf8');
-const eq=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const core=readSource('js/00-core.js');
+const eq=readSource('js/41-equations-bibliography.js');
 const checks=[
   ['explicit page action',core.includes('record.equationMarginEvidence = await meticulousEquationMarginEvidence(')],
   ['reuse page canvas',core.includes('sourceDoc, pageNum, worker, imageCanvas')],

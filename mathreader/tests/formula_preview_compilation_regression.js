@@ -2,7 +2,8 @@
 // not necessarily by rejected promises. Exercise the actual preview function.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync(path.join(__dirname,'../js/10-formula-ocr.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/10-formula-ocr.js');
 const start=source.indexOf('function showOcrUnrenderablePreview()');
 const end=source.indexOf('\nfunction refreshOcrUI()',start);
 assert.ok(start>=0&&end>start);

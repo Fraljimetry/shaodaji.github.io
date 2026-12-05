@@ -2,14 +2,15 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 root=Path(__file__).resolve().parents[1]
 def fn(file,name):
     return re.search(r'^function '+name+r'\([\s\S]*?\n}',(root/'js'/file).read_text(),re.M).group()
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(1024,768)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('''<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sidebar" style="width:260px;height:240px;transform:translateX(0)"><div class="outline-edit-row"><button class="outline-item">Heading</button><button class="outline-overflow-button">...</button><div class="outline-edit-actions"><button class="outline-edit-button">Reselect</button><button class="outline-edit-button">Remove</button></div></div><div id="next">Next</div></div><a id="link" style="position:absolute;left:190px;top:200px">Reference</a><div class="reference-preview"><div class="reference-preview-header">Reference</div><img class="reference-preview-image" style="height:200px"></div>''')
         page.add_style_tag(content=(root/'mathreader.css').read_text())
         page.add_script_tag(content=fn('40-outline-structure.js','positionOutlineEditActions')+'\n'+fn('70-command-ui-runtime.js','positionMobileReferencePreview'))

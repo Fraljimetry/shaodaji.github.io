@@ -1,11 +1,11 @@
 // v380: one-time first-open image recovery and explicit subsequent rescans.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8');
-const eq = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const core = readSource('js/00-core.js');
+const eq = readSource('js/41-equations-bibliography.js');
 const test = (re, text, label) => assert.match(text, re, label);
 test(/equationInitialRecoveryDone,/, core, 'persist initial OCR completion');
 test(/equationInitialRecoveryDone = session\.equationInitialRecoveryDone === true/, core, 'restore prior completion');

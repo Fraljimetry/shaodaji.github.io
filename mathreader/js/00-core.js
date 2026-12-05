@@ -424,7 +424,7 @@ function saveSettingsPreference(key, value) {
   } catch (error) {
     if (!settingsStorageWarningShown) {
       settingsStorageWarningShown = true;
-      console.warn('MathReader could not save Settings', error);
+      console.warn('MathReader: cannot save Settings', error);
       showNotice(t('Settings cannot be saved in this browser. Changes may be lost on reload.',
         '无法在此浏览器保存设置。刷新后可能丢失本次修改。'));
     }
@@ -924,7 +924,7 @@ function openLocalDb() {
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => { dbPromise = null; reject(request.error || new Error('Could not open local database')); };
-      request.onblocked = () => console.warn('MathReader local database upgrade is blocked by another tab.');
+      request.onblocked = () => console.warn('MathReader database upgrade blocked by another tab.');
     });
   }
   return dbPromise;
@@ -1315,9 +1315,9 @@ function readingDataContentDetectionSnapshot(session) {
 
 function importedSessionHasPortableDetectionSnapshot(session) {
   if (!session || typeof session !== 'object') return false;
-  if (Array.isArray(session.inferredOutline) && session.inferredOutline.length) return true;
-  if (Array.isArray(session.structureEntries) && session.structureEntries.length) return true;
-  if (Array.isArray(session.bibliographyEntries) && session.bibliographyEntries.length) return true;
+  if ((Array.isArray(session.inferredOutline) && session.inferredOutline.length)
+      || (Array.isArray(session.structureEntries) && session.structureEntries.length)
+      || (Array.isArray(session.bibliographyEntries) && session.bibliographyEntries.length)) return true;
   return Boolean(restoreEquationIndexFromPersistence(session.equationIndexSnapshot, { portable: true }));
 }
 
@@ -1371,7 +1371,7 @@ function scheduleDbSessionSave() {
         await dbPut('documents', record);
         if (id === currentFileKey) await refreshLocalLibrary();
       } catch (error) {
-        console.warn('MathReader could not update its local session cache.', error);
+        console.warn('MathReader session cache update failed.', error);
       }
     })();
     sessionSaveInFlight = write;
@@ -1479,7 +1479,7 @@ function renderLocalLibrary() {
         // bibliography mappings. Inbound links in other papers are simply
         // unavailable until explicitly relinked; never guess a replacement.
         try { await dbDelete('meta', bibliographyLinkStorageKey(record.id)); }
-        catch (error) { console.warn('Could not forget local PDF link metadata.', error); }
+        catch (error) { console.warn('Local PDF link metadata removal failed.', error); }
         try {
           await dbMetaDeleteByPrefix(equationMarginPagePrefix(record.id));
           await dbDelete('meta', equationMarginEvidenceCacheKey(record.id));
@@ -1487,7 +1487,7 @@ function renderLocalLibrary() {
             equationSupplementalOcrCache = new Map();
             equationMarginPersistedPageRefs = new Map();
           }
-        } catch (error) { console.warn('Could not forget cached equation-margin OCR evidence.', error); }
+        } catch (error) { console.warn('Cached equation-margin OCR evidence removal failed.', error); }
         if (currentFileKey === record.id) confirmedBibliographyLinks = new Map();
         clearLegacyDocumentState(record.id);
         const last = await dbMetaGet('lastDocumentId');
@@ -2246,7 +2246,7 @@ async function runMeticulousPageIndexOcr(pageNum) {
     const key = manualIndexOcrCacheKey(sourceKey);
     if (key) {
       try { await dbMetaSet(key, {pageCount: sourceDoc.numPages, pages: [...manualIndexOcrPages.values()]}); }
-      catch (error) { console.warn('MathReader page index OCR could not be saved.', error); }
+      catch (error) { console.warn('MathReader page index OCR save failed.', error); }
     }
     if (!valid()) return;
     manualPageIndexOcrMessage(t(`Page ${pageNum} OCR complete · refreshing Contents…`, `第 ${pageNum} 页识别完成 · 正在更新目录……`));
@@ -2436,7 +2436,7 @@ async function boundedEquationMarginDbOperation(operation, timeoutMs = 5000) {
   } finally { clearTimeout(timeout); }
 }
 function warnEquationMarginStorageFailure(sourceKey, error) {
-  console.warn('MathReader could not verify saved equation-margin OCR evidence.', error);
+  console.warn('MathReader saved equation-margin OCR verification failed.', error);
   equationMarginStorageBlockedKey = sourceKey;
   // Surface storage/quota/security failures once, without blocking or restarting OCR.
   if (pdfDoc && currentFileKey === sourceKey && equationMarginStorageWarningKey !== sourceKey) {
@@ -2509,11 +2509,11 @@ async function loadEquationMarginOcrEvidence(sourceDoc, sourceKey) {
   try {
     // An IndexedDB upgrade blocked by another tab must not stall PDF opening.
     pageEntries = await boundedEquationMarginDbOperation(dbMetaEntriesByPrefix(equationMarginPagePrefix(sourceKey)));
-  } catch (error) { console.warn('MathReader could not restore equation-margin OCR page records.', error); }
+  } catch (error) { console.warn('MathReader equation-margin OCR page restore failed.', error); }
   try {
     // v401/v402 records can fill gaps in a partially migrated page journal.
     legacy = await boundedEquationMarginDbOperation(dbMetaGet(equationMarginEvidenceCacheKey(sourceKey)));
-  } catch (error) { console.warn('MathReader could not restore legacy equation-margin OCR evidence.', error); }
+  } catch (error) { console.warn('MathReader legacy equation-margin OCR restore failed.', error); }
   if (pdfDoc !== sourceDoc || currentFileKey !== sourceKey) return false;
   const validated = new Map();
   const journalKeys = new Set();
@@ -2685,7 +2685,7 @@ function pageRecordFromHocr(hocr, fallbackText, width, height, pageNum) {
         });
       }
     } catch (error) {
-      console.warn('MathReader could not parse document OCR geometry for page', pageNum, error);
+      console.warn('MathReader OCR geometry parse failed for page', pageNum, error);
     }
   }
   if (!lines.length) {
@@ -2793,7 +2793,7 @@ async function loadCachedDocumentOcr() {
     documentOcrActive = true;
     return true;
   } catch (error) {
-    console.warn('MathReader could not restore cached document OCR.', error);
+    console.warn('MathReader: cannot restore cached document OCR.', error);
     return false;
   }
 }
@@ -2808,7 +2808,7 @@ async function persistDocumentOcr() {
       pages: [...documentOcrPages.values()].sort((a, b) => Number(a.page) - Number(b.page))
     });
   } catch (error) {
-    console.warn('MathReader could not cache document OCR.', error);
+    console.warn('MathReader: cannot cache document OCR.', error);
   }
 }
 
@@ -2950,7 +2950,7 @@ async function runFullDocumentOcr() {
         }));
       } catch (error) {
         ensureCurrent();
-        console.warn('MathReader could not apply document OCR quality parameters.', error);
+        console.warn('MathReader document OCR quality settings failed.', error);
       }
     }
     const map = new Map();
@@ -3711,7 +3711,7 @@ async function cacheOpenedPdf(meta, blob) {
     await refreshLocalLibrary();
   } catch (error) {
     cacheEnabledForCurrent = false;
-    console.warn('MathReader could not cache this PDF locally.', error);
+    console.warn('MathReader: cannot cache this PDF locally.', error);
     showError(t('The PDF opened, but the browser could not cache a local copy. Notes and reading position will still use fallback local storage.', 'PDF 已打开，但浏览器无法缓存本地副本。页注与阅读位置仍会使用备用本地存储。'));
   }
 }

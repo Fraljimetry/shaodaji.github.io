@@ -1,10 +1,9 @@
 // v374: cross-entry document-open exclusion and accurate failure result.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname,'../js/60-notes-bookmarks-data.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/60-notes-bookmarks-data.js');
 const begin=src.indexOf('let documentOpenBusy = false;');
 const end=src.indexOf('// The History list is the only multi-document switcher.',begin);
 assert.ok(begin>=0 && end>begin);

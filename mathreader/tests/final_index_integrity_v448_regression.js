@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const c=vm.createContext({console,document:{addEventListener(){}}});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8'),c,{timeout:20000});
+const {documentContext} = require('./support/vm.cjs');
+const c=documentContext();
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'),c,{timeout:20000});
 let checks=0;
 function eq(actual, expected, note) {assert.equal(actual,expected,note);checks++;}
 const row=(label,page,ratio,evidence='weak')=>({label,page,ratio,declarationEvidence:evidence});

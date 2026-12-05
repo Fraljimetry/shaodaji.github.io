@@ -5,7 +5,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const context=vm.createContext({console,document:{addEventListener(){}},setTimeout});
-vm.runInContext(fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8'),context,{timeout:20000});
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'),context,{timeout:20000});
 let checks=0;
 function check(value, why){assert.ok(value,why);checks++;}
 function equal(a,b,why){assert.equal(a,b,why);checks++;}

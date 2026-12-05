@@ -1,8 +1,10 @@
 'use strict';
 const assert = require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const c=vm.createContext({console,document:{addEventListener(){}}});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8'),c,{timeout:20000});
+const {documentContext} = require('./support/vm.cjs');
+const c=documentContext();
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'),c,{timeout:20000});
 let n=0; const same=(actual,expected,label)=>{assert.equal(actual,expected,label); n++;};
 const earlier={label:'Theorem 1.1',page:3,ratio:.2,declarationEvidence:'number-first'};
 const later={label:'Theorem 1.1',page:3,ratio:.75,declarationEvidence:'number-first'};

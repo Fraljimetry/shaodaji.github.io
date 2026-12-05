@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys, re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'regression_tools'))
 from p0_browser import inline_shell_browser
@@ -11,7 +12,7 @@ def run():
     source=(ROOT/'js/30-rendering-navigation.js').read_text()
     helper=re.search(r'function readerRasterScale\(viewport\) \{.*?\n\}',source,re.S).group()
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+        browser=launch_chromium(p)
         for w,h,touch in [(320,568,True),(390,844,True),(844,390,True),(1024,768,True),(1440,900,False)]:
             ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=touch,has_touch=touch,device_scale_factor=3,reduced_motion='reduce')
             page=ctx.new_page(); inline_shell_browser(page,ROOT,None)

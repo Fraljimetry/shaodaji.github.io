@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'tutorial.html'),'utf8'),css=fs.readFileSync(path.join(root,'tutorial.css'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'tutorial.html'),'utf8'),css=readSource('tutorial.css');
 let n=0;function check(v,msg){assert.ok(v,msg);n++}
 check((html.match(/class="shortcut-group"/g)||[]).length===3,'three functional groups');
 check((html.match(/class="shortcut-row"/g)||[]).length===17,'all seventeen shortcuts retained');

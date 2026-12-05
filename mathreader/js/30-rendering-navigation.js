@@ -565,7 +565,7 @@ async function buildInitialContinuousDocument({ anchor = null } = {}) {
   // pages and thin text can also look uniform after downsampling to 48×48.
   // First try the independent primary renderer, retaining the original scale.
   if (ok && hasPaintedSurface() && !canvasContent) {
-    console.warn('[MathReader] initial continuous: inconclusive canvas sample; trying primary-render fallback', { generation, activePage });
+    console.warn('[MathReader] initial continuous: canvas sample inconclusive; trying primary fallback', { generation, activePage });
     const recovered = await recoverInitialContinuousCanvasFromPrimary(activePage, activeRecord, generation);
     if (generation !== continuousGeneration) return;
     canvasContent = recovered && canvasHasVisibleContent(activeRecord?.canvas);
@@ -604,7 +604,7 @@ async function buildInitialContinuousDocument({ anchor = null } = {}) {
   if (!canvasContent) {
     // A successful PDF.js paint is authoritative. Do not block the entire
     // continuous document because a blank/sparse page fooled the sampler.
-    console.info('[MathReader] initial continuous: canvas pixel sample inconclusive; PDF.js render succeeded', { generation, activePage });
+    console.info('[MathReader] initial continuous: canvas sample inconclusive; PDF.js render succeeded', { generation, activePage });
   }
 
   // Only after the active page is definitely visible may lazy rendering begin.

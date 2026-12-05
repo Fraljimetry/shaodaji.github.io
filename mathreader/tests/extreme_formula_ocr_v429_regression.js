@@ -4,7 +4,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const src=fs.readFileSync(path.join(root,'js/10-formula-ocr.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src=readSource('js/10-formula-ocr.js');
 const fx=require(path.join(root,'regression/fixtures/extreme_formula_ocr_v429.json'));
 const names=['normalizeOcrLatex','splitTopLevelOcrAlignmentCells','formulaOcrLayoutAnomalies','repairOcrLatex','repairOcrMisplacedAlignmentTabs','repairLatexInnerTags','repairLatexSpecialCharacters','stabilizeOcrLatexSyntax','findRepeatedLatexSequence','formulaOcrEnvironmentScopeWarnings','assessImageOcrResult','imageOcrCorruptionScore'];
 const chunks=names.map(n=>{

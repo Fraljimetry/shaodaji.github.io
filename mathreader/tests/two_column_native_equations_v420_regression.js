@@ -36,7 +36,8 @@ ctx.addRowToYBuckets = (buckets,row) => {
   const k=Math.floor(row.y/2.2),arr=buckets.get(k)||[];arr.push(row);buckets.set(k,arr);
 };
 const sandbox=vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8'),sandbox,{filename:'41-equations-bibliography.js'});
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'),sandbox,{filename:'41-equations-bibliography.js'});
 vm.runInContext('updateEquationDetectionProgress=()=>{};renderEquationIndex=()=>{};globalThis.run=buildEquationLabelIndex;',sandbox);
 (async () => {
   const index = await sandbox.run();

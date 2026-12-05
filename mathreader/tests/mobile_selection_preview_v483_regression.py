@@ -2,15 +2,16 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 root=Path(__file__).resolve().parents[1]
 src=(root/'js/70-command-ui-runtime.js').read_text()
 handler=re.search(r'^function handleReaderVisualViewportChange\([\s\S]*?\n}',src,re.M).group()
 marker=re.search(r'marker.style.top=([^;]+);',src).group(1)
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(1024,768)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="selection">Selected controls</div><div class="reference-preview"><div class="reference-preview-image-wrap"><img class="reference-preview-image"><span class="reference-preview-target"></span></div></div>')
         page.add_style_tag(content=(root/'mathreader.css').read_text())
         page.add_script_tag(content='function updateMobileOverlayViewport(){} function closeManualPageIndexOcrMenu(){} function closeBibliographyContextMenu(){} function hideReferencePreview(){} function hideSelectionToolbar(){document.querySelector("#selection").hidden=true}\n'+handler+'\nwindow.visualViewport.addEventListener("resize",handleReaderVisualViewportChange);window.visualViewport.addEventListener("scroll",handleReaderVisualViewportChange);')

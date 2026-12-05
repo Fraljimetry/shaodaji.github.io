@@ -72,7 +72,7 @@ def main():
             if run.returncode:
                 raise RuntimeError(run.stderr.strip() or f'Node exit {run.returncode}')
             result = json.loads(run.stdout)
-            (detailed/f'{i:02d}.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf8')
+            (detailed/f'{i:02d}.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
             row.update({'pages': len(pages), 'native_chars': result['native_chars'],
                         **result['summary'],
                         'stages': {k: v['status'] for k, v in result['stages'].items()}})
@@ -83,7 +83,7 @@ def main():
         row['elapsed_seconds'] = round(time.monotonic()-t, 3)
         records.append(row)
         print(f'{i:02d} {"FAIL" if row.get("error") else "PASS"} {pdf.name}', flush=True)
-    (args.out_dir/'corpus_summary.json').write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding='utf8')
+    (args.out_dir/'corpus_summary.json').write_text(json.dumps(records, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
     print(f'PDF files: {len(records)}, passing: {sum(not r.get("error") for r in records)}')
     return 1 if any(r.get('error') for r in records) else 0
 

@@ -2,11 +2,11 @@
 // Run from Workspace root: node mathreader/tests/bibliography_boundary_regression.js
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const vm=require('node:vm');
-const path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
-const context=vm.createContext({document:{addEventListener(){}},console});
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const context=documentContext(true);
 vm.runInContext(source,context,{timeout:8000});
 const strong='J. F. Adams, Vector fields on spheres, Ann. of Math. (2) 75 (1962), 603-632; Russian transl.';
 const anchor=(number,ratio)=>({number,label:`[${number}]`,page:9,ratio,title:`A. Mathematician, Mathematical Research (1965), 101-200.`,citations:[]});

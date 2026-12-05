@@ -388,7 +388,7 @@ ocrRetryButton?.addEventListener('click', async () => {
     'OCR 已重置 · 下次图像公式提取时加载'));
 });
 mathOcrButton?.addEventListener('click', () => setOcrMode(!ocrMode));
-contentsRunDocumentOcr?.addEventListener('click', () => { enableDocumentOcrFromReader().catch((error) => { console.warn('Document OCR could not be started from Contents.', error); }); });
+contentsRunDocumentOcr?.addEventListener('click', () => { enableDocumentOcrFromReader().catch((error) => { console.warn('Document OCR start from Contents failed.', error); }); });
 equationForceOcrButton?.addEventListener('click', () => { void forceEquationImageOcr(); });
 pinPageButton?.addEventListener('click', () => setPinnedPage(currentPage));
 pinFromSidebar.addEventListener('click', () => setPinnedPage(currentPage));
@@ -950,7 +950,7 @@ async function initializeLocalLibrary() {
       if (!restored) renderLocalLibrary();
     }
   } catch (error) {
-    console.warn('MathReader local library is unavailable.', error);
+    console.warn('MathReader local library unavailable.', error);
   }
 }
 

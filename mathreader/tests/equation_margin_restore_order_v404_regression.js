@@ -3,8 +3,9 @@
 // import, then 0 after reload. v403 restored from IndexedDB *before* calling
 // loadDocumentState(), which always clears the supplemental OCR map.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const source=fs.readFileSync(path.join(__dirname,'../js/60-notes-bookmarks-data.js'),'utf8');
-const core=fs.readFileSync(path.join(__dirname,'../js/00-core.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/60-notes-bookmarks-data.js');
+const core=readSource('js/00-core.js');
 let checks=0;
 function check(x,message){assert.ok(x,message);checks++;}
 function scopeBetween(start,end){const at=source.indexOf(start);assert.ok(at>=0,`start missing: ${start}`);const stop=source.indexOf(end,at+start.length);assert.ok(stop>at,`end missing: ${end}`);return source.slice(at,stop);}

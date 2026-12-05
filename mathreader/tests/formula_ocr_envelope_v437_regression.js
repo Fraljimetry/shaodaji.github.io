@@ -1,10 +1,9 @@
 // v437: source-level OCR normalization regression; synthetic strings, not model inference.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname,'../js/10-formula-ocr.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/10-formula-ocr.js');
 const begin = src.indexOf('function normalizeOcrLatex(');
 const end = src.indexOf('\nfunction markAlignmentRelation(', begin);
 assert(begin >= 0 && end > begin);

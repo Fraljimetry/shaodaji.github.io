@@ -1,10 +1,9 @@
 // v347 compact one-line progress + diagnostics contract; run from project root.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const src = fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/41-equations-bibliography.js');
 const start = src.indexOf('// The equation pipeline is progressive:');
 const end = src.indexOf('\nfunction equationExpectedNumericOcrRecord',start);
 assert(start > 0 && end > start);
@@ -63,10 +62,11 @@ check(status.textContent.includes('选页') && status.textContent.includes('+2')
 lang = 'en';
 run("updateEquationDetectionProgress({phase:'failed'},2,true)");
 check(status.textContent.includes('Index failed') && status.title.includes('Equation indexing failed'),'explicit failed state retains detail');
-const css=fs.readFileSync(path.join(__dirname,'../mathreader.css'),'utf8');
+const css=readSource('mathreader.css');
 check(/\.equation-detection-status\{[^}]*white-space:nowrap[^}]*text-overflow:ellipsis/.test(css),'one-line CSS with narrow-pane ellipsis');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-check(html.includes('mathreader.js?v=491') && html.includes('mathreader.css?v=491'),'cache busters updated to v491');
+const html=readSource('index.html');
+const release = readSource('mathreader.js').match(/const VERSION = '(\d+)';/)?.[1];
+check(release && html.includes(`mathreader.js?v=${release}"`) && html.includes(`mathreader.css?v=${release}"`),'HTML cache keys match runtime release');
 check(html.includes('Expand to index equations.') && html.includes('Numbered references appear here.'),'sidebar empty hints shortened');
 
 const doc={getPage:async()=>({getViewport:()=>({width:250,height:100}),render:()=>({promise:Promise.resolve()})})};

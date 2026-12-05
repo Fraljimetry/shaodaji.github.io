@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import tempfile,os,json,re
 
-def project(page):return json.loads(download(page,'Save').read_text())
+from browser_smoke import saved_project as project
 
 def run():
  with sync_playwright() as p:

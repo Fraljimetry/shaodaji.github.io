@@ -1,12 +1,12 @@
 'use strict';
 // Exact production model disposal function; no actual Texify model is loaded.
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const ocr = fs.readFileSync(path.join(root, 'js/10-formula-ocr.js'), 'utf8');
-const runtime = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const ocr = readSource('js/10-formula-ocr.js');
+const runtime = readSource('js/70-command-ui-runtime.js');
 function extract(name) {
   const begin = ocr.indexOf(`async function ${name}(`);
   assert(begin >= 0, `missing actual ${name}`);

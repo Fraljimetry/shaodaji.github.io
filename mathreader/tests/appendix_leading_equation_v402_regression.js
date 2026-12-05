@@ -1,12 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const core=fs.readFileSync(path.join(root,'js/00-core.js'),'utf8');
-const context=vm.createContext({document:{addEventListener(){}},console});
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/41-equations-bibliography.js');
+const core=readSource('js/00-core.js');
+const {documentContext} = require('./support/vm.cjs');
+const context=documentContext(true);
 vm.runInContext("let equationNumberingSide='left'; const EQUATION_TAG_SYMBOL_CLASS='*†‡';",context);
 vm.runInContext(source,context,{timeout:15000});
 const indexFor=(data)=>new Map(data.map(([label,page,ratio,ocrSource])=>[label,[{label,page,ratio,ocrSource:!!ocrSource}]]));

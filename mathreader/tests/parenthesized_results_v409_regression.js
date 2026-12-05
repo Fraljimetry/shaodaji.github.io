@@ -2,7 +2,9 @@
 // theorem name is a real label separator, but a part reference is not.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
-const c=vm.createContext({console,document:{addEventListener(){}}});vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8'),c);
+const {readSource} = require('./support/source.cjs');
+const {documentContext} = require('./support/vm.cjs');
+const c=documentContext();vm.runInContext(readSource('js/41-equations-bibliography.js'),c);
 let checks=0;const eq=(a,b,n)=>{assert.equal(a,b,n);checks++};
 const detect=text=>c.detectedStructureResult([{text,ratio:.3,xStartRatio:.12,xEndRatio:.85}],0,5);
 for(const [text,label] of [

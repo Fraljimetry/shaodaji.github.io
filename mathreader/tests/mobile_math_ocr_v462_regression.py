@@ -2,15 +2,16 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 ROOT=Path(__file__).resolve().parents[1]
 def extract(path,name):
     return re.search(r'^function '+name+r'\([^\0]*?\n}', (ROOT/path).read_text(), re.M).group()
 source='\n'.join(extract(path,n) for path,n in [('js/20-selection-annotations.js','positionSelectionToolbar'),('js/10-formula-ocr.js','setOcrMode'),('js/11-formula-vector.js','ocrPoint'),('js/11-formula-vector.js','updateOcrSelectionBox'),('js/11-formula-vector.js','bindOcrLayer')])
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     count=0
     for w,h in [(320,568),(390,844),(667,320),(768,1024)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('''<meta name="viewport" content="width=device-width,initial-scale=1"><div id="shell" class="mobile-right-open"><div id="layer" style="position:absolute;left:0;top:0;width:250px;height:220px"><div class="ocr-selection-box"></div></div></div><div class="selection-toolbar is-hidden" id="toolbar"><div class="selection-toolbar-grid">'''+ '<button>Action</button>'*8+'</div></div>')
         page.add_style_tag(content=(ROOT/'mathreader.css').read_text())
         page.add_script_tag(content='''const shell=document.querySelector('#shell'),layer=document.querySelector('#layer'),selectionToolbar=document.querySelector('#toolbar');let pdfDoc={},ocrMode=false,mathOcrLoading=false,mathOcrDisposing=false,mathOcrInitializationFailed=false,mathOcrDisposalFailed=false,mathOcrBackend=null,mathOcrButton=null,ocrDrag=null,formulaExtractionMode='image',currentPage=1,pinnedPage=null,canvas=null,referenceCanvas=null,crops=[];function t(en){return en}function applyOcrModeToSurfaces(){}function resetOcrBoxes(){layer.classList.remove('is-selecting')}function hideSelectionToolbar(){}function autoOpenRightSection(){shell.classList.add('mobile-right-open')}function setOcrStatus(){}function ocrNow(){return performance.now()}function cropSelectedFormula(c,l,r){return r}function recognizeMathCrop(c){crops.push(c)}'''+source+'''

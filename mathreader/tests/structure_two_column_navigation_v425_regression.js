@@ -2,10 +2,9 @@
 // Regression for Structure bookmarks in genuine two-column mathematical PDFs.
 // A PDF.js baseline row can contain fragments from both columns at the same y.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const file = fs.readFileSync(path.join(__dirname, '../js/40-outline-structure.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const file = readSource('js/40-outline-structure.js');
 const start = file.indexOf('function comparableStructureNavigationText(value) {');
 const end = file.indexOf('\nfunction renderActiveOutline() {', start);
 assert(start >= 0 && end > start, 'Production heading navigation functions unavailable');

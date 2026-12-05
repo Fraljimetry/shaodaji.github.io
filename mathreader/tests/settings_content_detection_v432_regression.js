@@ -3,7 +3,8 @@
 const assert = require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const read=(p)=>fs.readFileSync(path.join(root,p),'utf8');
+const {readSource} = require('./support/source.cjs');
+const read = readSource;
 const html=read('index.html'),core=read('js/00-core.js'),events=read('js/60-notes-bookmarks-data.js');
 const runtime=read('js/70-command-ui-runtime.js'),detector=read('js/41-equations-bibliography.js'),ocr=read('js/11-formula-vector.js');
 for(const id of ['settings-content-detection-group','detection-results-filter','detection-equation-confidence','detection-proof-relations', 'detection-rebuild-index', 'detection-scan-margins', 'reset-detection-display','display-zoom-step','ocr-severe-retry','ocr-crop-padding']){

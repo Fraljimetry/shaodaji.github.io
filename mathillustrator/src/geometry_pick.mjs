@@ -10,7 +10,6 @@ export function geometryPickRank(object,pointLike=false){
  if(['point','pointOnObject','midpoint','intersectionPoint','node','text'].includes(type))return 0;
  if(['segment','polyline','spline','closedSpline','freehand','circularArc','arc','vector','arrow','morphism'].includes(type))return 1;
  if(['line','ray','function','parametric','implicit','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','locus','vectorField'].includes(type))return 2;
- if(['circle','circleThrough3','circleDiameter','ellipse','parabola','hyperbola','tangentCircle'].includes(type))return 3;
  if(['triangle','polygon','regularPolygon','rectangle','parallelogram','quadrilateral','angle'].includes(type))return 4;
  return 3;
 }

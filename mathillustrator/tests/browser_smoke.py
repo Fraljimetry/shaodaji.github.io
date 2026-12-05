@@ -202,3 +202,7 @@ def run():
         browser.close()
 
 if __name__=='__main__':run()
+
+
+def saved_project(page):
+    return json.loads(download(page,'Save').read_text())

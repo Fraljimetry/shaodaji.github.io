@@ -2,14 +2,15 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 root=Path(__file__).resolve().parents[1]
 src=(root/'js/70-command-ui-runtime.js').read_text()
 functions='\n'.join(re.search(r'^function '+name+r'\([\s\S]*?\n}',src,re.M).group() for name in ['updateMobileOverlayViewport','commandPaletteButtons','setCommandPaletteSelection'])
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div class="command-palette"><div class="command-palette-card"><input><div class="command-list">'+''.join(f'<button class="command-item">Item {i}</button>' for i in range(40))+'</div></div></div>')
         page.add_style_tag(content=(root/'mathreader.css').read_text())
         page.add_script_tag(content='let commandPaletteSelectionIndex=-1; const commandList=document.querySelector(".command-list");\n'+functions)

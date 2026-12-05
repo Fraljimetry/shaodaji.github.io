@@ -79,7 +79,7 @@ def main():
             'errors':sum(1 for r in rows if r.get('error')),
             'totalWorkerWallSeconds':round(sum(r['elapsedSeconds'] for r in rows),3)}}
     args.out.parent.mkdir(parents=True,exist_ok=True)
-    args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    args.out.write_text(json.dumps(result,ensure_ascii=False,separators=(',', ':')),encoding='utf-8')
     print('SUMMARY:',json.dumps(result['summary'],indent=2),flush=True)
 
 if __name__=='__main__':main()

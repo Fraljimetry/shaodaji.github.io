@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'regression_tools'))
 from p0_browser import inline_shell_browser
@@ -9,7 +10,7 @@ from p0_browser import inline_shell_browser
 def run():
     n=0
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+        browser=launch_chromium(p)
         for w,h in [(320,568),(360,640),(393,660),(430,740),(768,1024),(852,393)]:
             ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
             page=ctx.new_page();inline_shell_browser(page,ROOT,None)

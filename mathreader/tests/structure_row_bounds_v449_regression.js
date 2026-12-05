@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../js/40-outline-structure.js'),'utf8');
-const context=vm.createContext({console,document:{addEventListener(){}}});
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/40-outline-structure.js');
+const {documentContext} = require('./support/vm.cjs');
+const context=documentContext();
 vm.runInContext(source,context,{timeout:20000});
 const bounds=context.outlineHorizontalLineBounds;
 assert.equal(typeof bounds,'function','native-structure horizontal geometry must have a bounded helper');

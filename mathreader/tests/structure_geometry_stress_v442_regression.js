@@ -1,7 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../js/40-outline-structure.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/40-outline-structure.js');
 const ctx=vm.createContext({console,inferredOutline:[],document:{addEventListener(){}}});
 const from=(begin,end)=>source.slice(source.indexOf(begin),source.indexOf(end,source.indexOf(begin)));
 vm.runInContext(from('function nativeOutlineTwoColumnPage(', '\n\n  const ocrSplitPages'),ctx,{timeout:10000});

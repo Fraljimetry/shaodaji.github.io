@@ -15,7 +15,8 @@ const pages = new Map((data.pages || [])
   .filter(p => p?.nativePdf?.view && Array.isArray(p.nativePdf?.items))
   .map(p => [p.page, p.nativePdf]));
 
-const source = fs.readFileSync(path.join(__dirname, '../js/41-equations-bibliography.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
 const context = {
   console: {log:()=>{},info:()=>{},warn:()=>{},error:console.error}, Map,Set,Promise,Date,setTimeout,
   EQUATION_TAG_SYMBOL_CLASS:'*†‡',equationNumberingSide:'right',equationDetectionGeneration:1,

@@ -2,12 +2,12 @@
 // and a stale document's pending crop must not publish into the replacement.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const engine = fs.readFileSync(path.join(root, 'js/10-formula-ocr.js'), 'utf8').replace(/\r\n/g, '\n');
-const vector = fs.readFileSync(path.join(root, 'js/11-formula-vector.js'), 'utf8').replace(/\r\n/g, '\n');
+const {readSource} = require('./support/source.cjs');
+const engine = readSource('js/10-formula-ocr.js').replace(/\r\n/g, '\n');
+const vector = readSource('js/11-formula-vector.js').replace(/\r\n/g, '\n');
 const engineStart = engine.indexOf('// Formula recognition begins after the first completed crop.');
 const engineEnd = engine.indexOf('\nfunction schedulePdfCorePreload()', engineStart);
 const cropStart = vector.indexOf('async function recognizeMathCrop(');

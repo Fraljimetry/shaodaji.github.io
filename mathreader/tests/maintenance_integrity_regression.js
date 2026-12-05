@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const read = readSource;
 let count = 0;
 function check(condition, message) { assert.ok(condition, message); count += 1; }
 
@@ -20,8 +21,9 @@ check(parts.length === 10, 'exactly ten original subsystem parts');
 check(new Set(parts).size === parts.length, 'no duplicate subsystem parts');
 check(parts[0] === 'js/00-core.js' && parts.at(-1) === 'js/70-command-ui-runtime.js', 'core and event wiring remain the boundaries');
 check(parts.every((part) => fs.existsSync(path.join(root, part))), 'all declared module parts exist');
-check(bootstrap.includes("const VERSION = '491';"), 'bootstrap advanced to v491');
-check(html.includes('mathreader.js?v=491') && html.includes('mathreader.css?v=491'), 'HTML cache keys follow bootstrap');
+const release = bootstrap.match(/const VERSION = '(\d+)';/)?.[1];
+check(Number(release) >= 493, 'valid runtime release at or after cleanup baseline');
+check(html.includes(`mathreader.js?v=${release}"`) && html.includes(`mathreader.css?v=${release}"`), 'HTML cache keys follow bootstrap');
 check(bootstrap.includes('Promise.all(PARTS.map(fetchPart))'), 'fetching retains parallel acquisition with ordered assembly');
 check(bootstrap.includes("sources.join('\\n')"), 'parts remain one assembled lexical module');
 check(!parts.some((part) => html.includes(`src="${part}"`)), 'subsystems not individually injected as scripts');
@@ -29,7 +31,7 @@ check(!html.includes('formula-ocr-init-overlay') && !css.includes('.formula-ocr-
 
 const sources = Object.fromEntries(parts.map((part) => [part, read(part)]));
 const joined = parts.map((part) => sources[part]).join('\n');
-check(sources['js/00-core.js'].includes('const STRUCTURE_INDEX_VERSION = 63;'), 'Structure index rebuilt under v46');
+check(sources['js/00-core.js'].includes('const STRUCTURE_INDEX_VERSION = 63;'), 'Structure schema preserves navigation correction');
 check(sources['js/00-core.js'].includes('const EQUATION_INDEX_SUMMARY_VERSION = 30;'), 'Equation summary schema v30 invalidates stale numbering-side detections');
 check(sources['js/10-formula-ocr.js'].includes('async function ensureMathOcrPipeline()'), 'lazy model loader retained');
 check(sources['js/11-formula-vector.js'].includes('const pipe = await ensureMathOcrPipeline();'), 'first image extraction still acquires model');
@@ -45,5 +47,5 @@ check(css.includes('.page-ocr-context-menu{') && css.includes('position:fixed;z-
 check(css.includes('.page-ocr-status{') && css.includes('position:absolute;bottom:12px;left:12px'), 'manual page OCR status remains an overlay, not a grid child');
 
 // Parse only: no DOM, network, or model initialization is performed here.
-check(Boolean(new vm.Script(joined, { filename: 'mathreader-runtime-v358.js' })), 'assembled runtime parses as one script');
-console.log(`OK: ${count} MathReader v397 maintenance integrity assertions`);
+check(Boolean(new vm.Script(joined, { filename: `mathreader-runtime-v${release}.js` })), 'assembled runtime parses as one script');
+console.log(`OK: ${count} MathReader v${release} maintenance integrity assertions`);

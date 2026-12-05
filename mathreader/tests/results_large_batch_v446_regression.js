@@ -1,11 +1,11 @@
 // v446: positional proof references, malformed index headings and dense duplicate evidence.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
-const context = vm.createContext({console, document:{addEventListener(){}}});
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/41-equations-bibliography.js'), 'utf8'), context, {timeout:20000});
+const {documentContext} = require('./support/vm.cjs');
+const context = documentContext();
+const {readSource} = require('./support/source.cjs');
+vm.runInContext(readSource('js/41-equations-bibliography.js'), context, {timeout:20000});
 let count=0;
 function eq(actual, expected, message){ assert.equal(actual, expected, message); count++; }
 const left = {label:'Theorem 2.1', page:4, ratio:.12, declarationXStartRatio:.10};

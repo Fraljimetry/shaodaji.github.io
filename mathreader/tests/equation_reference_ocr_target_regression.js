@@ -1,13 +1,13 @@
 'use strict';
-const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const eq = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8').replace(/\r\n/g, '\n');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8').replace(/\r\n/g, '\n');
-const navigation = fs.readFileSync(path.join(root, 'js/50-references-search.js'), 'utf8').replace(/\r\n/g, '\n');
-const palette = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8').replace(/\r\n/g, '\n');
+const {readSource} = require('./support/source.cjs');
+const eq = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const navigation = readSource('js/50-references-search.js').replace(/\r\n/g, '\n');
+const palette = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
 function extract(source, name) {
   const match = source.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(match, `implementation found: ${name}`);
@@ -50,7 +50,7 @@ const vetted = {...truth.trueTag,confidence:12,meticulousPageVerified:true,ocrGe
 check(choose([old,vetted]).ratio === vetted.ratio,'newly vetted equation position outranks cached reference with higher OCR confidence');
 const persistenceContext=vm.createContext({
   normalizedEquationLabel:(label)=>String(label),
-  EQUATION_INDEX_SUMMARY_VERSION:23,
+  EQUATION_INDEX_SUMMARY_VERSION: Number(core.match(/const EQUATION_INDEX_SUMMARY_VERSION = (\d+);/)?.[1]),
   vetted,
 });
 vm.runInContext(`${extract(core,'snapshotEquationIndexForPersistence')}\n${extract(core,'restoreEquationIndexFromPersistence')}`, persistenceContext);

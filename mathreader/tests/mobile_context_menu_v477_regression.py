@@ -2,13 +2,14 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 root=Path(__file__).resolve().parents[1]
 source=re.search(r'^function positionReaderContextMenu\([\s\S]*?\n}',(root/'js/00-core.js').read_text(),re.M).group()
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(852,393),(1024,768)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('<meta name="viewport" content="width=device-width,initial-scale=1">')
         page.add_style_tag(content=(root/'mathreader.css').read_text())
         page.add_script_tag(content=source)

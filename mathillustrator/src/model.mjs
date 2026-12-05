@@ -192,7 +192,7 @@ export function upgradeRecoveredLegacyPalette(project){
 }
 export function clone(x){return JSON.parse(JSON.stringify(x));}
 export function newDoc(){return {format:'mathillustrator-project',version:VERSION,meta:{title:'Untitled illustration'},settings:{...PRESETS.General,namingConvention:'pascal',page:'infinite',background:'#ffffff',exportRegion:'viewport',exportGuides:true,exportScale:2,exportTransparent:false,showLabels:true,freehandClose:'near',labelPlacement:'avoid',snapAnchors:true,snapObjects:true,polygonSides:6,plot3dEnabled:false,fillByType:{},modules:{...PRESET_MODULES.General}},scene3d:newScene3D(),objects:[],nextId:1};}
-export function finite(v){return typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<1e9;}
+export function finite(v){return Number.isFinite(v)&&Math.abs(v)<1e9;}
 export function safeCoord(p){return Array.isArray(p)&&p.length===2&&p.every(finite);}
 export function get(doc,id){return AXIS_OBJECTS[id]||doc.objects.find(o=>o.id===id);}
 /** Owned polygon/rectangle sides inherit their owner's canvas visibility.

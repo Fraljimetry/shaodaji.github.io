@@ -1,11 +1,12 @@
 'use strict';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const src = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
-const ctx = vm.createContext({console, document:{addEventListener() {}}});
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const ctx = documentContext();
 vm.runInContext(src, ctx, {timeout:10000});
 function detect(text, page=22) {
   const line={text, page, ratio:.31, xStartRatio:.1, xEndRatio:.85};

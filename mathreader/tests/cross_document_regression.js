@@ -2,13 +2,13 @@
 // Node VM behavioral tests, not actual PDF.js/browser end-to-end acceptance.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8');
-const source = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
-const reader = fs.readFileSync(path.join(root, 'js/60-notes-bookmarks-data.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const core = readSource('js/00-core.js');
+const source = readSource('js/41-equations-bibliography.js');
+const reader = readSource('js/60-notes-bookmarks-data.js');
 let checks = 0;
 function check(ok, name) { assert.ok(ok, name); checks++; }
 function extract(s, start, end) {

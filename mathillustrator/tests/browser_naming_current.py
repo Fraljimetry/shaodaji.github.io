@@ -5,8 +5,7 @@ from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html, download
 
 
-def saved(page):
-    return json.loads(download(page,'Save').read_text())
+from browser_smoke import saved_project as saved
 
 
 def draw_point(page, x=0.5, y=0.5):

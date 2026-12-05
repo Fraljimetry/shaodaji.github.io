@@ -1,13 +1,14 @@
 'use strict';
 // Real old-textbook failure class: Giusti Appendix B PDF p.238 printed (B.3),
 // but lower-resolution Tesseract read (B3); neighboring (B.2)/(B.4) were correct.
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const c = vm.createContext({document:{addEventListener(){}},console});
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const c = documentContext(true);
 vm.runInContext("let equationNumberingSide='left'; const EQUATION_TAG_SYMBOL_CLASS='*∗⋆★☆†‡※◇◆○●◦•△▲▽▼□■♢♦⊙⊗⊕⊖⊥∥';", c);
 vm.runInContext(source,c,{timeout:30000});
 let total=0;

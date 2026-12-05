@@ -1,15 +1,15 @@
 // MathReader v350: lazily load Texify only on the first image formula extraction.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ocr = fs.readFileSync(path.join(root, 'js/10-formula-ocr.js'), 'utf8').replace(/\r\n/g, '\n');
-const vector = fs.readFileSync(path.join(root, 'js/11-formula-vector.js'), 'utf8').replace(/\r\n/g, '\n');
-const doc = fs.readFileSync(path.join(root, 'js/60-notes-bookmarks-data.js'), 'utf8').replace(/\r\n/g, '\n');
-const runtime = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8').replace(/\r\n/g, '\n');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const ocr = readSource('js/10-formula-ocr.js').replace(/\r\n/g, '\n');
+const vector = readSource('js/11-formula-vector.js').replace(/\r\n/g, '\n');
+const doc = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
+const runtime = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const html = readSource('index.html');
 let checks = 0;
 function check(value, label) { assert.ok(value, label); checks++; }
 check(!ocr.includes('scheduleMathOcrPreload'), 'model preload scheduler eliminated');
@@ -19,7 +19,8 @@ check(!runtime.includes('scheduleMathOcrPreload'), 'settings/reset do not preloa
 check(runtime.includes('schedulePdfCorePreload();'), 'unrelated PDF.js startup warmup preserved');
 check(vector.includes('const pipe = await ensureMathOcrPipeline();'), 'OCR inference lazily acquires the engine');
 check(vector.includes("if (formulaExtractionMode === 'vector' && vector?.latex)"), 'usable vector formula bypasses image OCR');
-check(html.includes('mathreader.js?v=491') && html.includes('mathreader.css?v=491'), 'current v491 JS cache busting');
+const release = readSource('mathreader.js').match(/const VERSION = '(\d+)';/)?.[1];
+check(release && html.includes(`mathreader.js?v=${release}"`) && html.includes(`mathreader.css?v=${release}"`),'HTML cache keys match runtime release');
 check(html.includes('The model loads on the next image formula extraction.'), 'reset hint describes lazy behavior');
 check(runtime.includes('OCR reset · loads on next image extraction'), 'reset says it will not preload');
 check(runtime.includes('OCR engine selected · loads on first image extraction'), 'engine settings say they will not preload');

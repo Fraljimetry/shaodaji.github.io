@@ -1,9 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
-const code = fs.readFileSync(path.join(__dirname, '../js/41-equations-bibliography.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const code = readSource('js/41-equations-bibliography.js');
 function sourceOf(name, nextName) {
   const start = code.indexOf(`function ${name}(`) >= 0 ? code.indexOf(`function ${name}(`) : code.indexOf(`async function ${name}(`);
   const end = code.indexOf(`\n${nextName}`,start);

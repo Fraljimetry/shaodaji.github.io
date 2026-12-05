@@ -1,6 +1,7 @@
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const read=(name)=>fs.readFileSync(path.join(root,name),'utf8');
+const {readSource} = require('./support/source.cjs');
+const read = readSource;
 const core=read('js/00-core.js'), index=read('js/41-equations-bibliography.js'), search=read('js/50-references-search.js'), ui=read('js/70-command-ui-runtime.js');
 let count=0;function check(ok,message){if(!ok)throw Error(message);count++;}
 check(core.includes("addEventListener('contextmenu'") && core.includes("closest('.continuous-page-frame')"),'page-local context menu');

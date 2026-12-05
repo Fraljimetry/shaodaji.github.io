@@ -2,15 +2,16 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 root=Path(__file__).resolve().parents[1]
 def fn(file,name):
     return re.search(r'^function '+name+r'\([\s\S]*?\n}',(root/'js'/file).read_text(),re.M).group()
 source='\n'.join([fn('00-core.js','positionReaderContextMenu'),fn('00-core.js','closeManualPageIndexOcrMenu'),fn('00-core.js','installManualPageIndexOcrMenu'),fn('41-equations-bibliography.js','closeBibliographyContextMenu'),fn('41-equations-bibliography.js','openBibliographyContextMenu'),fn('70-command-ui-runtime.js','handleReaderVisualViewportChange')])
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(1024,768)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="wrap"><div class="page-surface">page</div></div><div id="other"></div>')
         page.add_style_tag(content=(root/'mathreader.css').read_text())
         page.add_script_tag(content='''let manualPageIndexOcrMenu=null,manualPageIndexOcrStatus=null,bibliographyContextMenuState=null;

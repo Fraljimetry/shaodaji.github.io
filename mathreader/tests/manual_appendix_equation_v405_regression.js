@@ -1,12 +1,12 @@
 'use strict';
 // v405: manual additions/reselections accept *observed* appendix labels; automatic detector unchanged.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const equationSource = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8').replace(/\r\n/g, '\n');
-const editSource = fs.readFileSync(path.join(root, 'js/20-selection-annotations.js'), 'utf8').replace(/\r\n/g, '\n');
+const {readSource} = require('./support/source.cjs');
+const equationSource = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const editSource = readSource('js/20-selection-annotations.js').replace(/\r\n/g, '\n');
 function extract(source, name) {
   const match = source.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(match, `found ${name}`);

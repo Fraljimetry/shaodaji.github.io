@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});vm.runInContext(source,ctx,{timeout:8000});
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();vm.runInContext(source,ctx,{timeout:8000});
 const cases=[
  ['Reference doi:10.1000/xyz(abc)', '10.1000/xyz(abc)'],
  ['Reference doi:10.1000/xyz(abc).', '10.1000/xyz(abc)'],

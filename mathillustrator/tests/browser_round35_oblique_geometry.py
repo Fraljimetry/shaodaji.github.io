@@ -4,8 +4,7 @@ from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html,cmd,download
 
 
-def saved(page):
- return json.loads(download(page,'Save').read_text())
+from browser_smoke import saved_project as saved
 
 def geometric(d,typ):
  return [o for o in d['objects'] if o['type']==typ and not o.get('edgeOf')]
@@ -22,10 +21,11 @@ def run():
    errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept())
    p.set_content(inline_html(legacy_search_expanded=False),wait_until='load')
    p.locator('[data-tool-choice="parallelogram"]').wait_for(state='attached')
-   assert p.locator('#default-stroke').input_value()=='#000000'
-   assert p.locator('#default-fill').input_value()=='#000000'
+   assert saved(p)['settings']['background']=='#000000'
+   assert p.locator('#default-stroke').input_value()=='#ffffff'
+   assert p.locator('#default-fill').input_value()=='#ffffff'
    # Authorized changes to control-point glyphs; each reflects actual canvas taps.
-   for name,count in [('point',1),('segment',2),('ray',2),('arrow',2),('bezier',4),('rectangle',3),('parallelogram',3)]:
+   for name,count in [('point',1),('segment',2),('ray',2),('arrow',2),('bezier',4),('rectangle',4),('parallelogram',4)]:
     svg=p.locator(f'[data-tool-choice="{name}"] svg').inner_html()
     # Count only authored control-point circles; fixed icon snapshots check unchanged remainder.
     count_actual=p.locator(f'[data-tool-choice="{name}"] svg circle').count()
@@ -44,7 +44,7 @@ def run():
    tap(p,105,75);tap(p,205,75);tap(p,245,-5)
    d=saved(p);para=geometric(d,'parallelogram')[-1]
    assert len(para['refs'])==3 and len([x for x in d['objects'] if x.get('edgeOf')==para['id']])==4
-   assert all(x['style']['stroke']=='#000000' and x['style']['fill']=='#000000' for x in d['objects'])
+   assert all(x['style']['stroke']=='#ffffff' and x['style']['fill']=='#ffffff' for x in d['objects'])
    assert p.locator(f'#drawing [data-id="{rect["id"]}"]').count()>0
    assert p.locator(f'#drawing [data-id="{para["id"]}"]').count()>0
    # Undo/re-do preserves owned edge identities and boundary; JSON persists three refs.
@@ -108,7 +108,7 @@ def run():
    p.locator('#export-open').click() if p.locator('#export-open').is_visible() and not p.locator('#export-close').is_visible() else None
    p.set_viewport_size({'width':390,'height':780});assert p.locator('#drawing').is_visible()
    assert not errors,errors
-   print('ROUND35_CHROMIUM_PASS: three-click oblique shapes + owned sides, 7 glyphs, black defaults, measurements, Move blank pan/Shift marquee, JSON/history/SVG, EN/ZH/mobile')
+   print('ROUND35_CHROMIUM_PASS: three-click oblique shapes + owned sides, 7 glyphs, white-on-black defaults, measurements, Move blank pan/Shift marquee, JSON/history/SVG, EN/ZH/mobile')
   finally:b.close()
 
 if __name__=='__main__':run()

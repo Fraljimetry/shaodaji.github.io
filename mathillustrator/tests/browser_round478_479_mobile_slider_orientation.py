@@ -19,8 +19,11 @@ with sync_playwright() as pw:
             entry.fill(expr);entry.press('Enter')
         page.get_by_role('button',name='Play slider a').tap()
         page.wait_for_timeout(250)
-        assert slider()['value']!=2
-        assert abs(point()['xy'][0]-slider()['value'])<1e-7
+        live=snap() # Compare both values within one animation frame.
+        a=next(s for s in live['algebra']['sliders'] if s['name']=='a')['value']
+        x=next(o for o in live['objects'] if o['name']=='P')['xy'][0]
+        assert a!=2
+        assert abs(x-a)<1e-7
         page.get_by_role('button',name='Pause slider a').tap()
         stopped=slider()['value'];page.wait_for_timeout(200)
         assert slider()['value']==stopped

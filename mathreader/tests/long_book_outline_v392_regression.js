@@ -2,7 +2,8 @@
 // classifier and its TOC/structure cap. No production PDF or OCR engine.
 'use strict';
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const assert=require('node:assert/strict');
-const src=fs.readFileSync(path.join(__dirname,'../js/40-outline-structure.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src=readSource('js/40-outline-structure.js');
 const data=new Map();
 const row=(text,y,size=10,x=65)=>({str:text,transform:[size,0,0,size,x,y],width:Math.min(480,text.length*size*.46),fontName:'F1'});
 for(let p=1;p<=25;p++) data.set(p,[row('Ordinary body text should not be a structural heading',500,10),row('The proof uses elliptic estimates and classical methods.',460,10)]);

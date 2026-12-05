@@ -6,7 +6,7 @@ export const COLLAPSED_RAIL = 52;
 
 /** Ignore malformed, nonfinite and out-of-range persisted values. */
 export function validPanelWidth(value) {
- return typeof value === 'number' && Number.isFinite(value) && value >= PANEL_MIN && value <= PANEL_MAX
+ return Number.isFinite(value) && value >= PANEL_MIN && value <= PANEL_MAX
   ? Math.round(value) : null;
 }
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -18,8 +18,8 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
  */
 export function fitPanels(total, requestedLeft, requestedRight, leftCollapsed = false, rightCollapsed = false, priority = null) {
  const available = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0) - CANVAS_MIN);
- const leftIdeal = clamp(validPanelWidth(requestedLeft) ?? 310, PANEL_MIN, PANEL_MAX);
- const rightIdeal = clamp(validPanelWidth(requestedRight) ?? 305, PANEL_MIN, PANEL_MAX);
+ const leftIdeal = validPanelWidth(requestedLeft) ?? 310;
+ const rightIdeal = validPanelWidth(requestedRight) ?? 305;
  let left = leftCollapsed ? COLLAPSED_RAIL : leftIdeal;
  let right = rightCollapsed ? COLLAPSED_RAIL : rightIdeal;
  if (!leftCollapsed && !rightCollapsed) {

@@ -6,7 +6,7 @@ import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './re
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
 import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round458';
-const ok=x=>typeof x==='number'&&Number.isFinite(x);
+const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
 export const MAX_VISIBLE_3D_PLOTS=3;

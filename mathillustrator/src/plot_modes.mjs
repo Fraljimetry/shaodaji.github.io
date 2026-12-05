@@ -4,7 +4,7 @@ export {MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,IMPLICIT_COLOR_SCHEMES,IMPLICIT_
  * Implicit multiplication supports 2pi, 3x, (x+1)(x-1), xy and 2sin(x).
  * Complex evaluation uses two real components, with bounded sampling later.
  */
-const valid=v=>typeof v==='number'&&Number.isFinite(v);
+const valid=v=>Number.isFinite(v);
 const clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
 const REAL_FUNCS={
  sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,

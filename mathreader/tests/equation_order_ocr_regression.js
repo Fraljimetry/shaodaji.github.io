@@ -1,10 +1,9 @@
 'use strict';
-const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../js/41-equations-bibliography.js'), 'utf8');
-const core = fs.readFileSync(path.join(__dirname, '../js/00-core.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
+const core = readSource('js/00-core.js');
 function extract(name, nextName) {
   const start = source.indexOf(`function ${name}(`);
   const end = source.indexOf(`function ${nextName}(`, start);

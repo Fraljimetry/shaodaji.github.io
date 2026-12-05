@@ -1,13 +1,13 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'mathreader.css'), 'utf8');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8');
-const pipeline = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
-const runtime = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const html = readSource('index.html');
+const css = readSource('mathreader.css');
+const core = readSource('js/00-core.js');
+const pipeline = readSource('js/41-equations-bibliography.js');
+const runtime = readSource('js/70-command-ui-runtime.js');
 let checked = 0;
 function check(condition, label) { assert.ok(condition, label); checked++; }
 check(/equation-detection-status[^]*?id="equation-force-ocr"/.test(html), 'manual OCR action directly follows status');

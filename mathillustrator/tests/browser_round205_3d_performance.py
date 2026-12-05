@@ -22,6 +22,8 @@ def run():
    raster=page.locator('#drawing image[data-3d-raster]')
    assert raster.count()==1,('expected device-scale raster for medium-dense 3D',page.locator('#render-info').inner_text())
    assert page.locator('#drawing polygon').count()==0
+   assert not page.locator('#scene3d-mesh').is_checked()
+   page.locator('#scene3d-mesh').check();done()
    data=raster.get_attribute('href');assert data.startswith('data:image/png;base64,')
    raw=base64.b64decode(data.split(',',1)[1]);assert raw[:8]==b'\x89PNG\r\n\x1a\n' and len(raw)>12000
    before=hashlib.sha256(raw).hexdigest()

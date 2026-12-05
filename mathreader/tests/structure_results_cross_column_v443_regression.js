@@ -2,8 +2,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const resultSource=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const outlineSource=fs.readFileSync(path.join(root,'js/40-outline-structure.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const resultSource=readSource('js/41-equations-bibliography.js');
+const outlineSource=readSource('js/40-outline-structure.js');
 const ctx=vm.createContext({console});
 function load(src,start,end){const a=src.indexOf(start),b=src.indexOf(end,a+start.length);assert(a>=0&&b>a,start);vm.runInContext(src.slice(a,b),ctx)}
 load(resultSource,'function normalizedReferenceLabel(', '\nfunction structureResultParentheticalHeadingTail(');
@@ -24,7 +25,8 @@ const malformed=[
 ];
 for(const parts of malformed){const entries=segments({...row,parts});assert.equal(entries.length,1,'malformed part order/overlap cannot be trusted as two separate columns');assert.equal(entries[0].text,row.text)}
 console.log('PASS v443 cross-column Results and malformed heading geometry');
-const all=vm.createContext({console,document:{addEventListener(){}}});
+const {documentContext} = require('./support/vm.cjs');
+const all=documentContext();
 vm.runInContext(resultSource,all,{timeout:15000});
 const rows=[{text:'10-4 PROOF OF THE UNIFORMIZATION',ratio:.35,xStartRatio:.60,xEndRatio:.91},{text:'THEOREM (PART I)',ratio:.37,xStartRatio:.11,xEndRatio:.43}];
 assert.equal(all.detectedStructureResult(rows,1,7)?.title,'THEOREM (PART I)','opposite-column proof heading cannot hide a theorem');

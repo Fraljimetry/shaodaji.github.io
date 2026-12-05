@@ -2,11 +2,10 @@
 // Run from repository root: node mathreader/tests/embedded_outline_title_regression.js
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const outlineSource = fs.readFileSync(path.join(__dirname, '../js/40-outline-structure.js'), 'utf8');
-const refsSource = fs.readFileSync(path.join(__dirname, '../js/50-references-search.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const outlineSource = readSource('js/40-outline-structure.js');
+const refsSource = readSource('js/50-references-search.js');
 const extract = (source, begin, end) => {
   const a = source.indexOf(begin), b = source.indexOf(end, a + begin.length);
   assert(a >= 0 && b > a, `missing boundary: ${begin}`);

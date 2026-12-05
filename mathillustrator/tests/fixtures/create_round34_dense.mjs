@@ -24,5 +24,5 @@ for(let i=0;i<4;i++)append(d,{type:'segment',refs:[pts[i].id,pts[i+8].id]});
 for(let i=0;i<3;i++)append(d,{type:'midpoint',refs:[pts[i].id,pts[i+9].id]});
 const valid=validateDoc(d);
 const path=new URL('./round34_dense_scene.json',import.meta.url);
-writeFileSync(path,JSON.stringify(valid,null,2)+'\n');
+writeFileSync(path,JSON.stringify(valid)+'\n');
 console.log(valid.objects.length, 'objects',valid.objects.filter(x=>x.type==='morphism').length,'morphisms');

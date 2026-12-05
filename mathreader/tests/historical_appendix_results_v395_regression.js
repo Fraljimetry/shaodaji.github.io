@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 const fixture = JSON.parse(fs.readFileSync(path.join(root, 'regression/giusti_appendix_results_v395.json'), 'utf8'));
 const source = fs.readFileSync(process.env.RESULT_SOURCE_OVERRIDE || path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
-const outline = fs.readFileSync(path.join(root, 'js/40-outline-structure.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const outline = readSource('js/40-outline-structure.js');
 const referenceMatch = outline.match(/const STRUCTURE_REFERENCE_RE = ([^;]+);/);
 assert.ok(referenceMatch, 'use the production proof-reference regex, not an invented test regex');
 const referenceRe = vm.runInNewContext(referenceMatch[1]);
@@ -93,7 +94,8 @@ function parseLine(page, regex) {
   ]) {
     equal(context.detectedStructureResult([{text,ratio:0.4}],0,1)?.label,label,`generic grammar positive: ${text}`);
   }
-  const outlineSandbox = vm.createContext({document:{addEventListener(){}},console});
+const {documentContext} = require('./support/vm.cjs');
+  const outlineSandbox = documentContext(true);
   vm.runInContext(outline,outlineSandbox,{timeout:20000});
   check(outlineSandbox.numberedResultDeclarationInOutline('C.lO Theorem: Let u be a solution'),
     'OCR-confusable appendix declaration excluded from Structure');

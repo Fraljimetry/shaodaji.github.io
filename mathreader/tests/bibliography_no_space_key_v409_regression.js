@@ -3,8 +3,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const outline=fs.readFileSync(path.join(root,'js/40-outline-structure.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/41-equations-bibliography.js');
+const outline=readSource('js/40-outline-structure.js');
 const ref=outline.match(/const STRUCTURE_REFERENCE_RE = ([^;]+);/);
 let checks=0;const check=(okay,why)=>{assert.ok(okay,why);checks++;};
 const row=(text,ratio=.3)=>({text,ratio,xStartRatio:.185,xEndRatio:.85,parts:[{start:0,end:text.length,xStartRatio:.185,xEndRatio:.85}]});

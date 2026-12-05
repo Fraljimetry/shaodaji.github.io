@@ -6,8 +6,7 @@ from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html,cmd,download
 
 
-def snapshot(page):
-    return json.loads(download(page,'Save').read_text())
+from browser_smoke import saved_project as snapshot
 
 
 def run():

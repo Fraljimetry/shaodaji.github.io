@@ -80,6 +80,6 @@ def main():
     a=argparse.ArgumentParser();a.add_argument('--manifest',type=pathlib.Path,required=True);a.add_argument('--out',type=pathlib.Path,required=True);args=a.parse_args()
     manifest=json.loads(args.manifest.read_text(encoding='utf-8'))
     manifest['_manifest_dir']=str(args.manifest.parent)
-    result=validate(manifest);args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding='utf-8')
+    result=validate(manifest);args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(result,separators=(',', ':'),ensure_ascii=False),encoding='utf-8')
     print(json.dumps(result['summary'],ensure_ascii=False));return 1 if result['summary']['fatalIssues'] else 0
 if __name__=='__main__':sys.exit(main())

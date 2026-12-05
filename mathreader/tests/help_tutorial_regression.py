@@ -9,6 +9,7 @@ new-tab navigation was successfully exercised. No PDF.js/Texify acceptance.
 from __future__ import annotations
 from pathlib import Path
 import json
+import re
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -19,8 +20,11 @@ from p0_browser import inline_shell_browser
 def tutorial_html():
     html=(ROOT/'tutorial.html').read_text(encoding='utf8')
     css=(ROOT/'tutorial.css').read_text(encoding='utf8')
-    assert '<link rel="stylesheet" href="tutorial.css?v=491">' in html
-    return html.replace('<link rel="stylesheet" href="tutorial.css?v=491">',f'<style>{css}</style>')
+    match = re.search(r"const VERSION = '(\d+)';", (ROOT/'mathreader.js').read_text(encoding='utf8'))
+    assert match, 'runtime version missing'
+    link = f'<link rel="stylesheet" href="tutorial.css?v={match[1]}">'
+    assert html.count(link) == 1, 'tutorial stylesheet cache key mismatch'
+    return html.replace(link,f'<style>{css}</style>')
 
 def run():
     checks=[]

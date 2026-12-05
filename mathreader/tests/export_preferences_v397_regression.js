@@ -1,14 +1,14 @@
 'use strict';
 // Real export callback and serializer tested for each checkbox combination.
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
-const src = fs.readFileSync(path.join(root, 'js/60-notes-bookmarks-data.js'), 'utf8').replace(/\r\n/g, '\n');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8').replace(/\r\n/g, '\n');
-const ui = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8').replace(/\r\n/g, '\n');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
+const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const ui = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const html = readSource('index.html');
 let checks = 0;
 function check(test, why) {assert.ok(test,why); checks++;}
 function extract(source,name) {
@@ -153,7 +153,8 @@ async function run(){
     const fragment=html.slice(htmlStart,htmlStop);
     check(fragment.includes('id="settings-export-group"')&&fragment.includes('id="export-include-detection"')&&fragment.includes('id="export-include-full-text"'),'both checkboxes inside Settings');
     check(ui.includes("exportDetectionOption?.addEventListener('change', persistExportPreferences)")&&ui.includes("loadExportPreferences();"),'checkbox events and startup restoration wired');
-    check(html.includes('mathreader.js?v=491')&&html.includes('mathreader.css?v=491'),'v491 browser cache invalidated');
+    const release = readSource('mathreader.js').match(/const VERSION = '(\d+)';/)?.[1];
+    check(release && html.includes(`mathreader.js?v=${release}"`) && html.includes(`mathreader.css?v=${release}"`),'HTML cache keys match runtime release');
     check(!extract(src,'importReadingDataFile').includes('payload.fullDocumentText'),'diagnostic full text does not alter reading state during import');
   }
   console.log(`PASS | v397 independent export options | assertions=${checks}`);

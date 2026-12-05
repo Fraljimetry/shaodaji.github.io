@@ -38,7 +38,9 @@ with sync_playwright() as pw:
    assert a.count()==1 and b.count()==1
    assert a.evaluate('(e)=>e.getBoundingClientRect().width>=65') and b.evaluate('(e)=>e.getBoundingClientRect().width>=65')
    assert g.evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length===2'),width
-   a.select_option('double');assert b.is_disabled()
+   a.select_option('double');assert not b.is_disabled()
+   assert b.locator('option').evaluate_all('xs=>xs.map(x=>x.value)')==['none','end','start','both']
+   b.select_option('both');assert b.input_value()=='both'
    a.select_option('solid');assert not b.is_disabled()
    b.select_option('none')
    assert not errors,(width,errors)

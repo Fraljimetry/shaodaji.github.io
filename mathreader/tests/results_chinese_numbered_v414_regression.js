@@ -3,7 +3,8 @@
 // This is tightly bounded numbered-heading recognition, not general Chinese OCR.
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('node:assert/strict');
 const src=fs.readFileSync(process.env.RESULT_SOURCE_OVERRIDE||path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});vm.runInContext(src,ctx,{timeout:15000});
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();vm.runInContext(src,ctx,{timeout:15000});
 let checks=0;
 function get(text,page=8){return ctx.detectedStructureResult([{text,ratio:.347,xStartRatio:.1,xEndRatio:.88}],0,page)}
 function yes(text,label,page=8){const r=get(text,page);assert.equal(r?.label,label,text);assert.equal(r?.page,page);checks+=2}

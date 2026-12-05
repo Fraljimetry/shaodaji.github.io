@@ -7,7 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const src = fs.readFileSync(path.join(root, 'js/10-formula-ocr.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const src = readSource('js/10-formula-ocr.js');
 const fixture = JSON.parse(fs.readFileSync(path.join(root, 'regression/formula_syntax_v352.json'), 'utf8'));
 const needed = ['normalizeOcrLatex', 'repairOcrLatex', 'repairLatexInnerTags', 'repairLatexSpecialCharacters', 'repairOcrMisplacedAlignmentTabs', 'stabilizeOcrLatexSyntax'];
 const pieces = needed.map(name => {

@@ -4,11 +4,11 @@
 // source-level assertions are not production PDF.js or browser OCR acceptance.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '..', 'js', '41-equations-bibliography.js'), 'utf8');
-const context = vm.createContext({document: {addEventListener() {}}, console});
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const context = documentContext(true);
 vm.runInContext("let equationNumberingSide='right'; const EQUATION_TAG_SYMBOL_CLASS='*∗⋆★☆†‡※◇◆○●◦•△▲▽▼□■♢♦⊙⊗⊕⊖⊥∥';",context);
 vm.runInContext(source, context, {timeout: 5000});
 let checks = 0;

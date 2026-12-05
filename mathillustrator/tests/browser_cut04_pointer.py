@@ -3,7 +3,7 @@ from browser_smoke import inline_html,cmd,download
 from playwright.sync_api import sync_playwright
 import os,json
 
-def project(page):return json.loads(download(page,'Save').read_text())
+from browser_smoke import saved_project as project
 def run():
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])

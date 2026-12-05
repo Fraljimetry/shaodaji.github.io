@@ -2,10 +2,9 @@
 // Numbering conventions independently documented in mathematical books/notes.
 // These are grammar/geometry unit tests, not claims of full-book accuracy.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
 const ctx = vm.createContext({EQUATION_TAG_SYMBOL_CLASS:'*†‡',equationNumberingSide:'right',document:{addEventListener:()=>{}}});
 vm.runInContext(source, ctx);
 const scan = text => Array.from(vm.runInContext(`equationLabelCandidatesInLine(${JSON.stringify(text)})`,ctx), r => r.label);

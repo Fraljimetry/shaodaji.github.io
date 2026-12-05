@@ -2,14 +2,15 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'regression_tools'))
 from p0_browser import inline_shell_browser
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(852,393)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         inline_shell_browser(page,ROOT,None)
         page.evaluate("document.querySelector('#document-ocr-gate').classList.remove('is-hidden')")
         for scale,left,top,width,height in [(1,0,0,w,h),(2,30,40,w/2,h/2),(1,0,0,w,150)]:

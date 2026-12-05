@@ -36,6 +36,9 @@ def test():
         write_pdf(corpus/'a.pdf','Theorem 1.2: x+y=3')
         write_pdf(corpus/'b.pdf','3.14 References')
         first=invoke(corpus,cache,d/'out1','--max-files','2')
+        for name in ('audit.json', 'manifest.json'):
+            raw=(d/'out1'/name).read_text()
+            assert raw == json.dumps(json.loads(raw), ensure_ascii=False, separators=(',', ':'))+'\n';checks+=1
         assert first['summary']['pdf_count']==2 and first['summary']['total_pages']==2;checks+=1
         assert first['summary']['extraction_cache_hits']==0;checks+=1
         assert first['summary']['detector_cache_hits']==0;checks+=1

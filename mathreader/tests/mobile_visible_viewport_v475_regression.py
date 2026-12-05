@@ -2,13 +2,14 @@
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
+from support.browser import launch_chromium, mobile_page
 ROOT=Path(__file__).resolve().parents[1]
 source=re.search(r'^function positionSelectionToolbar\([^\0]*?\n}',(ROOT/'js/20-selection-annotations.js').read_text(),re.M).group()
 count=0
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch_chromium(p)
     for w,h in [(320,568),(393,660),(568,320),(852,393),(1024,768)]:
-        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+        page=mobile_page(browser, w, h)
         page.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div class="selection-toolbar is-hidden" id="toolbar"><div class="selection-toolbar-grid">'+'<button>Action</button>'*8+'</div></div><div class="sidebar">'+''.join(f'<div class="{c}">'+ '<p>Entry</p>'*50+'</div>' for c in ['structure-index','equation-index','bibliography-index','document-map-list'])+'</div><button class="welcome-recent-item">Recent</button>')
         page.add_style_tag(content=(ROOT/'mathreader.css').read_text())
         page.add_script_tag(content="const selectionToolbar=document.querySelector('#toolbar');"+source)

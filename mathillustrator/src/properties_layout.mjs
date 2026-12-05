@@ -6,7 +6,7 @@ export const PROPERTY_FLOAT_MIN_H=180;
 export const PROPERTY_FLOAT_MAX_W=600;
 export const PROPERTY_FLOAT_MAX_H=720;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const safe=(v,fallback,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?Math.round(v):fallback;
+const safe=(v,fallback,min,max)=>Number.isFinite(v)&&v>=min&&v<=max?Math.round(v):fallback;
 /** Persist only explicitly supported modes/numeric geometry: invalid input is inert. */
 export function normalizePropertiesLayout(raw){
  const o=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};

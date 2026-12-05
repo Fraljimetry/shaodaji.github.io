@@ -1386,7 +1386,7 @@ async function importReadingDataFile(file) {
         ? t('Reading data and saved OCR evidence imported. Select the matching PDF.', '已导入阅读数据及 OCR 证据。请选择匹配的 PDF。')
         : t('PDF required · Reading data was imported successfully. Select the matching PDF to restore this reading session.', '需要 PDF · 阅读数据已成功导入。请选择匹配的 PDF 以恢复此阅读现场。'));
     } catch (error) {
-      console.warn('MathReader could not import local reading data.', error);
+      console.warn('MathReader: cannot import local reading data.', error);
       showError(t('The reading data could not be imported into the local library.', '无法将阅读数据导入本地资料库。'));
     }
     return;

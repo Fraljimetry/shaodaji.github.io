@@ -1,11 +1,6 @@
-// MathReader bootstrap.
-//
-// The application remains one logical ES module so lexical state, declaration
-// hoisting, and initialization order stay identical to the pre-partition monolith. The
-// source is split only for maintenance: parts are fetched in parallel, assembled
-// in their original order, and imported once. No part executes independently.
+// Fetch parts in parallel; import one ordered module to preserve lexical scope and initialization.
 
-const VERSION = '491';
+const VERSION = '494';
 const PARTS = [
   'js/00-core.js',
   'js/10-formula-ocr.js',

@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const src=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const src=readSource('js/41-equations-bibliography.js');
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/fixtures/new30_result_headings_v422.json'),'utf8'));
 const ctx=vm.createContext({console,document:{addEventListener(){}},Map,Set});
 vm.runInContext(src,ctx,{filename:'41-equations-bibliography.js',timeout:15000});

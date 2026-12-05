@@ -3,12 +3,12 @@
 // No PDF or npm dependency required. Full PDF corpus gates are documented in REGRESSION.md.
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'js', '41-equations-bibliography.js'), 'utf8');
-const context = vm.createContext({ document: { addEventListener() {} }, console });
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const context = documentContext(true);
 vm.runInContext(source, context, { timeout: 5000 });
 const detect = (lines, i = 0, page = 1) => context.detectedStructureResult(lines, i, page);
 const toc = (lines, page = 4, total = 170) => context.tocResultLineIndices(lines, page, total);

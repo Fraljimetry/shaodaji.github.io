@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../js/41-equations-bibliography.js'),'utf8');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});vm.runInContext(src,ctx,{timeout:10000});
+const {readSource} = require('./support/source.cjs');
+const src=readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();vm.runInContext(src,ctx,{timeout:10000});
 function found(lines){ctx.lines=lines;return vm.runInContext('detectedStructureResult(lines,0,23)',ctx,{timeout:3000})}
 const base={text:'THEOREM Let P k and let The a symmetric (k 2)-tensor on',ratio:.1733,xStartRatio:.150,xEndRatio:.881,parts:[{start:0,end:7,xStartRatio:.150,xEndRatio:.2404},{start:8,end:11,xStartRatio:.282,xEndRatio:.319}]};
 const number={text:'5.2. e M, ^ 0, +',ratio:.1701,xStartRatio:.2404,xEndRatio:.756,parts:[{start:0,end:4,xStartRatio:.2404,xEndRatio:.282},{start:5,end:6,xStartRatio:.335,xEndRatio:.343}]};

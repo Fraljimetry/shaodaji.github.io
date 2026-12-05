@@ -1,9 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const core = fs.readFileSync(path.join(__dirname, '../js/00-core.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const core = readSource('js/00-core.js');
 const start = core.indexOf('let manualPageIndexOcrStatusTimer = null;');
 const end = core.indexOf('\nasync function runMeticulousPageIndexOcr', start);
 assert.ok(start >= 0 && end > start, 'status function exists');

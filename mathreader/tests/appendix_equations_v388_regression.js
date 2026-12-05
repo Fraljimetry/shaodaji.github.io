@@ -1,13 +1,13 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8').replace(/\r\n/g, '\n');
-const core = fs.readFileSync(path.join(root, 'js/00-core.js'), 'utf8').replace(/\r\n/g, '\n');
-const ui = fs.readFileSync(path.join(root, 'js/70-command-ui-runtime.js'), 'utf8').replace(/\r\n/g, '\n');
-const style = fs.readFileSync(path.join(root, 'mathreader.css'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const ui = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const style = readSource('mathreader.css');
 let count = 0;
 const check = (test, name) => { assert.ok(test, name); count++; };
 const get = (name) => {
@@ -94,7 +94,7 @@ const getCore = (name) => {
 };
 const cacheCtx = vm.createContext({
   normalizedEquationLabel: (s) => String(s),
-  EQUATION_INDEX_SUMMARY_VERSION: 24,
+  EQUATION_INDEX_SUMMARY_VERSION: Number(core.match(/const EQUATION_INDEX_SUMMARY_VERSION = (\d+);/)?.[1]),
 });
 vm.runInContext(getCore('snapshotEquationIndexForPersistence')+'\n'+getCore('restoreEquationIndexFromPersistence')+'\n'+getCore('mergePageIndexOcrEvidence'), cacheCtx);
 const original = {label:'(A.3)',page:240,ratio:.43,confidence:26,meticulousPageVerified:true,ocrGeometryMeasured:true,marginLocationVerifiedV385:true,marginLocationVerifiedV386:true};

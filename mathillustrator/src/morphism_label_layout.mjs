@@ -23,7 +23,7 @@ function minimumOutwardShift(e,normal){
  const minY=ny>=0?b.top-e.y:b.bottom-e.y;
  return Math.max(0,LABEL_GAP-distance-nx*minX-ny*minY);
 }
-const good=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<1e8;
+const good=n=>Number.isFinite(n)&&Math.abs(n)<1e8;
 const intersect=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*
  Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
 function textBounds(e,x,y){

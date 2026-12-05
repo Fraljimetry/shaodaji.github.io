@@ -3,8 +3,10 @@
 // parenthetical title and statement text. Based on exact observed text from
 // additional original PDFs, and negative controls for prose references.
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..');const src=fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const ctx=vm.createContext({console,document:{addEventListener(){}}});vm.runInContext(src,ctx,{timeout:10000});
+const {readSource} = require('./support/source.cjs');
+const root=path.resolve(__dirname,'..');const src=readSource('js/41-equations-bibliography.js');
+const {documentContext} = require('./support/vm.cjs');
+const ctx=documentContext();vm.runInContext(src,ctx,{timeout:10000});
 let checks=0;
 function detect(text,page=1){const line={text,ratio:.4,xStartRatio:.1,xEndRatio:.89};return ctx.detectedStructureResult([line],0,page)}
 function yes(text,label,page=1){const x=detect(text,page);assert.equal(x?.label,label,`expected ${label}, got ${x?.label} for ${text}`);assert.equal(x?.page,page);checks+=2;return x;}

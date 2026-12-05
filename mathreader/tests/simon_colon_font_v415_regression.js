@@ -3,11 +3,11 @@
 // Document SHA-256: 8a261ff912d78cf839d102e99f317a391949d69c017e109dd2629796d4c3b999
 // Pages and label positions are genuine PDF text-layer evidence, not OCR truth.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
+const {readSource} = require('./support/source.cjs');
+const source = readSource('js/41-equations-bibliography.js');
 const linesByPage = new Map();
 function add(page, text, ratio, xStart = 0.07236) {
   const items = linesByPage.get(page) || [];

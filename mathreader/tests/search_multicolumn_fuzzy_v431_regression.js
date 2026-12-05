@@ -3,7 +3,8 @@
 // phantom matches, and fuzzy results need the matched text for navigation.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../js/50-references-search.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const source=readSource('js/50-references-search.js');
 function row(i,left,right){
   const x=left.length+1;
   return {text:left+' '+right,ratio:.10+i*.07,

@@ -3,8 +3,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const engine=fs.readFileSync(path.join(root,'js/10-formula-ocr.js'),'utf8');
-const vector=fs.readFileSync(path.join(root,'js/11-formula-vector.js'),'utf8');
+const {readSource} = require('./support/source.cjs');
+const engine=readSource('js/10-formula-ocr.js');
+const vector=readSource('js/11-formula-vector.js');
 const fx=require(path.join(root,'regression/fixtures/formula_ocr_feedback_20261111_v430.json'));
 function extract(src,name){const a=src.indexOf(`function ${name}(`);assert(a>=0,name);let b=src.indexOf('\nfunction ',a+1);if(b<0)b=src.length;return src.slice(a,b)}
 const names=['normalizeOcrLatex','splitTopLevelOcrAlignmentCells','formulaOcrLayoutAnomalies',

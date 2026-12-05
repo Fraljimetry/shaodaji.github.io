@@ -1,12 +1,12 @@
 'use strict';
-const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const core = fs.readFileSync(path.join(root,'js/00-core.js'),'utf8').replace(/\r\n/g, '\n');
-const eq = fs.readFileSync(path.join(root,'js/41-equations-bibliography.js'),'utf8').replace(/\r\n/g, '\n');
-const exp = fs.readFileSync(path.join(root,'js/60-notes-bookmarks-data.js'),'utf8').replace(/\r\n/g, '\n');
+const {readSource} = require('./support/source.cjs');
+const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const eq = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const exp = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
 function extract(name) {
   const m = core.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(m, `Function missing: ${name}`);return m[0];
