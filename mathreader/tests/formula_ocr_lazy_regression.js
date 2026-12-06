@@ -1,14 +1,15 @@
 // MathReader v350: lazily load Texify only on the first image formula extraction.
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const ocr = readSource('js/10-formula-ocr.js').replace(/\r\n/g, '\n');
-const vector = readSource('js/11-formula-vector.js').replace(/\r\n/g, '\n');
-const doc = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
-const runtime = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const {readSource, readNormalizedSource} = require('./support/source.cjs');
+const ocr = readNormalizedSource('js/10-formula-ocr.js');
+const vector = readNormalizedSource('js/11-formula-vector.js');
+const doc = readNormalizedSource('js/60-notes-bookmarks-data.js');
+const runtime = readNormalizedSource('js/70-command-ui-runtime.js');
 const html = readSource('index.html');
 let checks = 0;
 function check(value, label) { assert.ok(value, label); checks++; }
@@ -139,4 +140,4 @@ extract.crop=crop;
   await obsoleteCrop;
   check(vectorResults===beforeSwitch, 'stale OCR cannot write a result into a newly opened PDF');
   console.log(`OK: ${checks} formula OCR lazy-initialization assertions`);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

@@ -2,9 +2,10 @@
 // v391: executable cache validation and delayed-read isolation. The same-page-
 // count case is important: page-count equality must not validate wrong PDF data.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
-const {readSource} = require('./support/source.cjs');
-const source = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const source = readNormalizedSource('js/00-core.js');
 function extract(name) {
   const found = source.match(new RegExp(`async function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(found, `missing ${name}`);
@@ -92,4 +93,4 @@ async function run() {
   }
   console.log(`PASS: ${checks} full-document and meticulous OCR cache-integrity assertions`);
 }
-run().catch(error => {console.error(error);process.exitCode=1;});
+run().catch(reportFailure);

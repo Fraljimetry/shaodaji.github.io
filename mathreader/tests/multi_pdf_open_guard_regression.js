@@ -1,6 +1,7 @@
 // v374: cross-entry document-open exclusion and accurate failure result.
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const src = readSource('js/60-notes-bookmarks-data.js');
@@ -40,4 +41,4 @@ const run=(code)=>vm.runInContext(code,ctx);
  assert.equal(await run('openCachedDocument("missing")'),false);
  assert.equal(run('documentOpenBusy'),false);
  console.log('OK: 11 concurrent-open and failure-return assertions');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

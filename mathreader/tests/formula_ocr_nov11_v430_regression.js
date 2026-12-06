@@ -1,6 +1,7 @@
 // v430: actual Nov-11 user OCR outputs. Test honest quality, no invented math.
 'use strict';
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const {readSource} = require('./support/source.cjs');
@@ -87,4 +88,4 @@ console.log(`PASS: 10 verbatim November-11 OCR outputs, quality consistency, ${c
     assert.equal(clean.outcome.quality,'clean',`${handler} still accepts truly structural-clean output`);
   }
   console.log('PASS: both real OCR completion handlers preserve uncertainty and accept clean controls');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

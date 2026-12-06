@@ -1,6 +1,7 @@
 // v373: History-only, lazy multi-PDF selection (zero network).
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -65,4 +66,4 @@ const run = (code) => vm.runInContext(code, context);
   await run('activatePendingPdf(pendingPdfFiles[1].id)');
   check(opened.at(-1) === 'D.pdf', 'user can load next PDF after failed first');
   console.log(`OK: ${checks} History-only multi-PDF regression assertions`);
-})().catch((error) => { console.error(error); process.exitCode = 1; });
+})().catch(reportFailure);

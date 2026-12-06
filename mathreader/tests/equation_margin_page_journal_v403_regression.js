@@ -3,10 +3,10 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
-const eq = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
-const exp = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const core = readNormalizedSource('js/00-core.js');
+const eq = readNormalizedSource('js/41-equations-bibliography.js');
+const exp = readNormalizedSource('js/60-notes-bookmarks-data.js');
 function extract(name) {
   const m = core.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(m, `Function missing: ${name}`);return m[0];

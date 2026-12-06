@@ -2,6 +2,7 @@
 // classifier and its TOC/structure cap. No production PDF or OCR engine.
 'use strict';
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const {readSource} = require('./support/source.cjs');
 const src=readSource('js/40-outline-structure.js');
 const data=new Map();
@@ -35,4 +36,4 @@ vm.runInContext(src,c,{timeout:5000});
  assert.equal(result.filter(x=>x.title==='Appendix A').length,1);
  assert.equal(result.find(x=>x.title==='Appendix A')?.page,20);
  console.log('PASS: 15 integrated long-book Structure/Contents/Results class assertions (synthetic native pages)');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

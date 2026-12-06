@@ -2,6 +2,7 @@
 // Regression for Structure bookmarks in genuine two-column mathematical PDFs.
 // A PDF.js baseline row can contain fragments from both columns at the same y.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const file = readSource('js/40-outline-structure.js');
@@ -70,4 +71,4 @@ async function run() {
   assert(target && target.ratio === 0, 'Ambiguous repeated headings must not guess');
   console.log('Structure two-column navigation regression PASS');
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().catch(reportFailure);

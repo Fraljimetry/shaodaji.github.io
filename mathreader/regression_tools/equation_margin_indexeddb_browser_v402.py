@@ -5,7 +5,7 @@ PDF open, live Tesseract-browser scan, or mathematical accuracy certification.
 Optional env MATHREADER_AHLFORS_PDF validates real original PDF SHA/page count.
 """
 from __future__ import annotations
-import hashlib, http.server, json, os, re, shutil, socketserver, threading, time
+import hashlib, http.server, json, os, re, shutil, socketserver, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

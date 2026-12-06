@@ -3,9 +3,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const {readSource} = require('./support/source.cjs');
-const eq=readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
-const nav=readSource('js/30-rendering-navigation.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const eq=readNormalizedSource('js/41-equations-bibliography.js');
+const nav=readNormalizedSource('js/30-rendering-navigation.js');
 function extract(source,name) {
  const match=source.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`,'m'));
  assert.ok(match,`found ${name}`);return match[0];
@@ -44,7 +44,7 @@ check(eq.includes('verifiedEquationNavigationTarget(entry); await goToMatchedLoc
 // Rescanning the same physical label replaces its obsolete measured target
 // while keeping unrelated equations and page text. Run actual merge code.
 const mergeContext=vm.createContext({});
-vm.runInContext(extract(readSource('js/00-core.js').replace(/\r\n/g, '\n'),'mergePageIndexOcrEvidence'),mergeContext);
+vm.runInContext(extract(readNormalizedSource('js/00-core.js'),'mergePageIndexOcrEvidence'),mergeContext);
 mergeContext.existing={page:222,lines:[],words:[],equationMarginEvidence:[
  {page:222,label:'(17.11)',ratio:.57,marginLocationVerifiedV385:true},
  {page:222,label:'(17.12)',ratio:.35,marginLocationVerifiedV385:true}

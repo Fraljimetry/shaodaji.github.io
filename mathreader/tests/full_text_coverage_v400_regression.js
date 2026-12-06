@@ -2,8 +2,9 @@
 // A full-text export covers every PDF page in the extraction pass, but a page
 // without native text is not thereby OCR-transcribed or certified blank.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {readSource} = require('./support/source.cjs');
-const src=readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
+const {reportFailure} = require('./support/failure.cjs');
+const {readNormalizedSource} = require('./support/source.cjs');
+const src=readNormalizedSource('js/60-notes-bookmarks-data.js');
 const re=/(?:async )?function readingDataRawDetectionSnapshot\([^]*?\n\}(?=\n)/m;
 const m=src.match(re);assert.ok(m,'snapshot must exist');
 const clone=(v,fb=null)=>{try{return JSON.parse(JSON.stringify(v));}catch{return fb}};
@@ -54,4 +55,4 @@ const run=vm.runInNewContext('('+m[0]+')',ctx);
  unblock({page:{view:[]},content:{items:[],styles:{}}});
  check(await pending===null,'late PDF read cannot be attributed to another document');
  console.log('PASS | v400 real export coverage regression | '+checkCount+' assertions');
-})().catch(err=>{console.error(err);process.exitCode=1});
+})().catch(reportFailure);

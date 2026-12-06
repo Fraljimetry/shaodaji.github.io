@@ -1,12 +1,13 @@
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
-const equation = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
-const formula = readSource('js/11-formula-vector.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const core = readNormalizedSource('js/00-core.js');
+const equation = readNormalizedSource('js/41-equations-bibliography.js');
+const formula = readNormalizedSource('js/11-formula-vector.js');
 let assertions = 0;
 function check(value, label) { assertions += 1; assert.ok(value, label); }
 function fn(text, name) {
@@ -141,4 +142,4 @@ const result = {latex:'x+y',penalty:0,assessment:{warnings:[]},timing:{passes:[]
   check(canvasList.every(canvas=>canvas.width===1 && canvas.height===1),'both canvases released after OCR failure');
   check(documentCtx.documentOcrBusy===false && documentCtx.welcomeOpen.disabled===false,'UI lock restored after OCR failure');
   console.log(`PASS: ${assertions} executable OCR reliability assertions`);
-})().catch((err)=>{console.error(err);process.exitCode=1});
+})().catch(reportFailure);

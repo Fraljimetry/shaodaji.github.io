@@ -1,6 +1,7 @@
 // v347 compact one-line progress + diagnostics contract; run from project root.
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const src = readSource('js/41-equations-bibliography.js');
@@ -86,4 +87,4 @@ const doc={getPage:async()=>({getViewport:()=>({width:250,height:100}),render:()
   check(src.includes('if (generation !== equationDetectionGeneration || pdfDoc !== sourceDoc || currentFileKey !== sourceKey) return;'),'late OCR callbacks document-scoped');
   check(src.includes("const finish = { phase: (current.failedPages || 0) ? 'partial' : 'complete'"),'reported completion handles failed pages');
   console.log(`OK: ${tests} equation progress / timing regression assertions`);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

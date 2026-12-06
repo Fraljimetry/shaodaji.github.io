@@ -3,6 +3,7 @@
 // Document SHA-256: 8a261ff912d78cf839d102e99f317a391949d69c017e109dd2629796d4c3b999
 // Pages and label positions are genuine PDF text-layer evidence, not OCR truth.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
@@ -73,4 +74,4 @@ assert.equal(ctx.readCandidates('12:30 starts the lecture')[0].label,'(12.30)','
   rows.sort(ctx.compareRows);
   assert.equal(Array.from(rows, x=>x.page).join(','),'6,47,89','repeated number is ordered by physical document location');
   console.log('PASS: Simon native-font colon normalization, repeated numbering, conditions vs equations, navigation and order');
-})().catch(error=>{console.error(error);process.exitCode=1});
+})().catch(reportFailure);

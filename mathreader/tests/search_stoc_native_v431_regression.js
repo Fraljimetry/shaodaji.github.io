@@ -2,6 +2,7 @@
 // Source-measured PMESTOC25 PDF.js text items, not fabricated paper-specific
 // heading exceptions: audit the same column projection used by Search.
 const assert=require('node:assert/strict');const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {reportFailure} = require('./support/failure.cjs');
 const root=path.resolve(__dirname,'..');
 const read=x=>{const text=fs.readFileSync(path.join(root,x),'utf8');return x.endsWith('.js') ? text.replace(/\r\n/g, '\n'): text;};
 const fx=JSON.parse(read('regression/fixtures/structure_navigation_native_rows_v426.json'));
@@ -25,4 +26,4 @@ vm.runInContext(slice(refs,'async function searchPageRuns(', 'function normalize
   assert(hits[0].ratio>0&&hits[0].ratio<1);
  }
  console.log('PASS: exact PMESTOC25 original PDF.js source spans split into searchable columns');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

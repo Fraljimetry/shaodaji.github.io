@@ -1,9 +1,9 @@
 """Touch-only construction workflow and palette target audit."""
 import json, os
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_chromium
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ b=launch_chromium(p)
  try:
   page=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
   page.set_default_timeout(5000)

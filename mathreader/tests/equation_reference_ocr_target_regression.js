@@ -1,13 +1,14 @@
 'use strict';
 const path = require('node:path');
+const {reportFailure} = require('./support/failure.cjs');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const eq = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
-const navigation = readSource('js/50-references-search.js').replace(/\r\n/g, '\n');
-const palette = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const eq = readNormalizedSource('js/41-equations-bibliography.js');
+const core = readNormalizedSource('js/00-core.js');
+const navigation = readNormalizedSource('js/50-references-search.js');
+const palette = readNormalizedSource('js/70-command-ui-runtime.js');
 function extract(source, name) {
   const match = source.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(match, `implementation found: ${name}`);
@@ -81,4 +82,4 @@ const go = vm.runInNewContext(`(${extract(navigation,'goToMatchedLocation')})`,n
   check(navigation.includes('positionOnly: isEquationLabelQuery(query)'),'inline equation references also use exact geometry');
   check(core.includes('sourceDoc, pageNum, worker, imageCanvas, [...record.lines, ...nativeLines]'),'full-page OCR and native PDF text both used to disambiguate cropped reference');
   console.log(`PASS: ${checks} equation-reference OCR / navigation assertions (Giusti PDF p28 geometry)`);
-})().catch(err=>{console.error(err);process.exitCode=1});
+})().catch(reportFailure);

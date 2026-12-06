@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
@@ -53,4 +54,4 @@ assert.ok(meticulous.includes('await persistEquationMarginOcrPage('),'meticulous
   assert.equal((await deferred).length,0,'late OCR cannot publish into another PDF');
   assert.equal(persisted,1,'foreign-document OCR never writes storage');
   console.log('PASS | v402 Giusti leading appendix equation + meticulous OCR persistence | 15 assertions');
-})().catch(error=>{console.error(error);process.exitCode=1});
+})().catch(reportFailure);

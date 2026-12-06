@@ -7,7 +7,6 @@ certify original-PDF rendering, recognition or final mathematical indexes.
 from __future__ import annotations
 import json
 from pathlib import Path
-import statistics
 import sys
 import time
 from playwright.sync_api import sync_playwright

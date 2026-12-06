@@ -4,7 +4,7 @@ Run from mathreader/: python regression_tools/extreme_formula_crop_replay_v429.p
 The original DOCX/images are intentionally not bundled in the application.
 """
 from __future__ import annotations
-import base64,json,re,sys,zipfile
+import base64,json,sys,zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

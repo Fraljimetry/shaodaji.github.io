@@ -14,7 +14,6 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
-import time
 
 from p0_browser import (
     PDFJS_VERSION, filehash, prepare_test_tree, serve, route_dependencies,

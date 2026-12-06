@@ -2,6 +2,7 @@
 // Node VM behavioral tests, not actual PDF.js/browser end-to-end acceptance.
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
@@ -229,4 +230,4 @@ async function main() {
   check(recoveryWrites===0,'delayed recovery snapshots cannot leak to next document');
   console.log(`OK: ${checks} MathReader v358 cross-document and persistence assertions`);
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+main().catch(reportFailure);

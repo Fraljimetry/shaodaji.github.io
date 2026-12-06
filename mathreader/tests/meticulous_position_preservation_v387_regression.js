@@ -3,8 +3,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const core = readNormalizedSource('js/00-core.js');
 const get = (name) => {
   const hit = core.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(hit, `real implementation of ${name} exists`);

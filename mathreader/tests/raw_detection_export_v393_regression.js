@@ -2,10 +2,11 @@
 // Raw evidence must be genuinely pre-classification, page-complete, isolated
 // by PDF identity, export-only and independent of starting a new OCR run.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
-const {readSource} = require('./support/source.cjs');
-const src = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const src = readNormalizedSource('js/60-notes-bookmarks-data.js');
+const core = readNormalizedSource('js/00-core.js');
 function extract(source, name, isAsync = true) {
   const re = new RegExp(`${isAsync ? 'async ' : ''}function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm');
   const result = source.match(re);
@@ -144,4 +145,4 @@ async function run() {
   }
   console.log(`PASS: ${checks} v393 original export evidence assertions`);
 }
-run().catch((err) => { console.error(err); process.exitCode = 1; });
+run().catch(reportFailure);

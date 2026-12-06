@@ -2,6 +2,7 @@
 // detector lines from Giusti pp.248-251 and Yau p.73. NOT OCR model testing.
 'use strict';
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const root=path.join(__dirname,'..');
 const src=fs.readFileSync(process.env.BIB_SOURCE_OVERRIDE||path.join(root,'js/41-equations-bibliography.js'),'utf8');
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/historical_native_pages_v394.json'),'utf8'));
@@ -47,4 +48,4 @@ async function replay(data){
  check(yau[0]?.number===1 && yau[14]?.number===15,'Yau: numeric bibliography sequence unaffected');
  check(yau.find(x=>x.number===11)?.title?.startsWith('Federer, H.'),'Yau: printed reference 11 preserved');
  console.log(`PASS ${checks} real original-PDF bibliography assertions; Giusti ${giusti.length} keyed references, Yau ${yau.length} numeric references`);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

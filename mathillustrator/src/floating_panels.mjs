@@ -4,7 +4,7 @@ export const FLOAT_PANEL_MIN_H=220;
 export const FLOAT_PANEL_MAX_W=720;
 export const FLOAT_PANEL_MAX_H=840;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const valid=(n,f,min,max)=>Number.isFinite(n)&&typeof n==='number'&&n>=min&&n<=max?Math.round(n):f;
+const valid=(n,f,min,max)=>Number.isFinite(n)&&n>=min&&n<=max?Math.round(n):f;
 export function normalizeFloatingPanel(raw,side='left'){
  const o=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
  const x=side==='right'?670:80;

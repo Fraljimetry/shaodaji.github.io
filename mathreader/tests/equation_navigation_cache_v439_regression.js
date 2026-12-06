@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const code = readSource('js/41-equations-bibliography.js');
@@ -66,4 +67,4 @@ function sourceOf(name, nextName) {
     'native-only indexing must not overwrite current OCR evidence');
   assert.equal(nativeCalls,3);
   console.log('PASS: v439 same-page equation evidence, source-specific cache and native OCR boundaries');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

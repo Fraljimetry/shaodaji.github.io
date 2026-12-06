@@ -1,12 +1,13 @@
 'use strict';
 // v405: manual additions/reselections accept *observed* appendix labels; automatic detector unchanged.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const equationSource = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
-const editSource = readSource('js/20-selection-annotations.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const equationSource = readNormalizedSource('js/41-equations-bibliography.js');
+const editSource = readNormalizedSource('js/20-selection-annotations.js');
 function extract(source, name) {
   const match = source.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(match, `found ${name}`);
@@ -76,4 +77,4 @@ check(run("equationLabelFromSelectionText('（Ａ．１）')")==='(A.1)','Unicod
   check(context.equationEdits.length===1 && context.pendingEquationAddKey==='(17.1)' && !!context.lastError,
     'invalid formula variable not added as equation label');
   console.log(`PASS: ${assertions} manual appendix equation add/reselect/guard assertions`);
-})().catch(error=>{console.error(error);process.exitCode=1});
+})().catch(reportFailure);

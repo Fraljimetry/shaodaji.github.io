@@ -2,6 +2,7 @@
 // Run: node mathreader/tests/formula_ocr_initialization_regression.js
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -122,4 +123,4 @@ async function tests() {
   importPending.resolve({pipeline:async()=>({})});
   console.log(`OK: ${checks} non-blocking formula OCR initialization assertions`);
 }
-tests().catch(err=>{console.error(err);process.exitCode=1;});
+tests().catch(reportFailure);

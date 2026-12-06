@@ -6,7 +6,6 @@
 
 > **Historical evidence locations (v0.26.1 maintenance):** Older `cutNN-*.json` files and per-cut test reports are archived unchanged in `docs/history/release-history.zip`. The living files in this directory retain current known issues and regression obligations. Restore archived paths safely with `python mathillustrator/tests/manage_history.py restore --apply`; no runtime sources changed.
 
-
 **Fixed with directly exercised regressions:** false storage conflict from queued stale events; redundant writes and false conflicts for identical saved JSON; missing retry affordance after quota denial; stale conflict heading after a separate corrupt-startup incident; external `localStorage.clear()` must not discard the open illustration.
 
 **Still unresolved:** Web Locks cannot guarantee durability across tab teardown; the `pagehide` fallback and browsers without Web Locks are best effort and not atomic. Two real same-origin tabs, storage eviction, power loss/crashes, Firefox/Safari, hosted deployment, and physical touch hardware are not certified in this environment. No native cloud synchronization, auto-merge, or historical version restore. The app's native JSON download remains the authoritative manual backup. No new canvas rendering performance figure is claimed.
@@ -73,7 +72,6 @@ Earlier per-cut findings below are historical; some stale headings and older des
 
 Test hidden/locked/ref-deleted shapes, insertion order and drag hit priorities, pointer cancellation and capture loss, doubleclick timing, dependent graph diamonds/cycles/deep chains, malformed JSON/out-of-range settings, label escaping, TeX literal-mode behavior, import/undo/redo, localStorage conflict/quota, async export error/URL cleanup, SVG font fallback, the empty-scene export, very small/large viewports, scene resize while dragging, cut-and-restore edits, and performance under background tabs. Record **which environment and exact fixture** was used, and don't silently substitute fallback formats.
 
-
 ## Cut 02 issue resolution and new subtle-risk register
 
 | ID | State | Evidence and remaining scope |
@@ -120,7 +118,6 @@ Cut 02 does **not** claim completion of general constraints, symbolic/implicit s
 | MI-PERF-048 · Big-scene interactive draw below 60 FPS | Open | Single-run Cut04 at 3,000 points 69.8 ms draw-only; no evidence of improvement vs prior cut |
 
 New nonclaims: arbitrary LaTeX is still not importable; compiler acceptance is not semantic or visual parity, and no cross-browser or deployed HTTP checks were possible. Continue challenging pointer reentrancy, view zoom during preview, filename collisions, SVG marker IDs across embedded documents, and true multi-tab write races in later cuts.
-
 
 ## Cut 05 new defects and adversarial limitations (v0.6)
 
@@ -194,7 +191,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 - **ACCESSIBILITY:** Virtual rows now handle keyboard arrows/Home/End, and dialogs loop Tab focus. Export has a pointer backdrop. This is not a WCAG / assistive-technology certification: full screen-reader row announcements, high contrast, keyboard-only geometric construction, dialog platform behavior, touch, and RTL localization remain unverified.
 - **REAL TABS/DEVICE:** Same-origin real multi-tab atomicity, hosted-site caching, Safari/Firefox, physical touch, and 60 FPS under mixed complex scenes remain unverified.
 
-
 ## Cut 12 findings — visible-only Fit, lifecycle and batch snapping
 
 - **Fixed with targeted browser/Node evidence:** a `visibilitychange` listener attached to `window` missed the document event; incomplete pointer Move/Pan can now roll back on document-hidden. Actual browser background suspension, crash/pagehide and Web Locks handoff remain unverified.
@@ -257,7 +253,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 - Browser `elementsFromPoint` is used only on explicit Ctrl/Command-click, and is not a cross-browser pointer-stacking certification. Physical touch/pen and Firefox/Safari still need verification.
 - Restricted TikZ is disabled when avoidance is enabled with visible labeled points; SVG/raster/native JSON remain available. A future TikZ layout exporter must preserve explicit offsets instead of silently reverting to above-right positions.
 
-
 ## Cut 21 remaining known limitations and new safeguards
 
 - **Limited auto routing:** Avoid mode tests up to four orthogonal two-turn corridors, not global shortest-path routing. Arrow-to-arrow crossings and impossible mazes remain unresolved; the latter are explicitly amber/dashed. Endpoint-node overlap can temporarily suppress the shaft. Direct/curved arrows remain the default.
@@ -276,7 +271,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 - **MI22-004 FIXED:** Stationary or sub-2px clicks on a label handle must not quantize historical fractional offsets, create spurious undo changes or subtly alter exports.
 - **MI22-005 GUARDED:** Modifier clicks on the label handle must not hijack Ctrl-click overlap cycling or Shift/Alt pan; the generic selection pathway remains available.
 - **NOT SOLVED:** automatic label collision-free packing, arrow crossings, accurate TeX math labels, drag performance with many simultaneously visible nodes, true two-tab atomic storage, Firefox/Safari, public deployed origin, physical touchscreen/stylus, and full screen-reader functionality. The handle is a pointer affordance; numeric Properties are the keyboard-accessible alternative. No new frame-rate benchmark was run.
-
 
 ## Cut 23: visual label packing and unresolved risks
 
@@ -298,7 +292,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 - **Performance cost:** 16-node/20-arrow isolated Chromium median SVG rebuild was 2.10 ms Direct versus 2.75 ms scene-aware; no frame-rate claim. Capacity warns instead of silently skipping work.
 - **Export/recovery:** native JSON stores only the routing mode, not transient screen paths. SVG/raster captures the current viewport; TikZ visual output is disabled. Page crops may cut detours. Real hosted-site, physical touch/stylus, Firefox/Safari and multi-tab atomicity remain unverified.
 
-
 ### UI/drawing pass (2026-11-13) — pending verification
 
 - Recently Deleted is bounded to 20 deletion batches per browser and uses localStorage; it does not follow exported JSON or across devices. Browser-storage failures are reported; Undo remains available during this session. Recovery refuses ID/name collisions and invalid dependencies. Multi-tab trash synchronization is not provided.
@@ -306,14 +299,12 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 - Cubic freehand SVG geometry is not semantically identical to legacy straight-segment TikZ, so TikZ is explicitly disabled on visible freehand objects. Arrow styles beyond solid are not presently round-trip safe in TikZ or `tikz-cd`.
 - Chrome interactive smoke was blocked by local execution policy; no visual/browser-level PASS is asserted. Device/viewport and memory/storage stress testing remain necessary.
 
-
 ### Math SVG / localization / layout boundaries (round 2)
 - MathJax is bundled locally (no CDN), but requires a JavaScript/SVG-capable browser; while initializing, math objects show a visible warning rather than silently falling back to literal TeX. Export refuses missing/invalid mathematical glyph conversion. Large numbers of distinct formulas may cost CPU/memory; a bounded LRU limits retained compiled labels.
 - New diagram labels render true TeX math; imported legacy JSON labels are deliberately kept plain to prevent silent visual changes. Latex-only font styles are not configurable via the ordinary text font choice. This is not full arbitrary LaTeX compilation.
 - Diagram arrows are clipped to measured, screen-space TeX node bounds; optional collision avoidance for morphism labels remains approximate, especially for very tall matrices or long formulas.
 - UI/quick guide supports English and Chinese; some runtime warnings, confirmation prompts, historical technical references and accessibility text remain English, with follow-up translation planned.
 - Mobile browser, standalone exported SVG in all target software, complex/multilingual TeX fonts and real hosted GitHub Pages caching are not yet end-to-end verified.
-
 
 ### Additional round-2 regressions and remaining risks
 - **FIXED:** Cloned MathJax local-font SVG definitions reused IDs for repeated formulas. Every math-label render now namespaces its own glyph definitions and references; exported SVG was checked for unique IDs.
@@ -334,7 +325,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 
 **12 confirmed, 0 fixed.** Consult [`ROUND72_POINTS_LINES_BUG_AUDIT.md`](./ROUND72_POINTS_LINES_BUG_AUDIT.md) for standalone minimal reproductions and source evidence; do not interpret previously green Round 71 tests as covering these. Critical issues include false point/line and circle intersection roots, discontinuous persisted general-intersection branch indices, offscreen Fit and 4,000-deep transformation stack overflow. Other confirmed issues concern constrained-ray travel, very small triangle centers, near-parallel solver inconsistency, silent 32-crossing cap, lost transformed segment measurements, and inaccurate Fit error messaging. The deliberately red `tests/round72_points_lines.pending.mjs` and `tests/round72_points_lines_browser.pending.py` must **remain red until repaired**, and are excluded from routine green suites by name. Existing application source, glyphs, formats and prior tests are unchanged in this release. No Git commits.
 
-
 ## Round 73 — analytic crossings: fixed versus still open (2026-11-14)
 
 **Fixed and regression tested:** R72-04 (distant off-line point incorrectly accepted), R72-06 (tiny circle / near-miss line falsely tangent), R72-07 (disjoint tiny circles falsely intersecting). One new related defect—tiny point just outside circle accepted—was also fixed. Radius/coordinate-aware floating-distance guards and factored line/circle and circle/circle roots now reject demonstrably disjoint geometry while retaining genuine small secants, tangencies, segment/ray clipping, and coincident-circle rejection. Root deduplication no longer silently merges nearby but distinct exact roots because of a fixed 1e-7 threshold.
@@ -344,7 +334,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 **Compatibility consequence:** Legacy v1 files storing an intersection that was never mathematically present remain importable: their `generalIntersection` entry remains in JSON, with no visual marker until its sources actually meet. New creation still checks for real roots. This preserves unrelated edits and backups but is not an automatic restoration of the original false geometry. No alternate renderer fallback.
 
 **Verification boundary:** The prior `docs/quality/package-files.json` integrity inventory was already incomplete/stale in the Round 71 source (e.g., missing `tests/browser_freehand_join_current.py`), while the supplied source does not include root website pages. Do not claim the historical managed package verifier passes on this source-only upload. The Round 73 overlay does not rewrite an unrelated historical archive or forge a complete root-site inventory.
-
 
 ## Round 74 — All nine remaining Round 72 defects repaired (2026-11-14)
 
@@ -359,7 +348,6 @@ The current editor still renders mathematical labels as plain SVG text; rich TeX
 ### Round 75 targeted repairs (follow-up status)
 
 The Round 75 discovery inventory above is preserved as a historical snapshot. **Closed in the next targeted repair: R75-01, R75-06, R75-10. Still open (seven): R75-02, R75-03, R75-04, R75-05, R75-07, R75-08, R75-09.** See `ROUND75_POINTS_LINES_FOLLOWUP_BUG_AUDIT.md` for complete original RED reproductions and the appended disposition. The intentionally failing audit is not part of the release's regular green test suite.
-
 
 ### Round 76 — current status correction to historical Round 75 open inventory
 

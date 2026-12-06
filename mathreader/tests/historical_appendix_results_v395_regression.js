@@ -3,6 +3,7 @@
 // This is not a Texify/Tesseract accuracy certification.
 'use strict';
 const fs = require('node:fs');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
@@ -164,4 +165,4 @@ const {documentContext} = require('./support/vm.cjs');
   for(const entry of yauResults) check(entry.page>=1&&entry.page<=73&&Number.isFinite(entry.ratio),
     `Yau retains valid original page location for ${entry.label}`);
   console.log(`PASS ${checks} Giusti appendix + Yau historical Results assertions; Giusti ${actual.length}, Yau ${yauResults.length}`);
-})().catch(err => { console.error(err); process.exitCode=1; });
+})().catch(reportFailure);

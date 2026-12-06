@@ -3,6 +3,7 @@
 // Must run against the production pageTextLines and Structure locator, not a
 // separate sample text parser. The original export identifies the source PDF.
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const source=(file)=>{const text=fs.readFileSync(path.join(root,file),'utf8');return file.endsWith('.js') ? text.replace(/\r\n/g, '\n'): text;};
@@ -100,4 +101,4 @@ async function main(){
   assert.equal(context.navigation?.ratio,.42,'genuine non-top PDF coordinate overwritten');
   console.log('Structure multiline/math navigation v426 regression PASS');
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+main().catch(reportFailure);

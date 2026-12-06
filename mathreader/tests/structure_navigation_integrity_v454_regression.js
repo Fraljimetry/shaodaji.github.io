@@ -2,6 +2,7 @@
 // Regression for v453 cleanup: indexed geometry must avoid redundant extraction;
 // missing/invalid bookmark coordinates must not masquerade as exact page-top targets.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
@@ -58,4 +59,4 @@ const navigate = vm.runInContext('navigateToStructureEntry', context);
   await navigate({ title: 'Missing', page: 999, ratio: 0.4, positionKnown: true });
   assert.equal(context.landing.page, 19);
   console.log('PASS: Structure navigation geometry integrity (6 malformed, manual/precise, fallback, page bounds)');
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch(reportFailure);

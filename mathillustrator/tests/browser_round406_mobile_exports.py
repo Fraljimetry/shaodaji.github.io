@@ -3,7 +3,7 @@ import json, os, io
 from xml.etree import ElementTree as ET
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, cmd
+from browser_smoke import inline_html, cmd, snapshot
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
@@ -21,8 +21,7 @@ with sync_playwright() as p:
             cmd(page,'A=(1,2)')
         page.locator('#left-collapse').tap()
         page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")
-        state=lambda:json.loads(page.evaluate('window.__round36Snapshot()'))
-        before=state()
+        before=snapshot(page)
         for label,fmt in [('SVG','SVG'),('PNG','PNG'),('JPEG','JPEG'),('WebP','WEBP'),('JSON project','JSON')]:
             page.locator('#export-open').tap()
             with page.expect_download(timeout=30000) as pending:
@@ -36,7 +35,7 @@ with sync_playwright() as p:
             else:
                 with Image.open(io.BytesIO(data)) as im:
                     assert im.format==fmt and min(im.size)>100;im.load()
-            assert state()==before, label
+            assert snapshot(page)==before, label
             print(f'PASS {width}x{height} {label} ({len(data)} bytes)',flush=True)
         assert not errors,errors
         page.close()

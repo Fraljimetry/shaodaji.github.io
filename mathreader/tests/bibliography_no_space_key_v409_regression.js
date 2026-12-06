@@ -2,6 +2,7 @@
 // Never infer bibliographic entries that were not actually observed.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {reportFailure} = require('./support/failure.cjs');
 const root=path.resolve(__dirname,'..');
 const {readSource} = require('./support/source.cjs');
 const source=readSource('js/41-equations-bibliography.js');
@@ -36,4 +37,4 @@ async function build(includeHeading=true, customPages=null){
  for (const name of ['[6]','[ADM2]','[ADM3]'])check(heritage.some(e=>e.label===name), 'legacy bibliography reference preserved: '+name);
  const noReferences=await build(false);check(noReferences.length===0,'no bibliography heading means bracketed body citations are not a bibliography');
  console.log(`PASS ${checks} no-whitespace bibliography key and false-positive controls`);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

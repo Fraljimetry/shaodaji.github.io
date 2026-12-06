@@ -1,6 +1,7 @@
 // v359: test-only P0 browser probe geometry/crop checks with mocked canvas.
 // These are unit tests: never pass off the mocked PDF as a genuine PDF.js test.
 const fs = require('node:fs');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
@@ -30,4 +31,4 @@ c.window.__mathreaderP0.imageFormulaCase({id:'F1',page:1,rectPdfPt:[10,10,40,40]
   assert.equal(rec.crop_sha256,crypto.createHash('sha256').update('fake png crop').digest('hex'));
   assert.ok(rec.crop_png_data_url.startsWith('data:image/png;base64,'));
   console.log('OK: 5 test-only P0 probe evidence checks');
-}).catch(e=>{console.error(e);process.exitCode=1});
+}).catch(reportFailure);

@@ -1,12 +1,13 @@
 'use strict';
 // v411: Add/Reselect is a point hit-test, never a vertical nearest-label search.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const source = readSource('js/20-selection-annotations.js').replace(/\r\n/g, '\n');
-const geometry = readSource('js/41-equations-bibliography.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const source = readNormalizedSource('js/20-selection-annotations.js');
+const geometry = readNormalizedSource('js/41-equations-bibliography.js');
 function extract(src, name) {
   const match = src.match(new RegExp(`(?:async )?function ${name}\\([^]*?\\n\\}(?=\\n)`, 'm'));
   assert.ok(match, `${name} exists`);
@@ -119,4 +120,4 @@ const run = expression => vm.runInContext(expression,ctx);
   check(await run('equationLabelNearPagePoint(20,.229,.68)')===null,
     'single coarse full-line part cannot claim an approximate subword hit');
   console.log(`PASS: ${assertions} precise manual equation click/add assertions`);
-})().catch(error=>{console.error(error);process.exitCode=1});
+})().catch(reportFailure);

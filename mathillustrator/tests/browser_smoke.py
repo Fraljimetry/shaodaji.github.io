@@ -6,6 +6,11 @@ from pathlib import Path
 import base64, json, tempfile, os, re
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def launch_chromium(pw):
+    return pw.chromium.launch(executable_path=os.getenv("MATHILLUSTRATOR_CHROMIUM", "/usr/bin/chromium"), headless=True, args=["--no-sandbox"])
+
 # The isolated fixture loads the actual current import graph, not a historical
 # list of cache-busting substitutions. Import maps avoid recursively embedding
 # the same source in every parent module's data URL.
@@ -202,6 +207,10 @@ def run():
         browser.close()
 
 if __name__=='__main__':run()
+
+
+def snapshot(page):
+    return json.loads(page.evaluate('window.__round36Snapshot()'))
 
 
 def saved_project(page):

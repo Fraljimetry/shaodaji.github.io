@@ -26,19 +26,19 @@ A documentation-only edit needs documentation/overlay integrity checks rather th
 
 # v436 — Cross-tab Settings consistency and same-mode Reset failures (2026-11-11)
 
-Starting from v435, fixed stale Settings state in multiple tabs and a race where a pending reading-mode transition could overwrite another tab's newer appearance changes. The previously unguarded same-mode Reset Display PDF refresh now reports failures, releases controls, and rejects stale completions. Invalid/missing Display preferences reset every field. OCR engine/extraction method changes from another tab require an explicit reload instead of an unsafe live model switch. **96/96** Settings Chromium assertions, **19/19** two-page simulated storage-event assertions, **80/80** JavaScript test files and **39/39** Python test files PASS (36 bounded + 3 isolated). Syntax/assembly gates pass; actual shared-origin browser storage transport, original-PDF acceptance and real Texify inference are **not verified**. [Full v436 report](docs/releases/V436_RELEASE.md).
+Fixed cross-tab Settings races, incomplete default resets and same-mode Reset failures; OCR engine changes require reload. 96/96 Settings and 19/19 simulated storage-event Chromium assertions; JS 80/80 and Python 39/39 PASS (bounded/isolated). Actual cross-tab transport, original-PDF acceptance and Texify inference unverified. [Full report](docs/releases/V436_RELEASE.md).
 
 ---
 
 # v435 — Subtle Settings races, corrupted preferences and explicit OCR mode boundaries (2026-11-11)
 
-Starting from v434, addressed reading-flow/reflow collisions, safe mode rollback on render failure, stale PDF completion, malformed numeric preferences, PDF-vector fallback to image inference, OCR engine unload errors/overlap, and busy-control release. Existing Settings, Content Detection, Formula OCR and bilingual Tutorial behavior remain covered. **90/90** Settings Chromium assertions, **80/80** JavaScript test files and **38/38** Python test files PASS in bounded/isolated runs; the original combined Python runner stalled and was not counted as a pass. JavaScript modules/bootstrap/concatenated runtime syntax PASS. Real original-PDF page geometry and genuine Texify inference **not verified**. [Full report](docs/releases/V435_RELEASE.md); [gate](regression/v435_release_gate.json).
+Fixed Settings reflow races, rollback, stale completions, malformed preferences, vector fallback, OCR unload and busy controls. Chromium Settings 90/90, JS 80/80, Python 38/38 PASS (bounded/isolated; combined runner stalled). Syntax passed; original-PDF geometry and Texify unverified. [Report](docs/releases/V435_RELEASE.md); [gate](regression/v435_release_gate.json).
 
 ---
 
 # v434 — Comprehensive Settings controls and lifecycle sweep (2026-11-11)
 
-Audited all 22 Settings controls/actions in v433 against production preferences and handlers. Fixed Reset display's single-to-continuous transition bypass, silent WebGPU-to-CPU model fallback, busy-state availability for Content Detection rebuild/scan actions, and silent Settings persistence failures when localStorage writes are blocked. New bilingual Tutorial text explains explicit engines and storage limits. No detector/OCR accuracy thresholds changed. **64/64** production-source offline Chromium Settings assertions and **79/79** JavaScript test files passed. Python/Chromium summary and precise test boundaries: [v434 release](docs/releases/V434_RELEASE.md) and [gate](regression/v434_release_gate.json). No complete real-PDF/browser-host/Texify model inference validation is claimed.
+Audited 22 Settings controls; fixed Reset mode transition, silent engine fallback, busy controls and blocked persistence. Updated bilingual Tutorial; detector/OCR thresholds unchanged. Chromium Settings 64/64, JS 79/79 PASS. Real PDF/browser-host/Texify certification incomplete. [Report](docs/releases/V434_RELEASE.md); [gate](regression/v434_release_gate.json).
 
 ---
 
@@ -52,7 +52,7 @@ Reproduced the v432 **`text-wrap: balance`** policy truncating otherwise usable 
 
 # v432 — Content Detection and Formula OCR settings (2026-11-11)
 
-A separate Content Detection settings group now offers non-destructive Results/Equation visibility filters, proof-relationship visibility, and explicit rebuild/margin-scan actions. Display zoom-step and Formula OCR first-crop/retry preferences are browser-local. No detection thresholds, annotations, reading-data schemas, PDF.js version, or actual Texify model were changed. Regression: 80/80 JavaScript suites, 35/35 isolated Python/Chromium test files, 176/176 responsive assertions, P0 isolated browser shell PASS. The combined P0 command timed out and true model mathematical accuracy remains UNVERIFIED. See [v432 release](docs/releases/V432_RELEASE.md) and [gate](regression/v432_release_gate.json).
+Added non-destructive Content Detection filters/rebuild actions and local zoom/OCR preferences; thresholds, schemas, PDF.js and Texify unchanged. JS 80/80, Python/Chromium 35/35 isolated, responsive 176/176 and isolated P0 shell PASS; combined P0 timed out, model accuracy unverified. [Report](docs/releases/V432_RELEASE.md); [gate](regression/v432_release_gate.json).
 
 ---
 

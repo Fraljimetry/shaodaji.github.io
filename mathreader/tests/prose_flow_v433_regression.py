@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """v433: real Chromium prose wrapping, no balanced lines or tiny default-width orphans."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 import re
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -11,7 +11,8 @@ TUTORIAL = (ROOT / 'tutorial.html').read_text(encoding='utf-8')
 TUTORIAL_CSS = (ROOT / 'tutorial.css').read_text(encoding='utf-8')
 assert 'text-wrap: balance' not in CSS, 'balanced lines prematurely leave empty space'
 assert 'text-wrap: pretty' in CSS and 'text-wrap: pretty' in TUTORIAL_CSS
-assert 'tutorial.css?v=433' in TUTORIAL
+version = re.search(r"const VERSION = '([0-9]+)';", (ROOT / 'mathreader.js').read_text(encoding='utf-8'))
+assert version and re.findall(r'tutorial\.css\?v=([0-9]+)', TUTORIAL) == [version.group(1)]
 start = HTML.index('<section class="workspace-section settings-section"')
 stop = HTML.index('<section class="workspace-section shortcuts"', start)
 markup = f'<html><head><style>{CSS}</style></head><body><aside class="sidebar sidebar-right" style="width:260px;padding:12px">{HTML[start:stop]}</aside></body></html>'

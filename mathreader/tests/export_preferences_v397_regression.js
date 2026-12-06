@@ -1,13 +1,14 @@
 'use strict';
 // Real export callback and serializer tested for each checkbox combination.
 const path = require('node:path');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const src = readSource('js/60-notes-bookmarks-data.js').replace(/\r\n/g, '\n');
-const core = readSource('js/00-core.js').replace(/\r\n/g, '\n');
-const ui = readSource('js/70-command-ui-runtime.js').replace(/\r\n/g, '\n');
+const {readSource, readNormalizedSource} = require('./support/source.cjs');
+const src = readNormalizedSource('js/60-notes-bookmarks-data.js');
+const core = readNormalizedSource('js/00-core.js');
+const ui = readNormalizedSource('js/70-command-ui-runtime.js');
 const html = readSource('index.html');
 let checks = 0;
 function check(test, why) {assert.ok(test,why); checks++;}
@@ -159,4 +160,4 @@ async function run(){
   }
   console.log(`PASS | v397 independent export options | assertions=${checks}`);
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().catch(reportFailure);

@@ -1,10 +1,10 @@
 """Chromium mobile CDP: constrained drag, snap, hold-marquee, pan and cancellation."""
 import json, os, math
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_chromium
 
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ b=launch_chromium(pw)
  try:
   p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
   p.set_default_timeout(7000)

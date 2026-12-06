@@ -2,6 +2,7 @@
 // Reproduce a defect of reference / TOC / backlink consumers: a PDF.js row
 // contains both columns and its concatenated text is not a readable sentence.
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=name=>{const text=fs.readFileSync(path.join(root,name),'utf8');return name.endsWith('.js') ? text.replace(/\r\n/g, '\n'): text;};
@@ -71,4 +72,4 @@ async function run(){
   assert.equal(call('columnLocalReadingLines',mono).length,1,'single column formula tag was split');
   console.log('Multicolumn reading-links v427 regression PASS');
 }
-run().catch(err=>{console.error(err);process.exitCode=1});
+run().catch(reportFailure);

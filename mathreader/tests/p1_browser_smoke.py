@@ -7,7 +7,6 @@ from pathlib import Path
 import json
 import re
 import shutil
-import sys
 
 from playwright.sync_api import sync_playwright
 

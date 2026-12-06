@@ -2,6 +2,7 @@
 // Native span geometry and the untouched embedded outline were extracted from
 // the provided 19-page Calderon-Zygmund PDF; not synthetic title locations.
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/fixtures/structure_real_cz_v450.json')));
@@ -31,4 +32,4 @@ const navigate=vm.runInContext('navigateToStructureEntry',context);
   assert(certified>=22,`Too few real PDF headings recovered: ${certified}; unresolved: ${unresolved.join(' | ')}`);
   assert.equal(match(fixture.rows['2'],'11A — Endpoint behaviour: p = 1 and p = infinity'),null,'must not target the contents page as heading');
   console.log(`Original-PDF Structure geometry: ${certified} bookmark headings located, ${unresolved.length} unresolved: ${unresolved.join(' | ')}`);
-})().catch(error=>{console.error(error);process.exitCode=1});
+})().catch(reportFailure);

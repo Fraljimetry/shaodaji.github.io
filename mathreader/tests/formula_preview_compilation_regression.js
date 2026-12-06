@@ -2,6 +2,7 @@
 // not necessarily by rejected promises. Exercise the actual preview function.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const {readSource} = require('./support/source.cjs');
 const source=readSource('js/10-formula-ocr.js');
 const start=source.indexOf('function showOcrUnrenderablePreview()');
@@ -41,4 +42,4 @@ vm.runInContext(source.slice(start,end),ctx);
   await vm.runInContext('renderOcrRenderedPreview()',ctx);
   assert(classes.has('is-hidden'));assert.equal(compilation,3);
   console.log('OK: 12 formula MathJax preview lifecycle assertions');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

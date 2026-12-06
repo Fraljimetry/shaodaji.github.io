@@ -2,6 +2,7 @@
 // Production navigation functions, deterministic delayed reading-trail lookups.
 // These are state-machine tests, not browser/PDF certification.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const src = readSource('js/30-rendering-navigation.js');
@@ -58,4 +59,4 @@ const call = name => vm.runInContext(name,c);
   assert(historyUpdates.length>0);
   console.log('PASS: newer navigation records history despite pending Back');
   console.log('PASS: stale Back cannot cue another navigation or another document');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

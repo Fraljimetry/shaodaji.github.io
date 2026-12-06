@@ -2,6 +2,7 @@
 // native cache invalidation, bounded indexes and reading-only export.
 'use strict';
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
@@ -88,4 +89,4 @@ const run=(script)=>vm.runInContext(script,context,{timeout:10000});
   eq('bibliographyEntries' in exported,false,'automatic Bibliography excluded from reading-only export');
   eq('equationIndexSummary' in exported,false,'automatic Equation index excluded from reading-only export');
   console.log(`OK: ${checks} Structure augmentation, no-text bookmarks, and export assertions`);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

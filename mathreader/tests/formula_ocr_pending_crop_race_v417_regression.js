@@ -2,12 +2,13 @@
 // and a stale document's pending crop must not publish into the replacement.
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const {readSource} = require('./support/source.cjs');
-const engine = readSource('js/10-formula-ocr.js').replace(/\r\n/g, '\n');
-const vector = readSource('js/11-formula-vector.js').replace(/\r\n/g, '\n');
+const {readNormalizedSource} = require('./support/source.cjs');
+const engine = readNormalizedSource('js/10-formula-ocr.js');
+const vector = readNormalizedSource('js/11-formula-vector.js');
 const engineStart = engine.indexOf('// Formula recognition begins after the first completed crop.');
 const engineEnd = engine.indexOf('\nfunction schedulePdfCorePreload()', engineStart);
 const cropStart = vector.indexOf('async function recognizeMathCrop(');
@@ -67,4 +68,4 @@ context.crop = crop;
   assert.equal(context.mathOcrLoading,false,'crop completion releases busy state');
   assert.equal(pipelineRuns,1,'no duplicate pipeline initialization');
   console.log('PASS: first-crop OCR remains exclusive through inference and ignores stale documents');
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(reportFailure);

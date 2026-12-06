@@ -2,6 +2,7 @@
 // Real production search code: two-column page-y flattening must not create
 // phantom matches, and fuzzy results need the matched text for navigation.
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs = require('node:fs'), vm = require('node:vm'), path=require('node:path');
 const {readSource} = require('./support/source.cjs');
 const source=readSource('js/50-references-search.js');
@@ -51,4 +52,4 @@ async function search(query){await vm.runInContext('searchPdf',ctx)(query);retur
   ctx.console=beforeError;ctx.pageTextLines=originalLines;
 
   console.log('PASS: cross-column phantom suppressed, same-column phrase retained, fuzzy match target preserved');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

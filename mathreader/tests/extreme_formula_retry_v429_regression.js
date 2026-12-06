@@ -2,6 +2,7 @@
 // No remote model is installed here; this certifies retry control flow only.
 'use strict';
 const assert=require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const {readSource} = require('./support/source.cjs');
@@ -79,4 +80,4 @@ async function run(outputs, visualInkRows=0, faint=false, prefs={}){
  assert(incomplete.result.assessment.warnings.some(s=>s.includes('may have missing lines')),
    'tall original image with only two decoded rows is marked for review');
  console.log('PASS: 21 bounded-retry, candidate selection and no-uncontrolled-call assertions');
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(reportFailure);

@@ -5,7 +5,6 @@ Return status 0 for exact margin-evidence preservation, 1 for loss/mutation,
 Usage: python mathreader/regression_tools/compare_margin_exports_v403.py BEFORE.json AFTER.json
 """
 import json,hashlib,sys
-from collections import Counter
 from pathlib import Path
 
 def summarize(path):

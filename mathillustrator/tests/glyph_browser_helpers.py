@@ -1,12 +1,12 @@
 """Shared setup for rendered toolbar glyph checks."""
 import os
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_chromium
 
 
 def check_glyphs(check, widths=(1440, 390), *, touch=False):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM', '/usr/bin/chromium'), headless=True, args=['--no-sandbox'])
+        browser = launch_chromium(pw)
         try:
             for width in widths:
                 page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=touch and width < 500)

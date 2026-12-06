@@ -2,6 +2,7 @@
 // Run from repository root: node mathreader/tests/embedded_outline_title_regression.js
 'use strict';
 const assert = require('node:assert/strict');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const {readSource} = require('./support/source.cjs');
 const outlineSource = readSource('js/40-outline-structure.js');
@@ -76,4 +77,4 @@ vm.runInContext(extract(refsSource,'async function getTocOutlineTargets() {','\n
   check(targets.map(x=>x.title).join('|')==='Cover|Contents|1. Schwarz’s lemma|2. Capacity|3. Bounds □', 'TOC reference labels also clean');
   check(targets[4].page===38 && targets[4].ratio===0.2, 'TOC link destination unchanged');
   console.log(`OK: ${checks} embedded-outline malformed-tail class-level assertions`);
-})().catch((error)=>{console.error(error);process.exitCode=1;});
+})().catch(reportFailure);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression for the read-only original-PDF/export integrity audit (synthetic data)."""
-import importlib.util,json,pathlib,tempfile,sys
+import importlib.util,json,pathlib,tempfile
 import fitz
 source=pathlib.Path(__file__).resolve().parent.parent/'regression_tools/corpus_integrity_v405.py'
 spec=importlib.util.spec_from_file_location('corpus_integrity_v405',source);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)

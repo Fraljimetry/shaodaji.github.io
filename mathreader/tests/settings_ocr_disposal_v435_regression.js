@@ -1,6 +1,7 @@
 'use strict';
 // Exact production model disposal function; no actual Texify model is loaded.
 const path = require('node:path');
+const {reportFailure} = require('./support/failure.cjs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
@@ -41,4 +42,4 @@ function harness(pipe) {
   check(runtime.includes('mathOcrDisposing = true') && runtime.includes('mathOcrDisposing = false'), 'Settings resets serialized across disposal');
   check(runtime.includes('if (!await disposeMathOcrPipeline()) return false;'),'Settings never claims reset success after failed disposal');
   console.log(`PASS: ${checks} v435 OCR-disposal assertions (mocked model)`);
-})().catch(err=>{console.error(err);process.exitCode=1;});
+})().catch(reportFailure);

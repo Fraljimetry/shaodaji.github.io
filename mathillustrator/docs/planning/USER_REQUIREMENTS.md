@@ -12,7 +12,6 @@
 - All five 2D Construction plot modes must accept references to existing named sliders (Function, Parametric, Implicit, Vector field and Domain coloring), retain formulas, update actual rendered output and plot caches during slider changes/playback, support reference renaming, preserve Properties edits and JSON round-trip, and reject missing identifiers atomically.
 - Parameter symbols x/y/t/z take precedence as coordinate/plot variables. Structural numeric construction options and 3D plotting are outside this cut. Preserve historical implicit multiplication / legacy parameter conversion, consistent undo/redo, lock/delete semantics and freehand exception.
 
-
 ## Round 254 — Algebra integration compatibility and tutorial
 - Keep editable semantic Properties expressions synchronized with live names/IDs, while preserving validation, stable object IDs, and freehand exclusion.
 - Shared semantic constructor argument handling must distinguish commas and parentheses inside JSON-quoted labels/options, including escaped double quotes.
@@ -157,7 +156,6 @@ The items below preserve **all 45 requirements in `temp1.txt` and all 16 semanti
 
 **Acceptance:** default-vs-per-object isolation; direct swatch and custom picker consistency; new-object inheritance; no-op color selection; repeated swatch clicks with property focus; redo/undo; SVG/JSON; corrupt import rollback; locked/unselected object protection; existing presets; locale round-trips; 320/390px wrapping; keyboard/screen-reader metadata; unchanged 3,000-object behavior; no MathReader or site-root edits. Testing evidence is recorded in the existing `docs/quality/TEST_REPORT_CURRENT.md`.
 
-
 ## Round 11 — content-sized short numeric controls (2026-11-13)
 
 **R19–R20 partially delivered (one limited CSS-only slice):** Geometric settings (Regular polygon sides and Snap interval), new-object Line width / Opacity / Point size, selected-object Line width / Opacity / Point radius and other bounded numeric Properties now have explicit compact maximum widths. Short enum selectors for Theme and Raster resolution are similarly narrowed. Existing two-column appearance grid, native number steppers, accessible label associations, validation, localization, keyboard focus and all project data/transaction handlers remain unchanged. Editable coordinates and free-form text stay wider for negative, decimal and long values. Input widths clamp to actual parent width to avoid mobile overflow; this is **not** a full adaptive control layout redesign.
@@ -237,7 +235,6 @@ The user also requested, in prior rounds: a short nontechnical bilingual public 
 
 **Deferred:** Moving/resizing principal panels (R45), multi-selection and object-layer drag ordering (R04), magnetic dependency snapping/intersections (R07–R09), and parametric/implicit/3D plotting.
 
-
 ## Round 15 — Desktop sidebar width resizing (2026-11-13)
 
 **Delivered (R45 sizing complete):** Add unobtrusive vertical drag handles at the inner edges of the Objects and Tools panels for viewports above 700 CSS pixels. Drag with pointer, use Left/Right arrow keys (Shift for a larger step), Home/End for safe minimum/maximum, or double-click the separator to reset that panel's default width. Both handles have keyboard-focusable vertical separator roles and bilingual labels. Constrain open panels to 190–620 CSS px and retain at least 240 CSS px for the canvas; collapsed desktop rails use the existing 52 px width. Resizing only affects panel and SVG viewport pixels, not the mathematical model, zoom scale, user-created objects or history. Widths are stored under `sidebarWidths` inside existing `mathillustrator-layout-v1` browser-local preferences, not serialized in project JSON. Reopening a collapsed panel restores its preferred width; narrowing the desktop viewport clamps its display without overwriting the preference; restoring a wide viewport recovers its desired size. Mobile (700px or less) retains 42px rails and fixed-size drawer overlays with hidden resize handles. Older preferences without widths receive responsive defaults, and malformed/foreign values are ignored. Explicit drag cancellation (Escape, pointercancel, lost capture, blur) rolls back visually without writing a preference. No change to root-site pages, MathReader files or scene schema.
@@ -246,7 +243,6 @@ The user also requested, in prior rounds: a short nontechnical bilingual public 
 
 **Deferred:** floating/dockable/free-position panels, independent vertical Properties split, responsive custom drawer widths and tablet-specific gestures. These are not implied by resizing support.
 
-
 ## Round 16 — Resizable and floating Properties inspector (2026-11-13)
 
 **Delivered (R45 further partial):** The left Properties inspector now has an independent horizontal splitter for its docked height, with pointer dragging, Up/Down keys (Shift for larger steps), Home/End and double-click reset. A **Float** control detaches just the Properties inspector into a freely movable desktop window; drag the header to move, drag its lower-right corner to resize, use Alt+arrow keys on the focused header to move, or use arrow keys on the corner to resize. **Dock** returns it to the Objects panel without changing the current selection or project contents. Each resize/move/collapse/docking preference uses the existing browser-local `mathillustrator-layout-v1` key under a validated `propertiesPanel` object; it is not scene/project JSON and does not add undo history. Last saved sidebar widths, Geometry section order and object-list scroll remain separate. Folded inspectors keep a visible header, and the floating inspector remains available when Objects is collapsed. At 700px and below, the panel automatically renders inside the left drawer and hides drag handles; returning to desktop restores the preferred floating layout. Invalid stored dimensions/modes fail back to safe defaults, and viewport shrink clamps display without overwriting the larger saved preference. Escape/pointercancel/capture loss/window blur abort in-flight pointer changes. English/Chinese keyboard labels are provided.
@@ -254,7 +250,6 @@ The user also requested, in prior rounds: a short nontechnical bilingual public 
 **Acceptance and evidence:** Test dock splitter, floating movement/sizing, keyboard adjustment, reset, hidden/collapsed Properties, opening Objects rail while floating, viewport resize crossing the mobile threshold, browser preference mock-reload, malformed stored values, undo and saved project JSON invariance; test a focused Chromium scenario plus Node geometry unit tests and existing current interaction regressions. Any unrun browser tests or actual hosted-site/origin preference persistence must be explicitly marked **not verified**.
 
 **Still pending:** R04/R43 multi-selection and group bulk Properties (R44), docking/rearranging the entire Objects or Tools sidebars, multiple simultaneous independent inspectors, window-to-window transfer, and complete assistive-technology/device/browser matrix. A floating single-object inspector does not imply that bulk editing or all-purpose MathReader-style docking is complete.
-
 
 ## Post-Round-16 urgent repair — startup and cohesive cover (2026-11-13)
 
@@ -265,7 +260,6 @@ The user also requested, in prior rounds: a short nontechnical bilingual public 
 **Verification (actual, extracted ZIP working copy):** `node --test tests/*.test.mjs` PASS **173/173**, including three new red/green geometry checks; `node --check` on `src/geometry.mjs` and `src/app.mjs` PASS. 16 applicable isolated Chromium scripts PASS: smoke, edges, mobile, object menu, naming, pencil/ultra smoothing, style grid, tool palette, numeric compact, palette sections, Geometry subgroups, LaTeX/localization, sidebars, floating Properties, touch and storage. XML-parsed SVGs and a Chromium data-URL image preview show the cover renders. The only two root-site scripts were not run because this ZIP does not include the authoritative root pages and shared site assets; localhost origin navigation is administrator-blocked here. Live deployment, CDN cache, Safari, Firefox, Edge and physical input remain unverified.
 
 **Regression prevention:** A release that imports an unavailable named module export must fail the browser-startup gate; checking `node --check` or clicking visually in static HTML is insufficient. Do not continue R45 full Objects/Tools floating until the repaired overlay is deployed and the working tool palette confirmed.
-
 
 ## Round 17 — Floating Objects / Tools and interface consistency (2026-11-13)
 
@@ -354,7 +348,6 @@ These requests amend the existing Round 17 interface decisions; they do not reop
 
 **Recommended Round 21:** Start bounded multi-object selection (Ctrl/Shift click and rectangular selection), then coordinated editable styles with a single undo transaction. Do not combine with full grouping, 3D, or geometric dependency engines in one cut.
 
-
 ## Round 21 — multiple selection and coordinated styles (2026-11-13)
 
 **Scope / historical preservation:** Continue Round 20 unchanged model schema and semantic dependency engine. R04, R43 and R44 are partially implemented as described in the original matrix; none of their deferred clauses is silently marked complete. The selection set is transient editor state (not project JSON, browser-local layout preference or object ID). No grouping, z-order group drag, bulk delete, simultaneous anchor move or 3D rendering.
@@ -366,7 +359,6 @@ These requests amend the existing Round 17 interface decisions; they do not reop
 **Focused acceptance evidence:** `node --test tests/*.test.mjs`: **190/190 PASS**, including three new pure selection tests and the static named-export integrity guard. Real headless Chromium `browser_round21_selection.py`: **PASS** for Ctrl/Shift and keyboard, window marquee, Escape cancellation, locked/ineligible filtering, mixed values, atomic styles with JSON and undo/redo, EN/ZH text, and 390px drawer. The carried-forward **24/24 applicable isolated Chromium scripts** also passed individually on this source, yielding **25/25** including the focused Round 21 test. Browser tests inline identical local modules in `page.set_content`; real deployed HTTP/MIME/cache, other engines and physical mobile hardware remain unverified.
 
 **Next cut:** Dedicated selection affordance and coordinated layer-order or motion semantics with dependency/lock guards, only after reviewing interaction choices.
-
 
 ## Round 22 — permanently docked panels, compact style controls and geometric polish (2026-11-13)
 
@@ -388,7 +380,6 @@ This cut supersedes the **Float/Dock portions of R45 and R85** by explicit user 
 **Regression gates:** Real Chromium startup and named import/export integrity, including direct model/geometry dependency; editor-only stale floating preferences and mobile drawer; single/bulk style alignment and undo; malformed numeric rejects; focal ellipses where nearby anchors would swallow distinct foci or a third point, plus degenerate collinear errors and old two-reference ellipse; freehand closure/corner/smooth seams with no NaNs, safe smoothing under long strokes; LaTeX/new plain text, labels and export; persistent JSON and bilingual settings widths. Old floating-panel browser scripts are historically retained but **no longer applicable** after R92/R93. Tests must report actual executed counts and limits in TEST_REPORT_CURRENT.md, not infer deployed-site success.
 
 **Recommended Round 23:** Fine-grained freehand curve visual-quality evaluation using representative mouse/stylus traces, followed by any evidence-based seam/curvature corrections. Do not combine with grouping, 3D or full dependency-motion operations.
-
 
 ## Round 23 — clearer tutorial and progressive GeoGebra-inspired Geometry expansion (2026-11-13)
 
@@ -449,7 +440,6 @@ Continue all historical decisions **R01–R122**, especially R108's gradual GeoG
 
 **Recommended Round 26:** Extend intersections to **line–circle** (zero/one/two intersections) with stable branch identities and tolerance/domain handling before adding broader conics; alternatively add dynamic angle bisectors as a smaller focused cut. Continue updating this same register rather than creating a new planning file.
 
-
 ## Round 26 — aggressive closed-freehand smoothing and dynamic line–circle intersections (2026-11-13)
 
 All existing **R01–R127** requests remain binding. The user supplied a screenshot of a large near-closed free curve with a conspicuous tip/jerk and explicitly superseded the previous **corner-preserving behavior (R63, Round 6)**: *the closing cut must be AGGRESSIVELY smoothed, not merely bridged by a rounded extra segment*. No grouping, 3D, or implicit/parametric plotting in this cut.
@@ -480,7 +470,6 @@ All requirements **R01–R132** remain binding. The user supplied screenshots sh
 
 **Follow-up after Round 27:** further icon consistency review; additional GeoGebra construction tools (angle bisector, fixed-radius circle, three-point arc and transformations) and explicit geometric-label placement controls. Parametric, implicit and 3D plotting remain R119 future scope; add plot-specific settings only when actual renderers exist. Do not regress snap-to-rendered-geometry semantics or square palettes in later cuts.
 
-
 ## Round 28 — accurate tool glyphs, object snapping, polygon edges and compact inputs (2026-11-13)
 
 All earlier R01–R139 requirements remain in force. User supplied visual counterexamples; exact point-marker consistency and mathematically faithful construction glyphs are mandatory, not decorative.
@@ -499,7 +488,6 @@ All earlier R01–R139 requirements remain in force. User supplied visual counte
 | R149 | Continue the GeoGebra-inspired expansion and avoid regressions with the editor's original shape semantics. | **Ongoing.** Next coherent cut: complete dynamic side segments for regular polygons/rectangles, expand snap targets to plots/morphisms with actual rendered geometry and precise tests, then continue angle-bisector/fixed-radius/arc tools. Keep the existing R119 plotting road map; do not implement unrelated 3D/grouping prematurely. |
 
 **R28 release gates:** named-module imports, actual Chromium initialization, icon SVG invariants, polygon canvas/command creation and one-step undo/redo, point move and edge dependencies, guarded deletion, edge ownership invalid JSON, snap toggles/hidden/opacity/angle and 10px tolerance, numeric stepper direction, double-click deselection, new LaTeX defaults vs legacy plain, EN/ZH, mobile and exported SVG/JSON. Only report tests actually executed in `docs/quality/TEST_REPORT_CURRENT.md`.
-
 
 ## Round 29 — diagram/arrow stability, geometry icons and numeric controls (2026-11-13)
 
@@ -521,7 +509,6 @@ Continues and preserves **R01–R149** unchanged. This round deliberately priori
 
 **Required future regression:** Check native number steppers and signed values on other browser engines, LaTeX label hit boxes at different zoom/large macros, touch/stylus label gestures, auto-routing under >100 dense arrows, label packing with crowded parallel/cyclic diagrams, mobile drawers, and actual deployed-site cache/reload. These are **not** claimed verified in this round.
 
-
 ## Round 30 — numeric alignment, docked Properties, accurate icons and math-label safety (2026-11-13)
 
 All previous requirements **R01–R160** remain binding. This is a focused quality cut: no unrequested feature expansion, Git commit, MathReader or homepage mutation. The project JSON format remains v1.
@@ -542,7 +529,6 @@ All previous requirements **R01–R160** remain binding. This is a focused quali
 
 **Round 30 verification provenance:** Only tests actually run may be reported in `docs/quality/TEST_REPORT_CURRENT.md`. Local isolated Chromium cannot verify public-site deployment, origin-level persistence, alternate browsers, high-density arrow-routes, or physical stylus.
 
-
 ## Round 31 — color, bulk inspector, TeX-style hooked arrows, names versus labels (2026-11-13)
 
 Keep **R01–R171** as the cumulative historical baseline. This is the user’s latest explicit message, recorded without silently broadening the scope or declaring other outstanding requests done.
@@ -558,7 +544,6 @@ Keep **R01–R171** as the cumulative historical baseline. This is the user’s 
 
 **Regression policy:** For any new cut, include actual Chromium startup, ES-module imports/exports, model/JSON validation, keyboard and selection, diagram routes (both hook variants), SVG/image exports, EN/ZH, mobile. Do not call intermittent or unexecuted suites clean passes. The default LaTeX policy is about *user-entered canvas labels*, not machine-generated or user-edited object identifiers. Preserve this distinction in the next chat.
 
-
 ## Round 32 — reliable morphism-label hit order and derived geometry sides (2026-11-13)
 
 All historical requirements **R01–R177 remain binding**. This round continues the first priorities in the latest handoff rather than replacing the roadmap. The Round 31 intermittent label-handle failure was observed in prior work, but did **not** reproduce reliably on a single Round 32 baseline run; no unsupported assertion of a complete race fix is made.
@@ -573,7 +558,6 @@ All historical requirements **R01–R177 remain binding**. This round continues 
 | R183 | Continue Geometry expansion, comprehensive all-object snapping verification, subtle regressions, responsiveness, icon/performance and bilingual quality. | **Ongoing**. This cut specifically verifies derived-side snapping and preserves existing snap, mobile, math labels and storage through selected browser suites. New construction tools, plotted-function and morphism-stroke snap targets, full icon review and parametric/implicit plotting remain pending. |
 
 **Next coherent cut:** broaden all-object snap-target coverage (especially plotted function curves, morphism routes and virtual vertices), with a deterministic visible-target policy and dedicated Node/Chromium move/zoom/undo regressions. Afterward continue heavy diagram collision/routing and responsive/icon audits. Respect historical instructions to keep one cumulative register and one quality report, and deliver changed-files-only website-root overlays.
-
 
 ## Round 33 — Icon consistency, default appearance, morphism hook geometry, and owned-geometry hierarchy (2026-11-14)
 
@@ -608,7 +592,6 @@ All historical requirements **R01–R177 remain binding**. This round continues 
 
 **Next continuation:** deepen high-density geometry/object snapping and diagram/arrow overlap routing while keeping common tools central and never retouching unrelated icons. End-to-end performance in very large scenes, arbitrary glyph-contour geometry, adjacent hook overlaps and browser-engine differences are ongoing limitations—not passed gates.
 
-
 ## Round 35 — three-point quadrilaterals, geometry measurements, authorized glyphs and smart Move (2026-11-14)
 
 All **R01–R202** remain binding. The following are newly authorized changes; **other tool icons must not be altered without explicit permission**.
@@ -628,7 +611,6 @@ All **R01–R202** remain binding. The following are newly authorized changes; *
 | R213 | Continue cumulative documentation and real regressions; keep future chat responses **concise**. | **Implemented in release documentation:** bilingual tutorial, cumulative register, current test report, model notes, focused Node and Chromium tests. Release message should give concise results, ZIP and one next cut; no Git commit or unrelated files. |
 
 **Next cut focus:** test snapping/constraint transforms across highly interconnected oblique shapes and dense diagrams; maintain selection and owner-side identity when source anchors are moved, hidden, imported, and deleted. Test more touch/zoom arrangements without unauthorized icon changes.
-
 
 ## Round 36 — structured 2D plotting and small authorized palette/glyph amendments (2026-11-14)
 
@@ -718,7 +700,6 @@ All **R01–R229** remain authoritative. This round distinguishes new structural
 
 **Recommended next cut:** Global plotting time/evaluation cap and cancellation across many simultaneous vector/domain objects; improve adaptive sampling around poles and branch cuts, then evaluate optional legends. Maintain backward compatibility and no unauthorized glyph changes.
 
-
 ## Round 39 — 3D plotting foundation, visual corrections and export (2026-11-14)
 
 All **R01–R243** remain authoritative. Separate architectural additions from post-deployment corrections. This round is a bounded CPU-only 3D foundation; it does not claim GPU acceleration, perfect 3D transparency or complete hidden-surface correctness. No unrelated icons changed.
@@ -756,7 +737,6 @@ All **R01–R243** remain authoritative. Separate architectural additions from p
 Cohesive scope; maintain this cumulative requirements document and `docs/quality/TEST_REPORT_CURRENT.md`. Run actual Node and Chromium tests, test a dense scene, user-visible bilingual tutorial, imports and exports, JSON version compatibility, rollback and image exports; record partial/unexecuted runs honestly. Deliver only changed/new `mathillustrator/` files relative to website root in ZIP; do not modify MathReader or commit Git. Responses in this and future chats remain concise English.
 
 **Recommended next cut:** Profile and improve global scene-budget performance/cancellation, replace CPU 3D painter artifacts where feasible (depth buffer/WebGL only if tested), and expand 3D surface sampling quality without changing existing glyphs.
-
 
 ## Round 40 — Complex 3D domain coloring and 2D backdrop order (2026-11-14)
 
@@ -805,7 +785,6 @@ Retain all requirements R01–R267 and the explicit prohibition against changing
 
 **Guardrails:** Preserve JSON v1/legacy 2D scenes, existing five 2D and five 3D plot modes, names/labels, frozen icon glyphs, undo/redo, editable exports, and conditional rendering. Never silently substitute a GPU/fallback renderer. Update only changed/new `mathillustrator/` files in a website-root ZIP; no Git commits. Heavy export intentionally fails closed when work exceeds the scene budget.
 
-
 ## Round 42 — Mixed 3D surfaces, detail, 3D-only settings (2026-11-13)
 
 Carry forward **all R01–R283**; unchanged existing icons are frozen. User-provided screenshots show giant colored strips, blank/clipped surfaces, incomplete twisted/implicit meshes, a narrower Object opacity field, and 2D-only controls displayed in 3D. Interpret “maximum three services simultaneously displayed” in this graph context as **three visible 3D surfaces/plots**, not deleting services or limiting the project to three total items. Preserve all hidden plots and 2D objects.
@@ -822,7 +801,6 @@ Carry forward **all R01–R283**; unchanged existing icons are frozen. User-prov
 | R291 | Stress-test multi-surface camera rotations, 96-detail color, visibility, persistence and exports in Node and genuine Chromium. | **Implemented and validated as recorded in `TEST_REPORT_CURRENT.md`.** Explicitly distinguish CPU SVG limitations from genuinely corrected camera starvation. No GPU or WebGL claim; no changes to any existing tool icons or Git. |
 
 **Round 42 historical carry-forward (superseded by Round 43 results below):** 3D hide/lock/delete icon parity, full 3D color swatches, 3D grid/axes, draggable Properties splitter behavior in 3D, π/e range expressions, and genuinely correct depth-buffer-based mutual occlusion. The currently delivered 3D range inputs are still numeric. Do not report these as finished until separately implemented and browser-tested.
-
 
 ## Round 43 — Full `temp3.docx` reconciliation, invariant lighting and complex implicit surfaces (2026-11-14)
 
@@ -844,7 +822,6 @@ Carry forward **all R01–R283**; unchanged existing icons are frozen. User-prov
 
 **Acceptance rule:** `docs/quality/TEST_REPORT_CURRENT.md` distinguishes regression scripts actually completed from interrupted groups and records source-to-ZIP replay evidence. Deliver only changed/new website-root `mathillustrator/` paths; do not alter existing tool icons, root HTML or MathReader, and do not commit Git.
 
-
 ## Round 44 — Compact, consistent interface and diagram construction (2026-11-14)
 
 Carry forward R01–R300, the frozen tool-icon rule and legacy JSON compatibility. The immediate user feedback rejects a narrow 3D Background picker, obsolete Interface toggles and "Essential only", requests independent 3×3 freehand modes, reliable Swap label side and general symmetrical, compact Properties controls. This round addresses those cases without a wholesale UI rewrite.
@@ -862,7 +839,6 @@ Carry forward R01–R300, the frozen tool-icon rule and legacy JSON compatibilit
 
 **Known limits and deferred work.** Automatic collision avoidance cannot guarantee globally optimal placement in exceptionally dense diagrams; manual dragging/offsets remain available. Freehand arrow geometry uses the tangent to the rendered ends; closed/noisy/self-intersecting curves may produce visually overlapping heads. A full redesign of every historical section is out of scope; a representative layout/property-wide audit was performed rather than claiming every viewport/font combination is perfect. Native browser color inputs may render differently across operating systems. Real-site/CDN deployment, physical touch and non-Chromium browsers are not verified by the isolated test harness. No existing tool glyphs were altered.
 
-
 ## Round 45 — Actual 3D Lock, recoverable deletion and responsive orbit (2026-11-14)
 
 Carry forward all requirements through R308, the three-visible-plot rule, unchanged existing tool icons, and strict website-root ZIP overlays. User reports continued dramatic lighting changes during drag, failure to list deleted implicit surfaces in Recently Deleted, slow implicit-surface interaction and possible decorative 3D Lock.
@@ -878,7 +854,6 @@ Carry forward all requirements through R308, the three-visible-plot rule, unchan
 
 **Remaining limitations:** Actual translucent intersections and coplanar overlapping surfaces still use depth-sorted SVG polygons and can show occlusion/brightness order changes at some angles. Low-detail orbit preview is deliberately less smooth than the settled scene, especially near very thin implicit components. Initial high-detail sampling, full SVG DOM repaint and synchronous image export can still be expensive at 3×96 mesh detail. The renderer is not GPU-backed. A web page cannot raise the browser's storage quota. Screenshots from the hosted website, Firefox, Safari, hardware GPU profiling and physical devices have not been validated in this round.
 
-
 ## Round 46 — Unified compact color controls, vector magnitude ramps and parametric layout (2026-11-14)
 
 The user's three screenshots after Round 45 show a right-squeezed 3D swatch palette, three instead of four Interface checkboxes, and vertically stacked `uMin/uMax/vMin/vMax` fields. Keep all earlier aesthetic rules: two-column symmetry, no new tool icons, legacy project compatibility, and optional color controls that do not change the user's previously saved drawings.
@@ -892,7 +867,6 @@ The user's three screenshots after Round 45 show a right-squeezed 3D swatch pale
 | R319 | Debug 3D along with color/layout changes, including mixed plots, canceled tasks, export and persistence. | Node checks exercise five plot modes, old/new project models, invalid saved flags, face-color stability across camera moves, mesh cache keys, cancellation. Actual Chromium checks cover 2D/3D palette geometry, color/opacity switches, 2×2 inputs, mixed 3D scenes, local prefs and JSON download. Consult the latest test report for exact completed gates. |
 
 **Known limits:** This is CPU/SVG face or arrow coloring, not continuous GPU per-fragment shading. Surface colors are sampled at face centroids, so visible bands can remain at finite mesh detail. Flat scalar ranges show purple (center). The red-purple-blue hue scale represents world z (surfaces) or vector magnitude (fields); it does not imply scalar physically meaningful temperature. Unlike real Z-buffer rendering, transparent overlap remains approximate. Renderer budgets and browser storage quotas are not removed. No Git commits, no existing tool-icon changes.
-
 
 ## Round 47 — Higher real implicit mesh detail; 2D/3D object order; first of 12 Geometry additions (2026-11-14)
 
@@ -910,7 +884,6 @@ Continue from the Round 46 authoritative source. The user specifically reports t
 
 **Known limits:** CPU/SVG still uses painter-order depth sorting and cannot guarantee correct transparency for intersecting 3D surfaces. Up to 200k polygons can be expensive to paint or export; raising finite budgets does not promise constant frame rate. Rapid features, singularities and surface components smaller than the grid may still be missed. Browser storage quotas remain browser-controlled. Large scene/high-detail export is synchronous and may temporarily block the UI. Browser tests use local injected modules, not the live production website. No Git commit.
 
-
 ## Round 48 — 3D lighting depth, square palette geometry, compact inline controls (2026-11-14)
 
 This round follows the user's six screenshots after Round 47. Respect the cumulative pixel-layout conventions; do not change any existing tool icon or construction count.
@@ -925,7 +898,6 @@ This round follows the user's six screenshots after Round 47. Respect the cumula
 | R330 | In compact two-column 3D fields, labels and inputs must share a single line, like x/y/z drawing region fields. | **Implemented.** Parametric u/v min/max remain a two-by-two grid with labels immediately left of inputs. The 3D opacity and vector line-width inputs also use aligned inline labels rather than stacked fields. |
 
 **Regression and limits:** The dedicated Round 48 Node and Chromium suites test world-fixed shading and strong gradient brightness differences, classic 2D/3D palettes, exact square dimensions/centering, interface checkbox positions, in-row parametric controls, old/new vector width, export and persistence. The full Node suite passes 315/315. The actual 3D overlay is still CPU/SVG; no claim of correct occlusion, GPU depth buffering, per-fragment lighting or fast 200k-triangle rendering. Web-hosted caching and mobile device-specific browsers require separate checks.
-
 
 ## Round 49 — Consistent compact styling and second new Geometry construction (2026-11-14)
 
@@ -943,7 +915,6 @@ The user's five screenshots after Round 48 establish a **single global layout ru
 **Remaining 10/12 Geometry queue:** Point on Object; Tangent to Circle; Circular Arc; Parabola; Hyperbola; General Intersection; Geometric Transformations; Locus / Trace; Fixed Length / Angle; Triangle Centers. The existing first tool is Angle Bisector. Keep glyph marker count equal to required construction clicks, control points consistent in size, and do not alter older glyphs. Reuse working construction operations rather than invent redundant tools.
 
 **Known limitations:** The new Foot is defined on the supporting infinite line, not clipped to a segment/ray domain. Clicking an existing line can require a clear visible stroke in crowded scenes; the separate Geometry picking system is not a guarantee of target availability behind dense plots. Deeply overlapping translucent 3D faces still require a real depth buffer to fully resolve. Browser testing here uses injected local modules and does not assert live hosted assets, Firefox/Safari or GPU performance. No Git commits.
-
 
 ## Round 50 — Remaining Geometry foundation (2026-11-14)
 
@@ -998,7 +969,6 @@ The user supplied a screenshot of the Polygons & centers palette and explicitly 
 
 **Second-order fix:** a transformed-copy label previously anchored to an average of its *source* references instead of the resulting image; calculate the anchor from the actual transformed path, including circle inversions. Preserve legacy document semantics. On visually discontinuous inversion images, the renderer/export now emits separate SVG polylines rather than connecting a missing point across a pole.
 
-
 ## Round 51C — User feedback, canvas navigation, labels and subtle Geometry compatibility (2026-11-14)
 
 The user reports that Round 51's object double-click navigation did **not** work reliably in practice: single-click in Move must select without navigation; **two real successive clicks on the same visible object** must reveal/focus the matching row in left-side Objects, even when a search filter excludes it. Never rely solely on the DOM `dblclick` target after the SVG redraw, which can replace the target element. Exclude a drag or two different objects from double-click detection; reset gesture history on tool switches and document restoration. Must test *real pointer sequences*, including point and curved objects.
@@ -1012,7 +982,6 @@ In Settings → Show, put **Label placement** above Grid / Axes / Labels checkbo
 **Second-order Geometry audit:** account for old, still-rendered 2-point rectangle and 2-point ellipse representations when newer numerical construction tools call `r50SourceShape` for intersections, constrained points or circle inversion. Sampling must be consistent with the existing renderer, dynamically follow their original anchors, and fail conservatively for degenerate bounds. Keep backwards-compatible project JSON, no silent format rewrite.
 
 **Self-critique (mandatory at each cut):** name the precise defect reproduced, distinguish algorithmic checks from actual browser interactions and live-host verification, list uncovered edge cases openly, and avoid presenting palette-selection checks as exhaustive construction validation.
-
 
 ## Round 51D — Geometry glyph correction pass and sweep (2026-11-14)
 
@@ -1036,7 +1005,6 @@ The user requested a focused **glyph-correction round** rather than adding more 
 
 **Design clarification:** this cut intentionally prioritizes mathematically faithful glyphs over a rigid one-filled-marker-per-click convention when those two goals conflict. Filled circles indicate defining points when useful; transformation outputs use crosses. Older pre-Round-50 icons remain unchanged.
 
-
 ## Round 51E — Exact Objects/Tools glyph parity (2026-11-14)
 
 **User requirement R372:** Every icon in the **left Objects panel** must depict **the exact same glyph as its corresponding right Tools-panel icon**, except plotting objects, which retain their separate plot symbols. Preserve all existing right-panel glyph paths and geometry; do not redesign any icons in this cut.
@@ -1056,7 +1024,6 @@ The user requested a focused **glyph-correction round** rather than adding more 
 
 **Boundaries:** timestamp naming applies to filenames, not metadata embedded in exported SVG/PNG/TeX; parallel downloads within the same second may receive the same suggested name and the browser decides how to disambiguate. SVG plot glyphs represent *types of plot*, not a preview of the user's actual expression. Cross-browser, hosted HTTP cache behavior and real GPU rendering remain outside this cut.
 
-
 ## Round 51G — transformation sketch alignment and Geometry glyph uniformity (2026-11-14)
 
 The user supplied a hand sketch for the five **Transformation** glyphs and requested another strict geometry-icon cleanup. This cut is intentionally visual and consistency-focused.
@@ -1073,7 +1040,6 @@ The user supplied a hand sketch for the five **Transformation** glyphs and reque
 | R383 | Remove the point on top of Regular polygon. | **Implemented.** The glyph keeps only the center point. |
 | R384 | Be more uniform in Geometry glyph design. | **Implemented** for point size, angle tilt, and related line/diagonal orientation. |
 
-
 ## Round 51H — Derived points and lines should be usable everywhere (2026-11-14)
 
 **User requirement:** Points created by line/circle, circle/circle and general intersections, perpendicular projections, midpoints, triangle centers and point-on-object constraints must be treated as regular point operands. Geometric straight lines created by constructions (fixed-length, parallel/perpendicular lines and tangents) must be usable as line operands. Do not prevent mathematical constructions merely because the object is computed rather than directly drawn. Preserve dynamic dependencies, avoid coercing diagram nodes or curves into points/straight lines, and respect genuinely undefined or degenerate geometry.
@@ -1088,7 +1054,6 @@ The user supplied a hand sketch for the five **Transformation** glyphs and reque
 
 **Remaining beyond this cut:** a transformed *copy* of a point or line is currently a `transformCopy` object and is not automatically promoted to a primitive point/straight-line role; nonlinear plotting curves and arbitrary freehand paths likewise remain non-straight. These require separate explicit geometric contracts rather than unsafe point/line guessing.
 
-
 ## Round 51I — mathematically grounded glyph corrections (2026-11-14)
 
 | ID | Requirement | Disposition |
@@ -1102,7 +1067,6 @@ The user supplied a hand sketch for the five **Transformation** glyphs and reque
 
 **Scope:** glyph-only changes; no modification of mathematical construction algorithms or saved project schema. Continue exhaustive Geometry computation tests separately.
 
-
 ## Round 51J — Plotting glyph and transformation scale corrections (2026-11-14)
 
 | ID | User requirement | Implementation |
@@ -1115,11 +1079,9 @@ The user supplied a hand sketch for the five **Transformation** glyphs and reque
 
 No changes to Geometry construction, exported project format, SVG/JSON naming, or other tool icons. Existing left Objects and right Tools panels reuse the same icon factories.
 
-
 ## Round 51K — Remove redundant Intersection Point palette button (2026-11-14)
 
 The user explicitly requested removal of **Intersection Point** because **General Intersection** is available. Removed only its button from the Intersections subsection and legacy construction-tool listing. The General Intersection tool remains. The existing `intersection` model type, imported JSON, resolver, rendering, dependency handling, undo/redo and historical saved objects remain supported. The three visible Intersections tools are Line–circle intersections, Circle–circle intersections and General Intersection; the Geometry palette now has 43 entries. No mathematical geometry algorithm or project schema was changed. Full numerical equivalence for all line/ray/segment domain cases and tangencies is not implied by this palette-only change.
-
 
 ## Round 51L — actual SVG point-size uniformity and separated Translation segments (2026-11-14)
 
@@ -1127,7 +1089,6 @@ The user explicitly requested removal of **Intersection Point** because **Genera
 - R397: Translation's two depicted segments were nearly aligned. Keep both longer, but increase their horizontal displacement: upper segment `(2,6)`–`(16.5,6)`, lower segment `(8.5,18)`–`(23,18)`. Both measure 14.5 units, with 6.5 horizontal shift. Other transformations retained.
 - Keep Intersection Point removed from the visible palette, but legacy intersection objects remain loadable and have their existing icon fallback.
 - Acceptance: real Chromium verifies every Geometry marker's computed stroke and 5.6-unit bounding-box diameter, Translation end coordinates and line lengths, left/right SVG parity; run full Node suite and startup.
-
 
 ## Round 51M — point/parallel/fixed-angle glyphs and bulk point-size collision (2026-11-14)
 
@@ -1138,14 +1099,12 @@ The user explicitly requested removal of **Intersection Point** because **Genera
 - All other tool glyphs, model data, selected/undo/export behavior and both left/right icon mappings remain unchanged.
 - Acceptance: actual Chromium marker/arc checks, selection of a Point + Polygon and bounding-box non-overlap; existing 43-tool Geometry and historical layout regressions; full Node suite.
 
-
 ## Round 51N — Upright construction glyphs and New object style overlap (2026-11-14)
 
 - R401: **Circular arc** glyph must be upright rather than tilted. Draw a centered upper semicircular arc with three equal filled markers at the start, top (through-point) and end.
 - R402: **Line–circle intersections** glyph must show a horizontal line through a circle, with two markers exactly at the circle's left and right intersections, not a slanted chord.
 - R403: **New object style** in the right Tools/Settings panel must place Point size *below* Opacity and Line width, never overlapping their label text. This is distinct from the selected-object Properties panel addressed in R51M. Use an explicit fourth grid row, with a full-width Point size slot and aligned numeric input, including narrower widths.
 - R404: Verify actual Chromium label/input rectangles, not merely CSS declaration or a mock selected-object inspector. Keep left/right SVG parity, existing geometry constructors, imports, and undo/redo unchanged.
-
 
 ## Round 51O — Website Tools card accuracy (2026-11-14)
 
@@ -1158,7 +1117,6 @@ The user explicitly requested removal of **Intersection Point** because **Genera
 
 - R405: In the right-panel New object style grid, the **Point size numeric textbox must have the same horizontal position and width as the Opacity numeric textbox** directly above it, rather than aligning to the far-right Line width textbox. Preserve the fourth row and keep labels/inputs non-overlapping at desktop and narrow drawer widths. Do not alter selected-object Properties layout or behavior.
 
-
 ## Round 51Q — shared 2D/3D plotting mode glyphs (2026-11-14)
 - The five 3D plotting modes in the left-hand plotting selector must inherit, without redesign or duplication, the corresponding 2D SVG glyphs: Function/Surface, Parametric/Parametric surface, Implicit/Implicit surface, Vector field/Vector field, and Domain coloring/Domain coloring.
 - The 3D Objects list must likewise use the same mapping for each plot type. Preserve the five authoritative 2D glyph definitions and existing geometry icons, SVG dimensions, tool behavior, and document schema.
@@ -1169,12 +1127,10 @@ The user explicitly requested removal of **Intersection Point** because **Genera
 - 2D and 3D region editors have no Redraw Region button. Press Enter in any bound to validate and commit the complete draft atomically; blur alone must not commit. Invalid edits leave model bounds unchanged. Double-click a numeric bound's caption to prepare symmetric `[-r,+r]` ranges on every plot axis without committing until Enter.
 - Retain undo/redo, persistence, plotting semantics and compatibility. Expand browser regression to cover ranges, invalid input, parameter labels and 3D.
 
-
 ## Round 51S — coordinate axes as construction objects (2026-11-14)
 - Treat visible 2D x and y coordinate axes as fixed, mathematically infinite, selectable construction supports, usable by Point on Object, General Intersection and all operations accepting a straight supporting line (including perpendicular foot, reflection and line–circle intersection).
 - Axis selection must work on the displayed guides, without creating duplicate drawn objects, draggable lines, extra list entries or allocating persistent numeric object IDs. Axis-linked derived objects must remain valid through drag, undo/redo, import/export and toggling Show axes.
 - Maintain backward-compatible JSON v1; reference virtual axes through stable reserved `axis-x` and `axis-y` IDs and reject illegal use of axes as point references or serialized editable objects.
-
 
 ## Round 51T — Geometry audit requirements (2026-11-14)
 
@@ -1182,7 +1138,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - **Implemented R51T:** suppress empty/redundant Objects-list subtitles; remove global regular polygon sides control and prompt for sides for each new regular polygon; default new focal ellipses to no fill without changing imported older ellipse styles; permit triangle excenters A/B/C via Properties with dynamic dependencies; finish polygons/closed splines by re-clicking first point instead of Enter/double click; bring the two perpendicular ticks in the fixed-length tool glyph closer together.
 - **Not yet implemented / requires focused follow-up cuts:** fixed-length construction should create draggable endpoint constrained to chosen length after first-point and length entry; fixed-angle should create movable endpoint constrained to invisible angle ray; tangent-circle should show both tangent points; hyperbola should extend to the viewport as parabola does; selected construction references should stay visibly emphasized until canvas double-click or new selection; General Intersection must accept any eligible geometry curves and transformed/point sources with robust zero-dimensional semantics; retain line–circle intersections for straight/round combinations; improve polyline snapping to existing point anchors; freehand arrowhead placement must use post-smoothing geometry; more complete Geometry subtle-regression audit.
 - **Compatibility:** new `ellipseFilled:false` only for newly drawn ellipses, with old ellipse records preserved; existing `polygonSides` setting stays accepted by JSON import and presets even though its visible control is removed.
-
 
 ## Round 51U — geometry dependencies, curve endpoints and intersections (2026-11-14)
 
@@ -1213,13 +1168,11 @@ User requests recorded, with implemented items distinguished from unresolved one
 - A failed module import or interrupted application initialization must surface a visible, non-destructive diagnostic rather than silently showing empty tool panels. Never delete saved local projects for startup recovery.
 - Browser fixture must include up-to-date module dependencies and fail if tool initialization is missing. Hosted deployment requires separate real-site confirmation.
 
-
 ## Round 55 — geometry module deployment contract (2026-11-14)
 
 - Production error: `geometry_round50.mjs` did not export `generalCrossings` while `app.mjs` and `model.mjs` required it. Original source ZIP contained an obsolete geometry module; Round 51U updated it but Round 52–54 overlay releases omitted the module.
 - Requirement: all required changed source dependencies must accompany website-root overlays, and browser startup must be tested with real URL-based ES module imports, not only inline/data URL rewrites.
 - Fix: ship the matching geometry module and version both import edges; preserve project data and geometry behavior.
-
 
 ### Round 56 — Direct morphism arrows only (2026-11-14)
 - Remove Arrow routing entirely from Properties. New and existing morphisms display directly, with manual Curve / bend shaping; never use automatic node/crossing rerouting or rectangular routing.
@@ -1244,7 +1197,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - General Intersection must recognize analytically that a point belongs to a line, ray, segment or circle, including transformed point copies, regardless of the arbitrary sampled visualization extent. Both selection orders must agree; outside-domain or nearby off-curve points must not yield false intersections.
 - Preserve the Direct/manual-curved morphism interaction, all preexisting arrow styles, and compatibility with Round 58 JSON.
 
-
 ## Round 60 — Free-curve arrowhead simplification
 - Free curves expose only None, End, Start and Both arrowheads; morphism choices remain unchanged.
 - Preserve imported legacy freehand arrowhead choices without schema breakage.
@@ -1256,7 +1208,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - Provide TikZ-cd export of morphism constructions with supported styles: arrowless, ordinary, reversed, both-ended, two heads, hook, tail, harpoon, and solid/dashed/dotted/wavy strokes, plus a double shaft with ordinary arrowhead. Preserve side-swapped labels.
 - Round-trip supported styles through the TikZ-cd interchange parser. Reject combinations whose semantics cannot be represented faithfully rather than silently discarding a decoration. Do not claim arbitrary diagrams are representable as grid-based tikz-cd: mixed Geometry content, non-grid nodes, nonzero bends and complex labels remain explicitly gated.
 
-
 ## Round 62 — Dedicated 2D/3D plotting cleanup and regression (2026-11-14)
 
 - Remove misleading executable Geometry-construction command tutorials from the bilingual quick guide, the historical extended-guide command section, and the README. Preserve existing legacy parser and JSON handling in code for backward compatibility; the documented UI workflow is Geometry/Diagram tools for constructions and the expression selector for plotting.
@@ -1264,7 +1215,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - Fix sampled 3D explicit/parametric/domain surfaces dropping a whole mesh cell when only one of its four corner samples is undefined: retain a finite three-corner triangle after edge, branch-cut and bounds checks; never bridge missing two-corner cells, and never produce nonfinite faces. Preserve existing complete-quad triangulation, clipping, colors, work budgets, cache, and cancellable rendering.
 - Double-click of a 3D drawing-region bound must accept the same strict finite mathematical expressions as the Enter commit (e.g. `2pi`), fill all x/y/z ranges symmetrically as *drafts*, and preserve atomic undo/redo. 2D retains finite numeric bounds.
 - Continue plotting audit: deep topological fidelity of singular curves and 3D implicit sheets; GPU depth buffering and exact occlusion/transparency; performance in multiple huge/high-detail translucent surfaces remain limitations, not solved by this cut.
-
 
 ## Round 63 — Hook scale and headless decorative strokes (2026-11-14)
 - Shrink the LaTeX-style morphism semicircular hook (maximum arc radius 5 screen px, previously 8), maintaining the smooth semicircle shape and Swap label side behavior.
@@ -1283,7 +1233,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - Every geometrically valid point must be treated as a point silently, regardless of construction origin (ordinary, derived, or a transformed image). Do not require conversion or a special selection mode for transformed copies such as a dilation image Q of constrained P.
 - Locus / Trace must accept transformed dependent Q as target, and constrained P as the driver. The example Q = O + 2(P-O) for P on a circle centered at O must produce a circle of twice the radius.
 - A transformed curve is not a point; invalid, singular or cyclic transformed references must be rejected rather than guessed. Preserve existing serialization and glyphs.
-
 
 ### Round 66 — Semantic geometry roles (type-hierarchy audit)
 - Objects must be accepted by their mathematical **role** (point, straight line, circle, curve), not the construction tool name. A transformed point—including nested transforms—must be usable wherever a point input is mathematically defined; UI selection alone is insufficient.
@@ -1306,7 +1255,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 - Repeat full Node tests plus actual Chromium construction/render/Properties/selection/Diagram compatibility. Keep narrow historical tests separate when they assert obsolete glyph dimensions; document blocked hosted tests and sampling limitations truthfully. Deliver only a website-root ZIP overlay; do not commit to Git.
 
 **Open follow-up audit inventory:** mathematically exact inversion classification (line ↔ circle and singularities), arbitrary-curve intersections and branch identity on perturbation, support of transformed noncircular conics, dense-marker hit-ranking, drag/dependency rollback under near-degenerate geometry, SVG/TikZ-cd export of unsupported mixed scenes, diagram label overlaps, and scalability of large nested dependency graphs. These require separate focused proofs and regressions, not a blanket assertion that every tool is certified.
-
 
 ### Round 69 — Additional 2D sweep (2026-11-14)
 
@@ -1343,14 +1291,12 @@ User requests recorded, with implemented items distinguished from unresolved one
 - **Special Round 72 instruction:** **locate as many defects as possible first; make no fixes of any kind.** Document reproducible problems, distinguish confirmed failures from speculative audit targets, and preserve explicit failing correctness tests separate from the ordinary green regressions. Deliver documentation and audit tests only as a website-root changed/new-files-only ZIP. No Git commits.
 - Round 72 begins with **2D Points & measurements / Lines & constructions**. The detailed 12-item open-bug register, evidence, severity and known missing certification are in `docs/quality/ROUND72_POINTS_LINES_BUG_AUDIT.md`. As subsequent rounds address issues, change status only after independently observed red→green regression and real Chromium verification; keep the active cumulative quality report updated.
 
-
 ### Round 73 — 2D Points & Lines: focused analytic intersection repair (2026-11-14)
 
 - Move from discovery-only Round 72 to small red-to-green fixes, beginning with demonstrably wrong **general intersection/incidence** results (R72-04, R72-06, R72-07). The mathematical solver must reject nonincident points and disjoint circles/lines at small radius and near tangency, without widening an absolute squared-coordinate epsilon into fictitious roots.
 - Preserve legitimate tangencies and two distinct roots just inside tangency; preserve finite line segment/ray domains, exact affine roles, visible point semantics, and the unchanged JSON v1 schema, UI glyphs, Diagram and plotting behaviors.
 - Avoid making formerly valid saved projects unloadable after tightening numerical tests: keep old `generalIntersection` objects in JSON if the former algorithm invented their root; show no marker while geometrically undefined. Reject new invalid intersections before creation. Maintain undo/edit/save/restore correctness.
 - Require active Node red→green regression and real Chromium UI import/creation/export smoke. Do not declare unrelated R72 issues fixed. **Next focus:** stable general-intersection branch tracking (R72-08), Fit clipping (R72-01/R72-12), and deep transformation resolver overflow (R72-11), each in a separate limited cut with source and browser regressions.
-
 
 ### Round 74 — Resolve remaining Round 72 defects (2026-11-14)
 
@@ -1368,7 +1314,6 @@ User requests recorded, with implemented items distinguished from unresolved one
 ### Round 75 — Focused 2D Points & Lines repairs (2026-11-14)
 
 The approved section-by-section repair proceeds in small validated cuts, without changing glyphs or the v1 JSON format. **Completed this round:** R75-01 (distinct nearby points must not produce false crossings), R75-06 (Fit transformed curve extents, even through nested affine images), and R75-10 (avoid recursive stack overflow for deep transformed nonpoint curves). Preserve unresolved legacy intersections during JSON reimport. Keep seven follow-up issues open: R75-02/03 near-contact and on-circle tangents, R75-04 microscopic polygon area, R75-05 small segment crossing, R75-07 unbounded Fixed-angle ray constraint, R75-08 closely spaced Bézier crossing topology, R75-09 sampled circle/polyline precision. Every repair must have independent green Node cases and real Chromium startup/behavior checks. Do not weaken historic failure oracles or alter any existing glyph.
-
 
 ## Round 76 — close all seven remaining confirmed Round 75 defects (2026-11-14)
 
@@ -1398,13 +1343,11 @@ The approved section-by-section repair proceeds in small validated cuts, without
 - Preserve existing glyphs, v1 JSON layout, and previously repaired Circle Intersections from Round 78; regression-test small geometric scales, JSON roundtrip, and dependent edits.
 - Round 79 closes R77-05/06/09. Continue Round 80 with the still-open R77-08 degenerate hyperbola check. No Git commits; deliver a website-root ZIP overlay of changed/new files.
 
-
 ### Round 80 — Circles & Conics / hyperbola construction
 - Validate newly made hyperbolas against the actual sampled shape: do not create invisible curves from coincident foci, an anchor on the focal line, or an anchor on the perpendicular bisector.
 - Apply creation validation **after** point snapping/reference resolution, rather than relying on raw pointer samples.
 - Keep preexisting v1 saved projects importable when a hyperbola becomes degenerate after anchor edits; do not rewrite old projects, change glyphs, or add document fields.
 - Round 80 resolves the final outstanding Round 77 confirmed defect R77-08; all eight are closed. Continue discovery of second-order Circles & Conics issues in a separate audit before expanding repairs.
-
 
 ### Round 81 — cross-section audit handoff (discovery only)
 
@@ -1424,7 +1367,6 @@ User requests all currently open R83 intersection bugs fixed before further disc
 - Follow up with additional source-based cross-section debugging, record reproducible issues as intentionally red tests, and leave those new defects for the next focused round. Current R85-01/02/03 are detailed in `docs/quality/ROUND85_FOLLOWUP_AUDIT.md`.
 - Deliver changed-files-only website-root overlays, no Git commit, concise English, and no PowerShell commands.
 
-
 ### Round 85 — cumulative bug register (ongoing requirement)
 - Maintain one separate, **constantly updated** `docs/quality/BUG_REGISTER_AND_DEBUG_ROUTE.md` as the authoritative bug-status and future-debugging route register across all rounds. Preserve original detailed audit reports as evidence. Update the master after every bug discovery, fix, or reprioritization. Never erase the provenance of corrected tests.
 - Close R85-01/02/03 with permanent numerical regressions; track R86-01/02/03 as newly open degenerate geometry cases. Preserve glyphs, JSON v1 compatibility and one-section-at-a-time repair discipline.
@@ -1432,7 +1374,6 @@ User requests all currently open R83 intersection bugs fixed before further disc
 ## Round 86 — systematic verification requirements (2026-11-15)
 
 User requested replacing open-ended iterative bug-hunting with a **systematic verification framework**. Verification must proceed from numerical kernel through shared geometric primitives, mathematical constructions, dependency graph and real application integration. Require deterministic property-based and metamorphic tests, explicit seed/scale/failure reproduction, independent oracles where feasible, a machine-readable coverage inventory, ranked root-cause repairs, completion criteria and an honest list of unverified scope. Maintain one cumulative bug register and continue updating test/requirements documents; preserve glyphs, v1 compatibility and changed-files-only website-root ZIP releases. Round 86 establishes the framework and catalog without changing application code. Do not confuse a passing property sample with global correctness.
-
 
 ### Round 87 verification framework continuation
 - Continue bottom-up, invariant-driven verification; do not revert to arbitrary fixed counts of newly found bugs.
@@ -1468,13 +1409,11 @@ Continue invariant-driven coverage with real Chromium input checks. Keep undo/re
 - Preserve the cumulative bug register and the invariant coverage distinction: browser smoke is not automatically a seeded property family.
 - Verify pointer cancellation, lost capture, additive selection and eventually touch and marquee interactions without changing glyphs or unrelated application behavior.
 
-
 ### Round 95 verification milestone
 Continue finite verification framework. Check touch gesture event ordering, marquee selection, and subtle UI state invariants with real Chromium tests; keep platform-specific touch hardware explicitly unverified until device testing. Preserve existing glyphs, schemas and site compatibility.
 
 ### Round 96 verification milestone
 Maintain fast, focused verification-framework rounds. Check conic mathematical invariants independently across world scales and avoid fixed absolute sampling spans for microscopic valid geometry. Preserve historical/legacy behavior at normal scales, cumulative bug records, glyphs, schema compatibility, and real Chromium checks.
-
 
 ### Round 97 verification continuity
 Continue incremental, fast, invariant-driven verification with honest covered/unverified distinctions, a persistent bug register, and Node plus actual Chromium regressions. Spline/Bézier property families added (21/28 operations); keep glyphs, schema, and existing behavior stable.
@@ -1517,7 +1456,6 @@ Keep exported 3D SVG/PNG images and JSON project snapshots consistent with curre
 
 The user requested completing all remaining release steps in one pass, without PowerShell instructions. The initial verification campaign is finished locally: export cancellation, confirmed-defect triage, regression and compatibility checks. The deployed website cannot be authenticated from this environment and is explicitly left for one live-site sign-off (see `docs/quality/RELEASE_EXIT_GATE.md`). Thereafter favor maintenance for reproduced failures and user-requested features rather than indefinite blanket audits.
 
-
 ## Round 112 verification requirement
 
 The verification engine must provide one fail-closed release command, execute rather than merely locate browser/performance checks, distinguish the initial catalog from complete application coverage, use reproducible adversarial mathematical seeds, document realistic configurable performance budgets, and preserve cumulative bug/test records.
@@ -1552,11 +1490,9 @@ Restricted expression-to-GLSL compilation added as non-production groundwork. Ke
 ### Round 119 GPU numerical verification (2026-11-14)
 - Pursue GPU-side mathematical evaluation only with explicit shader execution, CPU/GPU numerical comparison, hardware compatibility and transparent failure reporting. Round 119 adds an isolated WebGL2 numerical readback diagnostic; production 3D meshes stay on CPU until hardware validation proves safe.
 
-
 ### Round 120 GPU numerical verification hardening (2026-11-14)
 - Batch scope: GPU probe fail-closed tolerance validation, malformed/readback-input validation, untouched framebuffer sentinel, and precision-boundary regression cases. This diagnostic is not wired into production 3D sampling.
 - Real WebGL2 numerical execution and GPU speedups remain unverified until tested on a WebGL2-capable physical/browser environment. A simulator or CPU reference never counts as GPU parity.
-
 
 ### Round 121: Batched GPU numerical safety (2026-11-15)
 - Require sign agreement for nonzero implicit-field CPU/GPU values, even when absolute tolerance would otherwise accept reversed signs; preserve zero-boundary handling.
@@ -1646,7 +1582,6 @@ Restricted expression-to-GLSL compilation added as non-production groundwork. Ke
 - Make `tutorial.html` an end-user guide rather than a release history, developer reference, or verification log. Remove round/version chronology; organize by actual tasks and expected user interactions. Preserve technical historical documentation separately.
 - Preserve existing geometry, plotting, glyphs, saved-project compatibility, and 3D numerical parity.
 
-
 ## Round 138 — Chinese display and locale transitions (2026-11-15)
 
 User requirement: Chinese mode must translate user-facing 2D/3D Settings and Properties completely; investigate display overflow and locale switching without changing object names, formulas, glyphs, or project serialization. The audit includes the screenshot-reported 3D visualization and vector-field editor.
@@ -1657,11 +1592,9 @@ Implemented: added missing 3D settings labels (mesh detail, opacity, camera yaw/
 - Centered half-range / 中心对称半宽 and Region inequality / 区域不等式 must switch reversibly when the UI language changes, including labels and accessible names.
 - These two captions must align left (not centered) in the Properties panel in both languages, without changing glyphs or the region editing semantics.
 
-
 ### Round 141: historical regression follow-up
 
 Preserve immediate point dragging after selection, even when the second pointer press occurs within the double-click interval. Double-click navigation must remain available for stationary clicks. Historical test assumptions about exported guides and regular polygon edge objects must follow later user requirements rather than roll back existing behavior.
-
 
 ## Polar parametric plotting and algebraic geometry interaction
 - Show mouse-coordinate x/y values with two fixed decimal places in a stable canvas-footer slot; prevent saved-status position jitter while hovering. Preserve precision of stored coordinates and editable Properties fields.
@@ -1690,14 +1623,12 @@ Preserve immediate point dragging after selection, even when the second pointer 
 - Place short, style-oriented numeric inputs immediately next to their labels, particularly Point size and standalone numeric Properties fields; retain compact grids already in use.
 - Give editable object names and displayed-label text the full inspector width, with the caption directly above the editor. Preserve read-only measurement layouts and all existing glyphs.
 
-
 ### Round 150 — point Size inspector alignment
 - In selected-point Properties, use the concise label **Size** (Chinese: **大小**) rather than Point size.
 - Align the Size numeric input precisely with the Opacity and Width numeric fields in the right column; do not affect the value, saved object representation, or rendering.
 
 ### Round 151 — Free Curve pre-draw presets
 Selecting Free Curve must show the new-stroke Shape / Regular / Line style / Arrowheads controls even when an existing object was selected. Choosing a preset must persist across tool switches; with continuous drawing enabled, the next stroke must still have access to pre-draw controls. Existing object Properties remain editable when switching to Select.
-
 
 ### Round 152 — Properties control alignment
 - `Displayed label` remains a short, single-line input aligned with short selectors and numeric fields, not a full-width editor.
@@ -1714,11 +1645,9 @@ Selecting Free Curve must show the new-stroke Shape / Regular / Line style / Arr
 ### Round 154 — Short numeric field width
 - Bend (Diagram morphism) and Density (2D/3D vector fields) numeric inputs must match the 56 px width used by Opacity, including at 320 px mobile viewport; preserve paired checkbox layout.
 
-
 ### Round 155 — Formula editor sizing
 - Formula expressions (`f(x)`, `F(x,y)`, `x(t)`, `y(t)`, `r(t)`, `F(z)` and 3D components) use a compact single-row label and medium-width (~53% inspector) expression field. Do not shrink names, general text or multiline editors.
 - Do not shorten labels unless the saved space is materially useful. Preserve original descriptive labels.
-
 
 ### Round 156 — Plotting setting rows and Density alignment
 
@@ -1738,7 +1667,6 @@ Selecting Free Curve must show the new-stroke Shape / Regular / Line style / Arr
 ### Round 159 — export option checkbox row
 - In **Page & appearance**, keep **Grid/axes in export** and **Transparent** on one horizontal row in both English and Chinese, including narrow viewports. Preserve their independently clickable checkboxes, settings persistence and export behavior.
 - Do not shrink adjacent Canvas/Image bounds or Resolution/Theme selectors or change established labels and glyphs to achieve this layout.
-
 
 ### Round 160 — Export checkboxes and alignment consistency
 - Image export checkboxes occupy the same two-column grid tracks as the Interface toggle grid; Transparent aligns with the second-column checkbox start.
@@ -1765,7 +1693,6 @@ Selecting Free Curve must show the new-stroke Shape / Regular / Line style / Arr
 ### Round 165 — display consistency and verification
 - Treat numeric-expression controls as compact numeric fields in CSS; do not apply generic full-width text-editor rules to them. True long expression/text editors retain their established sizing.
 - Keep historical Chromium checks synchronized with intentionally renamed/removed controls and stable semantic selectors. Continue auditing both languages and responsive populated states without altering established glyphs.
-
 
 ### Round 166 — plotting / geometry interoperability
 Exact geometry recognition must accept mathematical constants (`pi`, `e`, case-insensitive), simple implicit multiplication, and scientific notation consistent with plotted expressions; avoid sample-based false-positive classification. Audit all plotting and geometry subsystems with reproducible evidence and disclose incomplete E2E rather than declaring exhaustive coverage.
@@ -1805,7 +1732,6 @@ Exact geometry recognition must accept mathematical constants (`pi`, `e`, case-i
 - English/Chinese switching must also translate construction validation messages, native browser confirmation/prompt dialogs, export-format availability reasons, autosave and cross-tab conflict statuses, and parameterized notices.
 - Preserve user-entered mathematical notation, object names, project data and original error details when no safe translation exists. Do not translate inside persisted project formats.
 
-
 ### Round 175 — Chinese UI choice consistency
 - Translate every arrowhead option in free-curve and diagram selectors, plus line/shape options and user-facing navigation/tooltips; preserve option values, stored data, and mathematical text.
 - Verify runtime option text when switching language in both directions, not merely dictionary existence.
@@ -1828,11 +1754,9 @@ Exact geometry recognition must accept mathematical constants (`pi`, `e`, case-i
 - **Structural/gallery feature (Done for six examples):** provide six bilingual links in the tutorial opening validated, editable native MathIllustrator JSON projects: Golden Ratio/Fibonacci tiling with logarithmic spiral; Spirograph; Phase Portraits; Gyroid; Enneper Surface; Circle Inversion. Each uses genuine supported object/plot types and normal project validation. Linked editor opens in a new tab; existing work requires confirmation before replacement.
 - **Quality limit:** local Chromium runs in an opaque-origin fixture, so full deployed-origin navigation, cross-tab autosave conflict behavior and hosted rendering are not certified. GPU stress is outside this round.
 
-
 ## Round 181–182 — tutorial examples and final hardening
 - Round 181 supersedes the Round 179 tutorial gallery requirement: **do not show any example gallery or example-project links in the English or Chinese tutorial**. Keep the six native example JSON files for potential later reuse, not as active tutorial content.
 - A final hardening audit must keep historical tests aligned with deliberate UI removals without discarding preserved project-schema and mathematical-invariant coverage; record incomplete GPU, hosted, physical touch, and exhaustive error-path certification accurately.
-
 
 ## Round 183 — Documentation and tools-page parity
 - Remove the redundant MathIllustrator tutorial link from the root Tools landing page, matching MathReader's landing-page behavior; preserve the editor's own Help guide access.
@@ -1844,7 +1768,6 @@ Exact geometry recognition must accept mathematical constants (`pi`, `e`, case-i
 - Show only the six maintained export choices: SVG, PNG, JPEG, WebP, semantic tikz-cd, and editable JSON project. Do not expose legacy TikZ/PGF, PDF, Asymptote, or GIF/video entries, including disabled placeholders.
 - Retain feature-dependent availability (semantic tikz-cd only in compatible 2D diagrams, JPEG unavailable with transparent background, raster exports may wait for pending 3D rendering). Keep legacy exporters in source for compatibility unless a separate verified removal is authorized.
 
-
 ## Round 185 — Release cleanup without feature expansion (2026-11-15)
 
 Retire permanently disabled Float buttons for Objects, Properties and Tools and the inactive floating-Properties corner. Panels remain docked; existing collapse and splitter controls remain in place. Simplify the diagram-render route loop to the already-authoritative direct-routing path, removing an unreachable global optimization branch and discarded crossing arrays. Preserve old saved `routing` values on import; render them directly exactly as in Round 56. Do not delete archived modules or historic project formats during release stabilization.
@@ -1853,7 +1776,6 @@ Retire permanently disabled Float buttons for Objects, Properties and Tools and 
 - The distributable MathIllustrator website directory must be independently verifiable. A hosting-site `tools.html` is optional external integration, not part of its required source ZIP.
 - Plot path cache configuration must reject invalid/negative/non-finite budgets rather than crashing during eviction. Zero budgets must remain supported as an explicit no-cache mode.
 - Preserve existing six export formats, editor behavior, glyph artwork, serialization, and user-oriented bilingual tutorial; no new features.
-
 
 ### Round 187 — Semantic tikz-cd arrow compatibility
 - Preserve the complete eight-arrowhead/five-shaft morphology menu without redesigning glyphs. For headless Double, emit `equal` rather than `Rightarrow`; Wavy uses `no head, squiggly` (requires the LaTeX `decorations.pathmorphing` library).
@@ -1875,10 +1797,8 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 ### Round 191 — Shared arrow appearance
 - Free Curves and diagram morphisms use the same visible arrowhead geometry for matching line styles, arrowhead modes, stroke colors, and widths. Solid, Dashed, Dotted, Double and Wavy use the same open V-shaped tips; preserve the underlying curve geometry and node attachment behavior.
 
-
 ### Round 192 — Compact automatic morphism labels
 - Keep automatic labels near their original morphism attachment and avoid treating the same morphism’s own stroke as an external collision. Preserve manual label placements, side swapping, other-arrow and node avoidance, and existing project values. Crowded diagrams may still show overlaps rather than distant floating labels.
-
 
 ### Round 193: Automatic diagram label spacing
 - When automatic arrow-label placement is enabled, keep a readable glyph-aware gap from the morphism itself, on the selected label side. Prioritize nearby positions before larger collision-avoidance moves.
@@ -1894,7 +1814,6 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Preserve meaningful diagram proportions on tikz-cd export by deriving global column/row spacing from node coordinates (not arbitrary default TikZ cell spacing). Do not alter the canvas or JSON format.
 - Export morphism label positions along their arrows and existing manual X/Y label shifts as restricted native TikZ label options. Do not introduce collision heuristics or untrusted TeX execution.
 - Keep the restricted importer compatible with both legacy option-free tikz-cd and the geometry-bearing export subset. Irregular per-column spacing and exact curved paths remain approximations, not pixel-exact claims.
-
 
 ### Round 197 maintenance requirement — export fidelity
 - Keep extreme valid diagram JSON projects exportable; validate exporter round-trips using emitted grid dimensions, not hardcoded legacy defaults.
@@ -1915,7 +1834,6 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Preserve user-entered object names, equations and stored JSON values verbatim. Automatically generated plot names may be localized for display only, if they match the application's exact built-in kind/name pattern.
 - Exercise reversible locale switching in actual Chromium and document untested mobile/high-detail conditions rather than reporting false success.
 
-
 ### Round 201 — Bilingual interface completeness
 - All built-in geometry construction tool instructions must switch between English and Chinese, including screen-reader descriptions.
 - Localize rarely seen recovery, validation, autosave conflict, import/export and confirmation text; retain the original technical details of external exceptions.
@@ -1926,7 +1844,6 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Never report autosave as successful solely because the storage API acknowledged `setItem`; verify the project can be read back verbatim. If verification fails, retain dirty state and expose an explicit retry path instead of silently claiming success.
 - Keep corrupt startup data intact until the user authorizes replacement. Preserve existing multi-tab conflict handling and undo/redo semantics; avoid introducing any new user-facing feature.
 - Include adverse-storage actual-Chromium tests covering quota exceptions, silent storage write drops, explicit retry, and persisted undo/redo state.
-
 
 ## Round 204 — Close earlier certification gaps (2026-11-16)
 
@@ -1949,13 +1866,11 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Encode a lattice edge's pair of integer indices as a collision-free IEEE-754 safe integer (bounded by the existing maximum grid resolution) instead of allocating a string for each root lookup. Keep root validation, continuity/pole rejection, cancellation, and cache lifetime unchanged.
 - Require SHA-256 parity of full mesh outputs against the Round 205 implementation on smooth closed, open, and oscillatory implicit surfaces at multiple sampling densities. Do not equate benchmark improvements with faster GPU/browser painting.
 
-
 ### Round 207 — Implicit mesh assembly performance and fidelity
 - Preserve existing 3D quality, topology, discontinuity rejection, face winding, exact mesh export and clipping semantics while optimizing high-resolution implicit mesh generation.
 - Implicit triangles are built entirely by interpolation between sampling lattice points inside the convex bounding box; bypass redundant generic bounding-box polygon clipping for these triangles only. Keep user-selected region-condition clipping in effect.
 - Avoid repeated edge-pair list construction and searches when assembling conforming tetrahedra. Reject an entire tetrahedron when any required crossing fails. Preserve exact face order and evaluations.
 - Keep cancellation responsive, existing mesh limits, cache behavior and 2D/3D separation unchanged.
-
 
 ### Round 208 — Implicit 3D root refinement performance
 - Optimize the high-detail implicit root-refinement inner loop without changing sampling density, root acceptance, pole rejection, triangle order, or existing visual output.
@@ -1977,13 +1892,11 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Performance claims distinguish raw scalar evaluation, full mesh construction,
   browser render, and export; never interpret a sampler speedup as browser FPS.
 
-
 ### Round 211 — comprehensive regression-gate requirement
 
 - Preserve the complete Round 210 3D optimization stack and all prior user-facing geometry, diagram, plotting, language, export and storage behaviors.
 - Treat local Node/property/Chromium success as local evidence; distinguish it from hosted deployment, genuine cross-tab concurrency, real hardware, and complete release-gate certification.
 - Keep end-to-end tests for 67-object IMO dynamic movement, storage failure recovery, 3D raster-display/vector-export parity, touch interruption, and plot/persistence operations in the future release check inventory.
-
 
 ### Round 212 — Chromium-visible implicit 3D latency
 
@@ -2037,20 +1950,17 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Do not claim that physical GPU or full historical browser compatibility is verified. GPU replacement, if reconsidered as a separate project, requires real WebGL2 hardware validation, geometrical and visual parity, fallback/context-loss testing, and stable gains.
 - The Round 222 merge-yield candidate was measured and rejected; the comparison diagnostic remains available for future reproducibility.
 
-
 ## Round 223 cleanup note (2026-11-20)
 - Preserve the accepted Round 221 CPU renderer and exact visual fidelity; no speculative speed modifications.
 - Keep the current short Chinese excenter labels; update legacy regression expectations, not the user-facing strings.
 - Do not destructively prune historical files while the legacy package inventory and historical checksums disagree with the current authoritative source.
 - Continue to distinguish verified checks from timed-out, unexecuted, or unverified browser and deployment coverage.
 
-
 ### Round 224 — Cross-mode render reliability audit
 - Verify the past implicit-3D rendering failure classes across **all** plotting modes, including 2D function/parametric/implicit/vector-field/domain coloring and 3D explicit/parametric/implicit/vector-field/domain coloring.
 - Protect image determinism, stale-render cancellation, 2D/3D state isolation, no fabricated contours, malformed-expression rollback, export quality, and scene memory lifecycle.
 - Preserve the current Round 221 CPU renderer and all established UI/geometry/export behavior. Add regression coverage; do not claim hardware-independent performance gains from a single headless Chromium timing.
 - Document obsolete historical test assumptions separately from verified product defects, and disclose unexecuted GPU/hosted/browser-inventory testing.
-
 
 ### Round 225 — Close historical plotting-test coverage gaps (2026-11-20)
 - Keep the current UI contract: 2D parametric authoring uses fixed `t`; the parameter selector remains hidden. Historical imports may retain compatibility fields, but tests must not demand retired authoring controls.
@@ -2059,7 +1969,6 @@ Double and Wavy morphisms/free curves expose only None, End, Start, Both. Double
 - Preserve the accepted Round 221 renderer. Do not prune, reconstruct, or overwrite historical archives without a verifiable authoritative inventory.
 - For every browser test claimed as PASS, run the executable against the current application; keep physical GPU and hosted verification clearly separate.
 
-
 ## Round 226 — Slider / Algebra UI and programmable geometry groundwork (2026-11-20)
 
 Approved design: single-track slider glyph next to Move/Pan, Objects/Algebra tabs in the left sidebar (Objects default), expression-aware Properties, and one shared 2D object/dependency model. Never build a disconnected second geometry model. The Algebra panel is hidden by default.
@@ -2067,7 +1976,6 @@ Approved design: single-track slider glyph next to Move/Pan, Objects/Algebra tab
 Delivered initial foundation: named numeric sliders with min/max/step/value, on-canvas handle placement and dragging, visible/hidden control state, range editing and deletion with dependency rejection; safe arithmetic expression evaluator; formula-defined 2D point coordinates; existing construction commands may refer to formula-defined points, and dependent geometry follows the existing resolver. Formula-backed points expose X/Y expressions in Properties, and values and expressions survive document JSON/undo/redo. Expressions and object names cannot collide with sliders. Invalid edits are rejected atomically. Existing 3D rendering and all preexisting glyphs remain unchanged.
 
 **Not yet delivered / do not misrepresent as supported:** arbitrary loops/conditions/scripting, complete programmatic constructors for every geometric type, formula editing of each possible numeric property (fixed angles/lengths, radii, control-point parameters and transformations), slider bindings into 2D graph formulas and 3D plot formulas, timeline animation, physical-device/browser release acceptance. These are subsequent feature phases and require their own verified implementation. Do not silently substitute numeric snapshots for live expressions.
-
 
 ## Round 227 — 2D programmable geometry expansion (2026-11-20)
 
@@ -2090,7 +1998,6 @@ Do not claim full programmable geometry yet. Variable polygon side counts, arbit
 - Expression-backed points use the existing **x / y coordinate fields** as their only X/Y editors. These fields display and edit the original formulas and preserve reactivity. Do not show duplicate “X expression” / “Y expression” inputs. Invalid formulas must roll back atomically; literal-coordinate behavior for non-expression points remains unchanged.
 - A 2D slider uses ordinary compact Properties styling: Name, Minimum, Maximum, Step, Value, Color palette, Opacity, Show border. Visibility is controlled exclusively through the Algebra three-dot Show/Hide action. Slider appearance settings are optional JSON properties with legacy defaults: blue handle, full opacity, visible border. Changing an appearance value must not change mathematical slider values or dependent geometry.
 - Keep all previously approved glyphs, the existing 3D renderer and the 2D-only Algebra scope unchanged. Existing dependent locking, Recently Deleted, three-dot actions, and exports remain operational.
-
 
 ### Round 230 — 2D Algebra formula consistency audit
 - Nested-argument mathematical functions, such as `A = (min(a, 2), max(a, 3))`, must be accepted in algebra entry and the shared model constructor; commas inside parentheses are not coordinate separators.
@@ -2164,11 +2071,9 @@ Do not claim full programmable geometry yet. Variable polygon side counts, arbit
 - Named 2D point coordinates must evaluate the same documented safe numeric functions for both constant expressions and slider-dependent formulas; malformed known functions cannot bypass Algebra validation through an older parser. Preserve previously supported legacy constant syntax where possible.
 - Maintain distinct Find/Algebra drafts, Enter-only submission, named-object semantics, existing Objects list, and 2D-only scope. Document unsupported general scripting and specialized bindings plainly.
 
-
 ### Round 244 maintenance — unified panel test compatibility
 
 Maintain the single Objects panel with Algebra/Find glyph switching and Enter-only Algebra input. Slider playback, Properties docking and resizing, dependency locking, undo/redo and shared Recently Deleted must be tested through the current unified interface, not retired Algebra-tab DOM elements. Preserve existing 2D-only Algebra scope and production rendering behavior.
-
 
 ### Round 245 — Slider glyph and Algebra guide readability
 - The 2D Slider toolbar glyph and Objects-row glyph must use a single shared hollow-circle-on-track definition, visually different from the filled point glyph. Do not change unrelated glyphs.
@@ -2186,7 +2091,6 @@ Maintain the single Objects panel with Algebra/Find glyph switching and Enter-on
 - Do not duplicate an existing `(` after a function; select/Tab/mouse completion must only insert text, never submit geometry or mutate the project.
 - Keep Enter submission, Shift+Tab navigation, Escape dismissal, normal paired-parenthesis behavior, IME composition safety, unified Objects mode switching, and mode-specific 3D plot suggestions.
 - Suggestions are deterministic typing assistance, **not** complete mathematical parsing, a symbolic algebra engine or programmable 3D geometry.
-
 
 ### Round 248 — Structured input-editor completion
 - Preserve Enter-only submission and the established parsers for Algebra and every 2D/3D plotting mode.
@@ -2206,13 +2110,11 @@ Maintain the single Objects panel with Algebra/Find glyph switching and Enter-on
 - Use accessible listbox options, not form buttons, so suggestions cannot hijack form submit selectors or behavior. Enter submits and dismisses the popup; mouse, keyboard and touch still select options without submitting. Never obscure the Objects list after a completed Enter submission.
 - Autocomplete remains parser-limited, with mode-specific real/complex function vocabularies and no invented general 3D Algebra geometry. Do not rewrite renderers to satisfy obsolete test expectations.
 
-
 ### Round 251 — Objects/Properties and dropdown parity (2026-11-21)
 - Suggestion dropdown uses the same ink color as the Algebra input, including the selected option, across light and dark themes; no blue selected-row highlight.
 - Left Objects entries show names only, including 3D entries; remove second-line subtitles.
 - Properties provides an editable Algebra expression for supported points, functions and construction references below their Label controls. Stable ID references are displayed with their current names, so rename updates are automatic.
 - Preserve original object IDs and dependencies on edit; validate through the existing geometric engine and reject unsupported transformations instead of creating unrelated objects. Not all advanced/freehand geometry has an executable Algebra representation; expose this limit explicitly.
-
 
 ### Round 252 — Semantic expressions for editable construction types (2026-11-21)
 - Freehand remains non-algebraic. Ordinary 2D geometry, R50 derived geometry, diagram objects and 2D plot definitions must expose semantic definitions in Properties when a meaningful mathematical representation exists.
@@ -2226,7 +2128,6 @@ Maintain the single Objects panel with Algebra/Find glyph switching and Enter-on
 - After renaming an object while its Name field remains focused, update the displayed Expression immediately, including the object's own name. Referenced names remain ID-backed and update when those objects are renamed.
 - Never replace a focused Expression input during an incomplete edit; keep document persistence and the geometry model unchanged.
 
-
 ### Round 255 — Expression display
 - Properties → Expression displays the right-hand semantic definition only; never prefix the selected object name. Name stays in its own field.
 - Editing accepts name-free definitions; legacy `Name = ...` entries remain accepted. Live referenced names continue to follow rename changes.
@@ -2237,7 +2138,6 @@ Maintain the single Objects panel with Algebra/Find glyph switching and Enter-on
 
 - Sliders must expose editable name-free `Slider(min, max, step, value, speed, mode)` directly under Name, matching geometric object Expression layout.
 - Changes to other slider controls, playback and track movement must synchronize Expression without disrupting an actively edited Expression. Invalid edits roll back; locking makes Expression read-only.
-
 
 ### Round 258 — Programmable geometric-tool parity
 - Every non-freehand geometric toolbar construction must have a programmatic creation path using the same persisted geometry model; freehand remains the deliberate exception.
@@ -2254,13 +2154,11 @@ Maintain the single Objects panel with Algebra/Find glyph switching and Enter-on
 ### Round 260 — 3D Properties formula UI
 3D plots do not display the redundant generic Expression field. Existing named formula editors for surfaces, implicit surfaces, parametric surfaces, vector fields and complex domain coloring remain editable. 2D geometric and slider Expression fields remain unchanged.
 
-
 ### Round 261 — Concurrent slider playback
 
 Concurrent 2D slider playback: multiple sliders can play simultaneously, each with independent mode/speed and pause state. Preserve a shared undo boundary for the combined playback session. Do not affect 3D plotting or slider persistence.
 
 - Round 262: preserve multi-slider playback when locking/unlocking a dependent geometric object; lock controls editability, not evaluated position. Keep numeric Value, range control and Slider Expression synchronized while animating; preserve separate undo boundaries for lock toggles.
-
 
 ### Round 263 — Translation completeness
 - Keep all current 2D Properties controls, slider fields, locking notices, semantic Expression labels and tool hints localized in English/Chinese. Preserve mathematical formulas, authored names and identifiers verbatim.
@@ -2290,13 +2188,11 @@ Concurrent 2D slider playback: multiple sliders can play simultaneously, each wi
 - Solid / Dashed / Dotted line style remains above Stroke with consistent label/dropdown alignment; freehand retains richer existing line-style options.
 - Persist options in JSON and reproduce them in SVG and supported TikZ exports; update bilingual tutorial and verify in real Chromium.
 
-
 ## Round 269 — post-slider stabilization
 - When multiple 2D sliders are playing, editing one slider's appearance or playback settings must not stop any other slider.
 - Direct manipulation or rename of one slider may pause that slider, but must preserve unrelated slider playback.
 - Preserve independent undo histories across slider edits and simultaneous animation; do not overwrite concurrent collaborator changes.
 - Maintain targeted real-Chromium cross-feature regressions alongside Node coverage, and report historical timeouts and unavailable native/hosted verification honestly.
-
 
 ## Round 270 — Fill defaults and tutorial navigation
 - The bilingual user guide navigation displays only the current language, not joined English/Chinese titles.
@@ -2313,10 +2209,8 @@ Concurrent 2D slider playback: multiple sliders can play simultaneously, each wi
 ### Round 278 — Numeric display consistency
 - Display coordinate, geometric length/area/angle measurement and slider value labels with seven significant digits, trimming unnecessary trailing zeroes. Retain full stored precision and avoid rounding numeric controls, dependency formulas, serialized JSON, or export coordinates.
 
-
 ### Round 279 — Properties synchronization consistency
 When Properties focus protects an in-progress edit, all other visible fields representing the committed model should still update. This includes derived measurement values during slider playback and duplicated semantic/function-specific formula fields. Keep the focused draft unchanged; never round stored geometric values or create undo entries merely by refreshing the UI.
-
 
 ### Round 280 — Numerical low-detail implicit-surface seam repair
 - Fix reproducible missing triangles in the supplied `sin(x)+sin(y)+sin(z)=0` 3D scene at Mesh detail 16 without changing the saved formula, bounds or appearance. Preserve all earlier 3D regressions and high-detail renderer fidelity.
@@ -2329,7 +2223,6 @@ When Properties focus protects an in-progress edit, all other visible fields rep
 - Preserve original rendering behavior for rational poles, tangent discontinuities, explicit region clipping and genuine mathematical singularities; do not indiscriminately fill every visible opening.
 - Exercise periodic Schwarz-D/Neovius minimal surfaces, oscillatory high-frequency fields, thin shells, saddle/cone/sphere/torus, high-order and rational surfaces, plus 2D slider-dependent plotting regressions.
 
-
 ### Round 282 — Implicit plotting numerical stability
 - Retain existing 3D implicit plot math and expression syntax while preventing missing triangles from prematurely rejected valid crossings in steep smooth level sets. Preserve bounded face/evaluation safeguards, nonfinite/pole rejection, existing drawing modes, and backwards-compatible JSON. Verification includes high-frequency periodic fields and the existing low-detail mesh repairs; no new UI controls requested.
 
@@ -2338,20 +2231,16 @@ When Properties focus protects an in-progress edit, all other visible fields rep
 - Keep the retry bounded and conditional: only for finite, unclipped implicit scenes with roundoff-level zero lattice samples, and only when the alternative mesh strictly reduces interior seams without a large face-count jump.
 - Preserve existing pole/discontinuity behavior, explicit region openings, bounded evaluation/face limits, JSON compatibility, and current UI.
 
-
-
 ### Round 284 — Broad implicit mesh stress and scale-aware facet preservation
 - Audit diverse smooth periodic, high-frequency, algebraic, thin-shell, singular, transcendental and discontinuous 3D implicit fields across multiple mesh resolutions. Classify edges on the drawing bounds, singularities/poles and face-limited incomplete renders separately from unintended interior mesh gaps.
 - Preserve genuinely small nondegenerate implicit triangles when a level set approaches a sample vertex; a world-space absolute area cutoff must not silently delete them. Apply the adaptive threshold only to implicit surfaces with nonzero edges, preserving ordinary triangles and non-implicit plotting paths.
 - Keep finite evaluations, pole rejection, region constraints, cooperative cancellation and face budgets unchanged. Test in real Chromium, retain backwards-compatible formulas/JSON, update the bilingual guide and quality report.
-
 
 ### Round 289 — unnamed 2D Algebra constructors (verified existing capability)
 
 - Confirmed the existing 2D Algebra input accepts `segment(a,b)` and other supported case-insensitive constructors without an assignment prefix; the model supplies the configured automatic name.
 - Existing explicit `s = Segment(a,b)` syntax remains unchanged. No parser or production-model modification was required.
 - Added browser and Node compatibility regressions covering naming conventions, live dependencies, rollback, JSON, and undo/redo. This records an already implemented capability, **not a new outstanding requirement**.
-
 
 ### Round 290 — 2D Algebra unnamed-creation audit
 - Audit the complete 2D Algebra input creation registry (not only `Segment` or constructor case handling). Named and unnamed forms must converge on the same object model, references and undo/history.
@@ -2360,18 +2249,15 @@ When Properties focus protects an in-progress edit, all other visible fields rep
 - A rejected slider must not leave partial document state; retain stable object identities and JSON compatibility.
 - Named function definitions `f(x) = expr` and the separate plot-entry workflow retain their existing syntax and semantics; this change does not redesign plotting.
 
-
 ### Round 292 — transformation support for non-point geometry (verified)
 - Preserve the existing five 2D transformation constructors for point operands and extend reliable shape fidelity across segments/vectors/lines/rays, circles, polygonal outlines, conics, Bézier curves, splines (open/closed), and freehand strokes.
 - Image of an ordinary free stroke must no longer silently disappear. An image of a spline must track the visible smooth curve rather than its control polygon. Retain two-point legacy spline incidence at tiny scales.
 - Keep analytic line/circle roles for affine transformations, existing names and references, dynamic dependencies, JSON compatibility, and inversion discontinuity guards. Do not imply generic 2D plot, text or diagram transformation support.
 
-
 ### Round 293 — 2D object editing shortcuts
 - Add Ctrl/Cmd+C, V, X, D and A for 2D object copy, paste, cut, duplicate and select all, plus existing Delete/Backspace and Undo/Redo. Preserve textbox and modal keyboard semantics.
 - Copy dependent constructions with their defining geometry; paste must assign fresh IDs/names, preserve internal references, remain independently editable, and be atomic on errors. Cut includes descendants to avoid silently losing dependent constructions.
 - Keep clipboard ephemeral in the editor tab, without changing JSON schema or taking over OS clipboard.
-
 
 ### Round 294 — Object clipboard usability and compatibility
 - Keep current 2D in-tab clipboard, selection, cut, duplicate, undo/redo, and geometry dependencies.
@@ -2380,7 +2266,6 @@ When Properties focus protects an in-progress edit, all other visible fields rep
 - Preserve conventional editable-field and toolbar focus shortcut handling. Escape clears 2D selection.
 - Validate complete clipboard reference closure and reject malformed/external/forward references atomically.
 - Correct constant-coordinate Algebra point offsets without modifying symbolic coordinate expressions.
-
 
 ### Round 295 — object editing consistency (verified)
 - `Ctrl/Cmd+D` duplicates the active 2D selection without overwriting the independent in-tab Copy/Cut clipboard or advancing its paste-offset counter.
@@ -2393,16 +2278,13 @@ When Properties focus protects an in-progress edit, all other visible fields rep
 - Provide four prominent, bilingual entry paths for geometry, Algebra, plotting and saving/export; preserve the existing no-example-gallery decision.
 - Keep navigation accessible, with visible keyboard focus and responsive layouts; do not change editor code, mathematical semantics or persistence.
 
-
 ### Current 3D mesh-detail limit
 The supported Mesh detail range is **8–96**. Older project JSON with integer detail 97–128 remains importable; on validation its detail is normalized to 96. Out-of-range and malformed settings remain invalid. This supersedes the historical 8–128 development entry above; it does not change the existing surface budgets or rendering modes.
-
 
 ### Numerical stability — angle measurement, complex division, and strict-region clipping
 - Measure angles from finite nonzero rays independently of their lengths, including existing constructions whose parent coordinates become microscopic. Retain small nonzero angles when the available floating-point coordinates resolve them; an actual zero-length ray remains undefined. The initial construction-admission limit is unchanged.
 - Complex division must preserve representable finite quotients in the tested extreme-magnitude cases without treating division by zero as defined. Preserve ordinary arithmetic, syntax and project schema.
 - Strict-region clipping must interpolate finite opposite-sign condition values without overflow in their difference. Preserve strict inequality semantics and the existing mesh limits.
-
 
 ### Conservative source cleanup and verification maintenance
 - Remove provably unused private implementation details and duplicate translation entries without changing public module exports, construction semantics, project schema, rendering/export behavior or numerical budgets.
