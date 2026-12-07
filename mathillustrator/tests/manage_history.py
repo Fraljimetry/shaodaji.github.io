@@ -59,6 +59,9 @@ def verified_archive() -> tuple[dict, dict[str, bytes]]:
 def verify_installed() -> tuple[dict, dict[str, bytes]]:
     index, archive = verified_archive()
     package = json.loads(PACKAGE.read_text(encoding='utf-8'))
+    manifest = json.loads((APP / 'docs/manifest.json').read_text(encoding='utf-8'))
+    if manifest.get('release') != package.get('release'):
+        raise ValueError('Legacy live package inventory is not valid for this release; use archive-verify for archive integrity and the release gate for current verification. Legacy prune/restore/test are unavailable.')
     if package['schema_version'] != 2:
         raise ValueError('Unsupported live package inventory')
     actual = {p.relative_to(APP).as_posix() for p in APP.rglob('*')
@@ -249,13 +252,17 @@ def main() -> None:
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='action',required=True)
     sub.add_parser('verify')
+    sub.add_parser('archive-verify', help='Read-only verification of the immutable archive, not the live package')
     sub.add_parser('self-test')
     for action in ('prune','restore'):
         sub.add_parser(action).add_argument('--apply',action='store_true',help='Actually remove/restore verified archived paths (default is dry run)')
     t=sub.add_parser('test');t.add_argument('--browser',action='store_true',help='Run all archived and current isolated Chromium regressions (slower)')
     t.add_argument('--test-timeout',type=int,default=110)
     a=parser.parse_args()
-    if a.action=='verify':verify_installed()
+    if a.action=='archive-verify':
+        index, archive = verified_archive()
+        print(f'ARCHIVE VERIFY PASS: {len(archive)} members; {index["historical_count"]} historical file hashes; ZIP SHA256 verified')
+    elif a.action=='verify':verify_installed()
     elif a.action=='self-test':self_test()
     elif a.action in ('prune','restore'):modify_history(a.action,a.apply)
     elif a.action=='test':run_regression(a.browser,a.test_timeout)

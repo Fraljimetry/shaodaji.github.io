@@ -1,64 +1,28 @@
 # MathIllustrator — mathematical figure editor
 
-MathIllustrator is a local-first, static-browser editor at `/mathillustrator/`. It is independent of MathReader. The user-facing [quick guide](tutorial.html) is concise and bilingual; the detailed development, quality and architecture references start at [docs/INDEX.md](docs/INDEX.md).
+MathIllustrator is a local-first, static-browser editor at `/mathillustrator/`, independent of MathReader. Its purpose is reliable general-purpose mathematical illustration, not a general CAS or specialized mathematical modelling environment.
 
-## Current capabilities
+## Current capabilities and limits
 
-- Semantic 2D geometry: point/dependency constructions, circles, ellipses, polygons, Bézier/freehand paths, function `y=f(x)` graphs, move/pan tools and undo/redo.
-- Diagram nodes and morphisms: borderless nodes by default, manually curved arrows, line-end/dash styles, label placement controls and restricted `tikz-cd` interchange.
-- **Real locally typeset LaTeX mathematics** in new diagram nodes and arrow labels, plus optional point labels and other text objects. MathJax glyphs become SVG paths, not plain-text TeX. Existing JSON labels with no `textMode` retain their original plain-text appearance.
-- English/Chinese interface with a reusable translation module (**partial coverage**: some runtime warnings, prompts and accessibility copy remain English). Ordinary text objects have editable font family/size; MathJax mathematical fonts remain fixed.
-- Settings, collapsible/reorderable right-panel tool sections and seven collapsible Geometry subgroups, resizable desktop sidebars, a resizable docked or freely movable floating Properties inspector, Recently Deleted, automatic Point → Move, and locally stored interface preferences.
-- **2D Geometry:** Angle Bisector and Perpendicular Foot are dependency-preserving constructions; stroke-only styles use right-column Opacity then Width, while fill-bearing styles keep those fields below the colors.
-- **3D view:** world-fixed stronger diffuse multicolor lighting, 5×2 centered square swatches, editable 3D vector line width, inline 2×2 parametric bounds, and dedicated Fast 3D orbit. CPU/SVG limitations still apply.
-- Editable native JSON projects, SVG, PNG, WebP and conditional JPEG/TikZ/semantic `tikz-cd` exports. Representations that cannot preserve the current scene are explicitly refused/disabled rather than silently simplified.
+- Semantic 2D geometry, dependent constructions, restricted construction expressions, object hierarchy, clipboard, selection and history.
+- Mathematical diagrams with direct/manual-bend morphisms, manually placed labels and restricted semantic `tikz-cd` interchange. Automatic morphism routing and label avoidance are retired.
+- Five 2D plotting modes (explicit, parametric, implicit, vector field and complex domain coloring), live 2D slider parameters and playback; bounded 3D surfaces, vector fields and complex domain coloring, camera controls and rotation. 3D algebra expansion is deferred.
+- Local MathJax SVG labels, bilingual interface, independent UI/canvas themes, adjustable panels and mobile editing. Physical devices and exhaustive accessibility remain unverified.
+- Editable native JSON v1, SVG, PNG, JPEG and WebP; unsupported or incomplete image exports are refused. Raw TikZ/PGF and PDF/Asymptote/video placeholders are retired.
 
-Use the right-hand Geometry and Diagram tools to construct shapes and labeled nodes; the expression input is for mathematical plotting. Consult the concise [user guide](tutorial.html) for usage and the [live feature catalog](docs/planning/features.json) for current limits.
+See the [user guide](tutorial.html), [feature catalog](docs/planning/features.json), [current architecture](docs/architecture/CURRENT_ARCHITECTURE.md), [known issues](docs/quality/KNOWN_ISSUES.md) and [maintenance roadmap](docs/planning/ROADMAP.md). The current runtime is Round 501; maintenance development is Round 515, with delivered version still Round 501. All 61 local-profile checks passed in bounded batches; the single-command gate was not rerun.
 
-**Not yet implemented:** GPU/WebGL 3D acceleration, exact hidden-surface elimination, interactive parameter sliders, general implicit/symbolic geometry, PDE solvers, full MathReader-style movable/dockable *main* Objects/Tools panels, complete Chinese translation, arbitrary TeX packages, and universal TikZ support. The earlier Drawing preset selector and toolkit visibility checkboxes are intentionally hidden; tools remain reachable through the collapsible palette, with all four tool sections available.
+## Delivery and verification
 
-## Install a changed-files-only overlay
+Extract only the requested incremental ZIP at the website repository root, preserving `mathillustrator/...` paths. Do not apply older overlays or change MathReader. The supplied complete archive does not include the root website pages.
 
-Extract the supplied ZIP **at the website repository root**. It must preserve `mathillustrator/...` paths. Overlays do not replace unrelated MathReader files or root-site navigation. The Round 49 overlay requires the verified Round 48 tree (or the full preceding overlay chain); do not apply an older ZIP afterward. In particular, Cuts 07 and 11 are already represented in the verified cumulative site and must not be reinstalled.
+Use `python mathillustrator/tests/verification/release_gate.py --help` for the current verification profiles. The protected test inventory is `tests/verification/baseline_inventory.json`. See [Round 508 evidence](docs/quality/ROUND508_LOCAL_VERIFICATION.md) for the latest complete local-profile runtime verification, [Round 515 closeout](docs/quality/ROUND515_MAINTENANCE_CLOSEOUT.md) for the maintenance audit and remaining obligations, and [documentation index](docs/INDEX.md) for other references.
 
-## Organized project structure
+The Round 16 `docs/quality/package-files.json` is retained as historical evidence, not a live checksum inventory. Use `python mathillustrator/tests/manage_history.py archive-verify` for immutable archive integrity. Legacy live verification, prune/restore and archived-suite staging are unavailable for the current release; use the current release gate instead. No historical files were deleted or overwritten.
 
-| Directory | Purpose |
-| --- | --- |
-| `src/` | Active model, geometry, diagrams, mathematical labels, localization, browser controller |
-| `vendor/` | Offline MathJax SVG bundle and its retained upstream license |
-| `docs/manifest.json`, `docs/planning/`, `docs/schemas/` | Living contracts and feature catalog |
-| `docs/quality/` | Current test report, known issues, regression/performance references, SHA-256 inventory |
-| `docs/history/` | Immutable verified archive of 173 old release/test artifacts and six documentation snapshots |
-| `tests/` | Current domain/browser tests and archive reconstruction/cleanup runner |
-| `examples/`, `tutorial.html`, `index.html`, `style.css` | Example projects and concise user experience |
+## Historical milestones
 
-Update living documents in place rather than creating a new Cut-numbered file after every delivery. The old extended user guide is preserved as **historical reference**, not current truth, at `docs/reference/tutorial-extended.html`.
-
-## Checks and safe history cleanup
-
-From the website root:
-
-```powershell
-python mathillustrator/tests/manage_history.py verify
-python mathillustrator/tests/manage_history.py test
-python mathillustrator/tests/manage_history.py test --browser
-python mathillustrator/tests/manage_history.py self-test
-python mathillustrator/tests/manage_history.py prune
-python mathillustrator/tests/manage_history.py prune --apply
-python mathillustrator/tests/manage_history.py restore --apply
-```
-
-`verify` checks current active bytes and the historical archive. `test` copies the project to a temporary site, reconstructs archived tests and runs syntax/Node/schema/integration/actual TeX compilation; `--browser` additionally exercises isolated Chromium scripts. The old drawing-preset tests, and the pre-auto-Move touch test, are deliberately excluded with explicit messages (their archived bytes are preserved). A current touch regression replaces the old behavioral assumption. This is **not** testing the publicly deployed GitHub Pages origin or Firefox/Safari/physical devices.
-
-`prune` previews removal of archived historical files; `prune --apply` removes only hashes that exactly match archived originals; `restore --apply` can recreate the originals without overwriting existing files. ZIP extraction alone cannot remove old tracked files, and publishing deletions requires committing them to Git.
-
-See [the current verification report](docs/quality/TEST_REPORT_CURRENT.md) for exact PASS/NOT RUN provenance and [known issues](docs/quality/KNOWN_ISSUES.md) for unsupported or degraded cases. Never convert an unsupported output silently or replace the user’s existing project without a recoverable action.
-
-### Product requirements (single living register)
-
-See [`docs/planning/USER_REQUIREMENTS.md`](docs/planning/USER_REQUIREMENTS.md) for the full, maintained user requirement inventory, delivery status and future acceptance gates.
-
+The following release-specific notes are retained for provenance. They describe their own versions, not current functionality or limits.
 
 ### Round 38: bounded 2D plotting (five modes)
 

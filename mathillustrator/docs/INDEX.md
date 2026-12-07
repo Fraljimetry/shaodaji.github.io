@@ -1,37 +1,26 @@
 # MathIllustrator documentation index
 
-This directory is the source of truth for what MathIllustrator **actually** implements and has verified. MathIllustrator supports interactive 2D geometry, mathematical diagrams, 2D and 3D plots, live sliders, offline SVG LaTeX labels and bilingual controls. It is not a general symbolic algebra or PDE solver.
+Current product scope: reliable general-purpose mathematical illustration. Rounds 503–507 reconcile documentation; Round 508 completes bounded local-profile verification; R509–515 address the remaining verification queue where the environment permits. Runtime and delivered baseline remain Round 501.
 
-## Read in this order
+## Living references
 
-1. [manifest.json](manifest.json): release, stable source entry points and delivery contract.
-2. [planning/features.json](planning/features.json): structured feature-by-feature implementation/partial/unsupported truth (living catalog; see current count in JSON).
-3. [architecture/CURRENT_ARCHITECTURE.md](architecture/CURRENT_ARCHITECTURE.md): current module responsibilities and invariants. [schemas/project-v1.schema.json](schemas/project-v1.schema.json): v1 structural import contract. [architecture/OBJECT_MODEL.md](architecture/OBJECT_MODEL.md): historical object-model evolution.
-4. [../tutorial.html](../tutorial.html): user-facing instructions and honest limitations; must match shipped UI.
-5. [quality/KNOWN_ISSUES.md](quality/KNOWN_ISSUES.md) and [planning/ROADMAP.md](planning/ROADMAP.md): outstanding issues, measured limits and planned work.
-6. [quality/REGRESSION_POLICY.md](quality/REGRESSION_POLICY.md), [quality/regression-cases.json](quality/regression-cases.json), [quality/performance.json](quality/performance.json): adversarial test policy and current accumulative quality evidence.
-7. [quality/TEST_REPORT_CURRENT.md](quality/TEST_REPORT_CURRENT.md) and [quality/package-files.json](quality/package-files.json): last verified state, installed-file integrity.
-8. [history/INDEX.md](history/INDEX.md): original Cut 02–25 reports, tests, historical package manifests and handover snapshots, preserved byte-for-byte in one ZIP with exact checksums.
+1. [manifest.json](manifest.json): development/delivery versions, source entry points and contracts.
+2. [features.json](planning/features.json): current implementation scope and limits.
+3. [KNOWN_ISSUES.md](quality/KNOWN_ISSUES.md) and [ROADMAP.md](planning/ROADMAP.md): active maintenance and verification work. Historical sections are not current commitments.
+4. [CURRENT_ARCHITECTURE.md](architecture/CURRENT_ARCHITECTURE.md) and [project-v1.schema.json](schemas/project-v1.schema.json): module ownership and saved-project contract.
+5. [Tutorial](../tutorial.html): user-facing instructions. [USER_REQUIREMENTS.md](planning/USER_REQUIREMENTS.md): current disposition and original requirements.
+6. [Round 508 verification](quality/ROUND508_LOCAL_VERIFICATION.md): latest runtime evidence; all local-profile checks passed in bounded batches. [Round 515 closeout](quality/ROUND515_MAINTENANCE_CLOSEOUT.md): maintenance status and outstanding obligations. [Round 501 verification](quality/ROUND501_FINAL_VERIFICATION.md): original delivery evidence. [REGRESSION_POLICY.md](quality/REGRESSION_POLICY.md), [regression-cases.json](quality/regression-cases.json), [performance.json](quality/performance.json) and [TEST_REPORT_CURRENT.md](quality/TEST_REPORT_CURRENT.md) retain prior evidence; their historical results do not establish current acceptance.
+7. [Historical archive](history/INDEX.md) and [extended tutorial](reference/tutorial-extended.html): historical reference, not current truth.
 
-## Executable architecture
+## Verification and file lifecycle
 
-The [current architecture map](architecture/CURRENT_ARCHITECTURE.md) describes the authoritative contracts for capabilities, control construction, history, dependency analysis, render caching, exports and localization. `src/app.mjs` orchestrates application state, gestures and rendering. The 2D and 3D mathematical engines retain their specialized computations. The native project remains schema version 1.
+Use `tests/verification/release_gate.py` (Quick, Local, Release) and its protected `baseline_inventory.json` for current verification. Preserve existing assertions, distinguish blocked or incomplete checks, and verify actual hosting/browser/device behavior separately. The Round 16 `quality/package-files.json` is historical evidence, not proof of current-tree integrity. `python mathillustrator/tests/manage_history.py archive-verify` verifies the immutable archive only. Legacy live verification, prune/restore and archived-suite staging are blocked for the current release. No archive or historical source was changed.
 
-No module may silently invent unsupported mathematical semantics; preserve document identity, abort/undo invariants, import/export disabled states, long-scene work limits, malicious input handling and recoverable storage. No MathReader application files should ever be changed as a side-effect.
-
-## Test provenance / file lifecycle
-
-`python mathillustrator/tests/manage_history.py verify` checks active + archived files; `... self-test` fault-injects cleanup/restore into a disposable copy; `... test` reconstructs historical tests in a **temporary** site copy, then executes Node/syntax/integration/TeX. `... test --browser` additionally runs currently applicable historical and modern browser scripts; obsolete selectors are transparently excluded against isolated inline-modules Chromium. Real hosted navigation, all browser engines, physical input and genuine same-origin multi-tab arbitration are not certified by this setup.
-
-Never label unrun tests PASS, silently drop earlier regression coverage, or delete old files merely because they were renamed. An overlay ZIP cannot remove superseded files. For a safe post-overlay cleanup run `... prune` for preview, then `... prune --apply`; this checks historical SHA-256 before deleting and is reversible with `... restore --apply`. Legacy archives never replace the live feature/schema/issue records. To publish the smaller directory on GitHub Pages, stage and commit verified deletions after cleanup; an overlay ZIP cannot express deletions.
-
-## Future releases
-
-Maintain a **stable set of filenames**: update `TEST_REPORT_CURRENT.md`, `package-files.json`, `regression-cases.json`, `performance.json`, `KNOWN_ISSUES.md`, `features.json`, `ROADMAP.md`, `tutorial.html`, and any affected source/tests. Append newly retired evidence to `history/release-history.zip` (archive naming may be changed as it grows) and update `history/contents.json` as one managed archive. Add actual feature-domain tests instead of indefinitely growing `cutNN` script families. Regenerate the active SHA inventory only *after* all other new/modified files are final. Preserve archive provenance and test round-trips. Deliver only changed/new website-root-relative `mathillustrator/` paths plus root-site navigation files **only when they must change**.
+Keep living files concise, preserve historical evidence, and deliver only changed/new website-root-relative paths against the latest delivered version. No feature expansion or speculative refactoring is an active commitment.
 
 ## Recent historical milestones
 
-Cut 07 introduced full control/feature inventory and improved document-boundary and import constraints; Cut 11 added label wrapping, world/viewport fitting, high-precision coordinate display, anchor indexing and plot-resolution safety; Cut 25 added opt-in `scene-crossings` routing across at most 48 drawable arrows. Their exact reports and tests are in [history/INDEX.md](history/INDEX.md); all earlier cut paths can be restored without reinstalling obsolete overlays.
+Cut 07 introduced full control/feature inventory and improved document-boundary and import constraints; Cut 11 added label wrapping, world/viewport fitting, high-precision coordinate display, anchor indexing and plot-resolution safety; Cut 25 added opt-in `scene-crossings` routing across at most 48 drawable arrows. Their exact reports and tests are in [history/INDEX.md](history/INDEX.md); archive members remain available for historical inspection; legacy automated restoration is disabled for the current tree.
 
 - Concise bilingual user guide: `../tutorial.html`; old extended guide (historical): `reference/tutorial-extended.html`
 - Local math label renderer and license: `../src/math_labels.mjs`, `../vendor/MATHJAX-LICENSE.txt`; UI localization: `../src/i18n.mjs`

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release": "0.26.0",
-  "updated": "2026-11-13",
+  "release": "Round 503 (Round 501 runtime)",
+  "updated": "2026-12-06",
   "status_vocabulary": [
     "implemented",
     "partial",
@@ -14,172 +14,191 @@
       "name": "3-panel editor with GeoGebra-style tool tiles",
       "status": "implemented",
       "component": "index.html",
-      "limitation": "Desktop triple panel, mobile drawers, now keyboard virtual-list navigation and trapped import/export Tab loops; real screen-reader/touch behavior remains unverified. Cut19 adds multiline textarea editing for text, diagram nodes and morphisms, with focus-safe commit-on-change semantics. Round 15 adds keyboard/pointer-resizable browser-local desktop sidebar widths with canvas-size clamps and mobile drawer safeguards; Round 16 adds a detachable, draggable, resizable Properties inspector (with dock-height splitter, keyboard actions, guarded browser-local preferences, mobile drawer fallback); full Objects/Tools panel docking and real-site behavior remain unverified."
+      "limitation": "Desktop side panels, resizable widths, floating/docked Properties and mobile drawers; main panels do not detach. Real-device and accessibility qualification pending."
     },
     {
       "id": "CORE-GRAPH",
       "name": "Semantic live dependency references and midpoint",
-      "status": "partial",
-      "limitation": "Cut08 rejects newly collapsing live segments/angles/rectangles/circles/regular polygons/diagram morphisms during coordinate edits or drags; imported legacy degeneracies remain supported. No general constraint solver, auto-symmetry or collision-proof arbitrary topology.",
+      "status": "implemented",
+      "limitation": "Live semantic references, structural dependency traversal, inherited locking and deletion. Not a general symbolic constraint solver.",
       "component": "src/model.mjs"
     },
     {
       "id": "DRAW-2D",
       "name": "2D cursor drawing primitives",
-      "status": "partial",
-      "limitation": "2D cursor shapes including live two-anchor rectangles, regular polygons and per-object points. Old polygon rectangles remain polygons. General geometry constraints absent. Cut17: offscreen bounded scene geometry is conservatively culled in SVG; objects remain in the project. Labels and unbounded curves need separate safe strategies. Cut19 culls wholly offscreen text/node SVG with conservative font bounds; all model objects and crossing morphisms remain intact."
+      "status": "implemented",
+      "limitation": "Semantic points, lines, polygons, conics, arcs, splines, free curves and dependent constructions; numerical degeneracies remain bounded."
     },
     {
       "id": "DRAW-EXPRESSION",
       "name": "Programmatic objects and explicit f(x) graphs",
-      "status": "partial",
-      "limitation": "Cut11 offers Fast/Balanced/Detailed screen sampling, capped at 80k function evaluations per path and explicit incomplete-plot state. Not exact symbolic plotting or guaranteed detection of narrow poles/spikes."
+      "status": "implemented",
+      "limitation": "Restricted numeric plotting and semantic construction input, including explicit, implicit and parametric curves. No arbitrary scripting or symbolic algebra."
     },
     {
       "id": "DRAW-CORRECTION",
       "name": "Configurable immediate path correction",
       "status": "partial",
-      "limitation": "Live corrected freehand preview matches committed smoothing, with canceled gesture rollback; no geometric shape recognition or auto-tangency."
+      "limitation": "Live corrected freehand preview, geometric recognition for supported straight/circular shapes and canceled gesture rollback; not arbitrary shape recognition."
     },
     {
       "id": "DRAW-SNAP",
       "name": "A priori snap customization",
-      "status": "partial",
-      "limitation": "Cut11 lazily indexes visible, nontransparent points/midpoints in a 32px screen grid; snap ties retain first-created anchor, hit-test ties use top layer. Cache invalidates on mutations/zoom/resize. No exact intersection snapping. Cut12 uses the pre-gesture screen-space anchor index also for multi-vertex finishing; 2,400-point strict legacy-scan oracle verified identical references and inserted points."
+      "status": "implemented",
+      "limitation": "Configurable grid, anchor and object snapping; screen-space indexing. Not a general exact constraint solver."
     },
     {
       "id": "SETTINGS-PRESETS",
-      "name": "General/all-toolkit default and editable settings",
-      "status": "partial",
-      "limitation": "Legacy preset recipes and settings.modules flags remain readable in v1 JSON but are not visibility switches; the preset selector and toolkit checkboxes are retired. Four top-level tools sections and five Settings subsections can be collapsed/reordered separately. Geometry has four independently collapsible and reorderable categories; layout preferences are browser-local, never part of the drawing project."
+      "name": "Editable settings and tool-panel organization",
+      "status": "implemented",
+      "limitation": "Editable settings and collapsible/reorderable tool categories. Legacy preset/module flags retained for compatibility; preset selector and toolkit toggles retired."
     },
     {
       "id": "CORE-UNDO",
       "name": "Document undo/redo and local autosave",
       "status": "implemented",
-      "limitation": "80 snapshots/30MiB older-history budget. Cut16: matching concurrent save bytes are idempotently synchronized; stale storage events read the latest saved state; quota failures offer a Retry local save button. Web Locks serializes normal saves only where supported. Pagehide, non-Web Locks, real multi-tab crash atomicity and auto-merge remain unverified or unsupported."
+      "limitation": "Paired document/trash history, 80 entries and estimated 30 MiB shared budget; browser-local autosave is not atomic durable storage."
     },
     {
       "id": "CANVAS-PAGE",
       "name": "Infinite mathematical canvas and A4/Letter guide",
-      "status": "partial",
-      "limitation": "A4/Letter landscape page guides and infinite canvas, with runtime/schema rejection of page-only export when infinite; no physical print scale."
+      "status": "implemented",
+      "limitation": "Infinite canvas and A4/Letter page guides; no physical print scale."
     },
     {
       "id": "EXPORT-SVG",
       "name": "SVG viewport export",
       "status": "implemented",
-      "limitation": "Cuts 05–08 marker-free arrows and grid/page crop; XML-illegal labels now fail project validation. Browser Unicode/font fidelity unverified across engines. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them. Cut19 preserves display-wrapped spaces and renders author newlines in text/morphism as SVG tspans; browser font parity remains unverified."
+      "limitation": "SVG image export with mathematical glyph geometry and crop controls; cross-engine typography and fidelity not certified."
     },
     {
       "id": "EXPORT-RASTER",
       "name": "PNG/JPEG/WebP via SVG→Canvas",
-      "status": "partial",
-      "limitation": "Cut09: PNG/JPEG/WebP SVG→Canvas pipeline checks revision/viewport/dialog epoch after asynchronous decode and encode, cancels stale outputs, prevents simultaneous launches, and bounds each stage to 15s. Actual pixel dimensions use exact crop-to-canvas transforms. Cross-browser/glyph fidelity still unverified. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "status": "implemented",
+      "limitation": "PNG/JPEG/WebP subject to browser support, freshness checks and explicit capacity limits. JPEG cannot preserve transparency."
     },
     {
       "id": "EXPORT-JSON",
       "name": "Native editable JSON import/export",
       "status": "implemented",
-      "limitation": "Native v1 editable schema; delayed file-read import is discarded if project mutated before completion; JSON remains only full semantic backup. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Native editable v1 project; guarded asynchronous import. Full semantic manual backup; browser-local UI preferences and trash are not included."
     },
     {
       "id": "EXPORT-TIKZ",
       "name": "TikZ export of basic geometry",
-      "status": "partial",
-      "limitation": "Cut09: capability-gated for five-decimal coordinate collapse (including thin shapes) and conservative ±300 cm world range, as well as existing visible-object/ASCII limits. Not a full TeX numeric/font fidelity certification. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "status": "unsupported",
+      "limitation": "Raw TikZ/PGF export control retired. Legacy internal code is not an available user-facing export. Restricted semantic tikz-cd remains.",
+      "disposition": "retired"
     },
     {
       "id": "IMPORT-TIKZ",
       "name": "Semantic TikZ import",
-      "status": "partial",
-      "limitation": "TikZ uses stable zoom-independent line widths, excludes hidden unsupported shapes from capability checks, and retains only a restricted static depiction; actual TeX font parity and math-label parsing not yet complete."
+      "status": "unsupported",
+      "limitation": "General TikZ import not exposed. Use restricted semantic tikz-cd or native project JSON.",
+      "disposition": "out-of-scope"
     },
     {
       "id": "DIAGRAM-COMMUTATIVE",
       "name": "Semantic topology/category/diagram chase system and tikz-cd",
       "status": "partial",
-      "limitation": "Semantic nodes/morphisms, restricted tikz-cd interchange, opt-in obstacle-aware arrows and morphism-label avoidance with handle-based manual placement. Not global graph crossing minimization, exact TeX typesetting or collision-free layout."
+      "limitation": "Semantic nodes/morphisms, direct routes with manual bends and label placement, and restricted tikz-cd. Automatic global routing is retired; exact TeX visual parity is unsupported."
     },
     {
       "id": "DIAGRAM-TIKZCD",
       "name": "Strict semantic tikz-cd interchange",
       "status": "partial",
       "component": "src/diagram.mjs",
-      "limitation": "Restricted grid, escaped \\& inside node labels; export verifies graph/label roundtrip and disables unsafe documents; no arbitrary TikZ macros or layout/style parity."
+      "limitation": "Restricted semantic grid and graph/label roundtrip checks; arbitrary macros and layout/style parity unsupported."
     },
     {
       "id": "STORAGE-CONFLICT",
       "name": "Cross-tab autosave conflict warning and selectable resolution",
       "status": "partial",
       "component": "src/app.mjs",
-      "limitation": "Existing Web Locks conflict detection remains best-effort; Cut09 attempted true two-tab mock HTTPS origin but Chromium blocked navigation, so authentic shared-origin atomicity remains unverified."
+      "limitation": "Best-effort browser-local conflict detection and resolution; Web Locks where supported. Real multi-tab concurrency and crash durability not certified."
     },
     {
       "id": "DRAW-DRAG-ROLLBACK",
       "name": "Pointer cancellation, overlap-safe geometric point selection",
       "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Cut09 adds window-blur and hidden-visibility abort before autosave to existing pointercancel/lostcapture rollback. Tested with synthetic browser blur; actual touchscreen focus transitions unverified."
+      "limitation": "Cancellation and explicitly selected overlap dragging; mobile long-press cycling and gesture rollback. Physical touch/browser qualification pending."
     },
     {
       "id": "GEOMETRY-ADVANCED",
       "name": "IMO/Olympiad construction constraints and angle markers",
-      "status": "partial",
-      "limitation": "2D angle mark and Bézier added; constraints/intersections/circumcircle/tangent still planned"
+      "status": "implemented",
+      "limitation": "Dependent intersections, tangent and circumcircle constructions, conics, triangle centers, constrained points, transformations, fixed lengths/angles and loci. No general constraint solver or exact arbitrary-curve intersections."
     },
     {
       "id": "COMPLEX-MOBIUS",
       "name": "Complex plane and Möbius transformation visualization",
-      "status": "planned"
+      "status": "partial",
+      "limitation": "Complex domain coloring is available in 2D and 3D; specialized Möbius transformation/Riemann sphere subsystem deferred.",
+      "disposition": "specialized expansion deferred"
     },
     {
       "id": "GEOMETRY-3D",
       "name": "Native 3D surfaces and differential-geometric visualization",
-      "status": "planned"
+      "status": "implemented",
+      "limitation": "Native function, parametric and implicit surfaces, vector fields and domain coloring, orbit/zoom and projection. Finite sampling, CPU rendering and visible-plot limits; specialized differential geometry and 3D algebra expansion deferred.",
+      "disposition": "specialized expansion deferred"
     },
     {
       "id": "RICCI-MODEL",
       "name": "3D Ricci-flow blow-up model illustration",
-      "status": "planned"
+      "status": "unsupported",
+      "limitation": "Specialized Ricci-flow modeling deferred to potential separate software.",
+      "disposition": "out-of-scope"
     },
     {
       "id": "ANIMATION",
       "name": "Sliders, timeline, GIF/video",
-      "status": "planned"
+      "status": "partial",
+      "limitation": "2D slider playback and concurrent animations, plus independent 3D camera rotation. General timeline, keyframes and video export deferred.",
+      "disposition": "general animation authoring deferred"
     },
     {
       "id": "EXPORT-PDF",
       "name": "Vector PDF",
-      "status": "planned"
+      "status": "unsupported",
+      "limitation": "Vector PDF is not offered by the current export menu; earlier placeholder retired.",
+      "disposition": "retired"
     },
     {
       "id": "EXPORT-ASYMPTOTE",
       "name": "Asymptote generation",
-      "status": "planned"
+      "status": "unsupported",
+      "limitation": "Asymptote is not offered; earlier placeholder retired.",
+      "disposition": "retired"
     },
     {
       "id": "IMPORT-EXTERNAL",
       "name": "GeoGebra/Desmos or SVG native semantic import",
-      "status": "planned"
+      "status": "unsupported",
+      "limitation": "General GeoGebra/Desmos/SVG semantic import is outside the maintenance roadmap.",
+      "disposition": "out-of-scope"
     },
     {
       "id": "SCRIPTS-PYTHON",
       "name": "Complex programmatic scripting engine",
-      "status": "planned"
+      "status": "unsupported",
+      "limitation": "Arbitrary scripting is not supported; restricted construction expressions are a distinct capability.",
+      "disposition": "out-of-scope"
     },
     {
       "id": "ODE-IMPLICIT",
       "name": "General implicit ODE/PDE solving",
       "status": "unsupported",
-      "limitation": "Explicitly outside core requirement"
+      "limitation": "Explicitly outside core requirement",
+      "disposition": "out-of-scope"
     },
     {
       "id": "SITE-DISCOVERY",
       "name": "Discover MathIllustrator from site homepage and Tools page",
-      "status": "implemented",
+      "status": "partial",
       "component": "../index.html + ../tools.html",
-      "limitation": "Root-site integration needs these two root HTML files; live GitHub Pages navigation not verified in this sandbox"
+      "limitation": "Historical site navigation integration exists; root-site files absent from this archive and live navigation not verified."
     },
     {
       "id": "DRAW-REGULAR-POLYGON",
@@ -200,7 +219,7 @@
       "name": "Indexed transitive dependency deletion",
       "status": "implemented",
       "component": "src/model.mjs",
-      "limitation": "Index constructed on each deletion; not persistent across the document lifetime"
+      "limitation": "Indexed structural traversal; deletion and inherited locks use shared dependency graph contracts."
     },
     {
       "id": "CORE-STALE-EDIT-GUARD",
@@ -212,51 +231,52 @@
     {
       "id": "PLOT-ADAPTIVE-C03",
       "name": "Bounded adaptive explicit-function plotting",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/plot.mjs",
-      "limitation": "Detected poles/large jumps create gaps; no exact topology certification or arbitrary implicit curves."
+      "limitation": "Bounded adaptive explicit sampling; gaps for detected poles/discontinuities. No symbolic topology or narrow-feature guarantee. Implicit plotting is separately available."
     },
     {
       "id": "EXPORT-GUIDES-C03",
-      "name": "Publication image grid/axes control",
+      "name": "Grid/axes and page-outline handling in image export",
       "status": "implemented",
       "component": "src/app.mjs + index.html",
-      "limitation": "Grid and axes are omitted by default, can be opted in; page editor outline never exports. Raster/SVG only. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Image export reflects visible grid/axes settings; the editing page outline and hit overlays are omitted. Historical export-only guide controls are not the current UI."
     },
     {
       "id": "EXPORT-SCALE-C03",
       "name": "Configurable 1–4× raster export",
       "status": "implemented",
       "component": "src/app.mjs + index.html",
-      "limitation": "Pixels bounded to 36 MP and 16384 side; no physical DPI or calibration. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Raster scale 1–4×, bounded to 36 MP and 16384 pixels per side; no calibrated physical DPI."
     },
     {
       "id": "STORAGE-QUARANTINE-C03",
       "name": "Corrupted local save quarantine",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Isolated mocked localStorage verifies no implicit overwrite; real multi-tab atomicity, quota/crash recovery remain unverified."
+      "limitation": "Corrupt-save quarantine and explicit recovery; crash, real storage quota and multi-tab behavior not certified."
     },
     {
       "id": "TIKZ-LABEL-ESCAPE-C03",
       "name": "Safe literal TeX label escaping",
-      "status": "partial",
+      "status": "unsupported",
       "component": "src/app.mjs",
-      "limitation": "TikZ uses stable zoom-independent line widths, excludes hidden unsupported shapes from capability checks, and retains only a restricted static depiction; actual TeX font parity and math-label parsing not yet complete."
+      "limitation": "Historical raw TikZ text-escaping contract; raw TikZ is retired from user-facing export.",
+      "disposition": "retired"
     },
     {
       "id": "EDIT-POINT-RADIUS-C04",
       "name": "Per-object point radius",
       "status": "implemented",
       "component": "src/model.mjs, src/app.mjs",
-      "limitation": "New points store individual 1–100 px radius; legacy v1 points without property inherit document-wide radius; TikZ uses approximate physical scaling."
+      "limitation": "Per-object radius; legacy v1 points inherit document default until explicitly materialized."
     },
     {
       "id": "TIKZCD-ROUNDTRIP-C04",
       "name": "Strict semantic loss guard for tikz-cd",
       "status": "partial",
       "component": "src/diagram.mjs",
-      "limitation": "Export reimports and checks graph; unsafe ampersands/embedded commands disable export; full TeX options and pixel styling unsupported."
+      "limitation": "Semantic reimport guards for supported graph/label subset; no general TeX layout or typography parity."
     },
     {
       "id": "DRAW-FREEHAND-PREVIEW-C04",
@@ -284,14 +304,14 @@
       "name": "Zero-opacity canvas/export label and hit-target consistency",
       "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Object remains in JSON and dependency graph; SVG/TikZ rendered label transparency tested, pixel-perfect image comparison pending. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Zero-opacity objects remain semantic but are excluded from visible output and hit targets. Cross-browser pixel parity unverified."
     },
     {
       "id": "PERF-POINT-CULL",
       "name": "Offscreen point culling and bounded object list",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Only point objects have conservative viewport culling; other shapes and text still render full SVG per frame; no 60 FPS guarantee at 3000 points."
+      "limitation": "Conservative offscreen culling extends beyond points; object list virtualization. Dense visible scenes remain performance bounded."
     },
     {
       "id": "PERF-OBJECT-SEARCH",
@@ -305,35 +325,35 @@
       "name": "Pointer-blocking export dialog with dismissible backdrop and keyboard trap",
       "status": "implemented",
       "component": "src/app.mjs; style.css; index.html",
-      "limitation": "Verified in isolated Chromium; full ARIA/inert/accessibility and hosted mobile behavior unverified. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Pointer-blocking dialog, backdrop dismissal and keyboard trap; accessibility and other browser engines unverified."
     },
     {
       "id": "DRAW-INFINITE-LINE-CLIP-10",
       "name": "Viewport-clipped infinite straight lines",
       "status": "implemented",
       "component": "src/geometry.mjs",
-      "limitation": "Only viewport depiction is clipped; TikZ export remains a finite extension."
+      "limitation": "Infinite lines clipped to the viewport for depiction."
     },
     {
       "id": "DIAGRAM-BOX-EDGE-10",
       "name": "Boundary-aware semantic morphism display",
       "status": "partial",
       "component": "src/diagram_layout.mjs",
-      "limitation": "Math-mode diagram nodes use MathJax SVG glyph measurements and legacy plain-text nodes use approximate font metrics. Overlapping boxes can still suppress some arrows; neither mode guarantees globally collision-free routing."
+      "limitation": "MathJax SVG bounds and approximate plain-text bounds support endpoint attachment. Overlapping boxes can suppress arrows; no global routing guarantee."
     },
     {
       "id": "PLOT-CACHE-10",
       "name": "Bounded caching of explicit function SVG paths",
       "status": "implemented",
       "component": "src/plot_cache.mjs",
-      "limitation": "Does not certify plotting topology or remove full-scene DOM redraw."
+      "limitation": "Weighted bounded LRU for plot artifacts, diagnostics and sampling keys; not a guarantee of interactive speed or mathematical completeness."
     },
     {
       "id": "UI-VIRTUAL-LIST-KEYBOARD-10",
       "name": "Object list Arrow/Home/End navigation",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Isolated Chromium keyboard tests pass; screen-reader announcements and full keyboard-only geometry unverified."
+      "limitation": "Object list keyboard navigation; full assistive-technology workflows unverified."
     },
     {
       "id": "UI-NODE-WRAP",
@@ -347,21 +367,21 @@
       "name": "Fit includes fixed-pixel labels and node boxes",
       "status": "partial",
       "component": "src/geometry.mjs",
-      "limitation": "Fit reserves space for node/text/point labels; huge labels on narrow screens may still overflow and trigger warning. Does not solve infinite/unbounded graph fitting. Cut12 ignores fully transparent outlier objects and semantic arrows to invisible diagram nodes when fitting visible objects; no scene objects are deleted or changed."
+      "limitation": "Fit accounts for finite visible geometry and fixed-pixel labels. Extremely large labels, unbounded curves and extreme views remain bounded."
     },
     {
       "id": "PERF-ANCHOR-INDEX",
       "name": "Screen-spatial indexed snapping and point picking",
       "status": "implemented",
       "component": "src/anchor_index.mjs",
-      "limitation": "Microbenchmark only; full SVG redraw and very dense overlapping anchor cells may still be slow; no GPU acceleration."
+      "limitation": "Spatially indexed snapping/picking; dense overlapping cells and whole-frame rendering still have costs."
     },
     {
       "id": "UI-SETTINGS-CUT13",
       "name": "Editable settings, deletion safety and undo",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "The old preset selector is hidden, replaced by General/all-toolkit behavior and individual settings. Mobile, screen-reader and real multi-tab testing are incomplete."
+      "limitation": "Editable settings, deletion safety and undo. Legacy preset controls retired; physical-device and accessibility checks remain."
     },
     {
       "id": "DATA-LEGACY-POINTSIZE-CUT13",
@@ -375,7 +395,7 @@
       "name": "Avoid full SVG rebuild on export-only settings changes",
       "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Only exportRegion/exportGuides/exportScale are render-free; undo/redo still redraw, and JSON validation remains linear in document size. Cut17: zero-opacity shapes omitted; TikZ refuses arrows with zero-opacity node endpoints rather than misleadingly drawing them."
+      "limitation": "Export-region, scale and transparency edits avoid unnecessary canvas redraws. Older export-only guide controls are historical."
     },
     {
       "id": "UI-LIFECYCLE-CUT14",
@@ -401,23 +421,23 @@
     {
       "id": "PERSISTENCE-QUOTA-CUT14",
       "name": "Autosave failure surfaced and native JSON backup available",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs,src/storage.mjs",
-      "limitation": "Only simulated storage quota failure and recovery verified; real browser quota/atomic multi-tab still open"
+      "limitation": "Save failure surfaced, retry and native JSON backup available; physical storage eviction and quota/crash behavior unverified."
     },
     {
       "id": "TOUCH-CONSTRUCTION-CUT15",
       "name": "Deferred single-finger tap and multi-contact cancellation",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Isolated synthetic events and Chromium touch emulation; real hardware/palm rejection unverified"
+      "limitation": "Deferred tap and multi-contact gesture cancellation; physical touch and palm rejection unverified."
     },
     {
       "id": "TOUCH-MOBILE-UI-CUT15",
       "name": "Wrapped narrow toolbar, coarse pointer targets and canvas label",
-      "status": "partial",
+      "status": "implemented",
       "component": "style.css,src/app.mjs",
-      "limitation": "320/390/700px emulated Chromium only, not device safe areas or virtual keyboards"
+      "limitation": "Responsive canvas/drawers and touch targets, with Chromium emulated mobile regression evidence. Physical keyboard, safe-area and device behavior not certified."
     },
     {
       "id": "WHEEL-DELTA-CUT15",
@@ -443,63 +463,69 @@
     {
       "id": "EXPORT-TEXT-SPACING",
       "name": "Preserve SVG text spacing / refuse lossy TikZ",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "SVG xml:space preserves repeated spaces; exact font metrics and arbitrary TeX typography not certified."
+      "limitation": "SVG preserves authored spaces and line structure; cross-engine typography not certified. Raw TikZ no longer exposed."
     },
     {
       "id": "UI-OVERLAP-SELECT-CUT20",
       "status": "implemented",
-      "description": "Explicit Ctrl/Command-click cycles overlapping visible point and SVG hit objects; no geometry mutation.",
-      "limitation": "Browser SVG hit-stack behavior and physical touch still need verification; hidden objects require sidebar selection."
+      "limitation": "Modifier cycling on desktop, long-press cycling and selected-object dragging on touch; physical device behavior unverified.",
+      "name": "Overlap selection and selected-object dragging",
+      "component": "src/app.mjs"
     },
     {
       "id": "UI-POINT-LABEL-AVOID-CUT20",
       "status": "partial",
-      "description": "Optional bounded screen-space grid places point-name labels around point markers with approximate collision reduction.",
-      "limitation": "No guaranteed collision-free result, exact font measurement, arbitrary text/node/morphism label routing, or per-label manual offset. Opt-in layout costs CPU; TikZ is disabled for affected scenes."
+      "limitation": "Bounded screen-space collision reduction for point names and geometry display labels, not global diagram-label routing or exact collision-free placement.",
+      "name": "Bounded point-label collision reduction",
+      "component": "src/label_layout.mjs"
     },
     {
       "id": "DIAGRAM-ROUTING-C21",
       "name": "Opt-in obstacle-aware semantic morphism routing",
-      "status": "partial",
+      "status": "unsupported",
       "component": "src/diagram_routing.mjs",
-      "limitation": "Four deterministic two-turn candidates; blocked result dashed amber, source/target overlap suppresses SVG; not optimal, no arrow-to-arrow or full text collision guarantee. Default remains direct."
+      "limitation": "Retired in the current editor: morphisms use direct routes with manual bends and explicit label placement. Legacy model fields and internal algorithms are not evidence of an active UI feature.",
+      "disposition": "retired"
     },
     {
       "id": "DIAGRAM-LABEL-C21",
       "name": "Manual morphism label position, distance and X/Y offsets",
       "status": "implemented",
       "component": "src/app.mjs",
-      "limitation": "Screen-space label adjustment only, not true TeX font anchoring or collision-free placement. Unsupported TikZ visual export disabled; native JSON and SVG supported."
+      "limitation": "Screen-space label positioning, distance and offsets; native JSON and SVG preserve supported settings."
     },
     {
       "id": "DIAGRAM-LABEL-DRAG",
       "name": "Direct screen-space dragging of morphism labels",
       "status": "implemented",
       "component": "src/app.mjs + src/diagram_routing.mjs",
-      "limitation": "Available on selected visible unlocked labeled morphisms. An automatic label becomes manual on drag, preserving its visual location and one undo step. Hardware touch/cross-browser behavior unverified."
+      "limitation": "Selected visible unlocked labeled morphisms support explicit screen-space drag adjustment; physical touch and cross-browser behavior remain unverified."
     },
     {
       "id": "DIAGRAM-MORPHISM-LABEL-AVOID",
       "name": "Opt-in best-effort morphism-label decluttering",
-      "status": "implemented",
+      "status": "unsupported",
       "component": "src/morphism_label_layout.mjs + src/app.mjs",
-      "limitation": "Only visible diagram-node rectangles and morphism-label rectangles are considered. Deterministic bounded screen-space candidates, not guaranteed collision free; crowded cases amber with warning. Manual labels take priority; dragging an auto label commits explicit offsets and exits auto mode. No arrow-path crossing avoidance, exact TeX text metrics, guarantee for extreme fonts, or non-Chromium testing. TikZ disabled for visible opted-in arrows."
+      "limitation": "Retired in the current editor: morphisms use direct routes with manual bends and explicit label placement. Legacy model fields and internal algorithms are not evidence of an active UI feature.",
+      "disposition": "retired"
     },
     {
       "id": "DIAGRAM-ARROW-CROSSINGS-C24",
       "name": "Opt-in diagram arrow-crossing reduction",
-      "status": "partial",
+      "status": "unsupported",
       "component": "src/diagram_routing.mjs + src/app.mjs",
-      "limitation": "Screen-space, stable document-order crossings with earlier visible arrows only; two-turn corridors, 128 prior-arrow limit, 8192 segment comparisons/candidate, no global planarity or minimum-crossing guarantee. A blocked/crossing/capacity path is amber/dashed; legacy direct/avoid unchanged, TikZ visual export disabled."
+      "limitation": "Retired in the current editor: morphisms use direct routes with manual bends and explicit label placement. Legacy model fields and internal algorithms are not evidence of an active UI feature.",
+      "disposition": "retired"
     },
     {
       "id": "DIAGRAM-SCENE-CROSSINGS-C25",
       "name": "Opt-in bounded later-and-earlier morphism crossing refinement",
-      "status": "partial",
+      "status": "unsupported",
       "component": "src/diagram_global_routing.mjs",
-      "limitation": "No global optimality; at most 48 drawable arrows and two passes. Collinear/T contact checked; Bézier/stroke/arrowheads approximate. Older modes frozen. Capacity and remaining crossings warned. TikZ visual disabled; JSON v1 preserves mode."
+      "limitation": "Retired in the current editor: morphisms use direct routes with manual bends and explicit label placement. Legacy model fields and internal algorithms are not evidence of an active UI feature.",
+      "disposition": "retired"
     },
     {
       "id": "UI-LATEX-SVG",
@@ -511,9 +537,9 @@
     {
       "id": "UI-EN-ZH",
       "name": "English/Chinese interface localization",
-      "status": "partial",
+      "status": "implemented",
       "component": "src/i18n.mjs",
-      "limitation": "Most fixed controls, headings, tooltips and Properties fields have translation; some dynamic runtime notices, confirmation dialogs and accessibility labels remain English."
+      "limitation": "English/Chinese localization extensively swept in Round 177; uncommon runtime errors, dialogs and accessibility states not exhaustively certified."
     },
     {
       "id": "UI-LABEL-FONT",
@@ -525,9 +551,80 @@
     {
       "id": "UI-RESTORE-DELETE",
       "name": "Recently Deleted with bounded restore",
-      "status": "partial",
-      "component": "src/app.mjs",
-      "limitation": "Local browser list retains at most 20 deletion batches. Recovery refuses conflicting IDs/names, and the list is not exported with the project or synchronized between tabs."
+      "status": "implemented",
+      "component": "src/app.mjs + src/document_history.mjs + src/storage.mjs",
+      "limitation": "Up to 20 deletion batches, including 2D objects, sliders and 3D plots; paired undo/redo. Local trash is not exported or atomically stored with document."
+    },
+    {
+      "id": "PLOT-2D-MODES",
+      "name": "2D plotting modes",
+      "status": "implemented",
+      "component": "src/plot_modes.mjs",
+      "limitation": "Explicit, parametric and implicit curves, scalar and complex coloring, vector fields; finite sampling and bounded evaluation."
+    },
+    {
+      "id": "ALGEBRA-2D",
+      "name": "2D algebra and live parameter sliders",
+      "status": "implemented",
+      "component": "src/algebra.mjs + src/construction_expression.mjs",
+      "limitation": "Supported numeric expressions, measurements and dependent geometry/plots. Not a CAS, scripting environment or 3D parameter system."
+    },
+    {
+      "id": "SLIDER-PLAYBACK",
+      "name": "2D slider playback",
+      "status": "implemented",
+      "component": "src/algebra.mjs + src/app.mjs",
+      "limitation": "Periodic, oscillatory and once modes; concurrent playback. Not a general timeline."
+    },
+    {
+      "id": "VIEW-3D",
+      "name": "3D scene and camera controls",
+      "status": "implemented",
+      "component": "src/plot3d.mjs + src/app.mjs",
+      "limitation": "Perspective/orthographic camera, region fixing, rotation, mesh off by default, lighting enabled. Maximum three visible plots; CPU vector export and dense raster preview."
+    },
+    {
+      "id": "PLOT-3D-BOUNDS",
+      "name": "Bounded 3D numerical rendering",
+      "status": "implemented",
+      "component": "src/plot3d.mjs",
+      "limitation": "Finite face and evaluation limits, weighted mesh cache. Singular/thin components, extreme scenes and hardware GPU performance not certified."
+    },
+    {
+      "id": "CORE-HIERARCHY",
+      "name": "Dependency hierarchy and inherited locking",
+      "status": "implemented",
+      "component": "src/dependency_graph.mjs",
+      "limitation": "Structural ordering, dependency traversal and locks; no arbitrary symbolic constraint solver."
+    },
+    {
+      "id": "EDIT-CLIPBOARD",
+      "name": "2D object clipboard and duplication",
+      "status": "implemented",
+      "component": "src/object_clipboard.mjs",
+      "limitation": "Copies defining dependencies and pastes independent objects; clipboard local to editor tab."
+    },
+    {
+      "id": "UI-MOBILE-SELECTION",
+      "name": "Mobile overlap and rectangular selection",
+      "status": "implemented",
+      "component": "src/app.mjs + src/selection.mjs",
+      "limitation": "Long-press cycles overlap; holding empty canvas then dragging adds rectangular selection. Ordinary pan/multitouch preserved in tested cases."
+    },
+    {
+      "id": "UI-THEMES",
+      "name": "Independent UI theme and canvas background",
+      "status": "implemented",
+      "component": "src/app.mjs + style.css",
+      "limitation": "Appearance settings remain separate; physical display and cross-browser fidelity not certified."
+    },
+    {
+      "id": "EXPORT-3D",
+      "name": "3D image and native project export",
+      "status": "implemented",
+      "component": "src/app.mjs + src/export_fidelity.mjs",
+      "limitation": "Full-detail vector image path distinct from dense raster preview. Stale/incomplete rendering is guarded; cross-engine fidelity pending."
     }
-  ]
+  ],
+  "scope_note": "Living catalog of user-accessible behavior. Implemented does not imply exhaustive browser certification; partial describes bounded functionality. Unsupported entries can be retired or deferred; neither is an active development commitment. Phase B addresses defects and verification, not new subsystems."
 }

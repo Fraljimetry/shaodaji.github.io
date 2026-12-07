@@ -1,15 +1,14 @@
 {
   "project": "MathIllustrator",
-  "release": "properties-inspector-layout-round-16",
-  "runtime_baseline": "Cut 25 / v0.26.0",
-  "cut": 25,
-  "revision": "resizable-docked-and-floating-properties-inspector",
-  "date": "2026-11-13",
+  "release": "Round 515 (maintenance development)",
+  "runtime_baseline": "Round 501",
+  "revision": "maintenance documentation reconciliation, historical inventory safety and verification closeout",
+  "date": "2026-12-06",
   "site_path": "mathillustrator/",
   "independent_from": [
     "mathreader/"
   ],
-  "runtime": "Static GitHub Pages HTML/CSS/ES modules; local browser state; no server runtime",
+  "runtime": "Static HTML/CSS/ES modules; local browser state; no server runtime",
   "current_entry_points": {
     "editor": "index.html",
     "tutorial": "tutorial.html",
@@ -17,22 +16,19 @@
     "model": "src/model.mjs",
     "drawing": "src/geometry.mjs",
     "diagram": "src/diagram.mjs",
-    "scene_routing": "src/diagram_global_routing.mjs",
     "storage": "src/storage.mjs",
     "schema": "docs/schemas/project-v1.schema.json",
     "features": "docs/planning/features.json",
     "living_test_report": "docs/quality/TEST_REPORT_CURRENT.md",
-    "active_package_inventory": "docs/quality/package-files.json",
     "historical_archive": "docs/history/release-history.zip",
     "historical_index": "docs/history/contents.json",
-    "regression_entry_point": "tests/manage_history.py",
+    "regression_entry_point": "tests/verification/release_gate.py",
     "labels": "src/math_labels.mjs",
     "locale": "src/i18n.mjs",
     "local_math_vendor": "vendor/mathjax-tex-svg.js",
     "extended_reference": "docs/reference/tutorial-extended.html",
     "living_user_requirements": "docs/planning/USER_REQUIREMENTS.md",
     "object_actions_regression": "tests/browser_object_menu_current.py",
-    "freehand_join_browser_regression": "tests/browser_freehand_join_current.py",
     "root_showcase_regression": "tests/site_root_showcase_current.py",
     "naming_browser_regression": "tests/browser_naming_current.py",
     "naming_node_regression": "tests/naming_current.test.mjs",
@@ -46,37 +42,42 @@
     "panel_resize_node_regression": "tests/panel_sizes.test.mjs",
     "properties_layout": "src/properties_layout.mjs",
     "properties_layout_browser_regression": "tests/browser_properties_layout_current.py",
-    "properties_layout_node_regression": "tests/properties_layout.test.mjs"
+    "properties_layout_node_regression": "tests/properties_layout.test.mjs",
+    "freehand_browser_regression": "tests/browser_round146_freehand_shapes.py",
+    "plotting_2d": "src/plot_modes.mjs",
+    "plotting_3d": "src/plot3d.mjs",
+    "algebra": "src/algebra.mjs",
+    "known_issues": "docs/quality/KNOWN_ISSUES.md",
+    "roadmap": "docs/planning/ROADMAP.md",
+    "baseline_inventory": "tests/verification/baseline_inventory.json",
+    "latest_runtime_verification": "docs/quality/ROUND508_LOCAL_VERIFICATION.md",
+    "legacy_history_manager": "tests/manage_history.py",
+    "legacy_package_inventory": "docs/quality/package-files.json",
+    "maintenance_closeout": "docs/quality/ROUND515_MAINTENANCE_CLOSEOUT.md"
   },
   "data_contract": {
     "name": "mathillustrator-project",
     "current_version": 1,
-    "migration_policy": "JSON v1 unchanged; imported legacy modules flags retained and validated but no longer gate tool availability. Section collapse/order are independent local layout-v1 preferences, including old plotting- key migration. Desktop sidebar widths are optional browser-local layout-v1 properties and do not modify JSON v1. Round 16 floating inspector position, dimension, docking and collapse are stored in browser-local propertiesPanel only; project JSON v1 remains identical."
+    "migration_policy": "Native project JSON v1 remains compatible; browser-local layout preferences are separate. Legacy fields remain subject to existing validation and migration rules. See schema, current architecture and feature catalog."
   },
   "delivery_contract": {
     "format": "ZIP overlay rooted at website repository",
     "changed_paths_only": true,
     "root_link_exception": "Ship root index.html and tools.html only when they genuinely require updates",
     "requires_prune_for_deletion": true,
-    "safe_cleanup_command": "python mathillustrator/tests/manage_history.py prune --apply",
-    "safe_restore_command": "python mathillustrator/tests/manage_history.py restore --apply",
-    "skipped_cuts_supported": [
-      7,
-      11
-    ],
+    "safe_cleanup_command": "Legacy only; blocked pending inventory reconciliation.",
+    "safe_restore_command": "Legacy only; blocked pending inventory reconciliation.",
     "never_modify": [
       "mathreader/",
       "unrelated website assets"
     ]
   },
   "verification_categories": [
-    "Node model/regression",
-    "isolated Chromium UI",
-    "actual TeX compile",
-    "schema examples",
-    "website HTML integration",
-    "archive SHA and reversible cleanup",
-    "separate real hosted/cross-browser acceptance"
+    "Baseline inventory and syntax",
+    "Verifier self-tests and Node regressions",
+    "Mathematical property trials",
+    "Selected real Chromium workflows and performance checks",
+    "Separate hosted, Firefox, WebKit and physical-device acceptance"
   ],
   "retained_policy": [
     "no silent fallback",
@@ -93,5 +94,16 @@
     "editor_mark": "assets/pencil-mark.svg",
     "tools_cover_connected": "assets/pencil-cover.svg"
   },
-  "root_homepage_available": true
+  "development_round": 515,
+  "delivered_round": 501,
+  "legacy_release_metadata": {
+    "release": "properties-inspector-layout-round-16",
+    "runtime_baseline": "Cut 25 / v0.26.0",
+    "cut": 25,
+    "revision": "resizable-docked-and-floating-properties-inspector",
+    "date": "2026-11-13",
+    "root_homepage_available": true
+  },
+  "deployment_integration": "Root website pages absent from uploaded archive; current hosted integration unverified.",
+  "legacy_inventory_status": "Historical Round 16 inventory; not a current-tree checksum list. Legacy mutating history commands blocked; archive-verify is read-only."
 }

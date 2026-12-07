@@ -1,3 +1,17 @@
+# MathIllustrator — current requirements disposition (Round 506)
+
+The original requirements register below is retained verbatim, including its IDs, ordering and original status wording. It is evidence of requests and decisions at their respective dates, not a live implementation queue. Current user decisions take precedence over earlier broad plans.
+
+- **Active scope:** maintain existing 2D geometry, semantic constructions, diagrams, 2D/3D plotting, 2D sliders, bilingual UI, mobile interaction and supported export/import workflows. Preserve native JSON v1, visual defaults (mesh off, lighting enabled), local-first operation and mathematical correctness.
+- **Completed or partial:** consult [features.json](features.json) for present capability and explicit limits; historical Pending or Design does not imply a current missing feature.
+- **Superseded/retired:** preset/toolkit visibility selectors, automatic morphism routing/label avoidance, raw TikZ/PGF, placeholder PDF/Asymptote/video exports and obsolete filename/UI requirements. Do not revive them through maintenance work. Tutorial example links remain postponed.
+- **Deferred to possible specialized software:** generalized 3D parameterization, broad mathematical subsystems, global layout and timeline authoring. No development commitment; general CAS/PDE solving remains out of scope.
+- **Active verification and defect work:** [KNOWN_ISSUES.md](../quality/KNOWN_ISSUES.md), [ROADMAP.md](ROADMAP.md). Preserve original requirements and tests; supersede status through current records rather than rewriting historical acceptance. R508 local-profile inventory passed in bounded batches; the single-command gate and hosted release certification remain outstanding. See [R515 closeout](../quality/ROUND515_MAINTENANCE_CLOSEOUT.md).
+
+---
+
+## Historical requirements register (original text preserved)
+
 ## Implicit scalar coloring and consistent plot appearance (2026-11-27)
 - Implicit curves support Color range, using the existing 3D scalar palette for F=L-R. With coloring enabled, show Fill, opacity and validated x/y bounds, centered half-range and region inequality; disable manual colors and hide ineffective line styling. With coloring disabled, restore Stroke and the zero-level curve; retain region settings. Preserve slider updates, undo/redo, selection priority, old projects and exports.
 - Use Stroke for vector fields, Fill for surfaces and raster coloring, Color range for gradient toggles, and Width for line width, consistently in both languages. Preserve dimensional sampling limits.

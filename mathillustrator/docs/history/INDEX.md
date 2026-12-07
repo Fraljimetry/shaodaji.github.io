@@ -1,5 +1,7 @@
 # MathIllustrator historical release archive (Cuts 02–25)
 
+**Current disposition (R507):** The archive and original Round 16 package inventory are historical evidence. Run `python mathillustrator/tests/manage_history.py archive-verify` for read-only archive verification. The legacy live-package verification, prune, restore and staged regression commands described below are not supported for the current release: installed historical paths may contain later revisions and the website-root fixtures are not part of the app-only archive. Use the current release gate. Do not overwrite current files with archive members.
+
 Historical release records: **95**; archived tests/scripts: **78**. All original bytes and filenames have recorded SHA-256 digests in `contents.json`.
 
 The active `src/` directory is intentionally **not** archived; current runtime modules remain in place. The archive includes the original cumulative release package manifests, verified browser/Node tests, old release reports, and old snapshots of the central handover docs. This is an audit archive rather than an alternate runtime.

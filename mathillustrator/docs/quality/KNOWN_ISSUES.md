@@ -1,3 +1,36 @@
+# MathIllustrator — current issues and verification backlog (Round 504)
+
+Runtime baseline: Round 501; maintenance development Round 515. R503–515 complete the available-environment maintenance campaign, not external certification. See [R515 closeout](ROUND515_MAINTENANCE_CLOSEOUT.md). Historical reports below are retained verbatim as evidence of their own versions; their headings, OPEN statuses, measurements and planned features are not current instructions.
+
+## Active maintenance queue
+
+| ID | Status | Scope and next verification |
+| --- | --- | --- |
+| Q-01 | Local-profile checks completed | Round 508 executed all 61 checks in bounded batches, with 61 PASS and coverage evidence 28/28. Single-command invocation not rerun; hosted release certification remains outstanding. See [R508](ROUND508_LOCAL_VERIFICATION.md). |
+| Q-02 | First failures classified; historical parity not certified | R509 reproduced all ten recorded failures with unchanged R501 runtime and fixtures. Current-contract Chromium test passed on R501 and the working tree; old scripts remain unchanged and failing. Later assertions remain unaudited. Investigate menu closure during immediate auto-scroll if reproducible in ordinary use. See [R509](ROUND509_510_VERIFICATION.md). |
+| Q-03 | Firefox and WebKit blocked | R510 Firefox 144.0.2 and R511 WebKit 26.0 installation failed (DNS EAI_AGAIN); both executables are missing and no engine runtime checks ran. See [R511–512](ROUND511_512_VERIFICATION.md). Browser emulation is not physical Safari certification. |
+| Q-04 | Local static HTTP verified; browser HTTP blocked | R512 verified 52 local URLs, including 37 module identities, exact bytes and MIME. Local and hosted Chromium navigation blocked by administrator; hosted DNS also failed. Browser startup, caching, downloads and deployment integration remain unverified. See [R511–512](ROUND511_512_VERIFICATION.md). |
+| Q-05 | Isolated recovery verified; real durability unverified | R513 freshly passed delayed autosave, simulated conflicts, corrupt startup, quota and discarded writes, retries and history. Both real-origin and synthetic-origin multi-tab browser navigation blocked. Web Locks conditional; document and trash not atomically durable. JSON remains the manual backup. See [R513-514](ROUND513_514_VERIFICATION.md). |
+| Q-06 | Chromium regression verified; cross-browser unverified | R513 passed three project reimports, SVG/PNG fidelity, asynchronous cancellation and recovery, semantic tikz-cd in both languages; R514 passed 18 repeated PNG/JPEG/WebP exports with released temporary canvases. Firefox/WebKit and hosted fidelity remain unverified. See [R513-514](ROUND513_514_VERIFICATION.md). |
+| Q-07 | Unverified | Physical iOS/Android, native keyboard/file picker/sharing, touch and accessibility (keyboard-only workflows, screen readers). Chromium emulation is bounded evidence. |
+| Q-08 | Bounded stability verified; measured limitation | R514 passed 20 3D lifecycle cycles (+0.28 MiB post-GC heap), desktop/narrow-screen interaction sequences and mobile-emulated redraw diagnostics. 1000 labeled points still show 50 ms median frame intervals (~20 FPS). No physical device, multi-hour soak or battery certification. No new optimization campaign without a concrete defect. See [R513-514](ROUND513_514_VERIFICATION.md). |
+| Q-09 | Numerical limitations / targeted repro needed | Finite sampling can miss narrow, singular or tangent components; arbitrary-curve intersection identity and completeness are not guaranteed. Historical examples, including R182's even-multiplicity zero set, require current reproduction before labeling them active bugs. |
+| Q-10 | Unverified | Rare interaction combinations: selection/drag/resize/cancel, long nontrivial construction sequences, extreme bounds and import limits. Prefer specific reproducible failures over new subsystems. |
+
+## Historical disposition corrections
+
+- The 12 R72 cases were closed by R73–74; the ten R75 cases by R75–76. Fresh Round 504 execution of all eight historical `tests/*.pending.mjs` fixtures: 41/41 passed, zero failures, skips, cancellations or todos. This verifies only those oracles, not all possible geometric configurations or historical browser fixtures.
+- 2D implicit/parametric plotting, vector fields, domain coloring, advanced dependent geometry, 3D plotting, live 2D sliders and animation, clipboard/multiselection, MathJax SVG and mobile workflows are implemented. Their original absence is no longer a defect.
+- Raw TikZ/PGF export, preset/module visibility controls and automatic morphism routing/label avoidance are retired user-facing features. Legacy fields or internal helpers can remain for compatibility. Direct/manual-bend morphisms, manual label placement, point/geometry label avoidance and restricted semantic tikz-cd remain supported.
+- General constraint solving, arbitrary scripts/CAS, physical print calibration, specialized mathematical subsystems and full animation authoring are scope boundaries, not maintenance commitments. PDF/Asymptote/video placeholders are retired. Do not reopen these as bugs simply because they appear in old plans.
+- Broad bilingual localization is implemented (R177); uncommon messages and accessibility states remain unverified. Do not claim exhaustive translation or browser parity.
+
+Evidence: [R177 localization](ROUND177_TRANSLATION_CLOSURE.md), [R461 performance](ROUND461_FINAL_CERTIFICATION.md), [R485 mobile closeout](ROUND485_MOBILE_CLOSEOUT.md), [R492 verification](ROUND492_FINAL_VERIFICATION.md), [R501 verification](ROUND501_FINAL_VERIFICATION.md). See the [living feature catalog](../planning/features.json) for implementation scope. See [R508 local verification](ROUND508_LOCAL_VERIFICATION.md) for fresh bounded-batch evidence; no hosted release certification is claimed.
+
+---
+
+## Historical record (original text; not the current issue queue)
+
 # MathIllustrator current limitations and audit queue
 
 **Round 16 remaining limitations:** Only the Properties inspector can float; whole Objects/Tools panels cannot detach, and mobile uses the original Objects drawer. Layout preferences are local to this browser and are not included in exported JSON. Floating positions are clipped to the visible window; actual hosted-site storage, physical touch/stylus, keyboard screen readers, browser zoom extremes and non-Chromium engines have not been validated.
