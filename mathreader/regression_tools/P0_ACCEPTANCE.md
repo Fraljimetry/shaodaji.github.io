@@ -1,13 +1,13 @@
 # MathReader P0 — automated browser + independently verified mathematical acceptance (v355–v359)
 
-This is a **regression tool**, not a reader feature. It does **not** add controls to MathReader, preload Formula OCR, alter PDF extraction, or relax recognition thresholds. `p0_gate.py` is the preferred one-command entry point.
+**Regression tool**, not a reader feature: no new controls, Formula OCR preloading, PDF extraction changes or relaxed recognition thresholds. Entry point: `p0_gate.py`.
 
 ## What P0 does and does not automatically establish
 
 1. `p0_gate.py` runs **all existing JavaScript suites**, source/assembled-module syntax, Python runner tests, and a real Chromium **isolated shell** check (full original module and HTML/CSS, but no PDF.js). It verifies initial no-Texify state, basic controls, and an injected formula-model failure with a correctly released modal. Its injected probe exists **only in a disposable test copy**, never the deployed site.
-2. `p0_browser.py` can run **real PDF.js v4.10.38 in a Chromium browser** when its two exact pinned local files are available; it opens the **original PDF**, waits for final Structure/Results/Equations/Bibliography indexes, records page links/counts, verifies page navigation and reopen position, measures load/index time, and captures explicit formula-image OCR from source-linked, browser-rendered original-PDF page rectangles. It reports failures and incomplete stages instead of substituting native-text proxies for the actual engine.
+2. `p0_browser.py` can run **real PDF.js v4.10.38 in a Chromium browser** with its two exact pinned local files; it opens the **original PDF**, awaits final Structure/Results/Equations/Bibliography indexes, records page links/counts, checks page navigation/reopen position, measures load/index time, and captures explicit formula-image OCR from source-linked, browser-rendered original-PDF rectangles. It reports failures and incomplete stages, never substituting native-text proxies.
 3. `p0_ground_truth.py` compares those browser captures to **independently, wholly reviewed** original-page truth. It rejects missing pages/categories, wrong PDF SHA-256, missing OCR crops, insufficient engine provenance, malformed LaTeX, missing/extra/duplicate/mislocated entries, stale captures, and navigation/persistence gaps. It produces `p0_audit.json` and `p0_report.md`.
-4. A formula that merely renders/compiles **is not verified as correctly transcribed**. Per-crop symbol/structure correspondence requires an independent human-approved original-page source. The comparison uses conservative normalized *literal* LaTeX matching; mathematically equivalent alternative LaTeX may require human approval, not silent equivalence detection.
+4. Rendering/compiling a formula **does not verify transcription**. Per-crop symbol/structure correspondence requires an independent human-approved original-page source. The comparison uses conservative normalized *literal* LaTeX matching; mathematically equivalent alternative LaTeX may require human approval, not silent equivalence detection.
 5. A genuine whole-PDF **PASS — Fully verified** requires the complete independent reviewer record **and** actual browser evidence. **FAIL** indicates a reproduced known error; **UNVERIFIED** includes missing or partial ground truth, unavailable real PDF.js/Texify, incomplete indexes, untested model inference, and deferred OCR. **EXCEPTION** is reserved for a documented demonstrably human-illegible source, not an execution timeout. Do not promote any of these to PASS merely because automated suites pass.
 
 ## Requirements / offline dependency policy
@@ -26,7 +26,7 @@ From the repository root (`mathreader` is the project subfolder):
 python mathreader/regression_tools/p0_gate.py --source-root mathreader --out-dir /path/to/p0-gate
 ```
 
-This command tests source and UI behavior automatically. It does **not** claim real PDF/browser recognition. To make unfinished mathematical acceptance a nonzero gate add `--require-p0-full`; that remains INCOMPLETE until a verified corpus is supplied.
+Tests source/UI behavior, not real PDF recognition. Add `--require-p0-full` to require mathematical acceptance (nonzero INCOMPLETE until a verified corpus is supplied).
 
 ## Full real-browser corpus + golden comparison
 
@@ -58,7 +58,7 @@ First, prepare a **user-owned** JSON manifest containing exact PDFs and optional
 }
 ```
 
-**Example only.** No output of a local detector, OCR engine, or existing index should be copied into these fields and called independent truth without human comparison to the original page. For a source document containing no items in a category, use an empty array only after checking **every page**. If every page was independently reviewed and contains **no formulas**, `"formulas": []` requires no Texify inference; it is not an excuse to avoid checking formula-bearing pages.
+**Example only.** Detector, OCR or existing index output is not independent truth without human comparison to the original page. For a source document containing no items in a category, use an empty array only after checking **every page**. If every page was independently reviewed and contains **no formulas**, `"formulas": []` requires no Texify inference; it is not an excuse to avoid checking formula-bearing pages.
 
 Run:
 
@@ -72,7 +72,7 @@ python mathreader/regression_tools/p0_gate.py \
   --require-p0-full
 ```
 
-Without reviewed truth, the runner still generates genuine browser capture evidence, but the result stays **UNVERIFIED**. Missing pinned PDF.js assets produce an explicit **BLOCKED** preflight and per-document UNVERIFIED captures; they do not silently fall back to a mocked PDF.js.
+Without reviewed truth, genuine browser captures remain **UNVERIFIED**. Missing pinned PDF.js assets yield **BLOCKED** preflight and per-document UNVERIFIED captures, never a mock fallback.
 
 For approved formula regions, the optional sidecar identifies the **original PDF page** and a bounding box in PDF.js viewport coordinates at scale 1 (points measured from the **top-left** of the rendered page). The optional expected hash protects a previously reviewed crop against changes:
 
@@ -96,8 +96,7 @@ The browser renders the original page and crops this rectangle itself, verifies 
 
 ## Maintaining P0
 
-Do not turn off expensive checks to make a report green. Keep a small human-verified golden corpus and a large unverified stress corpus, preserve the hashes and all open errors, rerun both text and formulas after every relevant source change, and distinguish isolated UI fault injection from real Texify/production execution. Future PDF regression additions must continue to include paired formula evidence from those same PDFs. Mathematical detections cannot be self-certified from earlier MathReader output.
-
+Never disable expensive checks for PASS. Maintain a small human-verified golden corpus and large unverified stress corpus; preserve hashes/open errors. Rerun text and formulas after relevant source changes; distinguish UI fault injection from real Texify/production execution. New PDF regressions require paired formula evidence from the same PDFs. Earlier MathReader output cannot independently certify detections.
 
 ## v356 P0/P1 bug-audit safeguards
 
@@ -119,7 +118,7 @@ ground-truth gaps are recorded in `../REGRESSION.md` and `../regression/p1_v356_
 
 ## v357 — Real P1 and stricter golden evidence
 
-The optional genuine two-PDF browser scenario is now included in P0's one-command gate. Supply **two original, different PDF files**, with at least one *numbered bibliography entry* in the source PDF:
+P0 now includes optional genuine two-PDF browser testing. Supply **two distinct original PDFs**, with at least one *numbered bibliography entry* in the source:
 
 ```bash
 python mathreader/regression_tools/p0_gate.py \

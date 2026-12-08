@@ -1,38 +1,15 @@
 # MathReader v452 — rendered-heading Structure navigation
 
-## Finding
+## Finding and change
 
-The older regressions proved only that a bookmark could be mapped to a
-nonzero PDF page ratio. They did not validate the actual title after the
-production text layer finished painting. v451 repaired insufficient scroll
-range, but still relied on its pre-render target; delayed PDF.js layout can
-leave the final viewport at a different position.
+Older regressions proved nonzero bookmark ratios, not actual title positions after text-layer painting. v451 fixed scroll range but relied on pre-render targets; delayed PDF.js layout can shift the viewport.
 
-## Change
+- After painting, inspect rendered native/OCR spans for approximate automatic Structure destinations. Uniquely match the visible title on the selected page, align its measured DOM position to the viewport and save actual scroll.
+- Check serial/document identity across each awaited frame; stale clicks cannot override newer requests. Preserve manual reselections and precise noncoarse author destinations.
+- If rendered heading verification fails, retain extraction-based destination; never invent coordinates. Update bilingual tutorial and versioned JS loading.
 
-- For approximate, automatic Structure destinations, inspect the rendered
-  native/OCR text-layer spans after the page finishes painting.
-- Uniquely identify the visible title on the selected page, then align its
-  measured DOM position to the reader viewport and save the actual scroll.
-- Verify serial/document identity across each awaited frame so older clicks
-  cannot override a newer request. Never override manually reselected or
-  precise, noncoarse author destinations.
-- Keep the previous extraction-based destination when the rendered heading
-  cannot be verified. No silent invented coordinates.
-- Update the bilingual tutorial and versioned JS loading.
+## Verified / not certified
 
-## Verified
+Real Chromium DOM click-to-scroll regression: four headings with identical near-top destinations land at distinct offsets; manual selection preserved. All JS regression scripts and targeted Chromium geometry/scroll tests completed successfully.
 
-- New real Chromium DOM click-to-scroll regression: four different headings
-  with identical initial near-top bookmark destinations land at four distinct
-  viewport offsets; manual selection preserved.
-- All JavaScript regression scripts completed successfully.
-- Targeted Chromium geometry/scroll tests completed successfully.
-
-## Not certified
-
-The test places actual browser DOM spans and runs production navigation and
-heading-matching functions, but it does not load the PDF through the CDN-hosted
-PDF.js runtime. The supplied original PDF proves headings have distinct source
-positions; live deployed-browser PDF.js behavior and incorrect-page bookmarks
-remain unverified. Do not claim production acceptance from these results.
+The test uses actual DOM spans and production navigation/matching, not CDN-hosted PDF.js. The supplied original PDF establishes distinct heading source positions; deployed PDF.js and incorrect-page bookmarks remain unverified. These results do not certify production acceptance.

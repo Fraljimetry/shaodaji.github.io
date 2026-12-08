@@ -1,6 +1,6 @@
 # Standing MathIllustrator adversarial regression policy — Cut 03 onward
 
-**Mandatory for every feature, Settings control, bug fix, import/export change, or regression sweep.** Adapted to mathematical drawing from the user-supplied MathReader v436 `REGRESSION.md` and documentation index. Do not equate a passing happy path with release readiness. Preserve older evidence separately; never overwrite what an earlier release actually tested.
+**Mandatory for every feature, Settings control, bug fix, import/export change, or regression sweep.** Adapted to mathematical drawing from the user-supplied MathReader v436 `REGRESSION.md` and documentation index. A passing happy path does not establish release readiness. Preserve earlier test evidence separately and unchanged.
 
 ## Review matrix — apply risk-based and record omissions
 
@@ -14,12 +14,12 @@
 
 ## Required workflow
 
-1. Verify the *actual supplied source/overlay* and MathIllustrator version. Preserve `mathreader/` untouched. Identify invariant, failure mode and neighboring risks.
-2. Reproduce a confirmed bug against the unmodified baseline with a red test when feasible. For every stateful path, include an adversarial path (cancel/retry, invalid/valid, stale completion or update conflict).
-3. Make a bounded coherent fix, add a deterministic regression, and execute that test plus neighboring tests. Do not silently repair or fallback after errors. Re-run schema consistency, JS syntax, representative UI interactions and package integration.
+1. Verify the *supplied source/overlay* and MathIllustrator version. Leave `mathreader/` untouched. Identify the invariant, failure mode and neighboring risks.
+2. When feasible, reproduce the confirmed bug with a red test on the unmodified baseline. For every stateful path, include an adversarial path (cancel/retry, invalid/valid, stale completion or update conflict).
+3. Make a bounded coherent fix; add and run a deterministic regression and neighboring tests. Do not silently repair or fallback after errors. Re-run schema consistency, JS syntax, representative UI interactions and package integration.
 4. Synchronize user tutorial, `manifest.json`, `features.json`, project JSON schema, architecture, known issues, regression inventory, performance measurements and per-cut report with the *actual behavior*. Mark unsupported options disabled.
 5. Release only a ZIP overlay with root-relative paths, independently verify ZIP integrity, simulate overlay over earlier cuts and confirm MathReader files remain untouched. The static homepage `index.html` and `tools.html` are explicit integration exceptions because MathIllustrator links are hard-coded there.
-6. State what was **NOT VERIFIED**, exact tests and their provenance, performance caveats, and user-facing limitations. Never claim the platform is complete based on a narrow smoke suite.
+6. Report **NOT VERIFIED** items, exact tests and provenance, performance caveats and user-facing limitations. A narrow smoke suite cannot establish platform completeness.
 
 ## Test priority after any patch
 
@@ -27,7 +27,7 @@
 - Medium: stale selection, hidden objects, invalid setting rollback, performance/cancellation, escaping and snapping.
 - Lower: aesthetic spacing, typography, keyboard or tooltips — still required before production-grade release, but do not substitute them for high-risk gates.
 
-**Permanent:** Search for subtle second-order defects in the affected feature and its neighbors *every time*, not only when explicitly asked. Increase risk coverage incrementally and keep the original case identifiers stable.
+**Permanent:** Search affected and neighboring features for subtle second-order defects *every time*, without prompting. Expand risk coverage incrementally; preserve original case IDs.
 
 
 ## Cut 05 new standing gates

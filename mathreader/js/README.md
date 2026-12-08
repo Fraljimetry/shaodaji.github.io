@@ -1,8 +1,8 @@
 # MathReader JavaScript layout
 
-`mathreader.js` is the small bootstrap. The application source remains one logical ES module: the bootstrap fetches the files in this directory in order, concatenates them, and imports the assembled module once. This preserves the lexical scope and hoisting behavior of the former monolithic file while keeping maintenance boundaries explicit.
+`mathreader.js` fetches and concatenates these files in order, importing one ES module that preserves the former monolith’s lexical scope and hoisting while defining maintenance boundaries.
 
-Do not load these files as independent `<script>` or `<script type="module">` tags. They intentionally share module-local state. Keep their order synchronized with the `PARTS` manifest in `../mathreader.js`.
+Files share module-local state: follow `PARTS` in `../mathreader.js`, never independent `<script>` or `<script type="module">` tags.
 
 Subsystems:
 
@@ -17,18 +17,7 @@ Subsystems:
 - `60-notes-bookmarks-data.js` — comments, notes, bookmarks, document I/O, recovery
 - `70-command-ui-runtime.js` — command palette, event wiring, sidebars, shortcuts, startup
 
-Maintenance baseline (v351): only the ten manifest-listed subsystem files form
-MathReader's runtime. Top-level private declarations may be referenced across
-subsystems despite appearing unused within one file. Before pruning one, check
-references across the complete assembled source, including UI event bindings;
-leave any detection or OCR behavior uncertain rather than deleting it. The v351
-maintenance pass removed only declarations with no lexical references across all
-ten source files; it did not rearrange the assembly, OCR pipeline, or indexers.
-Run every `tests/*.js` file independently, and syntax-check both the bootstrap
-and the assembled runtime after any structural maintenance. In particular,
-`tests/maintenance_integrity_regression.js` protects manifest/cache and lazy-OCR
-wiring but is not production-browser acceptance.
-
+v351 maintenance baseline: only the ten manifest-listed subsystems form the runtime. Check assembled source and UI bindings before pruning private declarations; preserve uncertain detection/OCR behavior. v351 removed only declarations unreferenced across all ten files, preserving assembly, OCR and indexers. After structural maintenance, run each `tests/*.js` independently and syntax-check bootstrap/assembly. `tests/maintenance_integrity_regression.js` protects manifest/cache and lazy-OCR wiring, not production-browser acceptance.
 
 v352 Formula OCR rule: the rendered OCR LaTeX is sanitized for *syntactic* safety
 using actual TeX environment/brace scope. Preserve legitimate aligned/matrix/
@@ -42,14 +31,12 @@ For the authoritative old/new example corpus and its provenance, see
 
 Permanent paired regression requirement (2026-11-05): any document/text-index regression must also audit formulas from those **same** PDFs, with original-page/crop provenance, real image-to-LaTeX output when available, MathJax compilation and independent visual accuracy checks. See `../REGRESSION.md` and `../regression/paired_text_formula_50_20261105.json`. A syntax-only proxy is not recognition accuracy; incomplete stages remain UNVERIFIED.
 
-
 v353 offline regression infrastructure: `../regression_tools/run.py` provides a
 content-addressed PDF text/page-geometry cache, stage-specific detector/OCR
 cache and paired formula compilation sidecar. It does not run in the website.
 Do not describe native-text parser probes or Tesseract transcripts as final
 browser indexes, Texify output, or verified mathematical recognition. See
 `../regression_tools/README.md` and v353 entry in `../docs/regression/history/v352-v371.md`.
-
 
 ## v354 safe performance maintenance
 
@@ -77,7 +64,6 @@ pinned assets and whole-document independent ground truth. See
 `../regression_tools/P0_ACCEPTANCE.md` and the v355 section of
 `../docs/regression/history/v352-v371.md` for exact PASS/FAIL/UNVERIFIED definitions.
 
-
 ## v356 P1: user-confirmed references to locally cached PDFs
 
 The existing Bibliography rows now offer **Link PDF** for manually choosing an
@@ -100,20 +86,17 @@ also runs `tests/p1_browser_smoke.py` in Chromium with a **simulated** PDF
 backend. Its browser results are *not* actual PDF.js/Texify acceptance. The
 v356 historical audit and remaining limitations are in `../docs/regression/history/v352-v371.md`.
 
-
 ## v357 P0/P1 maintenance note
 
-The v356 cross-document record schema (`meta/crossdoc-links:v1:<sourceId>`) and ten-part runtime are unchanged. The link-write guard now rejects delayed writes after a document switch, and the temporary Return journey is cleared on unrelated manual PDF opens; nested P1 navigation remains permitted. P0 comparison now checks real saved PNG crop evidence and finite, ordered page locations. Run `regression_tools/p1_browser_e2e.py` against genuine pinned PDF.js for end-to-end acceptance; the isolated Chromium P1 smoke is **not** equivalent.
+v357 preserves the v356 cross-document schema (`meta/crossdoc-links:v1:<sourceId>`) and ten-part runtime. The link-write guard rejects delayed writes after document switches; unrelated manual PDF opens clear the temporary Return journey, but nested P1 navigation remains permitted. P0 checks real saved PNG crops and finite, ordered page locations. Run `regression_tools/p1_browser_e2e.py` against genuine pinned PDF.js for end-to-end acceptance; the isolated Chromium P1 smoke is **not** equivalent.
 
 ## v358 P0/P1 audit note
 
 v358 keeps all mathematical detectors, formula OCR runtime, lazy initialization, model fallback and index-cache schemas unchanged. A single P1 confirmed-link completion path now treats an IndexedDB write that completed after document switching as **committed to the original exact source PDF**, without touching the currently active paper's link map. P0 strict golden/capture validation and report version/status fidelity are improved in `regression_tools/`. See `../docs/regression/history/v352-v371.md` for the historical 110-PDF paired regression and live-engine blockers.
 
-
 ## v359 P0/P1 acceptance-tool cleanup
 
-Only `mathreader.js` and the HTML version/cache-busting keys changed in the production runtime. All ten `js/*.js` subsystem bodies and the CSS are byte-identical to v358. Test-only `regression_tools/p0_browser_probe.js` now retains invalid/missing equation ratios and supports genuine PDF.js browser crop evidence without activating Texify. Regression tools do not alter production OCR loading, PDF navigation, index/recovery policies or P1 confirmed-link behavior. Real-engine acceptance remains incomplete until the original pinned PDF.js and Texify assets are available.
-
+Production changes: only `mathreader.js` and HTML version/cache-busting keys; all ten `js/*.js` subsystem bodies and CSS remain byte-identical to v358. Test-only `regression_tools/p0_browser_probe.js` now retains invalid/missing equation ratios and supports genuine PDF.js browser crop evidence without activating Texify. Regression tools do not alter production OCR loading, PDF navigation, index/recovery policies or P1 confirmed-link behavior. Real-engine acceptance remains incomplete until the original pinned PDF.js and Texify assets are available.
 
 ## v360 UI stability note
 
@@ -126,7 +109,6 @@ Run `python mathreader/tests/ui_responsive_regression.py` for offline actual-UI
 Chromium viewport, touch, modal and repeated-interaction checks, and the full
 `regression_tools/p0_gate.py` as before. Browser-shell tests are *not* genuine
 PDF.js document switching or Texify acceptance. See `../docs/regression/history/v352-v371.md`.
-
 
 ## v361 P1 bibliography context menu
 
@@ -143,7 +125,6 @@ This is a presentation-only P1 change: exact IDs, IndexedDB schema, return
 position logic, PDF.js, Texify, and mathematical detectors are unchanged.
 The P1 isolated Chromium test covers mouse, keyboard, and touch semantics; the
 real two-PDF runner was updated but still requires pinned PDF.js assets.
-
 
 ## v362 header Help and standalone tutorial
 
@@ -162,23 +143,21 @@ isolated Chromium rendering. Run `tests/help_tutorial_regression.py` and
 No changes were made to P0 truth semantics, P1 link storage, detection, PDF.js
 or Texify processing.
 
-
 ## v363 UI detail
 
 Header tutorial `?` stays prominent but is exactly 34px tall like the adjacent theme/language controls across desktop and mobile. Local library's visible `Export` / `导出` label is deliberately concise; the full reading-data export description stays in the tooltip and accessible name. No feature semantics or PDF runtime changes.
 
 ## v364 UI detail (historical)
 
-Header tutorial `?` used a 20px glyph in the existing 34px button; no changes to behavior or PDF detection.
+Header tutorial `?`: 20px glyph in the existing 34px button; behavior and PDF detection unchanged.
 
 ## v365 header refinement
 
-Header tutorial `?` uses a 15px glyph in the unchanged 34px button.
+Header tutorial `?`: 15px glyph, unchanged 34px button.
 
 ## v366 sidebar defaults
 
 Desktop shell and new document default to both sidebars visible. Contents sections expand by default except Annotations; all right-side sections continue collapsed. Per-document sidebar visibility and per-section collapse state persist when enabled. Newly created highlights and margin notes reveal the left Contents Annotations section without tab switch or document navigation; the existing right margin-note reveal is retained. See `../docs/regression/history/legacy-and-followups.md` and `../tests/sidebar_defaults_regression.js`.
-
 
 ## v430 OCR quality contract
 

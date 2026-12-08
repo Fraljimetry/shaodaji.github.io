@@ -1,11 +1,11 @@
 # MathReader v443 — Two-column Content Detection boundaries
 
 ## Confirmed issues
-- Results wrapped-reference suppression linked a declaration to adjacent prose from the opposite column when it appeared on the left; fix symmetric column isolation.
-- Results mistook an opposite-column “PROOF OF” heading for the continuation of an unnumbered parenthetical theorem heading; limit suppression to the same column.
-- Structure reconstructed a split heading from overlapping, unordered, or missing-coordinate text fragment geometry; reject malformed fragments and retain unsplit source text.
 
-## Verification provenance
-- New regression suite reproduces these failures before the patch and tests positive same-column and legitimate split-heading controls.
-- Existing historical Results reference and PDF text-layer navigation replays provide independent compatibility coverage.
-- Original-PDF live navigation and true Texify OCR remain uncertified without reviewed evidence.
+- Results wrapped-reference suppression linked left-column declarations to adjacent opposite-column prose. Isolate both columns symmetrically.
+- Opposite-column “PROOF OF” headings falsely continued unnumbered parenthetical theorem headings. Limit suppression to same-column text.
+- Structure split-heading reconstruction accepted overlapping, unordered or missing-coordinate fragments. Reject malformed geometry; retain unsplit text.
+
+## Evidence
+
+New baseline-failing tests include same-column and valid split-heading controls. Historical Results-reference and PDF text-layer navigation replays independently cover compatibility. Live original-PDF navigation and genuine Texify remain uncertified without reviewed evidence.

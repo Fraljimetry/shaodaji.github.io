@@ -1,6 +1,6 @@
 # MathIllustrator — mathematical figure editor
 
-MathIllustrator is a local-first, static-browser editor at `/mathillustrator/`, independent of MathReader. Its purpose is reliable general-purpose mathematical illustration, not a general CAS or specialized mathematical modelling environment.
+MathIllustrator (`/mathillustrator/`) is a local-first static-browser editor for reliable general-purpose mathematical illustration, independent of MathReader; not a general CAS or specialized mathematical modelling environment.
 
 ## Current capabilities and limits
 
@@ -10,7 +10,7 @@ MathIllustrator is a local-first, static-browser editor at `/mathillustrator/`, 
 - Local MathJax SVG labels, bilingual interface, independent UI/canvas themes, adjustable panels and mobile editing. Physical devices and exhaustive accessibility remain unverified.
 - Editable native JSON v1, SVG, PNG, JPEG and WebP; unsupported or incomplete image exports are refused. Raw TikZ/PGF and PDF/Asymptote/video placeholders are retired.
 
-See the [user guide](tutorial.html), [feature catalog](docs/planning/features.json), [current architecture](docs/architecture/CURRENT_ARCHITECTURE.md), [known issues](docs/quality/KNOWN_ISSUES.md) and [maintenance roadmap](docs/planning/ROADMAP.md). The current runtime is Round 501; maintenance development is Round 515, with delivered version still Round 501. All 61 local-profile checks passed in bounded batches; the single-command gate was not rerun.
+See the [user guide](tutorial.html), [feature catalog](docs/planning/features.json), [current architecture](docs/architecture/CURRENT_ARCHITECTURE.md), [known issues](docs/quality/KNOWN_ISSUES.md) and [maintenance roadmap](docs/planning/ROADMAP.md). The current runtime is Round 501; maintenance development is Round 515, with delivered version still Round 501. All 61 local-profile checks passed in batches; single-command gate not rerun.
 
 ## Delivery and verification
 
@@ -22,7 +22,7 @@ The Round 16 `docs/quality/package-files.json` is retained as historical evidenc
 
 ## Historical milestones
 
-The following release-specific notes are retained for provenance. They describe their own versions, not current functionality or limits.
+Historical notes document their respective versions, not current functionality or limits.
 
 ### Round 38: bounded 2D plotting (five modes)
 

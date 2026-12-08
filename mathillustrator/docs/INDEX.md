@@ -1,6 +1,6 @@
 # MathIllustrator documentation index
 
-Current product scope: reliable general-purpose mathematical illustration. Rounds 503–507 reconcile documentation; Round 508 completes bounded local-profile verification; R509–515 address the remaining verification queue where the environment permits. Runtime and delivered baseline remain Round 501.
+Current product scope: reliable general-purpose mathematical illustration. R503–507 reconcile documentation; R508 completes bounded local-profile verification; R509–515 address remaining checks where feasible. Runtime and delivered baseline remain Round 501.
 
 ## Living references
 
@@ -14,9 +14,9 @@ Current product scope: reliable general-purpose mathematical illustration. Round
 
 ## Verification and file lifecycle
 
-Use `tests/verification/release_gate.py` (Quick, Local, Release) and its protected `baseline_inventory.json` for current verification. Preserve existing assertions, distinguish blocked or incomplete checks, and verify actual hosting/browser/device behavior separately. The Round 16 `quality/package-files.json` is historical evidence, not proof of current-tree integrity. `python mathillustrator/tests/manage_history.py archive-verify` verifies the immutable archive only. Legacy live verification, prune/restore and archived-suite staging are blocked for the current release. No archive or historical source was changed.
+Use `tests/verification/release_gate.py` (Quick, Local, Release) and its protected `baseline_inventory.json` for current verification. Preserve assertions; distinguish blocked/incomplete checks; verify real hosting/browser/device behavior separately. The Round 16 `quality/package-files.json` is historical evidence, not proof of current-tree integrity. `python mathillustrator/tests/manage_history.py archive-verify` verifies the immutable archive only. Legacy live verification, prune/restore and archived-suite staging are blocked for the current release. No archive or historical source was changed.
 
-Keep living files concise, preserve historical evidence, and deliver only changed/new website-root-relative paths against the latest delivered version. No feature expansion or speculative refactoring is an active commitment.
+Keep living files concise and historical evidence intact. Deliver only changed/new website-root-relative paths against the latest delivery. No commitment to feature expansion or speculative refactoring.
 
 ## Recent historical milestones
 

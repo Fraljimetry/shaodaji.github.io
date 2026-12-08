@@ -1,6 +1,6 @@
 # MathReader documentation
 
-The `mathreader/` root contains the application and the [current regression policy](../REGRESSION.md). Historical documentation is grouped by purpose rather than mixed with production files. The documentation-only relocation originated in v414; the **current application version is v436**, with reliable local-column equation tags and the v419 manual Structure additions alongside embedded PDF bookmarks; the v418 numbering and v417 nonblocking OCR fixes remain in place.
+The `mathreader/` root contains the application and [regression policy](../REGRESSION.md). v414 relocated documentation by topic only. By v436: local-column equation tags, v419 manual Structure alongside embedded bookmarks, v418 numbering and v417 nonblocking OCR fixes.
 
 ## Where to look
 
@@ -20,7 +20,7 @@ The `mathreader/` root contains the application and the [current regression poli
 
 ## Regression history
 
-Older sections from the former 395 KB `REGRESSION.md` are preserved in **original source order**. Some entries were appended later than their version numbers, so the filenames indicate their main scope, not an exhaustive numerical range.
+The former 395 KB `REGRESSION.md` is archived in **original source order**; filenames indicate primary scope, not all versions (later addenda).
 
 - [v374–v404 primary notes](regression/history/v374-v404.md) — post-release audits, OCR/export and patch history (including v392–v404).
 - [v352–v371 notes](regression/history/v352-v371.md) — audits, P0/P1 acceptance policy, formula regression and infrastructure (also v374-related material elsewhere).
@@ -29,16 +29,16 @@ Older sections from the former 395 KB `REGRESSION.md` are preserved in **origina
 - [Earlier records and later addenda](regression/history/legacy-and-followups.md) — v338 records plus subsequently appended v347 and v361–v400 developments.
 - [v401–v402 addenda](regression/history/v401-v402-addenda.md) — export and equation-margin OCR persistence observations.
 
-The split is **lossless**: the archived file contents plus the unmodified v414–v405 entries reconstruct the original regression record byte-for-byte. [`layout.json`](layout.json) records exact hashes and source ranges; [`../tests/docs_layout_regression.py`](../tests/docs_layout_regression.py) verifies them.
+The archive and unchanged v414–v405 entries reconstruct the original byte-for-byte. [`layout.json`](layout.json) records hashes/ranges; [`../tests/docs_layout_regression.py`](../tests/docs_layout_regression.py) verifies them.
 
 ## File conventions and safe migration
 
 - Before any code fix or regression release, apply the **mandatory subtle-defect review** at the top of [`../REGRESSION.md`](../REGRESSION.md); record adversarial cases and honest verification boundaries.
-- Keep new behavioral/verification findings in `../REGRESSION.md` and move older records into topic or historical folders periodically. Never replace historical evidence with a success summary.
-- Prefer a **topic folder** for related operational notes, a versioned release manifest in `releases/`, and JSON measurements next to the related corpus in `../regression/`. Avoid a separate file for every minor test run.
-- Paths printed in historical manifest text (for example `mathreader/OCR_*.md`) describe the **original patch layout**, not a current hyperlink. Use this map to locate the relocated file. No production runtime or CDN path was changed.
-- **Current update distribution (v419+):** use small overlay ZIPs containing only changed paths under `mathreader/`; extract at the parent directory to overwrite the corresponding files. Back up the existing folder or maintain version control first. Do not remove untouched files. Earlier v418 was distributed as a complete-folder ZIP; this is historical and is not the v419 update method.
-- **Earlier documentation-only patch:** if instead you applied `mathreader_v414_docs_reorganization_patch.zip` over an existing tree, run `python .\mathreader\docs\apply_moves.py` from the parent directory to remove verified root-level duplicates. A ZIP overlay by itself cannot delete old files.
+- Record behavioral/verification findings in `../REGRESSION.md`; periodically archive older records by topic/history. Never replace evidence with success summaries.
+- Use topic folders for operational notes, versioned manifests in `releases/` and JSON measurements beside the corpus in `../regression/`; avoid files for every minor test run.
+- Historical manifest paths (e.g. `mathreader/OCR_*.md`) reflect the **original patch layout**; use this map for current links. Runtime/CDN paths were unchanged.
+- **Update distribution (v419+):** back up the folder or use version control, then extract changed-only ZIP paths under `mathreader/` at its parent directory. Preserve untouched files. The v418 complete-folder ZIP is historical.
+- **v414 documentation-only patch:** after applying `mathreader_v414_docs_reorganization_patch.zip` to an existing tree, run `python .\mathreader\docs\apply_moves.py` from the parent to remove verified root duplicates. ZIP overlays cannot delete files.
 
 - [v433: General prose wrapping and narrow-sidebar typography](releases/V433_RELEASE.md)
 - [v432: Content Detection and advanced settings](releases/V432_RELEASE.md)

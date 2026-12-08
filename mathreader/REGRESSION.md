@@ -1,10 +1,10 @@
 # Standing rule — look for subtle defects in every bug fix and regression
 
-**Mandatory for every MathReader code change, bug fix, and regression sweep.** Do not stop when the reported symptom disappears or the happy-path test passes. Deliberately search for **subtle, second-order, easily missed failures** in the *affected code paths and their neighbors*, including defects introduced by the proposed fix. Apply this requirement to UI, Settings, PDF reading, Content Detection, Formula OCR, storage, and import/export alike. It is a **permanent development and release gate**, not an optional audit performed only when requested.
+**Permanent development and release gate for every code change, bug fix and regression sweep.** Beyond symptom removal and happy-path tests, actively search affected and neighboring paths for subtle second-order failures, including defects introduced by the fix. Applies to UI, Settings, PDF reading, Content Detection, Formula OCR, storage and import/export.
 
 ### Required adversarial review (risk-based, not a claim to test every possible input)
 
-Before declaring the change complete, explicitly consider the applicable cases below:
+Before completion, explicitly consider applicable cases:
 
 - **Transitions and time:** rapid/repeated clicks, reentrancy, overlapping renders/jobs, cancellation, out-of-order Promise completion, stale work after PDF switch, import, reset, navigation or unmount, and controls left busy/active.
 - **State and persistence:** defaults, missing/`null`/corrupted/out-of-range saved values, failed or partial storage writes, multiple tabs, lost updates, cache/index invalidation, reload/reopen, and preservation of user edits.
@@ -20,7 +20,7 @@ Before declaring the change complete, explicitly consider the applicable cases b
 4. **Keep corrections general and small.** No document-specific exceptions, silent fallbacks, swallowed errors, or misleading quality/success states. Re-run affected tests, broad regressions, syntax checks, and clean-overlay verification; retain genuine failures/timeouts in the report.
 5. **Report explicitly:** (a) the reported symptom and root cause, (b) subtle cases actively checked and any additional defects found, (c) exact passing/failing/skipped test counts and test provenance, (d) known unverified or accepted risks, and (e) changed files. If a high-risk category could not be tested, mark it **UNVERIFIED**, never implicitly covered.
 
-A documentation-only edit needs documentation/overlay integrity checks rather than fictitious runtime acceptance. This rule remains in force for every future release; do not delete it when older version-specific records are archived.
+Documentation-only edits require documentation/overlay integrity checks, not fictitious runtime acceptance. Preserve this permanent rule when archiving older releases.
 
 ---
 
@@ -136,7 +136,7 @@ Twenty user-supplied challenging OCR outputs and 20 original embedded formula sc
 - Broader regression: 67/67 JavaScript suites, 29/29 isolated Python/Chromium files. The combined Python batch timed out; passing isolated test files do not imply a monolithic batch passed. Leon Simon PDE (224 pages) remained 20 label strings / 171 native occurrences before and after.
 - See [`docs/releases/V420_RELEASE.md`](docs/releases/V420_RELEASE.md) and `regression/v420_release_gate.json` for evidence, assumptions and remaining limitations.
 
-This is the stable entry point for MathReader's development and verification record. The archived v414–v405 release entries follow **unchanged** below the current v419 findings. Earlier records were reorganized into the [historical archive](docs/README.md#regression-history) without dropping or silently rewriting their evidence.
+This is the stable development/verification record. The v414–v405 entries below remain **unchanged**; earlier evidence is preserved in the [historical archive](docs/README.md#regression-history).
 
 ## Standing verification requirements
 

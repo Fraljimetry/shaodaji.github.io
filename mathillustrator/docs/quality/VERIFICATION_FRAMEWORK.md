@@ -1,12 +1,12 @@
 # MathIllustrator Verification Framework — authoritative living plan
 
-**Started:** Round 86. **Current:** Round 112 (executable release-gate orchestration). This document records the verification architecture and exit gates; it does not replace the cumulative [bug register](BUG_REGISTER_AND_DEBUG_ROUTE.md), [test report](TEST_REPORT_CURRENT.md), or [requirements](../planning/USER_REQUIREMENTS.md).
+**Started:** Round 86. **Current:** Round 112 (executable release-gate orchestration). Records verification architecture and exit gates without replacing the cumulative [bug register](BUG_REGISTER_AND_DEBUG_ROUTE.md), [test report](TEST_REPORT_CURRENT.md), or [requirements](../planning/USER_REQUIREMENTS.md).
 
 ## Purpose and evidence rules
 
-Stop selecting arbitrary quantities of defects for each release. Verify named mathematical properties of shared kernels, then cover dependent constructions, dependency graph behavior and real UI workflows. A passing finite randomized suite **is not proof of correctness**. A catalog status `covered` means *at least one automated property family executed*, not exhaustive coverage or proof, and does not certify Chrome/mobile/hosted behavior.
+Instead of arbitrary defect quotas per release, verify named shared-kernel properties, dependent constructions, dependency graphs and real UI workflows. A passing finite randomized suite **is not proof of correctness**. A catalog status `covered` means *at least one automated property family executed*, not exhaustive coverage or proof, and does not certify Chrome/mobile/hosted behavior.
 
-1. Define mathematical preconditions and oracle independently of the implementation under test. Avoid checking a result only against another invocation of the same defective algorithm (round-trip alone is not enough).
+1. Define mathematical preconditions and oracle independently of the implementation under test. Do not rely solely on the same potentially defective algorithm (round-trip alone is insufficient).
 2. Deterministic seeded input generators across world scales and near boundaries. Capture seed, operation, scale, inputs and failure details; fail closed on unexpected test exceptions.
 3. Use analytical invariants, metamorphic transformations and independent numerical oracles where possible. Distinguish world tolerances from screen-pixel interaction tolerances.
 4. Measure **coverage of operation families**, not solely Node test count. Show all unverified families and separate known OPEN issues from merely unexplored areas.
@@ -23,7 +23,7 @@ Stop selecting arbitrary quantities of defects for each release. Verify named ma
 | 4. Dependencies | upstream edits, cycles, stable branch identity | graph mutation / save-load equivalence | 0/3 |
 | 5. Integration | browser, undo, serialization, performance | Playwright + measured resource budgets | 0/4 *property catalog*; existing targeted browser scripts still exist |
 
-`tests/verification/coverage_catalog.json` is the machine-checkable scoped operation inventory; it is not an exhaustive list of all MathIllustrator tools. The report validates all listed source module paths, operation IDs and property-family references. All uncovered entries are marked `unverified`.
+`tests/verification/coverage_catalog.json` is the machine-checkable scoped operation inventory; it is not an exhaustive list of all MathIllustrator tools. The report validates listed module paths, operation IDs and property-family references, marking uncovered entries `unverified`.
 
 ## Round 86 initial properties
 
@@ -47,7 +47,7 @@ node tests/verification/run_kernel_properties.mjs --seed=1511506142 --cases=1200
 node tests/verification/report_coverage.mjs
 ```
 
-The runners print structured JSON, exit nonzero on failure, and do not modify application state. `--cases=N` changes the count *per family*. To reproduce a failing configuration, preserve the original seed and case count; generators are family-isolated so adding families does not alter earlier sequences.
+The runners print structured JSON, exit nonzero on failure, and do not modify application state. `--cases=N` changes the count *per family*. Reproduce failures with the original seed and case count; family-isolated generators preserve earlier sequences when families are added.
 
 ## Round 87 — numerical degeneracy foundation
 

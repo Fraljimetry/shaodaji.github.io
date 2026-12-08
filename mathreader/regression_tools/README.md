@@ -1,10 +1,6 @@
 # Reusable offline PDF regression runner (v354)
 
-The application is **not** coupled to this tool: no OCR preloading, network
-requests, PDF.js changes, runtime model calls, recovery mechanisms, or detection
-heuristics were introduced. Run this locally from the repository root. Cache
-and report directories are created outside the website source whenever you
-supply external paths.
+Run locally from the repository root. This tool is independent of the application: no OCR preloading, network requests, PDF.js changes, runtime model calls, recovery mechanisms or detection heuristics. External paths keep caches/reports outside website source.
 
 ## Requirements
 
@@ -36,12 +32,7 @@ contain `path`, optional expected `sha256`, optional `discipline`, and optional
 A hash mismatch or duplicate original PDF **stops the run**; renamed copies
 do not inflate corpus size.
 
-On v354, a fully cached extraction pass does not spawn PDF worker processes,
-and a fully cached detector pass does not start Node. Each PDF is still freshly
-SHA-256-hashed and caches are checked against the original extraction version,
-schema and source fingerprint. Mixed hit/miss runs process only the missing PDFs;
-cache-miss subprocess failures remain visible and stop the run. This is an
-execution optimization, **not** a change to detector results or acceptance.
+Since v354, fully cached extraction starts no PDF workers; fully cached detection starts no Node process. Every PDF is freshly SHA-256-hashed; caches validate extraction version, schema and source fingerprint. Mixed runs process only misses; subprocess failures are visible and stop the run. Results and acceptance are unchanged.
 
 Rerun the exact command with the **same** cache directory and a different
 `--out-dir`. Extraction, detector outputs and successful OCR transcripts are
@@ -91,13 +82,7 @@ python mathreader/regression_tools/run.py \
   --formula-candidates formula-candidates.json
 ```
 
-The runner uses real v352+ MathReader LaTeX stabilization functions and real
-MathJax compilation, checking error nodes as well as thrown exceptions.
-Every case keeps raw LaTeX, processed LaTeX and compile status. Its provenance
-is user supplied: the program **cannot attest** that a sidecar actually came
-from Texify. Source-faithfulness, page/crop matching and mathematical meaning
-still require independent human-reviewed ground truth. Compilation is **not**
-recognition accuracy.
+The runner uses real v352+ LaTeX stabilization and MathJax, checking error nodes and exceptions. Each case retains raw/processed LaTeX and compile status. User-supplied provenance cannot attest Texify origin; source fidelity, page/crop matching and mathematical meaning require independent human review. Compilation is **not** recognition accuracy.
 
 ## Outputs and acceptance
 
@@ -110,14 +95,7 @@ recognition accuracy.
   OCR transcript keyed by original hash+page+crop+engine/version/settings.
   No original PDF bytes are copied into the cache or release patch.
 
-The source-level parser probe checks *every page's extracted native text* using
-selected actual MathReader functions. It does **not** reconstruct final PDF.js
-Structure, Results, Equations, Bibliography, OCR recovery, navigation, or
-browser-rendered MathJax. Raw equation-label candidates are not the finished
-Equation index. This tool can speed repeatable regression preparation, but
-fully verified acceptance still requires the real application, actual Texify,
-whole-document ground truth, scanned/handwritten accuracy, and unresolved error
-tracking under `REGRESSION.md`. No file is automatically classified PASS.
+The parser probe checks *every page’s extracted native text* with selected production functions, not final PDF.js Structure, Results, Equations, Bibliography, OCR recovery, navigation or browser MathJax. Raw equation candidates are not the final index. It accelerates repeatable regression preparation; acceptance requires the real application, actual Texify, whole-document ground truth, scanned/handwritten accuracy and unresolved-error tracking in `REGRESSION.md`. No automatic file PASS.
 
 ## Test
 
@@ -140,7 +118,6 @@ claim proxy/browser equivalence. Browser indexing requires the exact
 `pdfjs-dist@4.10.38` assets. Model recognition requires real Texify; synthetic
 or Tesseract-only outputs must remain UNVERIFIED. All tests run locally and
 only generate reports outside the deployed application.
-
 
 ## v357 — Additional real P1 browser acceptance
 

@@ -1,6 +1,6 @@
 # MathReader verification engine — V2 — integrated runner
 
-This engine is a local **test runner and evidence gate**, not an OCR accuracy certificate. It is designed to be installed under `mathreader/tests/verification/` and run against the **complete, latest MathReader source tree**. It does not change application behavior.
+Local **test runner and evidence gate**, not OCR certification. Install under `mathreader/tests/verification/`; run against the **complete, latest MathReader source tree**. Application behavior is unchanged.
 
 ## Run
 
@@ -14,7 +14,7 @@ python mathreader/tests/verification/release_gate.py --profile release --hosted-
 python -m unittest discover -s mathreader/tests/verification -p "test_*.py" -v
 ```
 
-A JSON report is written to `mathreader/tests/verification/release_gate_result.json` (override with `--output`). Exit codes: **0 PASS, 1 FAIL, 2 INCOMPLETE**. A timeout is a failure, not a pass; a missing dependency or missing historical test is incomplete, not a pass. The full profile invokes each discovered root-level `tests/*regression*.js`, `tests/*test*.js`, and `tests/*.py` directly, with per-test process timeouts. `quick` selects high-priority tests by filename. The runner is intentionally sequential to avoid browser/model contention. It reports discovered and selected file counts, source fingerprint, per-check duration, exit status and output tails.
+JSON report: `mathreader/tests/verification/release_gate_result.json` (override with `--output`). Exit codes: **0 PASS, 1 FAIL, 2 INCOMPLETE**. Timeout = FAIL; missing dependency or historical test = INCOMPLETE. The full profile invokes each discovered root-level `tests/*regression*.js`, `tests/*test*.js`, and `tests/*.py` directly, with per-test process timeouts. `quick` selects high-priority tests by filename. Sequential execution avoids browser/model contention. Reports include discovered/selected counts, source fingerprint, check durations, exit statuses and output tails.
 
 ## Evidence levels (do not conflate)
 
@@ -25,7 +25,7 @@ A JSON report is written to `mathreader/tests/verification/release_gate_result.j
 5. Original-PDF navigation/geometry acceptance: requires a coordinate-grounded original-PDF oracle and runtime adapter.
 6. Real Texify OCR inference: requires actual inference and manually reviewed mathematical ground truth.
 
-The last two are **explicit INCOMPLETE release checks** until real adapters and evidence are available. Thus the initial release profile cannot be marked certified by syntax tests, mocked Chromium, or empty fixture folders. The manifest `v436_inventory.json` is a historical inventory only and does not claim current test execution. `coverage` categories are lexical discovery aids, **not** precision, recall, or functional correctness proof.
+The last two remain **INCOMPLETE** until real adapters/evidence exist; syntax tests, mocked Chromium and empty fixtures cannot certify the initial release profile. The manifest `v436_inventory.json` is a historical inventory only and does not claim current test execution. `coverage` categories are lexical discovery aids, **not** precision, recall, or functional correctness proof.
 
 ## Mandatory subtle-bug protocol
 
@@ -34,22 +34,22 @@ Every bug fix must include a red/green case where practical and evaluate second-
 ## Known limitations of v1
 
 - No live original-PDF/PDF.js oracle adapter or real Texify scoring adapter yet.
-- The runner does not itself verify mathematical detection precision/recall or PDF coordinate targets.
+- The runner does not verify detection precision/recall or PDF coordinate targets itself.
 - Test classification by filename/Playwright import is heuristic. Per-test evidence provenance must be inspected before making accuracy claims.
-- Browser testing requires installed Playwright and Chromium. Some Python tests may require extra dependencies.
+- Browser tests require Playwright/Chromium; some Python tests need extra dependencies.
 - Original 41-PDF corpus availability and the latest complete source must be verified separately.
 - Do not commit generated `release_gate_result.json` as historical proof of another version.
 
 ## V2 improvements and limitations
 
 - Detects a system Chromium executable as well as the bundled Playwright browser, without claiming that every browser script supports both. Browser launch failures still block the gate.
-- Runs the engine's self-test file as a required check. A missing or broken self-test prevents PASS.
-- Saves `<output>.partial` atomically **after each completed check**, retaining an explicit `INCOMPLETE` status if an outer watchdog interrupts the run. A fully completed run writes the final JSON and removes the partial file.
+- Requires the engine self-test; missing/broken self-tests prevent PASS.
+- Atomically saves `<output>.partial` **after each check**, retaining `INCOMPLETE` if interrupted by an outer watchdog. Completion writes final JSON and removes the partial file.
 - `--only REGEX` is for bounded diagnosis; **it always makes the profile INCOMPLETE**, even if all selected checks pass. Run the unfiltered profile to assess full coverage.
 - `SKIPPED` corpus evidence is INCOMPLETE and cannot certify original-PDF accuracy. `0 skipped` alone is not an actual skip.
 - The full profile enumerates all root-level `tests/*.js` and `tests/*.py` matching existing naming conventions; it does not certify undiscovered nested tests or real mathematical model accuracy.
 - The HTML/PDF corpus and genuine Texify accuracy release gates remain INCOMPLETE until a source-grounded measurement adapter and evidence exist. The hosted browser gate is only a smoke test.
-- Exit codes: 0 PASS, 1 FAIL, 2 INCOMPLETE. If an external process kills the runner, inspect the `.partial` file and **do not** treat its completed checks as full gate success.
+- Exit codes: 0 PASS, 1 FAIL, 2 INCOMPLETE. After external termination, inspect `.partial`; completed checks **do not** establish full gate success.
 
 ## V3: original-PDF geometry oracle (strictly separate from live navigation)
 

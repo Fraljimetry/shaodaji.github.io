@@ -1,6 +1,6 @@
 # MathIllustrator — maintenance roadmap (Round 505)
 
-**Product scope:** a reliable general-purpose mathematical illustration editor. Preserve implemented mathematics, usability, visual conventions, compatibility and export fidelity. Correct defects and meaningful gaps in existing workflows; do not pursue broad feature expansion.
+**Product scope:** reliable general-purpose mathematical illustration. Preserve implemented mathematics, usability, visual conventions, compatibility and export fidelity. Fix defects and meaningful workflow gaps, not broad feature expansion.
 
 ## Maintenance status (Round 515)
 
@@ -10,13 +10,13 @@
 | B | Complete local release gate; classify historical browser failures; verify Firefox, WebKit, actual HTTP deployment, persistence, exports and long-duration stability | Available-environment campaign closed R515; external acceptance and unresolved limitations remain open; see [closeout](../quality/ROUND515_MAINTENANCE_CLOSEOUT.md) and [current issues](../quality/KNOWN_ISSUES.md) Q-01–Q-10 |
 | Maintenance | Reproduce, fix and regress concrete defects within existing product scope | Active; concrete defects only |
 
-Round allocations are provisional. Preserve completed evidence, distinguish unexecuted/blocked/timed-out from failed checks, and never weaken assertions to obtain acceptance. Physical-device and hosted acceptance require their actual environments. Further optimization requires a measured problem and convincing benefit.
+Round allocations are provisional. Preserve evidence; distinguish unexecuted/blocked/timed-out checks from failures; never weaken assertions for acceptance. Physical-device/hosted acceptance requires real environments. Optimize only measured problems with convincing benefits.
 
 ## Deferred ideas (not MathIllustrator commitments)
 
-Generalized 3D algebra and dynamic geometry, specialized complex/differential geometry, global diagram layout, rich animation authoring and additional publication formats are ideas for separate specialized software if pursued. No active development, placeholder controls or implied delivery dates. General CAS, scripting and differential-equation solvers remain outside scope. Existing 2D sliders, bounded 3D plots, diagrams and exports remain supported within their documented limits.
+Generalized 3D algebra and dynamic geometry, specialized complex/differential geometry, global diagram layout, rich animation authoring and additional publication formats belong in separate specialized software if pursued. No active development, placeholders or implied delivery dates. General CAS, scripting and differential-equation solvers remain outside scope. Existing 2D sliders, bounded 3D plots, diagrams and exports remain supported within their documented limits.
 
-Current truth: [features](features.json), [issues](../quality/KNOWN_ISSUES.md), [requirements](USER_REQUIREMENTS.md), [architecture](../architecture/CURRENT_ARCHITECTURE.md) and [Round 508 verification](../quality/ROUND508_LOCAL_VERIFICATION.md). The original roadmap below is historical evidence, not a backlog; older future-phase wording and release gates describe their original versions. No runtime changes in R503–505.
+Current truth: [features](features.json), [issues](../quality/KNOWN_ISSUES.md), [requirements](USER_REQUIREMENTS.md), [architecture](../architecture/CURRENT_ARCHITECTURE.md) and [Round 508 verification](../quality/ROUND508_LOCAL_VERIFICATION.md). The original roadmap is historical evidence, not a backlog; future phases and gates describe their original versions. No runtime changes in R503–505.
 
 ---
 
