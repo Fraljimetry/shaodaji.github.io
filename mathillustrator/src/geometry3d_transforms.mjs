@@ -1,0 +1,42 @@
+// Euclidean point transformations in world coordinates.
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round595';
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const unit=v=>{if(!safeCoord3D(v))return null;const n=Math.hypot(...v);return n?v.map(x=>x/n):null;};
+export function spatialTransformPoint(type,p,parent,parameter){
+ if(!safeCoord3D(p)||!parent)return null;
+ let q;
+ if(type==='translatedPoint'){
+  if(!safeCoord3D(parent.a)||!safeCoord3D(parent.b))return null;
+  q=p.map((v,i)=>v+parent.b[i]-parent.a[i]);
+ }else if(type==='reflectedPoint'){
+  const n=unit(parent.normal);if(!n||!safeCoord3D(parent.origin))return null;
+  const h=dot(sub(p,parent.origin),n);q=p.map((v,i)=>v-2*h*n[i]);
+ }else if(type==='rotatedPoint'){
+  const n=unit(parent.d);if(!n||!safeCoord3D(parent.a)||!Number.isFinite(parameter))return null;
+  const v=sub(p,parent.a),c=Math.cos(parameter),s=Math.sin(parameter),w=cross(n,v),h=dot(n,v);
+  q=v.map((x,i)=>parent.a[i]+c*x+s*w[i]+(1-c)*h*n[i]);
+ }else if(type==='dilatedPoint'){
+  if(!safeCoord3D(parent.xyz)||!Number.isFinite(parameter))return null;
+  q=p.map((v,i)=>parent.xyz[i]+parameter*(v-parent.xyz[i]));
+ }
+ return safeCoord3D(q)?{xyz:q}:null;
+}
+
+// Derived lines and circles have no defining point list. Transform their
+// analytic representation directly, without inventing document vertices.
+export function spatialTransformDerivedShape(type,shape,parent,k){
+ const factor=type==='dilatedPoint'?k:1;
+ if(!Number.isFinite(factor)||factor===0)return null;
+ const direction=v=>{
+  const q=type==='translatedPoint'?v:type==='dilatedPoint'?v.map(x=>Math.sign(k)*x):spatialTransformPoint(type,v,type==='rotatedPoint'?{...parent,a:[0,0,0]}:{...parent,origin:[0,0,0]},k)?.xyz;
+  return unit(q);
+ };
+ if(shape.d){
+  const a=spatialTransformPoint(type,shape.a,parent,k)?.xyz,d=direction(shape.d);
+  return a&&d?{a,d,domain:'infinite'}:null;
+ }
+ const center=spatialTransformPoint(type,shape.center,parent,k)?.xyz,normal=direction(shape.normal),radius=shape.radius*Math.abs(factor);
+ return center&&normal&&Number.isFinite(radius)&&radius>0?{center,normal,radius}:null;
+}

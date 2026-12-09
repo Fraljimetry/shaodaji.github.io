@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveGeometry3D,validateGeometry3D} from '../src/geometry3d_model.mjs';
+import {spatialConstructionPaths} from '../src/geometry3d_constructions.mjs';
+import {newScene3D,validate3D,defaultBounds3D} from '../src/plot3d.mjs';
+const points=[{id:'a',type:'point',xyz:[0,0,0]},{id:'b',type:'point',xyz:[2,0,0]},{id:'c',type:'point',xyz:[0,2,0]},{id:'d',type:'point',xyz:[2,2,0]}];
+const shapes=['triangle','polygon','plane','circle','sphere'].map(type=>({id:type,type,refs:type==='sphere'?['a','b']:type==='polygon'?['a','b','d','c']:['a','b','c']}));
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+test('new objects resolve after JSON round trip',()=>{const scene=newScene3D();scene.geometry=[...shapes,...points];const copy=JSON.parse(JSON.stringify(scene));validate3D(copy);const r=resolveGeometry3D(copy.geometry);near(r.get('triangle').area,2);near(r.get('polygon').area,4);near(r.get('sphere').radius,2);});
+test('dynamic degeneracy and recovery',()=>{const objects=structuredClone([...points,...shapes]);objects[2].xyz=[1,0,0];const r=resolveGeometry3D(objects);for(const type of ['triangle','plane','circle'])assert.equal(r.get(type),null);objects[2].xyz=[0,3,0];near(resolveGeometry3D(objects).get('triangle').area,3);});
+test('reference arity and nonpoint rejection',()=>{for(const o of [{id:'bad',type:'triangle',refs:['a','b']},{id:'bad',type:'sphere',refs:['a','triangle']},{id:'bad',type:'polygon',refs:Array(129).fill('a')}])assert.throws(()=>validateGeometry3D([...points,...shapes,o]));});
+test('plane box section and outside rejection',()=>{const bounds=defaultBounds3D();for(const normal of [[0,0,1],[1,1,1].map(x=>x/Math.sqrt(3))]){const [path]=spatialConstructionPaths('plane',{origin:[0,0,0],normal},bounds);assert.equal(path.length,normal[0]?7:5);for(const p of path){near(p.reduce((s,x,i)=>s+x*normal[i],0),0);assert.ok(p.every(x=>Math.abs(x)<=4+1e-9));}assert.deepEqual(path[0],path.at(-1));}assert.deepEqual(spatialConstructionPaths('plane',{origin:[0,0,5],normal:[0,0,1]},bounds),[]);});
+test('circle and sphere paths preserve radius and closure',()=>{const r=resolveGeometry3D([...points,...shapes]);for(const type of ['circle','sphere']){const shape=r.get(type),paths=spatialConstructionPaths(type,shape);assert.equal(paths.length,type==='circle'?1:3);for(const path of paths){assert.equal(path.length,65);assert.deepEqual(path[0],path.at(-1));for(const p of path){near(Math.hypot(...p.map((v,i)=>v-shape.center[i])),shape.radius);if(type==='circle')near(p[2],0);}}}});

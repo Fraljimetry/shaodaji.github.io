@@ -1,28 +1,71 @@
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round632';
+import {spatialDistance,spatialAngle} from './geometry3d_measurements.mjs?cut=round632';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection} from './geometry3d_relations.mjs?cut=round595';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round595';
+import {safeCoord3D,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round595';
+export {safeCoord3D};
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
-export const GEOMETRY3D_TYPES=Object.freeze(['point','midpoint','segment','line','ray','arrow']);
-const pointTypes=new Set(['point','midpoint']);
-const validId=id=>typeof id==='string'&&id.length>0&&id.length<=128;
-export function safeCoord3D(p){
- return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
+export const GEOMETRY3D_TYPES=Object.freeze(['point','midpoint','pointOnObject','segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','perpendicularFoot','parallelThrough','perpendicularThrough','normalPlane','lineIntersection','linePlaneIntersection','planeIntersection','lineSphereIntersection','lineCircleIntersection','planeSphereCircle','sphereSphereCircle','translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','distanceMeasurement','angleMeasurement']);
+const pointTypes=new Set(['point','midpoint','pointOnObject','perpendicularFoot','lineIntersection','linePlaneIntersection','lineSphereIntersection','lineCircleIntersection','translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint']);
+const lineTypes=new Set(['line','ray','segment','arrow','parallelThrough','perpendicularThrough','normalPlane','planeIntersection']);
+const branchTypes=new Set(['lineSphereIntersection','lineCircleIntersection']);
+const circleTypes=new Set(['circle','planeSphereCircle','sphereSphereCircle']);
+const transformTypes=new Set(['translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint']);
+const transformableShapes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere',...lineTypes,...circleTypes]);
+const parameterizedTransforms=new Set(['rotatedPoint','dilatedPoint']);
+const relationRefs={distanceMeasurement:[pointTypes,pointTypes],angleMeasurement:[pointTypes,pointTypes,pointTypes],translatedPoint:[pointTypes,new Set(['arrow'])],reflectedPoint:[pointTypes,new Set(['plane'])],rotatedPoint:[pointTypes,lineTypes],dilatedPoint:[pointTypes,pointTypes],lineSphereIntersection:[lineTypes,new Set(['sphere'])],lineCircleIntersection:[lineTypes,circleTypes],planeSphereCircle:[new Set(['plane']),new Set(['sphere'])],sphereSphereCircle:[new Set(['sphere']),new Set(['sphere'])],perpendicularFoot:[pointTypes,new Set([...lineTypes,'plane'])],parallelThrough:[pointTypes,lineTypes],perpendicularThrough:[pointTypes,lineTypes],normalPlane:[pointTypes,new Set(['plane'])],lineIntersection:[lineTypes,lineTypes],linePlaneIntersection:[lineTypes,new Set(['plane'])],planeIntersection:[new Set(['plane']),new Set(['plane'])]};
+export function spatialRelationAccepts(type,index,parentType){return Object.hasOwn(relationRefs,type)&&Boolean(relationRefs[type][index]?.has(parentType)||index===0&&transformTypes.has(type)&&transformableShapes.has(parentType));}
+// Resolve all currently available branches before committing a single history step.
+export function spatialRelationCandidates(objects,type,refs,transformParameter){
+ if(!Object.hasOwn(relationRefs,type)||refs.length!==relationRefs[type].length||new Set(refs).size!==refs.length||refs.some((id,i)=>!spatialRelationAccepts(type,i,objects.find(o=>o.id===id)?.type))||parameterizedTransforms.has(type)&&!Number.isFinite(transformParameter))return [];
+ const ids=new Set(objects.map(o=>o.id));let n=1;
+ const candidates=(branchTypes.has(type)?[0,1]:[null]).map(branch=>{
+  while(ids.has(`g${n}`))n++;const id=`g${n++}`;ids.add(id);
+  const source=objects.find(o=>o.id===refs[0]);
+  const whole=transformTypes.has(type)&&transformableShapes.has(source?.type);
+  const appearance=whole?Object.fromEntries(['color','lineWidth'].filter(k=>source[k]!==undefined).map(k=>[k,source[k]])):{};
+  return {id,type:whole?source.type:type,...appearance,...(whole?{transform:type}:{}),refs:[...refs],...(branch===null?{}:{branch}),...(parameterizedTransforms.has(type)?{transformParameter}:{})};
+ });
+ const resolved=resolveGeometry3D([...objects,...candidates]);
+ return candidates.filter(o=>resolved.get(o.id));
 }
+const validId=id=>typeof id==='string'&&id.length>0&&id.length<=128;
 export function validateGeometry3D(objects){
  if(!Array.isArray(objects))throw Error('Invalid spatial geometry collection.');
  const ids=new Set();
  for(const o of objects){
   if(!o||!validId(o.id)||ids.has(o.id)||!GEOMETRY3D_TYPES.includes(o.type))throw Error('Invalid spatial geometry object.');
   ids.add(o.id);
-  if(o.type==='point'){
+  if(o.name!==undefined&&(!xmlTextSafe(o.name)||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH))throw Error('Invalid spatial object name.');
+  if(['hidden','showLabel'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid spatial visibility.');
+  if(o.color!==undefined&&(typeof o.color!=='string'||!/^#[0-9a-f]{6}$/i.test(o.color)))throw Error('Invalid spatial color.');
+  for(const [key,min,max] of [['pointSize',1,100],['lineWidth',.1,30]])if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<min||o[key]>max))throw Error('Invalid spatial size.');
+  if(o.transform!==undefined){
+   if(!transformableShapes.has(o.type)||!transformTypes.has(o.transform)||!Array.isArray(o.refs)||o.refs.length!==2||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid whole-object transformation.');
+  }else if(o.type==='point'){
    if(!safeCoord3D(o.xyz)||o.refs!==undefined)throw Error('Invalid spatial point.');
-  }else if(!Array.isArray(o.refs)||o.refs.length!==2||!validId(o.refs[0])||!validId(o.refs[1])||o.xyz!==undefined)throw Error('Invalid spatial references.');
+  }else if(o.type==='pointOnObject'){
+   if(!Array.isArray(o.refs)||o.refs.length!==1||!validId(o.refs[0])||o.xyz!==undefined)throw Error('Invalid constrained spatial point.');
+  }else if(!Array.isArray(o.refs)||(o.type==='polygon'?(o.refs.length<3||o.refs.length>128):o.refs.length!==(['triangle','plane','circle','angleMeasurement'].includes(o.type)?3:2))||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid spatial references.');
+  if(branchTypes.has(o.type)?![0,1].includes(o.branch):o.branch!==undefined)throw Error('Invalid spatial intersection branch.');
+  if(parameterizedTransforms.has(o.transform??o.type)?!Number.isFinite(o.transformParameter):o.transformParameter!==undefined)throw Error('Invalid spatial transformation parameter.');
+  if(o.type!=='pointOnObject'&&o.parameters!==undefined)throw Error('Unexpected spatial constraint parameters.');
   if(o.edgeOf!==undefined)throw Error('Spatial ownership is not supported yet.');
  }
  const graph=createDependencyGraph(objects,{ownership:false});
  const order=graph.dependencyOrder([...ids]);
- for(const o of objects)for(const id of o.refs||[]){
-  if(!pointTypes.has(graph.byId.get(id).type))throw Error('Spatial construction requires point references.');
+ for(const o of objects)for(const [i,id] of (o.refs||[]).entries()){
+  if(o.transform!==undefined){
+   if(i===0?graph.byId.get(id).type!==o.type:!spatialRelationAccepts(o.transform,i,graph.byId.get(id).type))throw Error('Invalid whole-object transformation reference.');
+  }else if(o.type==='pointOnObject'){
+   if(!validSpatialConstraint(graph.byId.get(id).type,o.parameters))throw Error('Invalid spatial constraint parent or parameters.');
+  }else if(Object.hasOwn(relationRefs,o.type)){
+   if(!relationRefs[o.type][i]?.has(graph.byId.get(id).type))throw Error('Invalid spatial relation reference.');
+  }else if(!pointTypes.has(graph.byId.get(id).type))throw Error('Spatial construction requires point references.');
  }
  return {graph,order};
 }
@@ -31,9 +74,47 @@ export function resolveGeometry3D(objects){
  const {graph,order}=validateGeometry3D(objects),resolved=new Map();
  for(const id of order){
   const o=graph.byId.get(id);
+  if(o.transform!==undefined){
+   const source=graph.byId.get(o.refs[0]),shape=resolved.get(source.id),parent=resolved.get(o.refs[1]);
+   let result=null;
+   if(shape&&parent&&(lineTypes.has(o.type)&&!['line','ray','segment','arrow'].includes(o.type)||circleTypes.has(o.type)&&o.type!=='circle')){
+    result=spatialTransformDerivedShape(o.transform,shape,parent,o.transformParameter);
+   }else if(shape&&parent){
+    const points=(shape.definingPoints??source.refs.map(ref=>resolved.get(ref)?.xyz)).map(p=>spatialTransformPoint(o.transform,p,parent,o.transformParameter)?.xyz);
+    if(points.every(Boolean)){
+     if(['triangle','polygon','plane','circle','sphere'].includes(o.type))result=resolveSpatialConstruction(o.type,points);
+     else {const [a,b]=points,delta=b.map((v,i)=>v-a[i]),length=Math.hypot(...delta);if(length)result={a,b,d:delta.map(v=>v/length),length,domain:o.type==='line'?'infinite':o.type==='ray'?'ray':'segment'};}
+     if(result)result={...result,definingPoints:points};
+    }
+   }
+   resolved.set(id,result);continue;
+  }
   if(o.type==='point'){resolved.set(id,{xyz:[...o.xyz]});continue;}
-  const [a,b]=o.refs.map(ref=>resolved.get(ref)?.xyz);
-  if(!a||!b){resolved.set(id,null);continue;}
+  if(o.type==='pointOnObject'){
+   const parent=graph.byId.get(o.refs[0]),shape=resolved.get(parent.id);
+   resolved.set(id,resolveSpatialConstraint(parent.type,shape,shape?.definingPoints??parent.refs?.map(ref=>resolved.get(ref)?.xyz),o.parameters));continue;
+  }
+  if(Object.hasOwn(relationRefs,o.type)&&!['distanceMeasurement','angleMeasurement'].includes(o.type)){
+   const [a,b]=o.refs.map(ref=>resolved.get(ref));let shape=null;
+   if(a&&b){
+    if(transformTypes.has(o.type))shape=spatialTransformPoint(o.type,a.xyz,b,o.transformParameter);
+    else if(o.type==='perpendicularFoot')shape=spatialProjection(a.xyz,b,b.normal?'plane':'line');
+    else if(o.type==='parallelThrough'||o.type==='perpendicularThrough'||o.type==='normalPlane')shape=spatialRelatedLine(a.xyz,b,({parallelThrough:'parallelLine',perpendicularThrough:'perpendicularLine',normalPlane:'normalPlane'})[o.type]);
+    else if(o.type==='lineIntersection')shape=spatialLineIntersection(a,b);
+    else if(o.type==='linePlaneIntersection')shape=spatialLinePlaneIntersection(a,b);
+    else if(o.type==='planeIntersection')shape=spatialPlaneIntersection(a,b);
+    else if(branchTypes.has(o.type))shape=spatialCurvedIntersectionPoint(a,b,o.type==='lineSphereIntersection'?'sphere':'circle',o.branch);
+    else if(o.type==='planeSphereCircle'||o.type==='sphereSphereCircle'){const section=o.type==='planeSphereCircle'?spatialPlaneSphereIntersection(a,b):spatialSphereIntersection(a,b);if(section.kind==='circle'){const {kind,...circle}=section;shape=circle;}}
+   }
+   resolved.set(id,shape);continue;
+  }
+  const points=o.refs.map(ref=>resolved.get(ref)?.xyz),[a,b]=points;
+  if(points.some(p=>!p)){resolved.set(id,null);continue;}
+  if(['triangle','polygon','plane','circle','sphere'].includes(o.type)){resolved.set(id,resolveSpatialConstruction(o.type,points));continue;}
+  if(o.type==='distanceMeasurement'||o.type==='angleMeasurement'){
+   const value=o.type==='distanceMeasurement'?spatialDistance(a,b):spatialAngle(a,b,points[2]);
+   resolved.set(id,value===null?null:{value});continue;
+  }
   if(o.type==='midpoint'){
    resolved.set(id,{xyz:a.map((v,i)=>(v+b[i])/2)});continue;
   }

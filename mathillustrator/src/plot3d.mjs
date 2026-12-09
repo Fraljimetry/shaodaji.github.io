@@ -1,4 +1,4 @@
-import {validateGeometry3D} from './geometry3d_model.mjs';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round632';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
@@ -211,7 +211,10 @@ export function makeCamera(bounds,options,width,height){
   const length=Math.hypot(...direction);
   return length>0&&ok(length)&&origin.every(ok)?{origin,direction:direction.map(n=>n/length),forwardOnly:perspectiveMode}:null;
  }
- return {project,turn,projectPrimitive,screenRay};
+ // World-space eye and parallel viewing direction, accounting for axis scaling.
+ const viewAxis=[sin*cp,cos*cp,sp].map((v,i)=>v*span[i]);
+ const eye=center.map((v,i)=>v+3.5*viewAxis[i]);
+ return {project,turn,projectPrimitive,screenRay,perspectiveMode,eye,viewAxis};
 }
 function inBounds(p,b){return p.every((value,i)=>value>=b[['xMin','yMin','zMin'][i]]&&value<=b[['xMax','yMax','zMax'][i]]);}
 // Clipping instead of dropping entire cells at a finite plot region boundary.

@@ -33,3 +33,9 @@ test('JSON roundtrip preserves model and resolution without mutation',()=>{
  assert.equal(JSON.stringify(objects),json);
  const result=resolveGeometry3D(objects);result.get('a').xyz[0]=99;assert.equal(objects[0].xyz[0],1);
 });
+test('spatial styles validate and survive resolution',()=>{
+ const point={...p('a',[0,0,0]),color:'#aabbcc',pointSize:8};
+ const objects=[point,p('b',[1,0,0]),{...c('s','segment','a','b'),lineWidth:4,color:'#123456'}];
+ assert.equal(resolveGeometry3D(JSON.parse(JSON.stringify(objects))).get('s').length,1);
+ for(const style of [{color:'red'},{pointSize:0},{pointSize:101},{lineWidth:Infinity},{lineWidth:31}])assert.throws(()=>validateGeometry3D([{...point,...style}]));
+});

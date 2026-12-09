@@ -35,10 +35,15 @@ test('R198 3D: mixed surface, implicit, parametric, vector and complex-domain sa
 });
 test('R198 fixed region and visibility remain stable across repeated mixed plot changes',()=>{
  const scene=newScene3D();add3DPlot(scene,'surface3d',['sin(x*y)']);set3DFixRegion(scene,true);const saved=structuredClone(scene.options.fixedBounds);
+ const expectedVisibility=scene.plots.map(p=>[p.id,p.hidden]);
  for(let k=0;k<12;k++){
-  add3DPlot(scene,k%2?'implicit3d':'surface3d',k%2?['x*x+y*y+z*z=4']:['sin(x)+cos(y)']);
+  if(k===4){scene.plots[0].hidden=true;expectedVisibility[0][1]=true;}
+  if(k===8){scene.plots[0].hidden=false;expectedVisibility[0][1]=false;}
+  const added=add3DPlot(scene,k%2?'implicit3d':'surface3d',k%2?['x*x+y*y+z*z=4']:['sin(x)+cos(y)']);
   assert.deepEqual(scene.options.fixedBounds,saved);
-  assert.ok(scene.plots.filter(p=>!p.hidden).length<=3);
+  expectedVisibility.push([added.id,false]);
+  assert.deepEqual(scene.plots.map(p=>[p.id,p.hidden]),expectedVisibility);
+  assert.ok(scene.plots.filter(p=>!p.hidden).length>3 || k<3);
   validate3D(scene);
  }
 });

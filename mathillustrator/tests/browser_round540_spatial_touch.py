@@ -1,0 +1,41 @@
+"""Touch cancellation and construction-plane changes must not commit geometry."""
+import json
+from playwright.sync_api import sync_playwright
+from browser_smoke import inline_html, launch_chromium
+with sync_playwright() as pw:
+    browser=launch_chromium(pw)
+    try:
+        page=browser.new_page(viewport={'width':1440,'height':900},has_touch=True)
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
+        page.locator('#scene3d-enable').check()
+        canvas=page.locator('#drawing');b=canvas.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+        def geometry(): return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d'].get('geometry',[])
+        def touch(kind,points):
+            cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':a,'y':b,'id':i} for i,a,b in points]})
+        cdp=page.context.new_cdp_session(page)
+        page.locator('#geometry3d-tool').select_option('segment')
+        page.touchscreen.tap(x,y)
+        page.locator('[data-geometry3d-draft]').wait_for(state='attached')
+        touch('touchStart',[(1,x+60,y),(2,x-60,y)])
+        touch('touchMove',[(1,x+90,y),(2,x-90,y)])
+        touch('touchEnd',[])
+        page.locator('[data-geometry3d-draft]').wait_for(state='detached')
+        assert not geometry(),geometry()
+        page.touchscreen.tap(x,y)
+        page.locator('[data-geometry3d-draft]').wait_for(state='attached')
+        page.locator('#geometry3d-plane').select_option('XZ')
+        page.locator('[data-geometry3d-draft]').wait_for(state='detached')
+        assert not geometry(),geometry()
+        page.locator('#geometry3d-plane').select_option('XY')
+        page.locator('#geometry3d-tool').select_option('point')
+        offset=page.locator('#geometry3d-offset');offset.fill('');offset.press('Tab')
+        page.touchscreen.tap(x,y);assert not geometry(),geometry()
+        offset.fill('2');offset.press('Tab')
+        page.touchscreen.tap(x,y)
+        page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length===1")
+        assert abs(geometry()[0]['xyz'][2]-2)<1e-8,geometry()
+        assert not errors,errors
+        print('Round540 Chromium: pinch cancellation, plane change, invalid and valid offsets verified')
+    finally: browser.close()
