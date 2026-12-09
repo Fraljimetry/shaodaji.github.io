@@ -2,27 +2,38 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {newDoc,validateDoc} from '../src/model.mjs';
-import {newScene3D,add3DPlot,enforce3DVisibility,MAX_VISIBLE_3D_PLOTS,MAX_3D_FACES,MAX_3D_EVALUATIONS,meshCacheStats,sample3DPlot,project3DScene,create3DProjectionTask,validate3D} from '../src/plot3d.mjs';
+import {newScene3D,add3DPlot,scene3DBounds,MAX_3D_FACES,MAX_3D_LINES,MAX_3D_EVALUATIONS,meshCacheStats,sample3DPlot,project3DScene,create3DProjectionTask,validate3D} from '../src/plot3d.mjs';
 
 const stored=scene=>JSON.parse(JSON.stringify(scene));
 const finiteProjection=frame=>frame.faces.every(f=>f.points.every(p=>p.every(Number.isFinite)))&&frame.cube.every(l=>l.every(p=>p.every(Number.isFinite)));
 
-test('Round42: at most three visible plots; preserve all hidden objects and order across undo/JSON',()=>{
- const scene=newScene3D();
- const ids=[];for(let i=0;i<6;i++)ids.push(add3DPlot(scene,'surface3d',[`sin(x+${i})*cos(y)`]).id);
- assert.equal(scene.plots.length,6);assert.equal(scene.plots.filter(p=>!p.hidden).length,MAX_VISIBLE_3D_PLOTS);
- assert.deepEqual(scene.plots.filter(p=>!p.hidden).map(p=>p.id),ids.slice(-3));
- scene.plots[0].hidden=false;enforce3DVisibility(scene,ids[0]);
- assert.deepEqual(scene.plots.filter(p=>!p.hidden).map(p=>p.id),[ids[0],ids[4],ids[5]]);
+test('Round520: independent visibility, bounds, JSON and projection for six plots',()=>{
+ const scene=newScene3D();const colors=['#110000','#220000','#330000','#440000','#550000','#660000'];
+ for(let i=0;i<6;i++){const p=add3DPlot(scene,'surface3d',[String(i/2)],{xMin:-10+i,xMax:4+i,yMin:-4,yMax:4,zMin:-4,zMax:4});p.color=colors[i];}
+ assert.equal(scene.plots.filter(p=>!p.hidden).length,6);
+ assert.equal(scene3DBounds(scene).xMin,-10);assert.equal(scene3DBounds(scene).xMax,9);
  const doc=newDoc();doc.settings.plot3dEnabled=true;doc.scene3d=scene;
- assert.doesNotThrow(()=>validateDoc(JSON.parse(JSON.stringify(doc))));
- assert.equal(validate3D(stored(scene)).plots.length,6);
- const snapshot=stored(scene);snapshot.plots.forEach(p=>p.hidden=false);
- const historical=project3DScene(snapshot,900,700);
- assert.equal(historical.limited,true,'Historical >3 visible is not silently exported as a full scene');
- assert.ok(historical.faces.length>0&&historical.faces.length<=MAX_3D_FACES);
- enforce3DVisibility(snapshot);assert.equal(snapshot.plots.filter(p=>!p.hidden).length,3);
- assert.equal(project3DScene(snapshot,900,700).limited,false);
+ assert.equal(validateDoc(stored(doc)).scene3d.plots.filter(p=>!p.hidden).length,6);
+ const check=expected=>{const frame=project3DScene(stored(scene),900,700);assert.equal(frame.limited,false);assert.deepEqual([...new Set(frame.faces.map(f=>f.color))].sort(),expected);assert.ok(finiteProjection(frame));};
+ check(colors);scene.plots[0].hidden=true;check(colors.slice(1));scene.plots[0].hidden=false;check(colors);
+});
+
+test('Round520: all 80 stored planes can be visible under the resource budgets',()=>{
+ const scene=newScene3D();scene.options.detail=8;
+ for(let i=0;i<80;i++){const p=add3DPlot(scene,'surface3d',[String((i-40)/20)]);p.color='#'+(i+1).toString(16).padStart(6,'0');}
+ const frame=project3DScene(scene,900,700);
+ assert.equal(frame.limited,false);assert.equal(new Set(frame.faces.map(f=>f.color)).size,80);
+ assert.ok(frame.faces.length<=MAX_3D_FACES&&frame.evaluations<=MAX_3D_EVALUATIONS);
+ assert.ok(finiteProjection(frame));
+ assert.throws(()=>add3DPlot(scene,'surface3d',['0']),/plot limit/);
+});
+
+test('Round520: dense vector fields share strokes without hiding later objects',()=>{
+ const scene=newScene3D();
+ for(let i=0;i<8;i++){const p=add3DPlot(scene,'vector3d',['1','0','0']);p.density=12;p.color='#'+(i+1).toString(16).padStart(6,'0');}
+ const before=stored(scene),frame=project3DScene(scene,900,700);
+ assert.equal(frame.limited,false);assert.equal(new Set(frame.lines.map(l=>l.color)).size,8);
+ assert.ok(frame.lines.length<=MAX_3D_LINES);assert.deepEqual(scene,before);
 });
 
 test('Round42: camera union bounds avoids exploding projected polygons with dissimilar 3D plots',()=>{

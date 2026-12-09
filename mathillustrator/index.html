@@ -88,6 +88,8 @@
 
         </section>
         <section class="controls settings-3d" id="settings-3d"><h3>3D visualization</h3>
+          <label class="field">Geometry <select id="geometry3d-tool"><option value="camera">Camera</option><option value="point">Point</option><option value="select">Select / move</option><option value="segment">Segment</option><option value="line">Line</option><option value="ray">Ray</option><option value="arrow">Vector</option></select></label>
+          <div class="compact-numeric-grid"><label class="field">Construction plane <select id="geometry3d-plane"><option>XY</option><option>XZ</option><option>YZ</option></select></label><label class="field">Plane offset <input id="geometry3d-offset" type="number" value="0" step="0.1"></label></div>
           <label class="field">Projection <select id="scene3d-projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select></label>
           <div class="compact-numeric-grid"><label class="field">Mesh detail <input id="scene3d-detail" type="number" min="8" max="96" step="1"></label><label class="field">Opacity <input id="scene3d-opacity" type="number" min="0" max="1" step="0.05"></label><label class="field">View yaw (°) <input id="scene3d-yaw" type="number" min="-180" max="180" step="1"></label><label class="field">View pitch (°) <input id="scene3d-pitch" type="number" min="-89" max="89" step="1"></label></div>
           <div class="checks-3d"><label class="check"><input id="scene3d-cube" type="checkbox"> Cube</label><label class="check"><input id="scene3d-mesh" type="checkbox"> Mesh</label><label class="check"><input id="scene3d-grid" type="checkbox"> Grid</label><label class="check"><input id="scene3d-axes" type="checkbox"> Axes</label></div>
@@ -147,6 +149,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=round468"></script>
+  <script type="module" src="./src/app.mjs?cut=round520"></script>
 </body>
 </html>

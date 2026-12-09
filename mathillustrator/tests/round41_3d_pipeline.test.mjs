@@ -30,18 +30,15 @@ test('Round41 partial cell clipping retains finite surface slices without crossi
  assert.ok(mesh.faces.every(f=>f.every(pt=>pt.every(Number.isFinite))));
  const pole=add3DPlot(scene,'surface3d',['1/(x-x)']);assert.equal(sample3DPlot(pole,24).faces.length,0);
 });
-test('Round41 per-scene work cap limits dense implicit projects and refuses incomplete exports',()=>{
+test('Round520 dense implicit projects share the scene budget and remain visible',()=>{
  const scene=newScene3D();scene.options.detail=44;
- for(let i=0;i<80;i++)add3DPlot(scene,'implicit3d',[`x^2+y^2+z^2=${1+(i%15)/4}`]);
- // Pre-R42 imported project with 80 visible entries must render safely, then normalize.
- for(const p of scene.plots)p.hidden=false;
+ for(let i=0;i<80;i++){const p=add3DPlot(scene,'implicit3d',[`x^2+y^2+z^2=${1+(i%15)/4}`]);p.color='#'+(i+1).toString(16).padStart(6,'0');}
  const render=project3DScene(scene,900,700);
- assert.equal(render.limited,true);
+ assert.equal(render.limited,false);assert.equal(new Set(render.faces.map(f=>f.color)).size,80);
  assert.ok(render.evaluations<=MAX_3D_EVALUATIONS);
  assert.ok(render.faces.length<=MAX_3D_FACES&&render.lines.length<=MAX_3D_LINES);
  assert.ok(render.evaluations>0);
- // Existing JSON scene format is unchanged, so even incomplete *visual* views
- // remain saveable and reloadable; SVG/bitmap export is rejected by app.mjs.
+ // Existing JSON scene format remains saveable and reloadable.
  const document=newDoc();document.settings.plot3dEnabled=true;document.scene3d=scene;
  assert.doesNotThrow(()=>validateDoc(JSON.parse(JSON.stringify(document))));
 });

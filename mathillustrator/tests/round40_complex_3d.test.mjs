@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {newDoc, validateDoc} from '../src/model.mjs';
-import {newScene3D, add3DPlot, parse3D, sample3DPlot, project3DScene,validate3D} from '../src/plot3d.mjs';
+import {newScene3D, add3DPlot, parse3D, sample3DPlot, project3DScene,validate3D,MAX_3D_MULTI_FACES} from '../src/plot3d.mjs';
 
 const schema=JSON.parse(readFileSync(new URL('../docs/schemas/project-v1.schema.json',import.meta.url)));
 test('Round40 complex domain surfaces: modulus/argument, phase colors and finite mesh',()=>{
@@ -39,9 +39,9 @@ test('Round40 invalid complex expressions and options fail closed; old 3D scenes
  const rendered=sample3DPlot(complex,24);assert.ok(rendered.faces.length>=0);assert.ok(rendered.faces.length<=2*24*24);
 });
 test('Round40 dense complex surfaces have bounded projections and no failed-limit false success',()=>{
- const scene=newScene3D();for(let i=0;i<22;i++){const p=add3DPlot(scene,'domain3d',[i%2?'sin(z)':'z^2+1']);p.heightMode=i%3?'modulus':'argument';}
+ const scene=newScene3D();for(let i=0;i<22;i++){const p=add3DPlot(scene,'domain3d',[i%2?'sin(z)':'z^2+1']);p.heightMode=i%3?'modulus':'argument';p.colorMode='solid';p.color='#'+(i+1).toString(16).padStart(6,'0');}
  scene.options.detail=28;
  const rendered=project3DScene(scene,850,660);
- assert.ok(rendered.faces.length<=12000);assert.ok(rendered.evaluations<=22*29**2);assert.ok(rendered.limited||rendered.faces.length<12000);
+ assert.ok(rendered.faces.length<=MAX_3D_MULTI_FACES);assert.ok(rendered.evaluations<=22*29**2);assert.equal(rendered.limited,false);assert.equal(new Set(rendered.faces.map(f=>f.color)).size,22);
  assert.ok(rendered.faces.every(f=>f.points.every(pt=>pt.every(Number.isFinite))));
 });

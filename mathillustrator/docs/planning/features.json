@@ -581,7 +581,7 @@
       "name": "3D scene and camera controls",
       "status": "implemented",
       "component": "src/plot3d.mjs + src/app.mjs",
-      "limitation": "Perspective/orthographic camera, region fixing, rotation, mesh off by default, lighting enabled. Maximum three visible plots; CPU vector export and dense raster preview."
+      "limitation": "Perspective/orthographic camera, region fixing, rotation, mesh off by default, lighting enabled. Up to 80 stored plots with independent visibility; bounded CPU vector export and dense raster preview."
     },
     {
       "id": "PLOT-3D-BOUNDS",

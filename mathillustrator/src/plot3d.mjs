@@ -1,3 +1,4 @@
+import {validateGeometry3D} from './geometry3d_model.mjs';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
@@ -9,7 +10,6 @@ import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} f
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
-export const MAX_VISIBLE_3D_PLOTS=3;
 /** One stable warm-to-cool magnitude/height ramp, independent of camera angle.
  * A constant scalar field maps to purple; invalid input never yields malformed SVG. */
 export function rampColor(value,min,max){
@@ -22,23 +22,11 @@ export function parse3DRangeExpression(source){
  return value;
 }
 
-/** Old projects may contain many visible plots: retain all entries but show at most three.
- * When activating a plot, hide the oldest visible instead of deleting data. */
-export function enforce3DVisibility(scene,preferredId=null){
- const visible=scene.plots.filter(plot=>!plot.hidden);
- const keep=new Set(visible.slice(-MAX_VISIBLE_3D_PLOTS).map(plot=>plot.id));
- if(preferredId!==null&&visible.some(plot=>plot.id===preferredId)){
-  keep.add(preferredId);
-  for(const plot of visible)if(keep.size>MAX_VISIBLE_3D_PLOTS&&plot.id!==preferredId)keep.delete(plot.id);
- }
- const hidden=[];for(const plot of visible)if(!keep.has(plot.id)){plot.hidden=true;hidden.push(plot.id);}
- return hidden;
-}
 export const defaultBounds3D=()=>({xMin:-4,xMax:4,yMin:-4,yMax:4,zMin:-4,zMax:4});
 export const newScene3D=()=>({plots:[],nextId:1,options:{...DEFAULT_3D_OPTIONS}});
 /** The camera's shared plotting region; individual plots retain independent sampling bounds. */
 export function scene3DBounds(scene){
- const plots=scene.plots.filter(p=>!p.hidden).slice(-MAX_VISIBLE_3D_PLOTS);
+ const plots=scene.plots.filter(p=>!p.hidden);
  return plots.length?Object.fromEntries(['x','y','z'].flatMap(axis=>[
   [axis+'Min',Math.min(...plots.map(p=>p.bounds[axis+'Min']))],
   [axis+'Max',Math.max(...plots.map(p=>p.bounds[axis+'Max']))]
@@ -87,6 +75,7 @@ export function parse3D(plot,denominatorSigns=null,zeroSet=false){
 }
 export function validate3D(scene){
  if(!scene||typeof scene!=='object'||Array.isArray(scene)||!Array.isArray(scene.plots)||scene.plots.length>80||!Number.isSafeInteger(scene.nextId)||scene.nextId<1)throw Error('Invalid 3D scene.');
+ if(scene.geometry!==undefined){if(!Array.isArray(scene.geometry)||scene.geometry.length>1000)throw Error('Invalid spatial geometry collection.');validateGeometry3D(scene.geometry);}
  const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes','mesh'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
  if(o.fixRegion!==undefined&&typeof o.fixRegion!=='boolean')throw Error('Invalid 3D fixed-region flag.');
  if(o.fixedBounds!==undefined){
@@ -139,7 +128,7 @@ export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===tru
  // A malformed expression or region must not burn an ID, leave a half-added
  // plot, or hide an older visible surface as a side effect of a rejected edit.
  validate3D({...scene,nextId:id+1,plots:[...scene.plots,plot]});
- scene.nextId=id+1;scene.plots.push(plot);enforce3DVisibility(scene,id);
+ scene.nextId=id+1;scene.plots.push(plot);
  return plot;
 }
 function finitePoint(p){return Array.isArray(p)&&p.length===3&&p.every(v=>ok(v)&&Math.abs(v)<1e6);}
@@ -153,7 +142,7 @@ export const MAX_3D_MULTI_FACES=150000;
 export const MAX_3D_LINES=4800;
 const MAX_MESH_FACES=MAX_3D_FACES;
 const MAX_MESH_CACHE_BYTES=224*1024*1024;
-function makeCamera(bounds,options,width,height){
+export function makeCamera(bounds,options,width,height){
  const yaw=options.yaw*Math.PI/180,pitch=options.pitch*Math.PI/180,cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const center=['x','y','z'].map(axis=>(bounds[axis+'Min']+bounds[axis+'Max'])/2),span=['x','y','z'].map(axis=>(bounds[axis+'Max']-bounds[axis+'Min'])/2);
  // Adjacent world triangles reuse their vertex arrays. Cache only during this
@@ -208,7 +197,21 @@ function makeCamera(bounds,options,width,height){
   const result=clipped.map(projectTurn);
   return result.every(Boolean)?result:[];
  }
- return {project,turn,projectPrimitive};
+ // Invert the very same normalized camera transform used by project().
+ function screenRay(sx,sy){
+  if(![sx,sy,scale,...center,...span].every(ok)||scale<=0||span.some(v=>v<=0))return null;
+  const u=(sx-halfWidth)/scale,v=(sy-halfHeight)/scale;
+  const world=([x,y,z])=>{
+   const depth=y*sp+z*cp;
+   return [x*cos+depth*sin,-x*sin+depth*cos,-y*cp+z*sp].map((n,i)=>center[i]+n*span[i]);
+  };
+  const origin=world(perspectiveMode?[u/7,v/7,nearDepth]:[u,v,nearDepth]);
+  const next=world([u,v,0]);
+  const direction=next.map((n,i)=>n-origin[i]);
+  const length=Math.hypot(...direction);
+  return length>0&&ok(length)&&origin.every(ok)?{origin,direction:direction.map(n=>n/length),forwardOnly:perspectiveMode}:null;
+ }
+ return {project,turn,projectPrimitive,screenRay};
 }
 function inBounds(p,b){return p.every((value,i)=>value>=b[['xMin','yMin','zMin'][i]]&&value<=b[['xMax','yMax','zMax'][i]]);}
 // Clipping instead of dropping entire cells at a finite plot region boundary.
@@ -572,7 +575,7 @@ function storeMesh(key,mesh){meshCache.store(key,mesh);}
 /** Increasing Mesh detail must increase actual implicit sampling density.
  * Earlier rounds capped the grid at 52 and then pre-clamped it by an
  * estimated triangle count, making high settings visually identical.
- * Scene-level budgets can still reduce density *explicitly* for 3 plots.
+ * Scene-level budgets can still reduce density *explicitly* for multiple plots.
  */
 export function implicitGridCells(detail){return Math.min(114,Math.max(10,Math.round(Math.min(96,detail)*.83+8)));}
 function estimatedEvaluations(plot,detail,pilot=null){
@@ -600,12 +603,16 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
  // sampling or full SVG construction on each pointer movement. Export and
  // the settled view retain the user-selected resolution.
  const renderDetail=interactive?Math.min(opt.detail,12):opt.detail;
- const active=scene.plots.filter(p=>!p.hidden),plots=active.slice(-MAX_VISIBLE_3D_PLOTS);
+ const plots=scene.plots.filter(p=>!p.hidden);
  // Mixed plots previously projected using the FIRST plot's bounds; this could
  // put later plots behind the camera, creating giant/inverted polygons or blanks.
  const bounds=opt.fixRegion===true?opt.fixedBounds:scene3DBounds(scene);
- const camera=makeCamera(bounds,opt,width,height);let evaluations=0,limited=active.length>MAX_VISIBLE_3D_PLOTS;
- const facePlotCount=plots.filter(plot=>plot.kind!=='vector3d').length;
+ const camera=makeCamera(bounds,opt,width,height);let evaluations=0,limited=false;
+ const vectorPlots=plots.filter(plot=>plot.kind==='vector3d');
+ // Share the stroke budget before sampling, rather than truncating later fields.
+ let densityCap=12;
+ while(densityCap>3&&vectorPlots.reduce((sum,p)=>sum+Math.min(p.density,densityCap)**3,0)>MAX_3D_LINES)densityCap--;
+ const facePlotCount=plots.length-vectorPlots.length;
  const totalFaceBudget=facePlotCount>1?MAX_3D_MULTI_FACES:MAX_3D_FACES;
  const perPlotFaces=Math.floor(totalFaceBudget/Math.max(1,facePlotCount));
  if(opt.cube){const v=[];for(let k=0;k<8;k++)v.push(camera.project([k&1?bounds.xMax:bounds.xMin,k&2?bounds.yMax:bounds.yMin,k&4?bounds.zMax:bounds.zMin]));
@@ -629,7 +636,8 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
   axesLines.push({from:camera.project(from),to:camera.project(to),color});
  }}
  let count=0;
- for(const [plotIndex,plot] of plots.entries()){
+ for(const [plotIndex,sourcePlot] of plots.entries()){
+  const plot=sourcePlot.kind==='vector3d'&&sourcePlot.density>densityCap?{...sourcePlot,density:densityCap}:sourcePlot;
   // Use a FAIR face and sampling budget before the first expensive evaluation.
   // A dense first implicit mesh must never starve all later surfaces or render
   // only a broken first slice. Implicit complexity varies by formula, so a
@@ -715,7 +723,6 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    lines.push({start:p[0],end:p[1],depth:(p[0][2]+p[1][2])/2,color:fieldColor,opacity:opt.opacity*plot.opacity,width:plot.lineWidth??1.5});
    if((++count&63)===0)yield;
   }
-  if(lines.length>=MAX_3D_LINES)limited=true;
   yield;
  }
  for(const values of [faces,lines]){
