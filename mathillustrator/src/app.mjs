@@ -1,39 +1,39 @@
-import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round653';
-import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round653';
-import {spatialConstraintFromRay,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round653';
+import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round66601';
+import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round66601';
+import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round66601';
 import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit} from './geometry3d_depth.mjs?cut=round655';
-import {spatialConstructionPaths,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round653';
-import {resolveGeometry3D,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates,spatialRelationArity} from './geometry3d_model.mjs?cut=round658';
-import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round658';
+import {spatialConstructionPaths,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round66601';
+import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates,spatialRelationArity} from './geometry3d_model.mjs?cut=round66601';
+import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round66601';
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round644';
-import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round644';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round644';
+import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round66601';
+import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round66601';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round66601';
 import {attachInputAssistant} from './input_assist.mjs?cut=mi266';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue} from './algebra.mjs?cut=round447';
 import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round458';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round458';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
-import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round644';
-import {measureGeometry} from './geometry_measurements.mjs?cut=round644';
+import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round66601';
+import {measureGeometry} from './geometry_measurements.mjs?cut=round66601';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round54';
 import {canvasShortcut,shortcutForTool} from './keyboard_shortcuts.mjs?cut=round54';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round644';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round66601';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round146';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round644';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round644';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round66601';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round66601';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round658';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round66601';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
 import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round420';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
-import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round644';
+import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round66601';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round644';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round66601';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
 import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
 import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
@@ -388,6 +388,7 @@ function restoreHistory(entry){constructionEmphasis.clear();lastMoveCanvasTap=nu
 function navigateHistory(direction){
  stopAutoOrbit();
  if(drag){cancelDrag();return;}
+ if(cancelSpatialInteraction())return;
  // Close an active playback transaction before choosing the next history entry.
  stopAllSliderPlayback();
  try{const entry=documentHistory[direction](JSON.stringify(doc),trash,prepareHistoryDocument);if(entry)restoreHistory(entry);}
@@ -558,6 +559,9 @@ function toggleSliderPlayback(name){
 }
 function update(mutator,{refreshList=true,renderCanvas=true,preservePlayback=false}={}){
  if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});
+ // Camera previews mutate live options; restore the committed state before any independent edit.
+ if(cameraDrag)cancelCameraDrag();
+ if(pinch?.mode3d){finishPinch(true);touchBlocked=touchContacts.size>0;}
  stopAutoOrbit();
  // Pure lock toggles must not stop independent animations. Split undo history
  // at the toggle, leaving the current RAF session running from a new baseline.
@@ -565,12 +569,12 @@ function update(mutator,{refreshList=true,renderCanvas=true,preservePlayback=fal
  const playbackBoundary=splitPlayback?playbackBefore:null;
  if(playingSliders.size&&!splitPlayback)stopAllSliderPlayback();
  if(drag)cancelDrag(); // A document mutation must not leave an old gesture able to commit later.
- const old=JSON.stringify(doc),previousSelected=selected,previousSlider=selectedSlider,previousIds=new Set(selectedIds),beforeDoc=doc;
+ const old=JSON.stringify(doc),previousSelected=selected,previousSlider=selectedSlider,previousIds=new Set(selectedIds),beforeDoc=doc,previousSpatial=spatialSelected?.document===doc?spatialSelected.id:null,previousPlot=selected3d;
  // A rejected edit rolls back JSON but does not replace the *logical* project.
  // The still-focused controls must be able to resolve their live object by ID
  // until the deferred property-pane refresh. A genuinely new/imported project
  // instead increments documentGeneration, invalidating all old controls.
- try{mutator();recalculateAlgebra(doc);validateDoc(doc);}catch(e){doc=JSON.parse(old);selected=previousSelected;selectedSlider=previousSlider;selectedIds.clear();for(const id of previousIds)selectedIds.add(id);notice(e.message);if(renderCanvas)refreshAfterMutation(true);else syncSettings();return false;}
+ try{mutator();recalculateAlgebra(doc);validateDoc(doc);}catch(e){doc=JSON.parse(old);spatialSelected=previousSpatial?{document:doc,id:previousSpatial}:null;selected3d=previousPlot;spatialDraft=null;selected=previousSelected;selectedSlider=previousSlider;selectedIds.clear();for(const id of previousIds)selectedIds.add(id);notice(e.message);if(renderCanvas)refreshAfterMutation(true);else syncSettings();return false;}
  const replaced=doc!==beforeDoc;
  if(replaced){lastMoveCanvasTap=null;documentGeneration++;selectedIds.clear();selected=null;selectedSlider=null;clearDraft();}
  else {
@@ -1213,18 +1217,28 @@ function append3DPrimitive(target,primitive,showMesh){
  else for(const child of line3DElements(primitive.value))target.append(child);
 }
 function spatialCamera(scene){return makeCamera(scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene),scene.options,size.w,size.h);}
+const cachedSpatialResolution=createSpatialResolutionCache();
+function resolveCommittedSpatial(objects){return objects===doc.scene3d.geometry?cachedSpatialResolution(objects):resolveGeometry3D(objects);}
 let spatialDepthFrame=null;
 function spatialDepthKey(scene){return JSON.stringify([size.w,size.h,scene]);}
-function currentSpatialOcclusion(){return spatialDepthFrame?.key===spatialDepthKey(doc.scene3d)?spatialDepthFrame.occluded:()=>false;}
+function spatialFrameCurrent(){return spatialDepthFrame?.document===doc&&spatialDepthFrame.key===spatialDepthKey(doc.scene3d);}
+function spatialProjectionKey(scene){const {yaw,pitch,zoom,projection,fixRegion,fixedBounds}=scene.options;return JSON.stringify([size.w,size.h,yaw,pitch,zoom,projection,fixRegion===true?fixedBounds:scene3DBounds(scene)]);}
+function spatialInteractionFramePending(){
+ if(doc.scene3d.plots.length||spatialDepthFrame?.hasPlots)return !spatialFrameCurrent();
+ // Pure geometry can accept rapid successive constructions in the same
+ // projection, but never interpret clicks in a retained old camera view.
+ return Boolean(spatialDepthFrame&&(spatialDepthFrame.document!==doc||spatialDepthFrame.projectionKey!==spatialProjectionKey(doc.scene3d)));
+}
+function currentSpatialOcclusion(){return spatialFrameCurrent()?spatialDepthFrame.occluded:()=>false;}
 function pickSpatialPoint(objects,camera,x,y,eligible=()=>true,selection=null){
  const occluded=currentSpatialOcclusion();
- const resolved=resolveGeometry3D(objects);
+ const resolved=resolveCommittedSpatial(objects);
  const hits=objects.map(o=>({o,xyz:resolved.get(o.id)?.xyz})).filter(h=>h.xyz&&!h.o.hidden&&eligible(h.o)).map(h=>({...h,p:camera.project(h.xyz)})).filter(h=>h.p&&!occluded(h.p)).map(h=>({...h,d:Math.hypot(h.p[0]-x,h.p[1]-y)})).filter(h=>h.d<=Math.max(10,(h.o.pointSize??4)+3)).sort((a,b)=>a.d-b.d||b.p[2]-a.p[2]).map(h=>({...h.o,xyz:h.xyz}));
  const index=hits.findIndex(h=>h.id===selection?.id);
  return selection?.cycle?hits[(index+1)%hits.length]:index>=0&&['point','pointOnObject'].includes(hits[index].type)?hits[index]:hits[0];
 }
 function pickSpatialMeasurementLabel(objects,x,y){
- if(spatialDepthFrame?.key!==spatialDepthKey(doc.scene3d))return;
+ if(!spatialFrameCurrent())return;
  const labels=Array.from($('drawing').querySelectorAll('text[data-geometry3d-measurement]')).reverse();
  for(const label of labels){
   const b=label.getBBox();
@@ -1234,7 +1248,7 @@ function pickSpatialMeasurementLabel(objects,x,y){
  }
 }
 function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
- const resolved=resolveGeometry3D(objects),hits=[],occluded=currentSpatialOcclusion();
+ const resolved=resolveCommittedSpatial(objects),hits=[],occluded=currentSpatialOcclusion();
  for(const o of objects){
   if(o.hidden||!eligible(o))continue;
   const shape=resolved.get(o.id),ends=spatialLineEndpoints(shape,bounds);
@@ -1252,37 +1266,51 @@ function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
  }
  return hits.sort((a,b)=>a.rank-b.rank||a.d-b.d||b.depth-a.depth)[0]?.o;
 }
-function spatialArrowHead(a,b){
+function spatialArrowHead(a,b,occluded=()=>false){
  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)return null;
  const h=Math.min(10,len*.4),ux=dx/len,uy=dy/len;
- return `M${b[0]-h*ux+h*.45*uy} ${b[1]-h*uy-h*.45*ux}L${b[0]} ${b[1]}L${b[0]-h*ux-h*.45*uy} ${b[1]-h*uy+h*.45*ux}`;
+ // The head is screen-space ink at the tip depth, not an extra world-space edge.
+ const left=[b[0]-h*ux+h*.45*uy,b[1]-h*uy-h*.45*ux,b[2]],right=[b[0]-h*ux-h*.45*uy,b[1]-h*uy+h*.45*ux,b[2]];
+ const parts=[[left,b],[b,right]].map(([u,v])=>visibleSpatialSegments(occluded,u,v));
+ if(parts.every((p,i)=>p.length===1&&p[0][0].slice(0,2).every((v,j)=>v===[left,b][i][j])&&p[0][1].slice(0,2).every((v,j)=>v===[b,right][i][j])))return `M${left[0]} ${left[1]}L${b[0]} ${b[1]}L${right[0]} ${right[1]}`;
+ return parts.flat().map(([u,v])=>`M${u[0]} ${u[1]}L${v[0]} ${v[1]}`).join(' ');
 }
 function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=false,selected=false,labelTarget=svg){
  const shape=resolved.get(o.id);if(!Number.isFinite(shape?.value))return;
  const positions=shape.anchor?[]:o.refs.map(id=>resolved.get(id)?.xyz);if(positions.some(p=>!p))return;
  const anchor=shape.anchor??(o.type==='distanceMeasurement'?positions[0].map((v,i)=>(v+positions[1][i])/2):positions[1]);
- const p=camera.project(anchor);if(!p||occluded(p))return;
+ const p=camera.project(anchor);
  const attrs=preview?{'data-geometry3d-relation-preview':'true'}:{'data-geometry3d-measurement':o.id};
  for(let i=1;i<positions.length;i++){
   const [a,b]=camera.projectPrimitive([positions[i-1],positions[i]]);if(a&&b)for(const [u,v] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{...attrs,x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:color,'stroke-width':(o.lineWidth??1.2)+(selected?1.2:0),'stroke-dasharray':'4 3','pointer-events':'none'}));
  }
- if(o.showLabel!==false){const value=['angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement'].includes(o.type)?`${Number((shape.value*180/Math.PI).toPrecision(6))}°`:`${o.type==='surfaceAreaMeasurement'?'S = ':o.type==='volumeMeasurement'?'V = ':''}${Number(shape.value.toPrecision(6))}`;
-  labelTarget.append(el('text',{...attrs,x:p[0]+8,y:p[1]-10,fill:color,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'},o.name?`${o.name}: ${value}`:value));}
+ if(p&&!occluded(p)&&o.showLabel!==false){const value=['angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement'].includes(o.type)?`${Number((shape.value*180/Math.PI).toPrecision(6))}°`:`${o.type==='surfaceAreaMeasurement'?'S = ':o.type==='volumeMeasurement'?'V = ':''}${Number(shape.value.toPrecision(6))}`;
+  labelTarget.append(el('text',{'xml:space':'preserve',...attrs,x:p[0]+8,y:p[1]-10,fill:color,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'},o.name?`${o.name}: ${value}`:value));}
+}
+// Use identical projected face boundaries for fill and interior picking.
+// General concave polygons can split at the near plane; keep their outline-only policy.
+function projectSpatialFace(camera,face,type){
+ if(!face||face.length<3)return [];
+ if(type==='polygon'){const projected=face.map(p=>camera.project(p));return projected.every(Boolean)?projected:[];}
+ return camera.projectPrimitive(face);
 }
 function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
  if(!scene.geometry?.length&&!(!exporting&&spatialDraft?.document===doc))return;
  const camera=spatialCamera(scene),bounds=scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene);
- const objects=!exporting&&spatialGesture?.document===doc&&spatialGesture.preview?(scene.geometry||[]).map(o=>o.id===spatialGesture.id?{...o,...(o.type==='pointOnObject'?{parameters:spatialGesture.preview}:{xyz:spatialGesture.preview})}:o):(scene.geometry||[]);
- const resolved=resolveGeometry3D(objects),ink=isBlackCanvas()?'#ffffff':'#000000';
- const labels=document.createDocumentFragment();
+ const hasPreview=!exporting&&spatialGesture?.document===doc&&spatialGesture.preview;
+ const objects=hasPreview?(scene.geometry||[]).map(o=>o.id===spatialGesture.id?{...o,...(o.type==='pointOnObject'?{parameters:spatialGesture.preview}:{xyz:spatialGesture.preview})}:o):(scene.geometry||[]);
+ // The staged frame owns a JSON clone, not the live geometry array.
+ // Cache committed snapshots by content; never replace it with preview/export state.
+ const resolved=exporting||hasPreview?resolveGeometry3D(objects):cachedSpatialResolution(objects),ink=isBlackCanvas()?'#ffffff':'#000000';
+ const labels=document.createDocumentFragment(),fills=document.createDocumentFragment(),strokes=document.createDocumentFragment();
  for(const o of objects){
   if(o.hidden)continue;
   const ends=spatialLineEndpoints(resolved.get(o.id),bounds);if(!ends)continue;
   const [a,b]=camera.projectPrimitive(ends);if(!a||!b)continue;
   const color=o.color??ink,width=(o.lineWidth??1.8)+(!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id?1.2:0);
-  for(const [start,end] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{x1:start[0],y1:start[1],x2:end[0],y2:end[1],stroke:color,'stroke-width':width,'data-geometry3d-linear':o.id,'pointer-events':'none'}));
+  for(const [start,end] of visibleSpatialSegments(occluded,a,b))strokes.append(el('line',{x1:start[0],y1:start[1],x2:end[0],y2:end[1],stroke:color,'stroke-width':width,'data-geometry3d-linear':o.id,'pointer-events':'none'}));
   if(o.type==='arrow'&&camera.project(ends[1])&&!occluded(b)){
-   const d=spatialArrowHead(a,b);if(d)svg.append(el('path',{d,stroke:color,fill:'none','stroke-width':width,'data-geometry3d-arrow':o.id,'pointer-events':'none'}));
+   const d=spatialArrowHead(a,b,occluded);if(d)strokes.append(el('path',{d,stroke:color,fill:'none','stroke-width':width,'data-geometry3d-arrow':o.id,'pointer-events':'none'}));
   }
  }
  for(const o of objects){
@@ -1290,24 +1318,26 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
   const paths=spatialConstructionPaths(o.type,resolved.get(o.id),bounds,camera);
   if(!paths.length)continue;
   const color=o.color??ink,width=(o.lineWidth??1.8)+(!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id?1.2:0);
-  // Fill only a fully visible closed planar boundary. Clipping a concave
-  // polygon can split it into components; retain its clipped outline instead.
+  // Clip convex boundaries using the same camera operation as plot faces.
   if((['triangle','polygon','crossSection'].includes(o.type)||spatialPlaneType(o.type))){
-   const vertices=paths[0].slice(0,-1).map(p=>camera.project(p));
-   if(vertices.length>=3&&vertices.every(Boolean))svg.append(el('polygon',{points:vertices.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':spatialPlaneType(o.type)?.07:.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
+   const vertices=projectSpatialFace(camera,paths[0].slice(0,-1),o.type);
+   if(vertices.length>=3&&vertices.every(Boolean))fills.append(el('polygon',{points:vertices.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':spatialPlaneType(o.type)?.07:.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
   }
   const solid=resolved.get(o.id);
   if(Object.hasOwn(spatialSolidArity,o.type)){
-   const faces=solid.faces.map(face=>face.map(i=>camera.project(solid.vertices[i]))).filter(face=>face.every(Boolean));
+   const faces=solid.faces.map(face=>projectSpatialFace(camera,face.map(i=>solid.vertices[i]),o.type)).filter(face=>face.length>=3);
    faces.sort((a,b)=>a.reduce((s,p)=>s+p[2],0)/a.length-b.reduce((s,p)=>s+p[2],0)/b.length);
-   for(const face of faces)svg.append(el('polygon',{points:face.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
+   for(const face of faces)fills.append(el('polygon',{points:face.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
   }
   const commands=[];
   for(const path of paths)for(let i=1;i<path.length;i++){
    const [a,b]=camera.projectPrimitive([path[i-1],path[i]]);if(a&&b)for(const [start,end] of visibleSpatialSegments(occluded,a,b))commands.push(`M${start[0]} ${start[1]}L${end[0]} ${end[1]}`);
   }
-  if(commands.length)svg.append(el('path',{d:commands.join(' '),fill:'none',stroke:color,'stroke-width':width,'data-geometry3d-outline':o.id,'pointer-events':'none'}));
+  if(commands.length)strokes.append(el('path',{d:commands.join(' '),fill:'none',stroke:color,'stroke-width':width,'data-geometry3d-outline':o.id,'pointer-events':'none'}));
  }
+ // Translucent construction fills are guides, not opaque occluders.
+ // Keep all committed construction ink above them, independent of object order.
+ svg.append(fills,strokes);
  for(const o of objects)if(!o.hidden&&spatialMeasurementTool(o.type))drawSpatialMeasurement(svg,o,resolved,camera,occluded,o.color??ink,false,!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id,labels);
  const points=objects.map(o=>({o,p:resolved.get(o.id)?.xyz?camera.project(resolved.get(o.id).xyz):null})).filter(h=>h.p&&!h.o.hidden&&!occluded(h.p)).sort((a,b)=>a.p[2]-b.p[2]);
  for(const {o,p} of points){
@@ -1342,22 +1372,22 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
   if(spatialShapeTools.has(spatialDraft.mode)){
    const vertices=spatialDraft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz);
    if(vertices.some(p=>!p))return;
-   for(const v of vertices){const p=camera.project(v);if(p)svg.append(el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-draft':'true','pointer-events':'none'}));}
+   for(const v of vertices){const p=camera.project(v);if(p&&!occluded(p))svg.append(el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-draft':'true','pointer-events':'none'}));}
    const hover=spatialDraft.hover;
    const closing=spatialDraft.mode==='polygon'&&vertices.length>=3&&hover&&vertices[0].every((v,i)=>v===hover[i]);
    const pending=hover&&!closing?[...vertices,hover]:vertices;
    const shape=resolveSpatialConstruction(spatialDraft.mode,pending);
    const paths=shape?spatialConstructionPaths(spatialDraft.mode,shape,bounds,camera):[pending];
    for(const path of paths)for(let i=1;i<path.length;i++){
-    const [a,b]=camera.projectPrimitive([path[i-1],path[i]]);if(a&&b)svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:ink,'stroke-width':1.8,'stroke-dasharray':'4 3','data-geometry3d-shape-preview':'true','pointer-events':'none'}));
+    const [a,b]=camera.projectPrimitive([path[i-1],path[i]]);if(a&&b)for(const [u,v] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:ink,'stroke-width':1.8,'stroke-dasharray':'4 3','data-geometry3d-shape-preview':'true','pointer-events':'none'}));
    }return;
   }
   const first=spatialDraft.id?resolved.get(spatialDraft.id)?.xyz:spatialDraft.xyz;
-  const p=first&&camera.project(first);if(p)svg.append(el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-draft':'true','pointer-events':'none'}));
+  const p=first&&camera.project(first);if(p&&!occluded(p))svg.append(el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-draft':'true','pointer-events':'none'}));
   const target=spatialDraft.hover;if(!first||!target)return;
   if(spatialDraft.mode==='midpoint'){
    const m=camera.project(first.map((v,i)=>(v+target[i])/2));
-   if(m)svg.append(el('circle',{cx:m[0],cy:m[1],r:4,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-midpoint-preview':'true','pointer-events':'none'}));
+   if(m&&!occluded(m))svg.append(el('circle',{cx:m[0],cy:m[1],r:4,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-midpoint-preview':'true','pointer-events':'none'}));
    return;
   }
   const delta=target.map((v,i)=>v-first[i]),length=Math.hypot(...delta);
@@ -1365,10 +1395,10 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
   const ends=spatialLineEndpoints({a:first,b:target,d:delta.map(v=>v/length),domain:spatialDraft.mode==='line'?'infinite':spatialDraft.mode==='ray'?'ray':'segment'},bounds);
   if(!ends)return;
   const [a,b]=camera.projectPrimitive(ends);if(!a||!b)return;
-  svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:ink,'stroke-width':1.8,'stroke-dasharray':'4 3','data-geometry3d-preview':'true','pointer-events':'none'}));
+  for(const [u,v] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:ink,'stroke-width':1.8,'stroke-dasharray':'4 3','data-geometry3d-preview':'true','pointer-events':'none'}));
   const q=camera.project(target);
-  if(q&&spatialDraft.mode==='arrow'){const d=spatialArrowHead(a,b);if(d)svg.append(el('path',{d,stroke:ink,fill:'none','stroke-width':1.8,'data-geometry3d-preview-arrow':'true','pointer-events':'none'}));}
-  if(q)svg.append(el('circle',{cx:q[0],cy:q[1],r:4,fill:'none',stroke:ink,'data-geometry3d-preview-end':'true','pointer-events':'none'}));
+  if(q&&!occluded(q)&&spatialDraft.mode==='arrow'){const d=spatialArrowHead(a,b,occluded);if(d)svg.append(el('path',{d,stroke:ink,fill:'none','stroke-width':1.8,'data-geometry3d-preview-arrow':'true','pointer-events':'none'}));}
+  if(q&&!occluded(q))svg.append(el('circle',{cx:q[0],cy:q[1],r:4,fill:'none',stroke:ink,'data-geometry3d-preview-end':'true','pointer-events':'none'}));
  }
 
 }
@@ -1387,7 +1417,7 @@ function snapSpatialPlanePoint(xyz,plane){
 function spatialPlanePick(camera,x,y,plane){return snapSpatialPlanePoint(pointOnConstructionPlane(camera,x,y,plane),plane);}
 function commitSpatialShape(){
  const draft=spatialDraft;if(draft?.document!==doc||!spatialShapeTools.has(draft.mode))return false;
- const objects=doc.scene3d.geometry||[],resolved=resolveGeometry3D(objects);
+ const objects=doc.scene3d.geometry||[],resolved=resolveCommittedSpatial(objects);
  const points=draft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz);
  if(!resolveSpatialConstruction(draft.mode,points)){notice('Choose a valid spatial construction.');return false;}
  if(objects.length+1+draft.points.filter(p=>!p.id).length>1000){notice('Spatial geometry limit reached.');return false;}
@@ -1401,27 +1431,27 @@ function commitSpatialShape(){
 const spatialPlaneType=t=>['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane'].includes(t);
 const spatialSphereType=t=>['sphere','circumsphere'].includes(t);
 const constraintParent=o=>['angleBisector','circumsphere','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','segment','line','ray','arrow','plane','circle','sphere','parallelThrough','perpendicularThrough','normalPlane','planeIntersection','planeSphereCircle','sphereSphereCircle'].includes(o.type);
-function spatialPointerConstraint(objects,parent,camera,x,y,previous){
- const resolved=resolveGeometry3D(objects),shape=resolved.get(parent.id),points=shape?.definingPoints??parent.refs.map(id=>resolved.get(id)?.xyz);
- return spatialConstraintFromRay(parent.type,shape,points,camera.screenRay(x,y),previous);
+function spatialPointerConstraint(objects,parent,camera,x,y,previous,frameNormal){
+ const resolved=resolveCommittedSpatial(objects),shape=resolved.get(parent.id),points=shape?.definingPoints??parent.refs.map(id=>resolved.get(id)?.xyz);
+ return spatialConstraintFromRay(parent.type,shape,points,camera.screenRay(x,y),previous,false,frameNormal);
 }
 // Interior hits are valid only on the displayed plane patch or actual sphere.
 function pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible=()=>true){
- const resolved=resolveGeometry3D(objects),ray=camera.screenRay(x,y),occluded=currentSpatialOcclusion(),hits=[];
+ const resolved=resolveCommittedSpatial(objects),ray=camera.screenRay(x,y),occluded=currentSpatialOcclusion(),hits=[];
  for(const parent of objects){
   if(parent.hidden||!eligible(parent)||!spatialPlaneType(parent.type)&&!spatialSphereType(parent.type))continue;
   const shape=resolved.get(parent.id),points=shape?.definingPoints??parent.refs.map(id=>resolved.get(id)?.xyz);
-  const parameters=spatialConstraintFromRay(parent.type,shape,points,ray,undefined,true);
-  const xyz=parameters&&resolveSpatialConstraint(parent.type,shape,points,parameters)?.xyz;
+  const frameNormal=spatialConstraintFrame(parent.type,shape),parameters=spatialConstraintFromRay(parent.type,shape,points,ray,undefined,true,frameNormal);
+  const xyz=parameters&&resolveSpatialConstraint(parent.type,shape,points,parameters,frameNormal)?.xyz;
   if(!xyz)continue;
   if(spatialPlaneType(parent.type)&&(!spatialConstructionPaths('plane',shape,bounds,camera).length||xyz.some((v,i)=>v<bounds['xyz'[i]+'Min']-1e-9||v>bounds['xyz'[i]+'Max']+1e-9)))continue;
-  const p=camera.project(xyz);if(p&&!occluded(p))hits.push({parent,parameters,depth:p[2]});
+  const p=camera.project(xyz);if(p&&!occluded(p))hits.push({parent,parameters,frameNormal,depth:p[2]});
  }
  return hits.sort((a,b)=>b.depth-a.depth)[0];
 }
 // Filled faces participate in whole-object picking, not point constraints.
 function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true){
- const hits=[],resolved=resolveGeometry3D(objects),occluded=currentSpatialOcclusion();
+ const hits=[],resolved=resolveCommittedSpatial(objects),occluded=currentSpatialOcclusion();
  const analytic=pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible);
  if(analytic)hits.push({o:analytic.parent,depth:analytic.depth});
  for(const o of objects){
@@ -1429,7 +1459,7 @@ function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true){
   const shape=resolved.get(o.id);if(!shape)continue;
   const faces=Object.hasOwn(spatialSolidArity,o.type)?shape.faces.map(face=>face.map(i=>shape.vertices[i])):['triangle','polygon','crossSection'].includes(o.type)?[shape.vertices]:[];
   for(const face of faces){
-   const projected=face.map(p=>camera.project(p));if(!projected.every(Boolean))continue;
+   const projected=projectSpatialFace(camera,face,o.type);if(projected.length<3)continue;
    const p=projectedFaceHit(projected,x,y,camera.perspectiveMode);
    if(p&&!occluded(p))hits.push({o,depth:p[2]});
   }
@@ -1442,6 +1472,9 @@ function pickSpatialRelationReference(objects,camera,bounds,x,y,mode,refs=[]){
 }
 function startSpatialGesture(e,x,y){
  const mode=$('geometry3d-tool').value;if(mode==='camera')return false;
+ // A retained plot frame can show geometry from a different camera or document.
+ // Never interpret a click through a stale depth buffer. Camera navigation remains available.
+ if(spatialInteractionFramePending()){notice('Wait for the current 3D view before selecting geometry.');return true;}
  $('drawing').focus();
  const camera=spatialCamera(doc.scene3d),objects=doc.scene3d.geometry||[];
  const cycle=mode==='select'&&(e.ctrlKey||e.metaKey);
@@ -1464,24 +1497,28 @@ function startSpatialGesture(e,x,y){
  if(mode==='pointOnObject'){
   const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);
   let parent=pickSpatialLinear(objects,camera,bounds,x,y,constraintParent);
-  let parameters=parent&&spatialPointerConstraint(objects,parent,camera,x,y);
-  if(!parameters){const interior=pickSpatialConstraintInterior(objects,camera,bounds,x,y);parent=interior?.parent;parameters=interior?.parameters;}
+  let frameNormal=parent&&spatialConstraintFrame(parent.type,resolveCommittedSpatial(objects).get(parent.id));
+  let parameters=parent&&spatialPointerConstraint(objects,parent,camera,x,y,undefined,frameNormal);
+  if(!parameters){const interior=pickSpatialConstraintInterior(objects,camera,bounds,x,y);parent=interior?.parent;parameters=interior?.parameters;frameNormal=interior?.frameNormal;}
   if(!parameters){notice('Choose a visible constraint object from a non-edge-on view.');return true;}
   if(objects.length>=1000){notice('Spatial geometry limit reached.');return true;}
   update(()=>{let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;
-   objects.push({id,type:'pointOnObject',refs:[parent.id],parameters});spatialSelected={document:doc,id};selected3d=null;});return true;
+   objects.push({id,type:'pointOnObject',refs:[parent.id],parameters,...(frameNormal?{frameNormal}:{})});spatialSelected={document:doc,id};selected3d=null;});return true;
  }
  if(mode==='select'&&hit?.type==='pointOnObject'){
   selectSpatial(hit.id);spatialGesture={document:doc,scene:doc.scene3d,pointerId:e.pointerId,mode,id:hit.id,camera,constrained:true,original:hit.parameters,screenStart:[x,y]};
   try{$('drawing').setPointerCapture(e.pointerId);}catch{}return true;
  }
- let plane;try{plane=spatialPlane();}catch(error){notice(error.message);return true;}
+ // Selection uses existing geometry, not the offset for creating new points.
+ if(mode==='select'&&!hit){const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);const target=pickSpatialMeasurementLabel(objects,x,y)??pickSpatialLinear(objects,camera,bounds,x,y)??pickSpatialSurface(objects,camera,bounds,x,y);selectSpatial(target?.id);return Boolean(target);}
+ if(mode==='select'&&hit.type!=='point'){selectSpatial(hit.id);return true;}
+ let plane;try{const name=$('geometry3d-plane').value;plane=mode==='select'?constructionPlane(name,hit.xyz[name==='XY'?2:name==='XZ'?1:0]):spatialPlane();}catch(error){notice(error.message);return true;}
 
  if(spatialShapeTools.has(mode)){
   const xyz=hit?.xyz||spatialPlanePick(camera,x,y,plane);
   if(!xyz){notice('Construction plane is edge-on or outside the camera.');return true;}
   if(spatialDraft?.document!==doc||spatialDraft.mode!==mode)spatialDraft={document:doc,mode,points:[]};
-  const points=spatialDraft.points,resolved=resolveGeometry3D(objects);
+  const points=spatialDraft.points,resolved=resolveCommittedSpatial(objects);
   const same=p=>(p.id&&p.id===hit?.id)||(p.id?resolved.get(p.id)?.xyz:p.xyz)?.every((v,i)=>v===xyz[i]);
   if(mode==='polygon'&&points.length>=3&&same(points[0])){commitSpatialShape();return true;}
   if(points.some(same)){notice('Choose a distinct point.');return true;}
@@ -1507,7 +1544,7 @@ function startSpatialGesture(e,x,y){
   });return true;
  }
  if(hit&&(mode==='point'||hit.type!=='point')){selectSpatial(hit.id);return true;}
- if(mode==='select'&&!hit){const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);const target=pickSpatialMeasurementLabel(objects,x,y)??pickSpatialLinear(objects,camera,bounds,x,y)??pickSpatialSurface(objects,camera,bounds,x,y);selectSpatial(target?.id);return Boolean(target);}
+
  if(hit){const axis=plane.normal.indexOf(1);plane=constructionPlane($('geometry3d-plane').value,hit.xyz[axis]);}
  const start=pointOnConstructionPlane(camera,x,y,plane);if(!start){notice('Construction plane is edge-on or outside the camera.');return true;}
  selectSpatial(hit?.id);
@@ -1517,8 +1554,9 @@ function startSpatialGesture(e,x,y){
 function moveSpatialGesture(e){
  const g=spatialGesture;if(!g||g.pointerId!==e.pointerId)return false;
  if(g.document!==doc||g.scene!==doc.scene3d){spatialGesture=null;return true;}
+ if(g.mode==='select'&&!g.moved){const [x,y]=xyEvent(e);if(Math.hypot(x-g.screenStart[0],y-g.screenStart[1])<=3)return true;g.moved=true;}
  if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
-  if(parent){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original);if(p){g.preview=p;scheduleRender();}}return true;}
+  if(parent){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original,o.frameNormal);if(p){g.preview=p;scheduleRender();}}return true;}
  const p=pointOnConstructionPlane(g.camera,...xyEvent(e),g.plane);
  if(p&&g.original){g.preview=snapSpatialPlanePoint(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane);scheduleRender();}
  return true;
@@ -1528,7 +1566,7 @@ function finishSpatialGesture(e){
  spatialGesture=null;try{if($('drawing').hasPointerCapture(e.pointerId))$('drawing').releasePointerCapture(e.pointerId);}catch{}
  if(e.type==='pointerup'&&g.document===doc&&g.scene===doc.scene3d){
   if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
-   if(parent&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>3){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original);if(p){update(()=>{o.parameters=p;});return true;}}scheduleRender();return true;}
+   if(parent&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>3){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original,o.frameNormal);if(p){update(()=>{o.parameters=p;});return true;}}scheduleRender();return true;}
   if(g.mode==='select'&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))<=3){scheduleRender();return true;}
   const [x,y]=xyEvent(e);
   // A captured creation tap may finish outside the canvas; never create there.
@@ -1723,7 +1761,7 @@ function render(){
  const spatialFinish=$('geometry3d-finish'),polygonDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='polygon';
  spatialFinish.hidden=!polygonDraft||spatialDraft.points.length<3;
  if(!spatialFinish.hidden){
-  const resolved=resolveGeometry3D(doc.scene3d.geometry||[]);
+  const resolved=resolveCommittedSpatial(doc.scene3d.geometry||[]);
   spatialFinish.disabled=!resolveSpatialConstruction('polygon',spatialDraft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz));
  }else spatialFinish.disabled=false;
  const finish=$("finish-construction"),hideFinish=in3D()||!((tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));if(finish.hidden!==hideFinish)finish.hidden=hideFinish;
@@ -1731,7 +1769,7 @@ function render(){
  cancelSceneRender();
  const start=performance.now(),svg=$('drawing');plotLimitedInScene=false;
  if(!in3D()){
-  svg.replaceChildren();draw(svg);lastRender=performance.now()-start;
+  spatialDepthFrame=null;svg.replaceChildren();draw(svg);lastRender=performance.now()-start;
   setRenderInfo(`${doc.objects.length} objects · ${Math.round(lastRender*10)/10} ms${plotLimitedInScene?' · PLOT LIMIT: zoom/adjust detail':''}`);
   return;
  }
@@ -1739,7 +1777,7 @@ function render(){
  // A camera move, a new document, or a mode switch invalidates every pending
  // sample and DOM batch. Exports always use the independent synchronous path.
  const epoch=sceneRenderEpoch;
- const snapshot=JSON.parse(JSON.stringify(doc.scene3d)),interactive=!!(cameraDrag||autoOrbit)&&uiPrefs.fast3DOrbit!==false;
+ const snapshotDocument=doc,snapshot=JSON.parse(JSON.stringify(doc.scene3d)),interactive=!!(cameraDrag||autoOrbit)&&uiPrefs.fast3DOrbit!==false;
  sceneRenderTask=create3DProjectionTask(snapshot,size.w,size.h,{interactive});
  sceneRenderPending=true;
  setRenderInfo(`${snapshot.plots.length} 3D plots · rendering…`);
@@ -1779,9 +1817,9 @@ function render(){
      raster.canvas.width=0;raster.canvas.height=0;
     }
     // One atomic replacement: no half-lit or partly missing 3D scene.
-    const occluded=snapshot.geometry?.length?opaquePointOcclusion(result.faces,size.w,size.h,spatialCamera(snapshot).perspectiveMode):()=>false;
+    const occluded=snapshot.plots.length?opaquePointOcclusion(result.faces,size.w,size.h,spatialCamera(snapshot).perspectiveMode):()=>false;
     drawSpatialPoints(staged,snapshot,false,occluded);
-    spatialDepthFrame=snapshot.geometry?.length?{key:spatialDepthKey(snapshot),occluded}:null;
+    spatialDepthFrame={document:snapshotDocument,key:spatialDepthKey(snapshot),projectionKey:spatialProjectionKey(snapshot),hasPlots:Boolean(snapshot.plots.length),occluded};
     svg.replaceChildren(staged);sceneRenderPending=false;
     if(!$('export-menu').hidden)setupExport();lastRender=performance.now()-start;
     setRenderInfo(`${snapshot.plots.length} 3D plots · ${Math.round(lastRender)} ms${interactive?(autoOrbit?' · orbit preview':' · drag preview'):''}${plotLimitedInScene?' · PLOT LIMIT: reduce detail/plots':''}`);
@@ -2147,7 +2185,7 @@ function renderProperties3D(root){
   const generation=documentGeneration;
   const edit=fn=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!live)throw Error('Spatial object changed.');clearDraft();fn(live);});
   propertyName(root,{...spatial,name:spatial.name||spatial.id},()=>doc.scene3d.geometry.map(o=>({...o,name:o.name||o.id})),edit);
-  const shape=resolveGeometry3D(doc.scene3d.geometry).get(spatial.id),xyz=shape?.xyz;
+  const shape=resolveCommittedSpatial(doc.scene3d.geometry).get(spatial.id),xyz=shape?.xyz;
   for(const [label,value] of spatialObjectMeasurements(spatial.type,shape)){
    const input=field(root,label,value,'number',()=>false);input.readOnly=true;input.disabled=true;
   }
@@ -2161,7 +2199,7 @@ function renderProperties3D(root){
     const angles=sphereConstraintAngles(spatial.parameters);
     for(const [i,value] of angles.entries())field(root,['Azimuth (rad)','Elevation (rad)'][i],value,'number',v=>edit(o=>{const a=sphereConstraintAngles(o.parameters);a[i]=v;const p=sphereConstraintDirection(...a);if(!p)throw Error('Invalid spherical angles.');o.parameters=p;}));
    }
-   else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p))throw Error('Invalid constraint parameter.');o.parameters=p;}));
+   else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}));
   }
   colorControls(root,{label:'Color',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
   if(xyz)field(root,'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
@@ -2880,7 +2918,8 @@ function setupSettings(){
    // pressed (blur). Rebuilding the 3D list on that pointerdown detached the
    // target Lock/Delete button before pointerup and silently lost the click.
    if(Object.is(doc.scene3d.options[key],value))return;
-   update(()=>{doc.scene3d.options[key]=value;});
+   // Camera angles change projection, not object rows or their controls.
+   update(()=>{doc.scene3d.options[key]=value;},{refreshList:!['yaw','pitch'].includes(key)});
   };
  }
  for(const id of ['background','scene3d-background'])$(id).onclick=()=>update(()=>setCanvasBackground(canvasForeground()));
@@ -3121,6 +3160,15 @@ function cancelCameraDrag(){
  const o=doc.scene3d.options;o.yaw=before.yaw;o.pitch=before.pitch;
  try{if($('drawing').hasPointerCapture(before.pointerId))$('drawing').releasePointerCapture(before.pointerId);}catch{}
  scheduleRender();
+}
+// Uncommitted spatial interactions must never consume document history.
+function cancelSpatialInteraction(){
+ if(spatialGesture){finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});return true;}
+ if(cameraDrag){cancelCameraDrag();return true;}
+ if(pinch?.mode3d){finishPinch(true);touchBlocked=touchContacts.size>0;return true;}
+ if(pendingTouchTap?.spatial){pendingTouchTap=null;touchBlocked=touchContacts.size>0;clearDraft();scheduleRender();return true;}
+ if(spatialDraft){clearDraft();scheduleRender();return true;}
+ return false;
 }
 function interruptTouch(){
  touchBlocked=true;pendingTouchTap=null;lastMoveCanvasTap=null;
@@ -3550,7 +3598,9 @@ function r50MoveConstrained(o,world){
 function pointerMove(e){
  if(e.pointerType==='touch'&&touchBlocked){if(touchContacts.has(e.pointerId)){touchContacts.set(e.pointerId,xyEvent(e));if(!pinch&&touchContacts.size===2)startPinch();if(pinch)movePinch();}return;}
  if(e.pointerType==='touch'&&touchContacts.has(e.pointerId))touchContacts.set(e.pointerId,xyEvent(e));
- if(in3D()){if(pendingTouchTap?.spatial&&pendingTouchTap.pointerId===e.pointerId){const [x,y]=xyEvent(e);if(Math.hypot(x-pendingTouchTap.sx,y-pendingTouchTap.sy)>10)pendingTouchTap.moved=true;return;}if(moveSpatialGesture(e))return;if(cameraDrag?.pointerId===e.pointerId){const [x,y]=xyEvent(e);const o=doc.scene3d.options;o.yaw=Math.max(-180,Math.min(180,cameraDrag.yaw-(x-cameraDrag.x)*.32));o.pitch=Math.max(-89,Math.min(89,cameraDrag.pitch+(y-cameraDrag.y)*.28));scheduleRender();}else if(spatialDraft?.document===doc&&spatialRelationTools.has(spatialDraft.mode)){
+ if(in3D()){if(pendingTouchTap?.spatial&&pendingTouchTap.pointerId===e.pointerId){const [x,y]=xyEvent(e);if(Math.hypot(x-pendingTouchTap.sx,y-pendingTouchTap.sy)>10)pendingTouchTap.moved=true;return;}if(moveSpatialGesture(e))return;if(cameraDrag?.pointerId===e.pointerId){const [x,y]=xyEvent(e);const o=doc.scene3d.options;o.yaw=Math.max(-180,Math.min(180,cameraDrag.yaw-(x-cameraDrag.x)*.32));o.pitch=Math.max(-89,Math.min(89,cameraDrag.pitch+(y-cameraDrag.y)*.28));scheduleRender();}else if(spatialDraft?.document===doc&&spatialInteractionFramePending()){
+  spatialDraft.hoverId=null;spatialDraft.hover=null;
+ }else if(spatialDraft?.document===doc&&spatialRelationTools.has(spatialDraft.mode)){
   const [x,y]=xyEvent(e),scene=doc.scene3d,camera=spatialCamera(scene),bounds=scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene);
   spatialDraft.hoverId=pickSpatialRelationReference(scene.geometry||[],camera,bounds,x,y,spatialDraft.mode,spatialDraft.refs)?.id;
   scheduleRender();
@@ -4422,7 +4472,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  window.addEventListener('pointerup',endOutside);
  window.addEventListener('pointercancel',endOutside);
 
- svg.addEventListener('pointerleave',()=>{if(!drag)setHoverPick(null);if(spatialDraft?.document===doc&&spatialRelationTools.has(spatialDraft.mode)){spatialDraft.hoverId=null;scheduleRender();}});
+ svg.addEventListener('pointerleave',()=>{if(!drag)setHoverPick(null);if(spatialDraft?.document===doc){spatialDraft.hoverId=null;spatialDraft.hover=null;scheduleRender();}});
  svg.addEventListener('contextmenu',e=>e.preventDefault());
  svg.addEventListener('wheel',onWheel,{passive:false});svg.addEventListener('dblclick',e=>{
   if(in3D())return; // 3D camera interactions must never clear 2D selection.
@@ -4464,7 +4514,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
    const drawingContext=active===document.body||active===$('drawing')||!!active?.classList?.contains('object');
    if(drawingContext){e.preventDefault();deleteSelected();}
   }
-  else if(e.key==='Escape'){if(spatialDraft){spatialDraft=null;scheduleRender();return;}if(drag)cancelDrag();clearDraft();select(null);selectTool('select');}
+  else if(e.key==='Escape'){if(cancelSpatialInteraction())return;if(drag)cancelDrag();clearDraft();select(null);selectTool('select');}
   else if(e.key==='Enter'&&in3D()&&spatialDraft?.mode==='polygon'){e.preventDefault();commitSpatialShape();}
   else if(e.key==='Enter'&&['polyline','spline'].includes(tool)){finishDraft();}
   else{const next=canvasShortcut(e,document.activeElement,$('drawing'));if(next){e.preventDefault();selectTool(next);}}
@@ -4564,8 +4614,8 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
    }
   }).catch(error=>notice('Open failed: '+error.message));
  }
- $('save').onclick=()=>{stopAutoOrbit();download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),datedProjectName());};
- $('export-open').onclick=()=>{stopAutoOrbit();if(drag)cancelDrag();setupExport();$('export-menu').hidden=!$('export-menu').hidden;$('export-backdrop').hidden=$('export-menu').hidden;if($('export-menu').hidden)exportAbortToken++;else $('export-close').focus();};$('export-close').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
+ $('save').onclick=()=>{stopAutoOrbit();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),datedProjectName());};
+ $('export-open').onclick=()=>{stopAutoOrbit();if(drag)cancelDrag();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();setupExport();$('export-menu').hidden=!$('export-menu').hidden;$('export-backdrop').hidden=$('export-menu').hidden;if($('export-menu').hidden)exportAbortToken++;else $('export-close').focus();};$('export-close').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
  $('export-backdrop').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
  $('help').onclick=()=>window.open('tutorial.html?v=339','_blank','noopener');$('show-hidden').onchange=()=>renderList({resetScroll:true});
  $('tikzcd-open').onclick=()=>{if(drag)cancelDrag();$('tikzcd-dialog').hidden=false;$('tikzcd-input').focus();};

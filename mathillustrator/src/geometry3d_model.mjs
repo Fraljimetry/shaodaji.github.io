@@ -1,9 +1,9 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round653';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round653';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round653';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersections} from './geometry3d_relations.mjs?cut=round653';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round653';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round653';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round66601';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round66601';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round66601';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round66601';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round66601';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round66601';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
@@ -58,7 +58,7 @@ export function validateGeometry3D(objects){
   }else if(!Array.isArray(o.refs)||(o.type==='polygon'?(o.refs.length<3||o.refs.length>128):o.refs.length!==(spatialSolidArity[o.type]||spatialRelationArity(o.type)||(['triangle','plane','circle'].includes(o.type)?3:2)))||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid spatial references.');
   if(branchTypes.has(o.type)?![0,1].includes(o.branch):o.branch!==undefined)throw Error('Invalid spatial intersection branch.');
   if(parameterizedTransforms.has(o.transform??o.type)?!Number.isFinite(o.transformParameter):o.transformParameter!==undefined)throw Error('Invalid spatial transformation parameter.');
-  if(o.type!=='pointOnObject'&&o.parameters!==undefined)throw Error('Unexpected spatial constraint parameters.');
+  if(o.type!=='pointOnObject'&&(o.parameters!==undefined||o.frameNormal!==undefined))throw Error('Unexpected spatial constraint parameters.');
   if(o.edgeOf!==undefined)throw Error('Spatial ownership is not supported yet.');
  }
  const graph=createDependencyGraph(objects,{ownership:false});
@@ -67,7 +67,7 @@ export function validateGeometry3D(objects){
   if(o.transform!==undefined){
    if(i===0?graph.byId.get(id).type!==o.type:!spatialRelationAccepts(o.transform,i,graph.byId.get(id).type))throw Error('Invalid whole-object transformation reference.');
   }else if(o.type==='pointOnObject'){
-   if(!validSpatialConstraint(graph.byId.get(id).type,o.parameters))throw Error('Invalid spatial constraint parent or parameters.');
+   if(!validSpatialConstraint(graph.byId.get(id).type,o.parameters,o.frameNormal))throw Error('Invalid spatial constraint parent or parameters.');
   }else if(Object.hasOwn(relationRefs,o.type)){
    if(!relationRefs[o.type][i]?.has(graph.byId.get(id).type))throw Error('Invalid spatial relation reference.');
   }else if(!pointTypes.has(graph.byId.get(id).type))throw Error('Spatial construction requires point references.');
@@ -97,7 +97,7 @@ export function resolveGeometry3D(objects){
   if(o.type==='point'){resolved.set(id,{xyz:[...o.xyz]});continue;}
   if(o.type==='pointOnObject'){
    const parent=graph.byId.get(o.refs[0]),shape=resolved.get(parent.id);
-   resolved.set(id,resolveSpatialConstraint(parent.type,shape,shape?.definingPoints??parent.refs?.map(ref=>resolved.get(ref)?.xyz),o.parameters));continue;
+   resolved.set(id,resolveSpatialConstraint(parent.type,shape,shape?.definingPoints??parent.refs?.map(ref=>resolved.get(ref)?.xyz),o.parameters,o.frameNormal));continue;
   }
   if(Object.hasOwn(relationRefs,o.type)&&!['distanceMeasurement','angleMeasurement'].includes(o.type)){
    const parents=o.refs.map(ref=>resolved.get(ref)),[a,b,c]=parents;let shape=null;
@@ -114,7 +114,7 @@ export function resolveGeometry3D(objects){
     else if(o.type==='circumsphere')shape=spatialCircumsphere(parents.map(p=>p.xyz));
     else if(o.type==='bisectorPlane')shape=spatialBisectorPlane(a.xyz,b.xyz);
     else if(['parallelPlane','perpendicularPlane','tangentPlane'].includes(o.type))shape=spatialRelatedPlane(a.xyz,b,o.type);
-    else if(o.type==='circleCircleIntersection')shape=spatialCircleIntersections(a,b)[o.branch]??null;
+    else if(o.type==='circleCircleIntersection')shape=spatialCircleIntersectionPoint(a,b,o.branch);
     else if(branchTypes.has(o.type))shape=spatialCurvedIntersectionPoint(a,b,o.type==='lineSphereIntersection'?'sphere':'circle',o.branch);
     else if(o.type==='planeSphereCircle'||o.type==='sphereSphereCircle'){const section=o.type==='planeSphereCircle'?spatialPlaneSphereIntersection(a,b):spatialSphereIntersection(a,b);if(section.kind==='circle'){const {kind,...circle}=section;shape=circle;}}
    }
@@ -136,6 +136,17 @@ export function resolveGeometry3D(objects){
  return resolved;
 }
 
+// One committed snapshot only. Content comparison handles in-place edits and
+// history restoration; callers must treat resolved shapes as read-only.
+export function createSpatialResolutionCache(){
+ let key=null,result=null;
+ return objects=>{
+  const next=JSON.stringify(objects);
+  if(next===key)return result;
+  const resolved=resolveGeometry3D(objects);
+  key=next;result=resolved;return resolved;
+ };
+}
 // Infinite objects are displayed within the current world region; finite objects
 // retain their actual endpoints. Slab clipping uses the resolved unit direction.
 export function spatialLineEndpoints(line,bounds){

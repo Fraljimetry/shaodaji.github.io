@@ -1454,3 +1454,14 @@ html.three-d #object-search{display:block!important}
 #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-plane),
 #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-offset){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.6em,auto) 30px;align-items:end;gap:4px}
 #settings-3d :is(#geometry3d-plane,#geometry3d-offset){box-sizing:border-box;width:100%!important;min-width:0;max-width:100%!important;height:30px;margin:0;font-size:12px;padding-block:4px;justify-self:stretch}
+
+/* Spatial names are free text, not compact numeric properties. */
+.properties.properties-3d > .field[data-property-label="Name"] {
+ display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;min-width:0;
+}
+
+@media(max-width:700px), (pointer:coarse){
+ #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-plane),
+ #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-offset){grid-template-rows:minmax(2.6em,auto) 44px}
+ #settings-3d :is(#geometry3d-plane,#geometry3d-offset){height:44px;min-height:44px;font-size:16px!important}
+}

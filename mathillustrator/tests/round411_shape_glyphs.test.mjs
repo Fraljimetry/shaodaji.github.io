@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
-const start=source.indexOf('const glyph={'),end=source.indexOf('const toolGroups=',start);
+const start=source.indexOf('const glyph={'),end=source.indexOf('const spatialGlyphAliases=',start);
 // Evaluate only the production glyph declarations and their normalization.
 const declarations=source.slice(start,end);
 const glyph=vm.runInNewContext(declarations+'\nJSON.parse(JSON.stringify(glyph));');

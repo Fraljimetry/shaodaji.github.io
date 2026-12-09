@@ -1,4 +1,4 @@
-import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round653';
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round66601';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
@@ -14,7 +14,7 @@ function frame(a,b,c){
  const u=sub(b,a),v=sub(c,a),size=Math.max(norm(u),norm(v));
  if(!size)return null;
  const x=scale(u,1/size),y=scale(v,1/size),w=cross(x,y),h=norm(w);
- if(h<=EPS)return null;
+ if(!w.some((v,i)=>Math.abs(v)>32*Number.EPSILON*(Math.abs(x[(i+1)%3]*y[(i+2)%3])+Math.abs(x[(i+2)%3]*y[(i+1)%3]))))return null;
  return {origin:[...a],normal:scale(w,1/h),x,y,w,size};
 }
 export function resolveSpatialConstruction(type,points){
@@ -30,26 +30,30 @@ export function resolveSpatialConstruction(type,points){
  if(!['triangle','polygon','plane','circle'].includes(type))return null;
  const [a,b,c]=points;
  if(type==='polygon'){
-  // Find a noncollinear triple even when the first three vertices are collinear.
-  let f=null;
-  for(let i=1;i<n-1&&!f;i++)for(let j=i+1;j<n&&!f;j++)f=frame(a,points[i],points[j]);
-  if(!f)return null;
-  const extent=Math.max(...points.map(p=>norm(sub(p,a))));
-  if(points.some(p=>Math.abs(dot(sub(p,a),f.normal))>EPS*extent))return null;
-  if(points.some((p,i)=>points.slice(0,i).some(q=>norm(sub(p,q))<=EPS*extent)))return null;
-  // Reject crossings and overlapping nonadjacent edges in a local plane frame.
-  const e=scale(f.x,1/norm(f.x)),g=cross(f.normal,e);
-  const xy=points.map(p=>{const d=scale(sub(p,a),1/extent);return [dot(d,e),dot(d,g)];});
-  const orient=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
-  const on=(p,q,r)=>Math.abs(orient(p,q,r))<=EPS&&[0,1].every(k=>r[k]>=Math.min(p[k],q[k])-EPS&&r[k]<=Math.max(p[k],q[k])+EPS);
-  const intersects=(p,q,r,s)=>{const A=orient(p,q,r),B=orient(p,q,s),C=orient(r,s,p),D=orient(r,s,q);return ((A>EPS&&B< -EPS||A< -EPS&&B>EPS)&&(C>EPS&&D< -EPS||C< -EPS&&D>EPS))||on(p,q,r)||on(p,q,s)||on(r,s,p)||on(r,s,q);};
+  // Use a well-separated defining triple and a dominant coordinate projection.
+  // Projecting onto coordinate axes avoids introducing additional rotation error.
+  const extent=Math.max(...points.map(p=>norm(sub(p,a))));if(!extent)return null;
+  let i=1,j=-1,best=0;
+  for(let k=2;k<n;k++)if(norm(sub(points[k],a))>norm(sub(points[i],a)))i=k;
+  const u=scale(sub(points[i],a),1/extent);
+  for(let k=1;k<n;k++){const h=norm(cross(u,scale(sub(points[k],a),1/extent)));if(h>best){best=h;j=k;}}
+  const f=j<0?null:frame(a,points[i],points[j]);if(!f)return null;
+  const magnitude=Math.max(extent,...points.flatMap(p=>p.map(Math.abs)));
+  if(points.some((p,k)=>k!==0&&k!==i&&k!==j&&Math.abs(dot(sub(p,a),f.normal))>32*Number.EPSILON*magnitude))return null;
+  if(points.some((p,k)=>points.slice(0,k).some(q=>p.every((x,l)=>x===q[l]))))return null;
+  const axis=f.normal.map(Math.abs).indexOf(Math.max(...f.normal.map(Math.abs)));
+  const xy=points.map(p=>{const d=scale(sub(p,a),1/extent);return [d[(axis+1)%3],d[(axis+2)%3]];});
+  const orient=(p,q,r)=>{const x=(q[0]-p[0])*(r[1]-p[1]),y=(q[1]-p[1])*(r[0]-p[0]);return Math.abs(x-y)<=32*Number.EPSILON*(Math.abs(x)+Math.abs(y))?0:Math.sign(x-y);};
+  const on=(p,q,r)=>orient(p,q,r)===0&&[0,1].every(k=>r[k]>=Math.min(p[k],q[k])&&r[k]<=Math.max(p[k],q[k]));
+  const intersects=(p,q,r,s)=>orient(p,q,r)*orient(p,q,s)<0&&orient(r,s,p)*orient(r,s,q)<0||on(p,q,r)||on(p,q,s)||on(r,s,p)||on(r,s,q);
   for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){
    if(i===0&&j===n-1)continue;
    if(intersects(xy[i],xy[(i+1)%n],xy[j],xy[(j+1)%n]))return null;
   }
-  const area2=xy.reduce((s,p,i)=>{const q=xy[(i+1)%n];return s+p[0]*q[1]-p[1]*q[0];},0);
-  if(Math.abs(area2)<=EPS)return null;
-  return {vertices:points.map(p=>[...p]),normal:scale(f.normal,Math.sign(area2)),area:Math.abs(area2)*extent**2/2};
+  let area2=0,error=0;
+  for(let k=0;k<n;k++){const p=xy[k],q=xy[(k+1)%n],x=p[0]*q[1],y=p[1]*q[0];area2+=x-y;error+=Math.abs(x)+Math.abs(y);}
+  if(Math.abs(area2)<=32*Number.EPSILON*error)return null;
+  return {vertices:points.map(p=>[...p]),normal:scale(f.normal,Math.sign(area2*f.normal[axis])),area:Math.abs(area2)*extent**2/(2*Math.abs(f.normal[axis]))};
  }
  const f=frame(a,b,c);if(!f)return null;
  if(type==='plane')return {origin:f.origin,normal:f.normal};
@@ -68,7 +72,27 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
  if(Object.hasOwn(spatialSolidArity,type))return shape.edges.map(edge=>edge.map(i=>shape.vertices[i]));
  if(type==='triangle'||type==='polygon'||type==='crossSection')return [[...shape.vertices,shape.vertices[0]]];
  const basis=n=>{const axis=Math.abs(n[0])<.8?[1,0,0]:[0,1,0],u=cross(n,axis),e=scale(u,1/norm(u));return [e,cross(n,e)];};
- const ring=(center,radius,n)=>{const [u,v]=basis(n);return Array.from({length:65},(_,i)=>{const t=2*Math.PI*(i%64)/64;return add(center,scale(add(scale(u,Math.cos(t)),scale(v,Math.sin(t))),radius));});};
+ const ring=(center,radius,n)=>{
+  const [u,v]=basis(n),at=t=>add(center,scale(add(scale(u,Math.cos(t)),scale(v,Math.sin(t))),radius));
+  const first=at(0),path=[first],step=2*Math.PI/64;
+  // Preserve the base ring without a camera. Refine visible projected arcs
+  // by screen-space chord error, with a bounded cost near the clipping plane.
+  const refine=(t0,a,t1,b,depth)=>{
+   if(camera&&depth<3){
+    const t=(t0+t1)/2,m=at(t),pa=camera.project(a),pb=camera.project(b),pm=camera.project(m);
+    let split=false;
+    if(pa&&pb&&pm){
+     const dx=pb[0]-pa[0],dy=pb[1]-pa[1],d=dx*dx+dy*dy;
+     const f=d?Math.max(0,Math.min(1,((pm[0]-pa[0])*dx+(pm[1]-pa[1])*dy)/d)):0;
+     split=Math.hypot(pm[0]-pa[0]-f*dx,pm[1]-pa[1]-f*dy)>.35;
+    }else split=Boolean(pa||pb||pm);
+    if(split){refine(t0,a,t,m,depth+1);refine(t,m,t1,b,depth+1);return;}
+   }
+   path.push(b);
+  };
+  for(let i=0;i<64;i++)refine(i*step,path.at(-1),(i+1)*step,i===63?first:at((i+1)*step),0);
+  return path;
+ };
  if(['circle','planeSphereCircle','sphereSphereCircle'].includes(type))return [ring(shape.center,shape.radius,shape.normal)];
  if(type==='sphere'||type==='circumsphere'){
   // The tangent locus is a great circle for parallel rays, and a small
@@ -107,8 +131,11 @@ export function spatialCircumsphere(points){
  if(!size)return null;
  const [u,v,w]=edges.map(e=>scale(e,1/size));
  const vw=cross(v,w),wu=cross(w,u),uv=cross(u,v),det=dot(u,vw);
- if(Math.abs(det)<=EPS)return null;
- const offset=scale(add(add(scale(vw,dot(u,u)),scale(wu,dot(v,v))),scale(uv,dot(w,w))),size/(2*det));
- const center=add(a,offset),radius=norm(offset);
+ if(Math.abs(det)<=32*Number.EPSILON*(Math.abs(u[0])*(Math.abs(v[1]*w[2])+Math.abs(v[2]*w[1]))+Math.abs(u[1])*(Math.abs(v[2]*w[0])+Math.abs(v[0]*w[2]))+Math.abs(u[2])*(Math.abs(v[0]*w[1])+Math.abs(v[1]*w[0]))))return null;
+ const local=scale(add(add(scale(vw,dot(u,u)),scale(wu,dot(v,v))),scale(uv,dot(w,w))),1/(2*det));
+ // A nonzero determinant is necessary, not sufficient: reject a computed
+ // center that does not solve the three normalized equal-distance equations.
+ if([u,v,w].some(e=>{const rhs=dot(e,e),lhs=2*dot(local,e),bound=128*Number.EPSILON*(rhs+2*local.reduce((s,x,i)=>s+Math.abs(x*e[i]),0));return !Number.isFinite(lhs)||Math.abs(lhs-rhs)>bound;}))return null;
+ const offset=scale(local,size),center=add(a,offset),radius=norm(offset);
  return safeCoord3D(center)&&Number.isFinite(radius)&&radius>0?{center,radius}:null;
 }

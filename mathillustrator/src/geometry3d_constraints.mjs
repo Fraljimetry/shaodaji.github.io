@@ -1,5 +1,5 @@
 // Intrinsic coordinates for constrained spatial points. No camera or UI state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round653';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round66601';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
@@ -10,30 +10,48 @@ const spheres=new Set(['sphere','circumsphere']);
 const infinite=new Set(['angleBisector','line','parallelThrough','perpendicularThrough','normalPlane','planeIntersection']);
 const circles=new Set(['circle','planeSphereCircle','sphereSphereCircle']);
 const linear=new Set([...infinite,'ray','segment','arrow']);
+const derivedFrame=type=>type!=='circle'&&circles.has(type)||type!=='plane'&&planes.has(type);
+const validFrameNormal=(type,n)=>n===undefined||derivedFrame(type)&&safeCoord3D(n)&&Math.abs(Math.hypot(...n)-1)<1e-10;
+// Legacy constraints omit the anchor. New derived-plane/circle constraints
+// preserve their initial chart instead of choosing a new coordinate axis at
+// each resolution. This cannot be globally continuous at the antipode.
+export function spatialConstraintFrame(type,shape){
+ return derivedFrame(type)&&safeCoord3D(shape?.normal)?unit(shape.normal)??undefined:undefined;
+}
 // Derived infinite lines have unit direction but no defining endpoint distance.
 const scale=shape=>shape.length??1;
 const clamp=(t,min,max)=>Math.max(min,Math.min(max,t));
-// Plane and circle frames follow the defining first edge, avoiding a camera-dependent basis.
-function basis(shape,points,type){
- if(type!=='circle'&&circles.has(type)||type!=='plane'&&planes.has(type)){
-  if(!shape?.normal)return null;
-  const n=shape.normal,i=n.map(Math.abs).indexOf(Math.min(...n.map(Math.abs)));
-  const axis=[0,0,0];axis[i]=1;
-  const u=unit(cross(axis,n));return u?[u,cross(n,u)]:null;
+// Plane and circle frames follow the defining first edge. Derived objects
+// without one use an intrinsic chart, independent of camera state.
+function legacyFrame(normal){
+ const i=normal.map(Math.abs).indexOf(Math.min(...normal.map(Math.abs))),axis=[0,0,0];axis[i]=1;
+ const u=unit(cross(axis,normal));return u?[u,cross(normal,u)]:null;
+}
+function basis(shape,points,type,frameNormal){
+ if(derivedFrame(type)){
+  if(!shape?.normal||!validFrameNormal(type,frameNormal))return null;
+  if(frameNormal===undefined)return legacyFrame(shape.normal);
+  const n=unit(shape.normal),initial=unit(frameNormal);if(!n||!initial)return null;
+  const [u]=legacyFrame(initial),k=cross(initial,n),sin=Math.hypot(...k),cos=Math.max(-1,Math.min(1,dot(initial,n)));
+  // Minimal rotation from the saved normal to the current normal. At an
+  // exact antipode choose the initial U axis as the half-turn axis.
+  let v=u;
+  if(sin>32*Number.EPSILON){const axis=k.map(x=>x/sin),w=cross(axis,u),h=dot(axis,u);v=u.map((x,i)=>cos*x+sin*w[i]+(1-cos)*h*axis[i]);}
+  const e=unit(offset(v,n,-dot(v,n)));return e?[e,cross(n,e)]:null;
  }
  if(!shape?.normal||!points?.[0]||!points?.[1])return null;
  const u=unit(sub(points[1],points[0]));
  if(!u)return null;
  const v=unit(cross(shape.normal,u));return v?[u,v]:null;
 }
-export function spatialConstraintParameters(type,shape,points,xyz){
- if(!shape||!safeCoord3D(xyz))return null;
+export function spatialConstraintParameters(type,shape,points,xyz,frameNormal){
+ if(!shape||!safeCoord3D(xyz)||!validFrameNormal(type,frameNormal))return null;
  if(linear.has(type)){
   const t=dot(sub(xyz,shape.a),shape.d)/scale(shape);
   return [infinite.has(type)?t:type==='ray'?Math.max(0,t):clamp(t,0,1)];
  }
  if(spheres.has(type))return unit(sub(xyz,shape.center));
- const frame=basis(shape,points,type);if(!frame)return null;
+ const frame=basis(shape,points,type,frameNormal);if(!frame)return null;
  const [u,v]=frame;
  if(planes.has(type)){
   const d=sub(xyz,shape.origin);return [dot(d,u),dot(d,v)];
@@ -44,20 +62,20 @@ export function spatialConstraintParameters(type,shape,points,xyz){
  }
  return null;
 }
-export function validSpatialConstraint(type,p){
- if(!Array.isArray(p)||!p.every(Number.isFinite))return false;
+export function validSpatialConstraint(type,p,frameNormal){
+ if(!validFrameNormal(type,frameNormal)||!Array.isArray(p)||!Array.from(p).every(Number.isFinite))return false;
  if(linear.has(type))return p.length===1&&(infinite.has(type)||p[0]>=0)&&(infinite.has(type)||type==='ray'||p[0]<=1);
  if(planes.has(type))return p.length===2;
  if(circles.has(type))return p.length===1;
  return spheres.has(type)&&p.length===3&&Math.abs(Math.hypot(...p)-1)<1e-10;
 }
-export function resolveSpatialConstraint(type,shape,points,p){
- if(!shape||!validSpatialConstraint(type,p))return null;
+export function resolveSpatialConstraint(type,shape,points,p,frameNormal){
+ if(!shape||!validSpatialConstraint(type,p,frameNormal))return null;
  let xyz;
  if(linear.has(type))xyz=offset(shape.a,shape.d,p[0]*scale(shape));
  else if(spheres.has(type))xyz=offset(shape.center,p,shape.radius);
  else {
-  const frame=basis(shape,points,type);if(!frame)return null;
+  const frame=basis(shape,points,type,frameNormal);if(!frame)return null;
   const [u,v]=frame;
   if(planes.has(type))xyz=offset(offset(shape.origin,u,p[0]),v,p[1]);
   else if(circles.has(type))xyz=offset(offset(shape.center,u,shape.radius*Math.cos(p[0])),v,shape.radius*Math.sin(p[0]));
@@ -66,7 +84,7 @@ export function resolveSpatialConstraint(type,shape,points,p){
 }
 
 // Map a camera ray to intrinsic coordinates; ambiguous edge-on views are rejected.
-export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHit=false){
+export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHit=false,frameNormal){
  if(!shape||!ray||!safeCoord3D(ray.origin)||!safeCoord3D(ray.direction))return null;
  const d=unit(ray.direction);if(!d)return null;
  const origin=ray.origin;
@@ -84,7 +102,7 @@ export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHi
   if(delta>=0){
    const root=Math.sqrt(delta),hits=[t-root,t+root].filter(s=>!ray.forwardOnly||s>=0).map(s=>offset(origin,d,s));
    if(!hits.length)return null;
-   if(previous){const prior=resolveSpatialConstraint(type,shape,points,previous)?.xyz;if(prior)hits.sort((a,b)=>Math.hypot(...sub(a,prior))-Math.hypot(...sub(b,prior)));}
+   if(previous){const prior=resolveSpatialConstraint(type,shape,points,previous,frameNormal)?.xyz;if(prior)hits.sort((a,b)=>Math.hypot(...sub(a,prior))-Math.hypot(...sub(b,prior)));}
    xyz=hits[0];
   }else{if(strictHit||ray.forwardOnly&&t<0)return null;xyz=closest;}
  }else if(planes.has(type)||circles.has(type)){
@@ -94,7 +112,7 @@ export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHi
   xyz=offset(origin,d,t);
  }else return null;
  if(ray.forwardOnly&&dot(sub(xyz,origin),d)<0)return null;
- return spatialConstraintParameters(type,shape,points,xyz);
+ return spatialConstraintParameters(type,shape,points,xyz,frameNormal);
 }
 
 // Spherical editing keeps the stored Cartesian unit direction canonical.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
-const glyph=vm.runInNewContext(source.slice(source.indexOf('const glyph={'),source.indexOf('const toolGroups='))+'\nJSON.parse(JSON.stringify(glyph));');
+const glyph=vm.runInNewContext(source.slice(source.indexOf('const glyph={'),source.indexOf('const spatialGlyphAliases='))+'\nJSON.parse(JSON.stringify(glyph));');
 for(const [name,radii] of [['angle',[6]],['fixedAngle',[6,10]]]){
  test(`${name} uses shared rays, concentric arcs and uniform markers`,()=>{
   const paths=[...glyph[name].matchAll(/<path d="([^"]+)"\/>/g)].map(m=>m[1]);

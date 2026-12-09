@@ -5,6 +5,9 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 const norm=a=>Math.hypot(...a);
 const EPS=1e-10;
+const roundoff=32*Number.EPSILON;
+const detBound=(u,v,w)=>roundoff*u.reduce((s,x,i)=>s+Math.abs(x)*(Math.abs(v[(i+1)%3]*w[(i+2)%3])+Math.abs(v[(i+2)%3]*w[(i+1)%3])),0);
+const crossNonzero=(u,v,w)=>w.some((x,i)=>Math.abs(x)>roundoff*(Math.abs(u[(i+1)%3]*v[(i+2)%3])+Math.abs(u[(i+2)%3]*v[(i+1)%3])));
 export const spatialSolidArity=Object.freeze({tetrahedron:4,cuboid:4,prism:4,pyramid:5,cylinder:3,cone:3});
 export function spatialSolid(type,points){
  if(!Object.hasOwn(spatialSolidArity,type)||!Array.isArray(points)||points.length!==spatialSolidArity[type]||!points.every(p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<1e9)))return null;
@@ -14,20 +17,20 @@ export function spatialSolid(type,points){
  const unit=p=>p.map(x=>x/size),U=unit(u),V=unit(v),W=unit(w);
  const N=cross(U,V),height=dot(N,W);let vertices,faces;
  if(type==='tetrahedron'){
-  if(Math.abs(height)<=EPS)return null;
+  if(Math.abs(height)<=detBound(W,U,V))return null;
   vertices=points;faces=[[0,2,1],[0,1,3],[1,2,3],[2,0,3]];
  }else if(type==='cuboid'){
-  if(Math.abs(height)<=EPS||[[U,V],[U,W],[V,W]].some(([x,y])=>Math.abs(dot(x,y))>EPS*norm(x)*norm(y)))return null;
+  if(Math.abs(height)<=detBound(W,U,V)||[[U,V],[U,W],[V,W]].some(([x,y])=>Math.abs(dot(x,y))>EPS*norm(x)*norm(y)))return null;
   vertices=[a,b,add(b,v),c,d,add(b,w),add(add(b,v),w),add(c,w)];
   faces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
  }else if(type==='prism'){
-  if(Math.abs(height)<=EPS)return null;
+  if(Math.abs(height)<=detBound(W,U,V))return null;
   vertices=[a,b,c,d,add(b,w),add(c,w)];faces=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
  }else{
   // Ordered convex quadrilateral base A,B,C,D and apex E.
-  const n=cross(U,unit(sub(c,b)));if(norm(n)<=EPS||Math.abs(dot(n,W))>EPS*norm(n)||Math.abs(dot(n,unit(sub(e,a))))<=EPS)return null;
+  const edge=unit(sub(c,b)),n=cross(U,edge);if(!crossNonzero(U,edge,n)||Math.abs(dot(n,W))>roundoff*norm(n)*Math.max(1,...points.flatMap(p=>p.map(x=>Math.abs(x)/size)))||Math.abs(dot(n,unit(sub(e,a))))<=detBound(unit(sub(e,a)),U,unit(sub(c,b))))return null;
   const base=points.slice(0,4).map(p=>unit(sub(p,a)));
-  for(let i=0;i<4;i++)if(dot(n,cross(sub(base[(i+1)%4],base[i]),sub(base[(i+2)%4],base[(i+1)%4])))<=EPS*dot(n,n))return null;
+  for(let i=0;i<4;i++){const x=sub(base[(i+1)%4],base[i]),y=sub(base[(i+2)%4],base[(i+1)%4]);if(dot(n,cross(x,y))<=detBound(n,x,y))return null;}
   vertices=points;faces=[[0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]];
  }
  // Orient each face outward relative to an interior vertex average.
@@ -78,15 +81,15 @@ export function spatialPolyhedralSection(s,plane){
  if(!s?.edges?.length||!plane?.origin||!plane?.normal)return null;
  const n=plane.normal,L=norm(n);if(!L)return null;
  const normal=n.map(v=>v/L),origin=s.vertices[0],size=Math.max(...s.vertices.map(p=>norm(sub(p,origin))));if(!size)return null;
- const points=s.vertices.map(p=>sub(p,origin).map(v=>v/size)),offset=dot(sub(plane.origin,origin),normal)/size;
- const ds=points.map(p=>dot(p,normal)-offset),hits=[];
- const addHit=p=>{if(!hits.some(q=>norm(sub(p,q))<=EPS))hits.push(p);};
- for(const [i,j] of s.edges){const a=points[i],b=points[j],x=ds[i],y=ds[j];if(Math.abs(x)<=EPS)addHit(a);if(Math.abs(y)<=EPS)addHit(b);if(x>EPS&&y< -EPS||x< -EPS&&y>EPS)addHit(a.map((v,k)=>v+(b[k]-v)*x/(x-y)));}
+ const points=s.vertices.map(p=>sub(p,origin).map(v=>v/size));
+ const ds=s.vertices.map(p=>{const d=sub(p,plane.origin),x=dot(d,normal);return Math.abs(x)<=roundoff*d.reduce((sum,v,i)=>sum+Math.abs(v*normal[i]),0)?0:x/size;}),hits=[],seen=new Set();
+ const addVertex=i=>{if(!seen.has(i)){seen.add(i);hits.push(points[i]);}};
+ for(const [i,j] of s.edges){const a=points[i],b=points[j],x=ds[i],y=ds[j];if(x===0)addVertex(i);if(y===0)addVertex(j);if(x>0&&y<0||x<0&&y>0)hits.push(a.map((v,k)=>v+(b[k]-v)*x/(x-y)));}
  if(hits.length<3)return null;
  const center=hits.reduce(add,[0,0,0]).map(v=>v/hits.length),axis=Math.abs(normal[0])<.8?[1,0,0]:[0,1,0],raw=cross(normal,axis),u=raw.map(v=>v/norm(raw)),v=cross(normal,u);
  hits.sort((a,b)=>Math.atan2(dot(sub(a,center),v),dot(sub(a,center),u))-Math.atan2(dot(sub(b,center),v),dot(sub(b,center),u)));
  const area=hits.reduce((sum,p,i)=>sum+dot(cross(sub(p,center),sub(hits[(i+1)%hits.length],center)),normal)/2,0);
- return area>EPS?{vertices:hits.map(p=>add(origin,p.map(v=>v*size))),normal,area:area*size**2}:null;
+ return area>0?{vertices:hits.map(p=>add(origin,p.map(v=>v*size))),normal,area:area*size**2}:null;
 }
 
 // A curved section is the intersection of an analytic finite solid and plane.
@@ -104,14 +107,14 @@ export function spatialCurvedSection(type,s,plane){
   vertices:vertices.map(world),normal,sectionKind,area:area*scale**2,perimeter:perimeter*scale,approximateMeasurements,
  });
  if(rho<=EPS){
-  const z=d/N[2];if(z< -EPS||z>h+EPS)return null;
-  const t=Math.max(0,Math.min(h,z)),radius=cylinder?r:r*(1-t/h);if(radius<=EPS)return null;
+  const z=d/N[2];if(z< -roundoff*h||z>h+roundoff*h)return null;
+  const t=Math.max(0,Math.min(h,z)),radius=cylinder?r:r*(1-t/h);if(radius<=0)return null;
   const vertices=Array.from({length:128},(_,i)=>[radius*Math.cos(i*Math.PI/64),radius*Math.sin(i*Math.PI/64),t]);
   return finish(vertices,'circle',Math.PI*radius**2,2*Math.PI*radius);
  }
  const radial=[N[0]/rho,N[1]/rho,0],along=[-radial[1],radial[0],0];
  if(Math.abs(N[2])<=EPS&&(cylinder||Math.abs(d)<=EPS)){
-  const offset=d/rho;if(Math.abs(offset)>=r-EPS)return null;
+  const offset=d/rho;if(Math.abs(offset)>=r)return null;
   const half=Math.sqrt((r-offset)*(r+offset)),base=radial.map(v=>v*offset);
   const a=base.map((v,i)=>v-half*along[i]),b=base.map((v,i)=>v+half*along[i]);
   if(cylinder)return finish([a,b,[b[0],b[1],h],[a[0],a[1],h]],'rectangle',2*half*h,4*half+2*h);
@@ -126,7 +129,7 @@ export function spatialCurvedSection(type,s,plane){
   return [sign*r*radial[0],sign*r*radial[1],cylinder&&cap>0?h:0];
  };
  const low=support(-1),high=support(1),min=dot(N,low),max=dot(N,high);
- if(d<=min+EPS||d>=max-EPS)return null;
+ if(d<=min+roundoff*Math.max(Math.abs(d),Math.abs(min))||d>=max-roundoff*Math.max(Math.abs(d),Math.abs(max)))return null;
  const anchor=[0,0,cylinder?h/2:h/3],delta=d-dot(N,anchor),extreme=delta>=0?high:low;
  const fraction=delta===0?0:delta/dot(N,sub(extreme,anchor));
  const seed=anchor.map((v,i)=>v+fraction*(extreme[i]-v));

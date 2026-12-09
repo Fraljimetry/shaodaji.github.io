@@ -7,5 +7,5 @@ test('published HTML imports the updated entry module rather than an old cached 
  assert.match(html, /src="\.\/src\/app\.mjs\?cut=(?:mi271|mi274|mi275|mi279|round(?:6[3-9]|[7-9]\d|[1-9]\d{2,}))"/);
  assert.doesNotMatch(html, /src="\.\/src\/app\.mjs\?cut=round51u/);
  assert.match(app, /function initialise\(\)/);
- assert.match(app, /populateTools\(\);setupSettings\(\);setupInterface\(\)/);
+ assert.match(app, /populateTools\(\);populateSpatialTools\(\);setupSettings\(\);setupInterface\(\)/);
 });
