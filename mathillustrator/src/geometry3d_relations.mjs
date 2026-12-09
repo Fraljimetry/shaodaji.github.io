@@ -1,5 +1,5 @@
 // Pure Euclidean relation kernels; no document or camera state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round595';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round653';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
@@ -10,7 +10,9 @@ const EPS=1e-10;
 const point=p=>safeCoord3D(p)?{xyz:p}:null;
 const lineValid=l=>safeCoord3D(l?.a)&&safeCoord3D(l?.d)&&Math.abs(norm(l.d)-1)<EPS;
 const planeValid=p=>safeCoord3D(p?.origin)&&safeCoord3D(p?.normal)&&Math.abs(norm(p.normal)-1)<EPS;
-const inDomain=(l,t,tol)=>l.domain==='infinite'||(t>=-tol&&(l.domain==='ray'||l.domain==='segment'&&t<=l.length+tol));
+const roundoff=(...values)=>16*Number.EPSILON*Math.max(...values.map(Math.abs));
+// Finite-domain tolerance follows the parameter, not unrelated scene extents.
+const inDomain=(l,t)=>l.domain==='infinite'||(t>=-roundoff(t)&&(l.domain==='ray'||l.domain==='segment'&&t<=l.length+roundoff(t,l.length)));
 const tolerance=(...vectors)=>EPS*Math.max(1,...vectors.map(norm));
 // Projection onto the supporting line (not clamped to finite endpoints).
 export function spatialProjection(pointXYZ,parent,type){
@@ -40,15 +42,15 @@ export function spatialLineIntersection(a,b){
  const w=sub(b.a,a.a),n=cross(a.d,b.d),den=dot(n,n);
  if(den<=EPS**2)return null;
  const t=dot(cross(w,b.d),n)/den,s=dot(cross(w,a.d),n)/den;
- const p=at(a.a,a.d,t),q=at(b.a,b.d,s),tol=tolerance(w);
- if(norm(sub(p,q))>tol||!inDomain(a,t,tol)||!inDomain(b,s,tol))return null;
+ const p=at(a.a,a.d,t),q=at(b.a,b.d,s),tol=roundoff(norm(w),Math.abs(t),Math.abs(s));
+ if(norm(sub(p,q))>tol||!inDomain(a,t)||!inDomain(b,s))return null;
  return point(p.map((v,i)=>v+(q[i]-v)/2));
 }
 export function spatialLinePlaneIntersection(line,plane){
  if(!lineValid(line)||!planeValid(plane))return null;
  const den=dot(line.d,plane.normal);if(Math.abs(den)<=EPS)return null;
  const w=sub(plane.origin,line.a),t=dot(w,plane.normal)/den;
- return inDomain(line,t,tolerance(w))?point(at(line.a,line.d,t)):null;
+ return inDomain(line,t)?point(at(line.a,line.d,t)):null;
 }
 export function spatialPlaneIntersection(a,b){
  if(!planeValid(a)||!planeValid(b))return null;
@@ -65,10 +67,10 @@ const circleValid=c=>sphereValid(c)&&planeValid({origin:c.center,normal:c.normal
 export function spatialLineSphereIntersections(line,sphere){
  if(!lineValid(line)||!sphereValid(sphere))return [];
  const w=sub(sphere.center,line.a),t=dot(w,line.d),offset=sub(w,line.d.map(v=>v*t));
- const distance=norm(offset),r=sphere.radius,tol=EPS*r;
+ const distance=norm(offset),r=sphere.radius,tol=roundoff(r,distance);
  if(distance>r+tol)return [];
  const h=Math.abs(distance-r)<=tol?0:Math.sqrt((r-distance)*(r+distance));
- return (h===0?[t]:[t-h,t+h]).filter(v=>inDomain(line,v,tol)).map(v=>point(at(line.a,line.d,v))).filter(Boolean);
+ return (h===0?[t]:[t-h,t+h]).filter(v=>inDomain(line,v)).map(v=>point(at(line.a,line.d,v))).filter(Boolean);
 }
 export function spatialLineCircleIntersections(line,circle){
  if(!lineValid(line)||!circleValid(circle))return [];
@@ -81,7 +83,7 @@ export function spatialLineCircleIntersections(line,circle){
 }
 // A section is explicitly tagged: empty, point, circle or coincident.
 function sphereSection(sphere,normal,distance){
- const r=sphere.radius,d=Math.abs(distance),tol=EPS*r;
+ const r=sphere.radius,d=Math.abs(distance),tol=roundoff(r,d);
  if(d>r+tol)return {kind:'empty'};
  const center=at(sphere.center,normal,distance);
  if(!safeCoord3D(center))return {kind:'empty'};
@@ -94,7 +96,7 @@ export function spatialPlaneSphereIntersection(plane,sphere){
 }
 export function spatialSphereIntersection(a,b){
  if(!sphereValid(a)||!sphereValid(b))return {kind:'empty'};
- const w=sub(b.center,a.center),d=norm(w),tol=EPS*Math.max(a.radius,b.radius);
+ const w=sub(b.center,a.center),d=norm(w),tol=roundoff(a.radius,b.radius,d);
  if(d===0)return {kind:a.radius===b.radius?'coincident':'empty'};
  if(d>a.radius+b.radius+tol||d<Math.abs(a.radius-b.radius)-tol)return {kind:'empty'};
  const n=unit(w),offset=(d+(a.radius-b.radius)*(a.radius+b.radius)/d)/2;
@@ -110,5 +112,45 @@ export function spatialCurvedIntersectionPoint(line,shape,type,branch){
  const roots=type==='sphere'?spatialLineSphereIntersections(infinite,shape):type==='circle'?spatialLineCircleIntersections(infinite,shape):[];
  const p=roots.length===1?(transverse&&branch===1?null:roots[0]):roots[branch];
  if(!p)return null;
- return inDomain(line,dot(sub(p.xyz,line.a),line.d),EPS*shape.radius)?p:null;
+ return inDomain(line,dot(sub(p.xyz,line.a),line.d))?p:null;
+}
+
+// Internal angle bisector; a straight angle has no unique spatial bisector.
+export function spatialAngleBisector(a,b,c){
+ if(![a,b,c].every(safeCoord3D))return null;
+ const u=unit(sub(a,b)),v=unit(sub(c,b));if(!u||!v)return null;
+ const sum=u.map((x,i)=>x+v[i]);if(norm(sum)<=EPS)return null;
+ return {a:[...b],d:unit(sum),domain:'infinite'};
+}
+export function spatialRelatedPlane(p,parent,kind){
+ if(!safeCoord3D(p))return null;
+ let normal;
+ if(kind==='parallelPlane'&&planeValid(parent))normal=parent.normal;
+ if(kind==='perpendicularPlane'&&lineValid(parent))normal=parent.d;
+ if(kind==='tangentPlane'&&sphereValid(parent)){
+  const delta=sub(p,parent.center);
+  if(Math.abs(norm(delta)-parent.radius)>EPS*parent.radius)return null;
+  normal=unit(delta);
+ }
+ return normal?{origin:[...p],normal:[...normal]}:null;
+}
+export function spatialBisectorPlane(a,b){
+ if(![a,b].every(safeCoord3D))return null;
+ const normal=unit(sub(b,a));
+ return normal?{origin:at(a,sub(b,a),.5),normal}:null;
+}
+// For coplanar circles use their radical line; otherwise intersect their planes.
+export function spatialCircleIntersections(a,b){
+ if(!circleValid(a)||!circleValid(b))return [];
+ const w=sub(b.center,a.center),tol=EPS*Math.max(a.radius,b.radius,norm(w));
+ const pa={origin:a.center,normal:a.normal},pb={origin:b.center,normal:b.normal};
+ let line=spatialPlaneIntersection(pa,pb);
+ if(!line){
+  if(Math.abs(dot(w,a.normal))>tol)return [];
+  const planar=at(w,a.normal,-dot(w,a.normal)),d=norm(planar);
+  if(d===0)return [];
+  const n=unit(planar),offset=(d+(a.radius-b.radius)*(a.radius+b.radius)/d)/2;
+  line={a:at(a.center,n,offset),d:unit(cross(a.normal,n)),domain:'infinite'};
+ }
+ return spatialLineCircleIntersections(line,a).filter(p=>Math.abs(dot(sub(p.xyz,b.center),b.normal))<=tol&&Math.abs(norm(sub(p.xyz,b.center))-b.radius)<=tol);
 }

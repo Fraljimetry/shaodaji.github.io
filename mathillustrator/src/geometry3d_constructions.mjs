@@ -1,3 +1,4 @@
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round653';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
@@ -18,6 +19,7 @@ function frame(a,b,c){
 }
 export function resolveSpatialConstruction(type,points){
  if(!Array.isArray(points)||!points.every(safeCoord3D))return null;
+ if(Object.hasOwn(spatialSolidArity,type))return spatialSolid(type,points);
  const n=points.length;
  if(type==='sphere'){
   if(n!==2)return null;
@@ -62,11 +64,13 @@ export function resolveSpatialConstruction(type,points){
 // represented by its exact intersection with the current bounding box.
 export function spatialConstructionPaths(type,shape,bounds,camera){
  if(!shape)return [];
- if(type==='triangle'||type==='polygon')return [[...shape.vertices,shape.vertices[0]]];
+ if(type==='cylinder'||type==='cone')return curvedSolidPaths(type,shape,camera);
+ if(Object.hasOwn(spatialSolidArity,type))return shape.edges.map(edge=>edge.map(i=>shape.vertices[i]));
+ if(type==='triangle'||type==='polygon'||type==='crossSection')return [[...shape.vertices,shape.vertices[0]]];
  const basis=n=>{const axis=Math.abs(n[0])<.8?[1,0,0]:[0,1,0],u=cross(n,axis),e=scale(u,1/norm(u));return [e,cross(n,e)];};
  const ring=(center,radius,n)=>{const [u,v]=basis(n);return Array.from({length:65},(_,i)=>{const t=2*Math.PI*(i%64)/64;return add(center,scale(add(scale(u,Math.cos(t)),scale(v,Math.sin(t))),radius));});};
  if(['circle','planeSphereCircle','sphereSphereCircle'].includes(type))return [ring(shape.center,shape.radius,shape.normal)];
- if(type==='sphere'){
+ if(type==='sphere'||type==='circumsphere'){
   // The tangent locus is a great circle for parallel rays, and a small
   // circle for a finite eye. Compute in world space before axis scaling.
   if(!camera)return [[1,0,0],[0,1,0],[0,0,1]].map(n=>ring(shape.center,shape.radius,n));
@@ -77,7 +81,7 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
   const ratio=shape.radius/distance;if(ratio>=1)return [];
   return [ring(add(shape.center,scale(n,shape.radius*ratio)),shape.radius*Math.sqrt((1-ratio)*(1+ratio)),n)];
  }
- if(type!=='plane'||!bounds)return [];
+ if(!['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane'].includes(type)||!bounds)return [];
  const axes=['x','y','z'],lo=axes.map(a=>bounds[a+'Min']),hi=axes.map(a=>bounds[a+'Max']);
  if(!lo.concat(hi).every(Number.isFinite)||lo.some((v,i)=>v>=hi[i]))return [];
  const extent=norm(sub(hi,lo)),tol=extent*1e-10;
@@ -94,4 +98,17 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
  const center=scale(points.reduce(add,[0,0,0]),1/points.length),[u,v]=basis(shape.normal);
  const angle=p=>Math.atan2(dot(sub(p,center),v),dot(sub(p,center),u));
  points.sort((a,b)=>angle(a)-angle(b));return [[...points,points[0]]];
+}
+
+// Solve in a translated, scaled frame to avoid squaring absolute coordinates.
+export function spatialCircumsphere(points){
+ if(!Array.isArray(points)||points.length!==4||!points.every(safeCoord3D))return null;
+ const [a,...rest]=points,edges=rest.map(p=>sub(p,a)),size=Math.max(...edges.map(norm));
+ if(!size)return null;
+ const [u,v,w]=edges.map(e=>scale(e,1/size));
+ const vw=cross(v,w),wu=cross(w,u),uv=cross(u,v),det=dot(u,vw);
+ if(Math.abs(det)<=EPS)return null;
+ const offset=scale(add(add(scale(vw,dot(u,u)),scale(wu,dot(v,v))),scale(uv,dot(w,w))),size/(2*det));
+ const center=add(a,offset),radius=norm(offset);
+ return safeCoord3D(center)&&Number.isFinite(radius)&&radius>0?{center,radius}:null;
 }

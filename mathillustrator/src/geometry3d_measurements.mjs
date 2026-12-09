@@ -1,5 +1,5 @@
 // Euclidean measurements in world coordinates, independent of projection.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round595';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round653';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const norm=a=>Math.hypot(...a);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -14,13 +14,38 @@ export function spatialAngle(a,b,c){
 }
 export function spatialObjectMeasurements(type,shape){
  if(!shape)return [];
+ if(Number.isFinite(shape.surfaceArea)&&Number.isFinite(shape.volume))return [['Surface area',shape.surfaceArea],['Volume',shape.volume]];
+ if(spatialObjectMeasurementTypes.includes(type)&&Number.isFinite(shape.value))return [[({surfaceAreaMeasurement:'Surface area',volumeMeasurement:'Volume',dihedralAngleMeasurement:'Angle (rad)',linePlaneAngleMeasurement:'Angle (rad)'})[type],shape.value]];
  if(type==='distanceMeasurement'&&Number.isFinite(shape.value))return [['Distance',shape.value]];
  if(type==='angleMeasurement'&&Number.isFinite(shape.value))return [['Angle (rad)',shape.value]];
  if(['segment','arrow'].includes(type)&&Number.isFinite(shape.length))return [['Length',shape.length]];
- if(['triangle','polygon'].includes(type)&&Number.isFinite(shape.area))return [['Perimeter',shape.vertices.reduce((s,p,i)=>s+spatialDistance(p,shape.vertices[(i+1)%shape.vertices.length]),0)],['Area',shape.area]];
- if(['circle','planeSphereCircle','sphereSphereCircle','sphere'].includes(type)&&Number.isFinite(shape.radius)&&shape.radius>0){
+ if(['triangle','polygon','crossSection'].includes(type)&&Number.isFinite(shape.area))return [[shape.approximateMeasurements?'Approx. perimeter':'Perimeter',shape.perimeter??shape.vertices.reduce((s,p,i)=>s+spatialDistance(p,shape.vertices[(i+1)%shape.vertices.length]),0)],[shape.approximateMeasurements?'Approx. area':'Area',shape.area]];
+ if(['circle','planeSphereCircle','sphereSphereCircle','sphere','circumsphere'].includes(type)&&Number.isFinite(shape.radius)&&shape.radius>0){
   const r=shape.radius;
-  return type==='sphere'?[['Radius',r],['Surface area',4*Math.PI*r*r],['Volume',4*Math.PI*r*r*r/3]]:[['Radius',r],['Circumference',2*Math.PI*r],['Area',Math.PI*r*r]];
+  return ['sphere','circumsphere'].includes(type)?[['Radius',r],['Surface area',4*Math.PI*r*r],['Volume',4*Math.PI*r*r*r/3]]:[['Radius',r],['Circumference',2*Math.PI*r],['Area',Math.PI*r*r]];
  }
  return [];
+}
+
+// Object measurements use unoriented angles in [0, pi/2].
+export const spatialObjectMeasurementTypes=Object.freeze(['surfaceAreaMeasurement','volumeMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement']);
+export function spatialMeasurementAnchor(shape){
+ if(shape?.vertices?.length)return shape.vertices.reduce((a,p)=>a.map((v,i)=>v+p[i]/shape.vertices.length),[0,0,0]);
+ return shape?.center??shape?.origin??shape?.a??null;
+}
+export function spatialReferenceMeasurement(type,parents){
+ const [a,b]=parents;if(!a)return null;
+ let value,anchor=spatialMeasurementAnchor(a);
+ if(type==='surfaceAreaMeasurement'||type==='volumeMeasurement'){
+  const key=type==='surfaceAreaMeasurement'?'surfaceArea':'volume';
+  value=a[key]??(a.radius>0&&!a.normal?(key==='surfaceArea'?4*Math.PI*a.radius**2:4*Math.PI*a.radius**3/3):null);
+ }else if(type==='dihedralAngleMeasurement'||type==='linePlaneAngleMeasurement'){
+  const u=type==='dihedralAngleMeasurement'?a.normal:a.d,v=b?.normal;
+  if(!u||!v)return null;
+  const m=norm(u),n=norm(v);if(!m||!n)return null;
+  const x=u.map(t=>t/m),y=v.map(t=>t/n),c=norm(cross(x,y)),d=Math.abs(dot(x,y));
+  value=type==='dihedralAngleMeasurement'?Math.atan2(c,d):Math.atan2(d,c);
+  const other=spatialMeasurementAnchor(b);if(anchor&&other)anchor=anchor.map((v,i)=>v/2+other[i]/2);
+ }
+ return Number.isFinite(value)&&safeCoord3D(anchor)?{value,anchor}:null;
 }

@@ -15,8 +15,8 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         assert palette.is_visible()
         buttons = palette.locator('[data-spatial-tool]')
-        assert buttons.count() == 31
-        assert buttons.locator('svg').count() == 31
+        assert buttons.count() == 51
+        assert buttons.locator('svg').count() == 51
         assert not (mismatches := page.evaluate('''() => {
           const aliases={circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'};
           return ['point','midpoint','pointOnObject','segment','line','ray','arrow','triangle','polygon','parallelThrough','perpendicularThrough','perpendicularFoot','select',...Object.keys(aliases).filter(t=>t!=='lineIntersection')].filter(t=>{
@@ -32,6 +32,6 @@ with sync_playwright() as pw:
         page.locator('#geometry3d-tool').select_option('point')
         assert palette.locator('[data-spatial-tool="point"]').get_attribute('aria-pressed') == 'true'
         assert not errors, errors
-        print('Round641 Chromium: 31 glyphs, exact 2D reuse, size, visibility and bidirectional tool selection verified')
+        print('Round641 Chromium: 51 glyphs, exact 2D reuse, size, visibility and bidirectional tool selection verified')
     finally:
         browser.close()

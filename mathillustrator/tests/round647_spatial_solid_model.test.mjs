@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveGeometry3D,spatialRelationCandidates,spatialRelationAccepts} from '../src/geometry3d_model.mjs';
+import {spatialConstructionPaths} from '../src/geometry3d_constructions.mjs';
+import {spatialObjectMeasurements} from '../src/geometry3d_measurements.mjs';
+const A=[0,0,0],B=[2,0,0],C=[0,3,0],D=[0,0,4];
+for(const [type,points,edges] of [['tetrahedron',[A,B,C,D],6],['cuboid',[A,B,C,D],12],['prism',[A,B,C,D],9],['pyramid',[A,B,[2,3,0],C,D],8]])test(`${type} model, persistence, recovery, paths and transformation`,()=>{
+ const objects=points.map((xyz,i)=>({id:`p${i}`,type:'point',xyz:[...xyz]}));
+ objects.push({id:'s',type,refs:objects.map(o=>o.id)});
+ const shape=resolveGeometry3D(objects).get('s');assert.ok(shape);
+ assert.equal(spatialConstructionPaths(type,shape).length,edges);
+ assert.deepEqual(spatialObjectMeasurements(type,shape),[['Surface area',shape.surfaceArea],['Volume',shape.volume]]);
+ assert.deepEqual(resolveGeometry3D(JSON.parse(JSON.stringify(objects))).get('s'),shape);
+ const last=objects[points.length-1],xyz=last.xyz;last.xyz=[0,0,0];assert.equal(resolveGeometry3D(objects).get('s'),null);last.xyz=xyz;
+ assert.deepEqual(resolveGeometry3D(objects).get('s'),shape);
+ const candidates=spatialRelationCandidates(objects,'dilatedPoint',['s','p0'],2);assert.equal(candidates.length,1);
+ const scaled=resolveGeometry3D([...objects,...candidates]).get(candidates[0].id);
+ assert.ok(Math.abs(scaled.volume-8*shape.volume)<1e-8);
+ assert.ok(Math.abs(scaled.surfaceArea-4*shape.surfaceArea)<1e-8);
+ assert.equal(spatialRelationAccepts('parallelPlane',1,type),false);
+});

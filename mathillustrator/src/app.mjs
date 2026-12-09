@@ -1,38 +1,39 @@
-import {spatialObjectMeasurements} from './geometry3d_measurements.mjs?cut=round632';
-import {spatialConstraintFromRay,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round595';
-import {opaquePointOcclusion,visibleSpatialSegments} from './geometry3d_depth.mjs?cut=round564';
-import {spatialConstructionPaths,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round595';
-import {resolveGeometry3D,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates} from './geometry3d_model.mjs?cut=round632';
-import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round632';
+import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round653';
+import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round653';
+import {spatialConstraintFromRay,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round653';
+import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit} from './geometry3d_depth.mjs?cut=round655';
+import {spatialConstructionPaths,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round653';
+import {resolveGeometry3D,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates,spatialRelationArity} from './geometry3d_model.mjs?cut=round658';
+import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round658';
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round632';
-import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round632';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round632';
+import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round644';
+import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round644';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round644';
 import {attachInputAssistant} from './input_assist.mjs?cut=mi266';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue} from './algebra.mjs?cut=round447';
 import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round458';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round458';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
-import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round632';
-import {measureGeometry} from './geometry_measurements.mjs?cut=round632';
+import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round644';
+import {measureGeometry} from './geometry_measurements.mjs?cut=round644';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round54';
 import {canvasShortcut,shortcutForTool} from './keyboard_shortcuts.mjs?cut=round54';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round632';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round644';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round146';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round632';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round632';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round644';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round644';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round632';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round658';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
 import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round420';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
-import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round632';
+import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round644';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round632';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round644';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
 import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
 import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
@@ -157,7 +158,7 @@ glyph.tangentCircle=glyphCrossSectionCircle(...tangentCenter,tangentRadius)+tang
 // The vertices are unmarked; each focus is detached from both branches.
 glyph.hyperbola='<path d="M2 4Q14 12 2 20M22 4Q10 12 22 20"/>'+glyphDots([[3.3,12],[20.7,12]]);
 // No hollow image point or cross: every transformation uses filled points.
-glyph.translation='<path d="M2 6H16.5M8.5 18H23"/>'+glyphDots([[2,6],[16.5,6],[8.5,18],[23,18]]);
+glyph.translation='<path d="M1.5 6H16M8 18H22.5"/>'+glyphDots([[1.5,6],[16,6],[8,18],[22.5,18]]);
 glyph.reflection='<path d="M12 2V22M4 12H20"/>'+glyphDots([[5,12],[19,12]]);
 // The rotation sweep is centered visually in the 24-unit icon rather than
 // occupying one corner; the origin remains distinct from the two orbit points.
@@ -183,24 +184,45 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
 const spatialGlyphAliases=Object.freeze({circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
 const spatialGlyphs=Object.freeze({
+ crossSection:'<path d="M3 7H16V22H3ZM3 7L9 2H22V17L16 22M16 7L22 2"/><path d="M0 16L7 9H24L17 16Z"/>',
+ axialReflection:'<path d="M12 1V23M4 11C4 3 20 3 20 11M17 8L20 11L23 8"/>'+glyphDots([[4,15],[20,15]]),
+ pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
+
+ surfaceAreaMeasurement:'<path d="M1 21L6 3H23L18 21Z"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>',
+ volumeMeasurement:'<path d="M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2"/><text x="8.5" y="19" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">V</text>',
+ dihedralAngleMeasurement:'<path d="M2 20L12 13L22 20M12 13V2L2 9V20M12 2L22 9V20M6 17Q12 22 18 17"/>',
+ linePlaneAngleMeasurement:'<path d="M1 22L6 12H23L18 22ZM7 19L18 2M7 19H19M12 19Q13 15 11 13"/>',
+
  camera:'<path d="M20 8A9 9 0 1 0 21 14M15 8H20V3"/>',
- plane:'<path d="M0 22L6 2H24L18 22Z"/>'+glyphDots([[8,15],[12,7],[16,16]]),
- sphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>'+glyphDots([[12,12],[21,12]]),
- normalPlane:'<path d="M1 22L6 10H23L18 22ZM12 3V23M12 12H16V16H12"/>'+glyphDot(12,3),
+ plane:'<path d="M0 22L6 2H24L18 22Z"/>'+glyphDots([[8,15],[13,7],[14,17]]),
+ sphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="5.2"/>'+glyphDots([[12,12],[21,12]]),
+ normalPlane:'<path d="M1 22L6 10H23L18 22ZM12 3V17M12 13H16V17H12"/>'+glyphDot(12,3),
  linePlaneIntersection:'<path d="M2 18L8 8H22L16 18ZM12 2V22"/>'+glyphDot(12,13),
  planeIntersection:'<path d="M1 17L7 7H23L17 17ZM4 3H20V21H4Z"/><path d="M4 12H20" stroke-width="2.5"/>',
- lineSphereIntersection:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3"/><path d="M2 12H22"/>'+glyphDots([[4,12],[20,12]]),
- planeSphereCircle:'<circle cx="12" cy="12" r="7.5"/><path d="M0 19L6 5H24L18 19Z"/><ellipse cx="12" cy="12" rx="7.5" ry="4.5"/>',
- sphereSphereCircle:'<circle cx="8" cy="12" r="7"/><circle cx="16" cy="12" r="7"/><ellipse cx="12" cy="12" rx="2.5" ry="5.74"/>'
+ lineSphereIntersection:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)"/><path d="M2 12H22"/>'+glyphDots([[4,12],[20,12]]),
+ planeSphereCircle:'<circle cx="12" cy="12" r="7.5"/><path d="M0 21L5 3H24L19 21Z"/><ellipse cx="12" cy="12" rx="7.5" ry="4.5"/>',
+ circumsphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>'+glyphDots([[12,3],[3,12],[21,12],[12,21]]),
+ parallelPlane:'<path d="M1 10L6 1H23L18 10ZM1 23L6 14H23L18 23Z"/>'+glyphDot(13,5.5),
+ perpendicularPlane:'<path d="M1 20L6 9H23L18 20ZM12 1V16H16V12H12"/>'+glyphDot(8,16),
+ tangentPlane:'<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="M0 10L5 0H24L19 10Z"/>'+glyphDot(12,6),
+ bisectorPlane:'<path d="M1 15L6 9H23L18 15ZM12 2V22M9.5 7H14.5M9.5 17H14.5"/>'+glyphDots([[12,2],[12,22]]),
+ tetrahedron:'<path d="M12 2L3 19L21 19ZM12 2L12 13L3 19M12 13L21 19"/>'+glyphDots([[12,2],[3,19],[21,19],[12,13]]),
+ cuboid:'<path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
+ prism:'<path d="M2 11L11 2L20 11ZM2 11V22H20V11M11 2L11 13L20 22M2 22L11 13"/>',
+ cylinder:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/>',
+ cone:'<path d="M3 19L12 2L21 19"/><ellipse cx="12" cy="19" rx="9" ry="3"/>',
+ pyramid:'<path d="M2 17L8 12L22 17L16 22ZM12 2L2 17M12 2L8 12M12 2L22 17M12 2L16 22"/>'+glyphDot(12,2),
+ sphereSphereCircle:'<circle cx="8" cy="12" r="7"/><circle cx="16" cy="12" r="7"/><ellipse cx="12" cy="12" rx="1.5" ry="5.74"/>'
 });
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 const spatialToolGroups=[
  ['Navigation',['camera','select']],
- ['Points & measurements',['point','midpoint','pointOnObject','distanceMeasurement','angleMeasurement']],
- ['Linear geometry',['segment','line','ray','arrow','parallelThrough','perpendicularThrough','perpendicularFoot','normalPlane']],
- ['Shapes',['triangle','polygon','plane','circle','sphere']],
- ['Intersections',['lineIntersection','linePlaneIntersection','planeIntersection','lineCircleIntersection','lineSphereIntersection','planeSphereCircle','sphereSphereCircle']],
- ['Transformations',['translatedPoint','rotatedPoint','reflectedPoint','dilatedPoint']]
+ ['Points & measurements',['point','midpoint','pointOnObject','distanceMeasurement','angleMeasurement',...spatialObjectMeasurementTypes]],
+ ['Linear geometry',['segment','line','ray','arrow','parallelThrough','perpendicularThrough','perpendicularFoot','normalPlane','angleBisector']],
+ ['Shapes',['triangle','polygon','plane','circle','sphere','circumsphere','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']],
+ ['Solids',Object.keys(spatialSolidArity)],
+ ['Intersections',['lineIntersection','linePlaneIntersection','planeIntersection','lineCircleIntersection','lineSphereIntersection','planeSphereCircle','sphereSphereCircle','circleCircleIntersection','crossSection']],
+ ['Transformations',['translatedPoint','rotatedPoint','reflectedPoint','dilatedPoint','axialReflection','pointReflection']]
 ];
 function syncSpatialToolButtons(){
  const mode=$('geometry3d-tool').value;
@@ -256,11 +278,11 @@ function initialSiteTheme(){
 let selected3d=null, selectedSlider=null, cameraDrag=null;
 let spatialGesture=null, spatialSelected=null, spatialDraft=null;
 const spatialLinearTools=new Set(['segment','line','ray','arrow','midpoint']);
-const spatialShapeTools=new Set(['triangle','polygon','plane','circle','sphere']);
-const spatialRelationTools=new Set(['perpendicularFoot','parallelThrough','perpendicularThrough','normalPlane','lineIntersection','linePlaneIntersection','planeIntersection','lineSphereIntersection','lineCircleIntersection','planeSphereCircle','sphereSphereCircle','distanceMeasurement','angleMeasurement','translatedPoint','rotatedPoint','reflectedPoint','dilatedPoint']);
+const spatialShapeTools=new Set(['triangle','polygon','plane','circle','sphere',...Object.keys(spatialSolidArity)]);
+const spatialRelationTools=new Set(['crossSection','angleBisector','circleCircleIntersection','circumsphere','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','perpendicularFoot','parallelThrough','perpendicularThrough','normalPlane','lineIntersection','linePlaneIntersection','planeIntersection','lineSphereIntersection','lineCircleIntersection','planeSphereCircle','sphereSphereCircle','distanceMeasurement','angleMeasurement',...spatialObjectMeasurementTypes,'translatedPoint','rotatedPoint','reflectedPoint','dilatedPoint','axialReflection','pointReflection']);
 const spatialParameterizedTool=mode=>mode==='rotatedPoint'||mode==='dilatedPoint';
-const spatialMeasurementTool=mode=>mode==='distanceMeasurement'||mode==='angleMeasurement';
-const spatialRelationArity=mode=>mode==='angleMeasurement'?3:2;
+const spatialMeasurementTool=mode=>mode==='distanceMeasurement'||mode==='angleMeasurement'||spatialObjectMeasurementTypes.includes(mode);
+
 const spatialConstructionTool=mode=>spatialRelationTools.has(mode)||mode==='pointOnObject'||spatialLinearTools.has(mode)||spatialShapeTools.has(mode);
 let autoOrbit=null,autoOrbitFrame=0,autoOrbitSpeed=6;
 // Background is independent of the interface theme after startup.
@@ -1194,12 +1216,15 @@ function spatialCamera(scene){return makeCamera(scene.options.fixRegion===true?s
 let spatialDepthFrame=null;
 function spatialDepthKey(scene){return JSON.stringify([size.w,size.h,scene]);}
 function currentSpatialOcclusion(){return spatialDepthFrame?.key===spatialDepthKey(doc.scene3d)?spatialDepthFrame.occluded:()=>false;}
-function pickSpatialPoint(objects,camera,x,y,eligible=()=>true){
+function pickSpatialPoint(objects,camera,x,y,eligible=()=>true,selection=null){
  const occluded=currentSpatialOcclusion();
  const resolved=resolveGeometry3D(objects);
- return objects.map(o=>({o,xyz:resolved.get(o.id)?.xyz})).filter(h=>h.xyz&&!h.o.hidden&&eligible(h.o)).map(h=>({...h,p:camera.project(h.xyz)})).filter(h=>h.p&&!occluded(h.p)).map(h=>({...h,d:Math.hypot(h.p[0]-x,h.p[1]-y)})).filter(h=>h.d<=Math.max(10,(h.o.pointSize??4)+3)).sort((a,b)=>a.d-b.d||b.p[2]-a.p[2]).map(h=>({...h.o,xyz:h.xyz}))[0];
+ const hits=objects.map(o=>({o,xyz:resolved.get(o.id)?.xyz})).filter(h=>h.xyz&&!h.o.hidden&&eligible(h.o)).map(h=>({...h,p:camera.project(h.xyz)})).filter(h=>h.p&&!occluded(h.p)).map(h=>({...h,d:Math.hypot(h.p[0]-x,h.p[1]-y)})).filter(h=>h.d<=Math.max(10,(h.o.pointSize??4)+3)).sort((a,b)=>a.d-b.d||b.p[2]-a.p[2]).map(h=>({...h.o,xyz:h.xyz}));
+ const index=hits.findIndex(h=>h.id===selection?.id);
+ return selection?.cycle?hits[(index+1)%hits.length]:index>=0&&['point','pointOnObject'].includes(hits[index].type)?hits[index]:hits[0];
 }
 function pickSpatialMeasurementLabel(objects,x,y){
+ if(spatialDepthFrame?.key!==spatialDepthKey(doc.scene3d))return;
  const labels=Array.from($('drawing').querySelectorAll('text[data-geometry3d-measurement]')).reverse();
  for(const label of labels){
   const b=label.getBBox();
@@ -1213,7 +1238,7 @@ function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
  for(const o of objects){
   if(o.hidden||!eligible(o))continue;
   const shape=resolved.get(o.id),ends=spatialLineEndpoints(shape,bounds);
-  const paths=ends?[ends]:spatialMeasurementTool(o.type)&&shape?[o.refs.map(id=>resolved.get(id)?.xyz)]:spatialConstructionPaths(o.type,shape,bounds,camera);
+  const paths=ends?[ends]:spatialMeasurementTool(o.type)&&shape?(shape.anchor?[]:[o.refs.map(id=>resolved.get(id)?.xyz)]):spatialConstructionPaths(o.type,shape,bounds,camera);
   for(const path of paths)for(let i=1;i<path.length;i++){
   const [start,end]=camera.projectPrimitive([path[i-1],path[i]]);if(!start||!end)continue;
   for(const [a,b] of visibleSpatialSegments(occluded,start,end)){
@@ -1221,34 +1246,35 @@ function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
   const t=length?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length)):0;
   const d=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
   const depth=camera.perspectiveMode?3.5-1/((1-t)/(3.5-a[2])+t/(3.5-b[2])):a[2]+t*(b[2]-a[2]);
-  if(d<=Math.max(7,(o.lineWidth??1.8)/2+3))hits.push({o,d,depth});
+  if(d<=Math.max(7,(o.lineWidth??1.8)/2+3))hits.push({o,d,depth,rank:ends?(shape.domain==='segment'?0:1):['circle','planeSphereCircle','sphereSphereCircle'].includes(o.type)?2:3});
   }
   }
  }
- return hits.sort((a,b)=>a.d-b.d||b.depth-a.depth)[0]?.o;
+ return hits.sort((a,b)=>a.rank-b.rank||a.d-b.d||b.depth-a.depth)[0]?.o;
 }
 function spatialArrowHead(a,b){
  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)return null;
  const h=Math.min(10,len*.4),ux=dx/len,uy=dy/len;
  return `M${b[0]-h*ux+h*.45*uy} ${b[1]-h*uy-h*.45*ux}L${b[0]} ${b[1]}L${b[0]-h*ux-h*.45*uy} ${b[1]-h*uy+h*.45*ux}`;
 }
-function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=false,selected=false){
+function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=false,selected=false,labelTarget=svg){
  const shape=resolved.get(o.id);if(!Number.isFinite(shape?.value))return;
- const positions=o.refs.map(id=>resolved.get(id)?.xyz);if(positions.some(p=>!p))return;
- const anchor=o.type==='distanceMeasurement'?positions[0].map((v,i)=>(v+positions[1][i])/2):positions[1];
+ const positions=shape.anchor?[]:o.refs.map(id=>resolved.get(id)?.xyz);if(positions.some(p=>!p))return;
+ const anchor=shape.anchor??(o.type==='distanceMeasurement'?positions[0].map((v,i)=>(v+positions[1][i])/2):positions[1]);
  const p=camera.project(anchor);if(!p||occluded(p))return;
  const attrs=preview?{'data-geometry3d-relation-preview':'true'}:{'data-geometry3d-measurement':o.id};
  for(let i=1;i<positions.length;i++){
   const [a,b]=camera.projectPrimitive([positions[i-1],positions[i]]);if(a&&b)for(const [u,v] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{...attrs,x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:color,'stroke-width':(o.lineWidth??1.2)+(selected?1.2:0),'stroke-dasharray':'4 3','pointer-events':'none'}));
  }
- if(o.showLabel!==false){const value=o.type==='angleMeasurement'?`${Number((shape.value*180/Math.PI).toPrecision(6))}°`:String(Number(shape.value.toPrecision(6)));
-  svg.append(el('text',{...attrs,x:p[0]+8,y:p[1]-10,fill:color,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'},o.name?`${o.name}: ${value}`:value));}
+ if(o.showLabel!==false){const value=['angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement'].includes(o.type)?`${Number((shape.value*180/Math.PI).toPrecision(6))}°`:`${o.type==='surfaceAreaMeasurement'?'S = ':o.type==='volumeMeasurement'?'V = ':''}${Number(shape.value.toPrecision(6))}`;
+  labelTarget.append(el('text',{...attrs,x:p[0]+8,y:p[1]-10,fill:color,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'},o.name?`${o.name}: ${value}`:value));}
 }
 function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
  if(!scene.geometry?.length&&!(!exporting&&spatialDraft?.document===doc))return;
  const camera=spatialCamera(scene),bounds=scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene);
  const objects=!exporting&&spatialGesture?.document===doc&&spatialGesture.preview?(scene.geometry||[]).map(o=>o.id===spatialGesture.id?{...o,...(o.type==='pointOnObject'?{parameters:spatialGesture.preview}:{xyz:spatialGesture.preview})}:o):(scene.geometry||[]);
  const resolved=resolveGeometry3D(objects),ink=isBlackCanvas()?'#ffffff':'#000000';
+ const labels=document.createDocumentFragment();
  for(const o of objects){
   if(o.hidden)continue;
   const ends=spatialLineEndpoints(resolved.get(o.id),bounds);if(!ends)continue;
@@ -1266,9 +1292,15 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
   const color=o.color??ink,width=(o.lineWidth??1.8)+(!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id?1.2:0);
   // Fill only a fully visible closed planar boundary. Clipping a concave
   // polygon can split it into components; retain its clipped outline instead.
-  if(['triangle','polygon','plane'].includes(o.type)){
+  if((['triangle','polygon','crossSection'].includes(o.type)||spatialPlaneType(o.type))){
    const vertices=paths[0].slice(0,-1).map(p=>camera.project(p));
-   if(vertices.length>=3&&vertices.every(Boolean))svg.append(el('polygon',{points:vertices.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':o.type==='plane'?.07:.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
+   if(vertices.length>=3&&vertices.every(Boolean))svg.append(el('polygon',{points:vertices.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':spatialPlaneType(o.type)?.07:.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
+  }
+  const solid=resolved.get(o.id);
+  if(Object.hasOwn(spatialSolidArity,o.type)){
+   const faces=solid.faces.map(face=>face.map(i=>camera.project(solid.vertices[i]))).filter(face=>face.every(Boolean));
+   faces.sort((a,b)=>a.reduce((s,p)=>s+p[2],0)/a.length-b.reduce((s,p)=>s+p[2],0)/b.length);
+   for(const face of faces)svg.append(el('polygon',{points:face.map(p=>`${p[0]},${p[1]}`).join(' '),fill:color,'fill-opacity':.12,stroke:'none','data-geometry3d-fill':o.id,'pointer-events':'none'}));
   }
   const commands=[];
   for(const path of paths)for(let i=1;i<path.length;i++){
@@ -1276,15 +1308,17 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
   }
   if(commands.length)svg.append(el('path',{d:commands.join(' '),fill:'none',stroke:color,'stroke-width':width,'data-geometry3d-outline':o.id,'pointer-events':'none'}));
  }
- for(const o of objects)if(!o.hidden&&spatialMeasurementTool(o.type))drawSpatialMeasurement(svg,o,resolved,camera,occluded,o.color??ink,false,!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id);
+ for(const o of objects)if(!o.hidden&&spatialMeasurementTool(o.type))drawSpatialMeasurement(svg,o,resolved,camera,occluded,o.color??ink,false,!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id,labels);
  const points=objects.map(o=>({o,p:resolved.get(o.id)?.xyz?camera.project(resolved.get(o.id).xyz):null})).filter(h=>h.p&&!h.o.hidden&&!occluded(h.p)).sort((a,b)=>a.p[2]-b.p[2]);
  for(const {o,p} of points){
   const active=!exporting&&spatialSelected?.document===doc&&spatialSelected.id===o.id;
   const radius=o.pointSize??4,color=o.color??ink;
   if(active)svg.append(el('circle',{cx:p[0],cy:p[1],r:radius+3,fill:'none',stroke:ink,'stroke-width':1,'pointer-events':'none'}));
   svg.append(el('circle',{cx:p[0],cy:p[1],r:radius,fill:color,'data-geometry3d-point':o.id,'pointer-events':'none'}));
-  if(o.name&&o.showLabel!==false)svg.append(el('text',{x:p[0]+radius+4,y:p[1]-radius-4,fill:color,'font-size':12,'font-family':'Arial, sans-serif','data-geometry3d-label':o.id,'pointer-events':'none'},o.name));
+  if(o.name&&o.showLabel!==false)labels.append(el('text',{'xml:space':'preserve',x:p[0]+radius+4,y:p[1]-radius-4,fill:color,'font-size':12,'font-family':'Arial, sans-serif','data-geometry3d-label':o.id,'pointer-events':'none'},o.name));
  }
+ // Same label-last contract as 2D; construction previews remain transient overlays.
+ svg.append(labels);
  if(!exporting&&spatialDraft?.document===doc){
   if(spatialRelationTools.has(spatialDraft.mode)){
    const target=spatialDraft.hoverId;
@@ -1343,6 +1377,14 @@ function selectSpatial(id){
  render3DList();renderProperties();scheduleRender();
 }
 function spatialPlane(){return constructionPlane($('geometry3d-plane').value,numericExpression($('geometry3d-offset').value));}
+// Snap only the two free coordinates; the plane offset is an exact constraint.
+function snapSpatialPlanePoint(xyz,plane){
+ if(!xyz)return null;
+ const axis=plane.normal.indexOf(1),free=[0,1,2].filter(i=>i!==axis),values=snapPoint(free.map(i=>xyz[i]),effectiveSnapSettings()),result=[...xyz];
+ free.forEach((i,j)=>result[i]=values[j]);result[axis]=plane.origin[axis];
+ return result;
+}
+function spatialPlanePick(camera,x,y,plane){return snapSpatialPlanePoint(pointOnConstructionPlane(camera,x,y,plane),plane);}
 function commitSpatialShape(){
  const draft=spatialDraft;if(draft?.document!==doc||!spatialShapeTools.has(draft.mode))return false;
  const objects=doc.scene3d.geometry||[],resolved=resolveGeometry3D(objects);
@@ -1356,7 +1398,9 @@ function commitSpatialShape(){
   const id=add({type:draft.mode,refs});spatialSelected={document:doc,id};selected3d=null;
  });
 }
-const constraintParent=o=>['segment','line','ray','arrow','plane','circle','sphere','parallelThrough','perpendicularThrough','normalPlane','planeIntersection','planeSphereCircle','sphereSphereCircle'].includes(o.type);
+const spatialPlaneType=t=>['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane'].includes(t);
+const spatialSphereType=t=>['sphere','circumsphere'].includes(t);
+const constraintParent=o=>['angleBisector','circumsphere','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','segment','line','ray','arrow','plane','circle','sphere','parallelThrough','perpendicularThrough','normalPlane','planeIntersection','planeSphereCircle','sphereSphereCircle'].includes(o.type);
 function spatialPointerConstraint(objects,parent,camera,x,y,previous){
  const resolved=resolveGeometry3D(objects),shape=resolved.get(parent.id),points=shape?.definingPoints??parent.refs.map(id=>resolved.get(id)?.xyz);
  return spatialConstraintFromRay(parent.type,shape,points,camera.screenRay(x,y),previous);
@@ -1365,25 +1409,44 @@ function spatialPointerConstraint(objects,parent,camera,x,y,previous){
 function pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible=()=>true){
  const resolved=resolveGeometry3D(objects),ray=camera.screenRay(x,y),occluded=currentSpatialOcclusion(),hits=[];
  for(const parent of objects){
-  if(parent.hidden||!eligible(parent)||!['plane','sphere'].includes(parent.type))continue;
+  if(parent.hidden||!eligible(parent)||!spatialPlaneType(parent.type)&&!spatialSphereType(parent.type))continue;
   const shape=resolved.get(parent.id),points=shape?.definingPoints??parent.refs.map(id=>resolved.get(id)?.xyz);
   const parameters=spatialConstraintFromRay(parent.type,shape,points,ray,undefined,true);
   const xyz=parameters&&resolveSpatialConstraint(parent.type,shape,points,parameters)?.xyz;
   if(!xyz)continue;
-  if(parent.type==='plane'&&(!spatialConstructionPaths('plane',shape,bounds,camera).length||xyz.some((v,i)=>v<bounds['xyz'[i]+'Min']-1e-9||v>bounds['xyz'[i]+'Max']+1e-9)))continue;
+  if(spatialPlaneType(parent.type)&&(!spatialConstructionPaths('plane',shape,bounds,camera).length||xyz.some((v,i)=>v<bounds['xyz'[i]+'Min']-1e-9||v>bounds['xyz'[i]+'Max']+1e-9)))continue;
   const p=camera.project(xyz);if(p&&!occluded(p))hits.push({parent,parameters,depth:p[2]});
  }
  return hits.sort((a,b)=>b.depth-a.depth)[0];
 }
+// Filled faces participate in whole-object picking, not point constraints.
+function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true){
+ const hits=[],resolved=resolveGeometry3D(objects),occluded=currentSpatialOcclusion();
+ const analytic=pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible);
+ if(analytic)hits.push({o:analytic.parent,depth:analytic.depth});
+ for(const o of objects){
+  if(o.hidden||!eligible(o))continue;
+  const shape=resolved.get(o.id);if(!shape)continue;
+  const faces=Object.hasOwn(spatialSolidArity,o.type)?shape.faces.map(face=>face.map(i=>shape.vertices[i])):['triangle','polygon','crossSection'].includes(o.type)?[shape.vertices]:[];
+  for(const face of faces){
+   const projected=face.map(p=>camera.project(p));if(!projected.every(Boolean))continue;
+   const p=projectedFaceHit(projected,x,y,camera.perspectiveMode);
+   if(p&&!occluded(p))hits.push({o,depth:p[2]});
+  }
+ }
+ return hits.sort((a,b)=>b.depth-a.depth)[0]?.o;
+}
 function pickSpatialRelationReference(objects,camera,bounds,x,y,mode,refs=[]){
  const eligible=o=>!refs.includes(o.id)&&spatialRelationAccepts(mode,refs.length,o.type);
- return pickSpatialPoint(objects,camera,x,y,eligible)??pickSpatialLinear(objects,camera,bounds,x,y,eligible)??pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible)?.parent;
+ return pickSpatialPoint(objects,camera,x,y,eligible)??pickSpatialLinear(objects,camera,bounds,x,y,eligible)??pickSpatialSurface(objects,camera,bounds,x,y,eligible);
 }
 function startSpatialGesture(e,x,y){
  const mode=$('geometry3d-tool').value;if(mode==='camera')return false;
  $('drawing').focus();
  const camera=spatialCamera(doc.scene3d),objects=doc.scene3d.geometry||[];
- const hit=pickSpatialPoint(objects,camera,x,y);
+ const cycle=mode==='select'&&(e.ctrlKey||e.metaKey);
+ const hit=pickSpatialPoint(objects,camera,x,y,()=>true,mode==='select'?{id:spatialSelected?.document===doc?spatialSelected.id:null,cycle}:null);
+ if(cycle&&hit){selectSpatial(hit.id);return true;}
  if(spatialRelationTools.has(mode)){
   const refs=spatialDraft?.document===doc&&spatialDraft.mode===mode?spatialDraft.refs:[];
   const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);
@@ -1415,7 +1478,7 @@ function startSpatialGesture(e,x,y){
  let plane;try{plane=spatialPlane();}catch(error){notice(error.message);return true;}
 
  if(spatialShapeTools.has(mode)){
-  const xyz=hit?.xyz||pointOnConstructionPlane(camera,x,y,plane);
+  const xyz=hit?.xyz||spatialPlanePick(camera,x,y,plane);
   if(!xyz){notice('Construction plane is edge-on or outside the camera.');return true;}
   if(spatialDraft?.document!==doc||spatialDraft.mode!==mode)spatialDraft={document:doc,mode,points:[]};
   const points=spatialDraft.points,resolved=resolveGeometry3D(objects);
@@ -1424,12 +1487,12 @@ function startSpatialGesture(e,x,y){
   if(points.some(same)){notice('Choose a distinct point.');return true;}
   if(points.length>=128){notice('Polygon vertex limit reached.');return true;}
   points.push({id:hit?.id,xyz:[...xyz]});spatialDraft.hover=null;
-  if(mode!=='polygon'&&points.length===(mode==='sphere'?2:3)){
+  if(mode!=='polygon'&&points.length===(spatialSolidArity[mode]??(mode==='sphere'?2:3))){
    if(!commitSpatialShape()&&spatialDraft)points.pop();
   }scheduleRender();return true;
  }
  if(spatialLinearTools.has(mode)){
-  const xyz=hit?.xyz||pointOnConstructionPlane(camera,x,y,plane);
+  const xyz=hit?.xyz||spatialPlanePick(camera,x,y,plane);
   if(!xyz){notice('Construction plane is edge-on or outside the camera.');return true;}
   const endpoint={id:hit?.id,xyz:[...xyz]};
   if(spatialDraft?.document!==doc||spatialDraft.mode!==mode){spatialDraft={document:doc,mode,...endpoint};scheduleRender();return true;}
@@ -1444,7 +1507,7 @@ function startSpatialGesture(e,x,y){
   });return true;
  }
  if(hit&&(mode==='point'||hit.type!=='point')){selectSpatial(hit.id);return true;}
- if(mode==='select'&&!hit){const line=pickSpatialMeasurementLabel(objects,x,y)??pickSpatialLinear(objects,camera,doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d),x,y);selectSpatial(line?.id);return Boolean(line);}
+ if(mode==='select'&&!hit){const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);const target=pickSpatialMeasurementLabel(objects,x,y)??pickSpatialLinear(objects,camera,bounds,x,y)??pickSpatialSurface(objects,camera,bounds,x,y);selectSpatial(target?.id);return Boolean(target);}
  if(hit){const axis=plane.normal.indexOf(1);plane=constructionPlane($('geometry3d-plane').value,hit.xyz[axis]);}
  const start=pointOnConstructionPlane(camera,x,y,plane);if(!start){notice('Construction plane is edge-on or outside the camera.');return true;}
  selectSpatial(hit?.id);
@@ -1457,7 +1520,7 @@ function moveSpatialGesture(e){
  if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
   if(parent){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original);if(p){g.preview=p;scheduleRender();}}return true;}
  const p=pointOnConstructionPlane(g.camera,...xyEvent(e),g.plane);
- if(p&&g.original){g.preview=g.original.map((v,i)=>v+p[i]-g.start[i]);scheduleRender();}
+ if(p&&g.original){g.preview=snapSpatialPlanePoint(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane);scheduleRender();}
  return true;
 }
 function finishSpatialGesture(e){
@@ -1466,11 +1529,15 @@ function finishSpatialGesture(e){
  if(e.type==='pointerup'&&g.document===doc&&g.scene===doc.scene3d){
   if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
    if(parent&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>3){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original);if(p){update(()=>{o.parameters=p;});return true;}}scheduleRender();return true;}
-  const p=pointOnConstructionPlane(g.camera,...xyEvent(e),g.plane);
-  if(p&&!(e.pointerType==='touch'&&g.mode==='point'&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>10))update(()=>{
+  if(g.mode==='select'&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))<=3){scheduleRender();return true;}
+  const [x,y]=xyEvent(e);
+  // A captured creation tap may finish outside the canvas; never create there.
+  if(g.mode==='point'&&(x<0||x>size.w||y<0||y>size.h)){scheduleRender();return true;}
+  const p=pointOnConstructionPlane(g.camera,x,y,g.plane);
+  if(p&&!(e.pointerType==='touch'&&g.mode==='point'&&Math.hypot(x-g.screenStart[0],y-g.screenStart[1])>10))update(()=>{
    const objects=doc.scene3d.geometry??=[];
-   if(g.mode==='point'){if(objects.length>=1000){notice('Spatial geometry limit reached.');return;}let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;objects.push({id,type:'point',xyz:p});spatialSelected={document:doc,id};selected3d=null;}
-   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point')o.xyz=g.original.map((v,i)=>v+p[i]-g.start[i]);}
+   if(g.mode==='point'){if(objects.length>=1000){notice('Spatial geometry limit reached.');return;}let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;objects.push({id,type:'point',xyz:snapSpatialPlanePoint(p,g.plane)});spatialSelected={document:doc,id};selected3d=null;}
+   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point')o.xyz=snapSpatialPlanePoint(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane);}
   });else scheduleRender();
  }else scheduleRender();return true;
 }
@@ -2090,11 +2157,11 @@ function renderProperties3D(root){
   if(spatialParameterizedTool(spatial.transform??spatial.type))field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}));
   if(spatial.type==='pointOnObject'){
    const parent=doc.scene3d.geometry.find(o=>o.id===spatial.refs[0]);
-   if(parent?.type==='sphere'){
+   if(spatialSphereType(parent?.type)){
     const angles=sphereConstraintAngles(spatial.parameters);
     for(const [i,value] of angles.entries())field(root,['Azimuth (rad)','Elevation (rad)'][i],value,'number',v=>edit(o=>{const a=sphereConstraintAngles(o.parameters);a[i]=v;const p=sphereConstraintDirection(...a);if(!p)throw Error('Invalid spherical angles.');o.parameters=p;}));
    }
-   else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':parent?.type==='plane'?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p))throw Error('Invalid constraint parameter.');o.parameters=p;}));
+   else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p))throw Error('Invalid constraint parameter.');o.parameters=p;}));
   }
   colorControls(root,{label:'Color',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
   if(xyz)field(root,'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
@@ -3489,7 +3556,7 @@ function pointerMove(e){
   scheduleRender();
  }else if(spatialDraft?.document===doc){
   const [x,y]=xyEvent(e),camera=spatialCamera(doc.scene3d),hit=pickSpatialPoint(doc.scene3d.geometry||[],camera,x,y);
-  let target=hit?.xyz||null;try{target??=pointOnConstructionPlane(camera,x,y,spatialPlane());}catch{}
+  let target=hit?.xyz||null;try{target??=spatialPlanePick(camera,x,y,spatialPlane());}catch{}
   spatialDraft.hover=target;scheduleRender();
  }return;}
 
@@ -3576,7 +3643,7 @@ function pointerUp(e){
   if(!touchContacts.size)touchBlocked=false;
   return;
  }
- if(e?.pointerType==='touch'&&in3D()){touchContacts.delete(e.pointerId);const tap=pendingTouchTap;if(tap?.spatial&&tap.pointerId===e.pointerId){pendingTouchTap=null;const [x,y]=xyEvent(e);if(e.type==='pointerup'&&!tap.moved&&Math.hypot(x-tap.sx,y-tap.sy)<=10&&tap.document===doc&&tap.mode===$('geometry3d-tool').value)startSpatialGesture(e,x,y);return;}}
+ if(e?.pointerType==='touch'&&in3D()){touchContacts.delete(e.pointerId);const tap=pendingTouchTap;if(tap?.spatial&&tap.pointerId===e.pointerId){pendingTouchTap=null;const [x,y]=xyEvent(e);if(e.type==='pointerup'&&!tap.moved&&x>=0&&x<=size.w&&y>=0&&y<=size.h&&Math.hypot(x-tap.sx,y-tap.sy)<=10&&tap.document===doc&&tap.mode===$('geometry3d-tool').value)startSpatialGesture(e,x,y);return;}}
  if(spatialGesture?.pointerId===e.pointerId){finishSpatialGesture(e);return;}
  if(in3D()){if(cameraDrag?.pointerId===e.pointerId){const before=cameraDrag;cameraDrag=null;orbitRenderQueued=false;try{if($('drawing').hasPointerCapture(e.pointerId))$('drawing').releasePointerCapture(e.pointerId);}catch{}const o=doc.scene3d.options,nextYaw=o.yaw,nextPitch=o.pitch;o.yaw=before.yaw;o.pitch=before.pitch;if(e.type==='pointerup')update(()=>{o.yaw=nextYaw;o.pitch=nextPitch;});else scheduleRender();}return;}
 
