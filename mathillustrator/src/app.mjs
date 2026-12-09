@@ -1,39 +1,41 @@
+import {captureSpatialSelection,pasteSpatialSelection} from './spatial_clipboard.mjs?cut=round699';
+import {submitAlgebra,spatialInputName,spatialConstructionExpression,applySpatialConstructionExpression} from './construction_expression3d.mjs?cut=round699';
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round66601';
 import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round66601';
 import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round66601';
 import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit} from './geometry3d_depth.mjs?cut=round655';
 import {spatialConstructionPaths,resolveSpatialConstruction} from './geometry3d_constructions.mjs?cut=round66601';
-import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates,spatialRelationArity} from './geometry3d_model.mjs?cut=round66601';
-import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round66601';
+import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialRelationAccepts,spatialRelationCandidates,spatialRelationArity} from './geometry3d_model.mjs?cut=round699';
+import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round699';
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round66601';
-import {constructionExpression,displayCoordinate,applyConstructionExpression,submit2DAlgebra} from './construction_expression.mjs?cut=round66601';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round66601';
-import {attachInputAssistant} from './input_assist.mjs?cut=mi266';
-import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue} from './algebra.mjs?cut=round447';
+import {createPropertyControls,rangeHint,numericExpression} from './property_controls.mjs?cut=round699';
+import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round699';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round699';
+import {attachInputAssistant} from './input_assist.mjs?cut=round699';
+import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues} from './algebra.mjs?cut=round699';
 import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round458';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round458';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
-import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round66601';
-import {measureGeometry} from './geometry_measurements.mjs?cut=round66601';
+import {toggleIds,windowSelection,commonValue,compatibleObjects} from './selection.mjs?cut=round699';
+import {measureGeometry} from './geometry_measurements.mjs?cut=round699';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round54';
 import {canvasShortcut,shortcutForTool} from './keyboard_shortcuts.mjs?cut=round54';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round66601';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round699';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round146';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round66601';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round66601';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round699';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round699';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round66601';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round699';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
 import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round420';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
-import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round66601';
+import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round699';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round66601';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round699';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
 import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
 import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
@@ -403,8 +405,9 @@ let pendingPropertiesFrame=0;
 function synchronizeConstructionExpression(){
  const input=$('properties')?.querySelector('.construction-expression-editor');
  if(!input||document.activeElement===input)return;
- const live=get(doc,input.dataset.objectId);
- const expression=live&&constructionExpression(doc,live);
+ const spatial=input.dataset.spatialExpressionId;
+ const live=spatial?doc.scene3d?.geometry?.find(o=>o.id===spatial):get(doc,input.dataset.objectId);
+ const expression=live&&(spatial?spatialConstructionExpression(doc,live):constructionExpression(doc,live));
  if(expression===null||expression===undefined)return;
  if(input.value!==expression){input.value=expression;input.dispatchEvent(new CustomEvent('properties-synced',{detail:{value:expression}}));}
 }
@@ -418,7 +421,7 @@ function synchronizeSliderExpression(){
 // freeze *other* fields representing the same state. Sync committed model
 // values into idle controls, never into the focused draft or its undo buffer.
 function synchronizeRelatedPropertyFields(){
- const root=$('properties');if(!root||in3D())return;
+ const root=$('properties');if(!root||in3D()&&!selectedSlider)return;
  // A focused control owns its draft. All other controls show the *live* model,
  // including derived measurements, while their retained rollback baselines
  // track the synchronized value rather than an obsolete render snapshot.
@@ -515,17 +518,17 @@ function stopSliderPlayback(name,{commit=true,refresh=true}={}){
   if(playbackFrame){cancelAnimationFrame(playbackFrame);playbackFrame=0;}
   playbackLast=0;
  }
- if(refresh){renderAlgebra();renderProperties();}
+ if(refresh){renderAlgebra();if(in3D())render3DList();renderProperties();}
 }
 function stopAllSliderPlayback(){for(const name of [...playingSliders.keys()])stopSliderPlayback(name,{refresh:false});}
 function playbackTick(timestamp){
- playbackFrame=0;if(!playingSliders.size||document.hidden){stopAllSliderPlayback();renderAlgebra();renderProperties();return;}
+ playbackFrame=0;if(!playingSliders.size||document.hidden){stopAllSliderPlayback();renderAlgebra();if(in3D())render3DList();renderProperties();return;}
  // Large elapsed gaps must not skip entire cycles or cause unstable updates.
  const dt=playbackLast?Math.min(.1,Math.max(0,(timestamp-playbackLast)/1000)):0;
  playbackLast=timestamp;let changed=false;
  for(const [name,state] of [...playingSliders]){
   const item=doc.algebra?.sliders.find(s=>s.name===name);
-  if(!item||item.locked||!item.visible||in3D()){stopSliderPlayback(name,{refresh:false});continue;}
+  if(!item||item.locked||!item.visible){stopSliderPlayback(name,{refresh:false});continue;}
   state.elapsed+=dt;
   const next=sliderPlaybackValue(item,state.elapsed,state.startValue);
   if(next.value!==item.value){const previous=item.value;item.value=next.value;
@@ -535,7 +538,7 @@ function playbackTick(timestamp){
   if(next.finished)stopSliderPlayback(name,{refresh:false});
  }
  if(changed){
-  for(const [name] of playingSliders){const item=doc.algebra.sliders.find(s=>s.name===name);const row=[...document.querySelectorAll('#objects [data-slider], #algebra-list [data-slider]')].find(el=>el.dataset.slider===name);
+  for(const [name] of playingSliders){const item=doc.algebra.sliders.find(s=>s.name===name);const row=[...document.querySelectorAll(in3D()?'#objects-3d [data-slider]':'#objects [data-slider], #algebra-list [data-slider]')].find(el=>el.dataset.slider===name);
    if(item&&row){const label=row.querySelector('.algebra-entry-label');if(label)label.textContent=item.name+' = '+Number(item.value.toPrecision(7));}
   }
   const selected=doc.algebra?.sliders.find(s=>s.name===selectedSlider);
@@ -544,18 +547,18 @@ function playbackTick(timestamp){
   synchronizeSliderExpression();synchronizeRelatedPropertyFields();scheduleRender();
  }
  if(playingSliders.size)playbackFrame=requestAnimationFrame(playbackTick);
- else{playbackLast=0;renderAlgebra();renderProperties();}
+ else{playbackLast=0;renderAlgebra();if(in3D())render3DList();renderProperties();}
 }
 function toggleSliderPlayback(name){
  if(playingSliders.has(name)){stopSliderPlayback(name);return;}
  const item=doc.algebra?.sliders.find(s=>s.name===name);
- if(!item||item.locked||!item.visible||in3D())return;
+ if(!item||item.locked||!item.visible)return;
  // Do not stop other sliders: the shared RAF advances each slider independently.
  // Capture the session once so pause, once-completion and undo remain atomic.
  if(!playingSliders.size)playbackBefore=JSON.stringify(doc);
  playingSliders.set(name,{startValue:item.value,elapsed:0});
  if(!playbackFrame){playbackLast=0;playbackFrame=requestAnimationFrame(playbackTick);}
- renderAlgebra();renderProperties();
+ renderAlgebra();if(in3D())render3DList();renderProperties();
 }
 function update(mutator,{refreshList=true,renderCanvas=true,preservePlayback=false}={}){
  if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});
@@ -1218,13 +1221,15 @@ function append3DPrimitive(target,primitive,showMesh){
 }
 function spatialCamera(scene){return makeCamera(scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene),scene.options,size.w,size.h);}
 const cachedSpatialResolution=createSpatialResolutionCache();
-function resolveCommittedSpatial(objects){return objects===doc.scene3d.geometry?cachedSpatialResolution(objects):resolveGeometry3D(objects);}
+const spatialScalarValues=()=>scalarValues(doc);
+const spatialUsesSlider=name=>(doc.scene3d?.geometry??[]).some(o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr!==undefined?[o.transformParameterExpr]:[])].some(f=>new RegExp('\\b'+name+'\\b').test(f)));
+function resolveCommittedSpatial(objects){return objects===doc.scene3d.geometry?cachedSpatialResolution(objects,spatialScalarValues()):resolveGeometry3D(objects,spatialScalarValues());}
 let spatialDepthFrame=null;
-function spatialDepthKey(scene){return JSON.stringify([size.w,size.h,scene]);}
+function spatialDepthKey(scene,values=spatialScalarValues()){return JSON.stringify([size.w,size.h,scene,scene.geometry?.some(o=>o.xyzExpr||o.transformParameterExpr)?values:null]);}
 function spatialFrameCurrent(){return spatialDepthFrame?.document===doc&&spatialDepthFrame.key===spatialDepthKey(doc.scene3d);}
 function spatialProjectionKey(scene){const {yaw,pitch,zoom,projection,fixRegion,fixedBounds}=scene.options;return JSON.stringify([size.w,size.h,yaw,pitch,zoom,projection,fixRegion===true?fixedBounds:scene3DBounds(scene)]);}
 function spatialInteractionFramePending(){
- if(doc.scene3d.plots.length||spatialDepthFrame?.hasPlots)return !spatialFrameCurrent();
+ if(doc.scene3d.plots.length||spatialDepthFrame?.hasPlots||doc.scene3d.geometry?.some(o=>o.xyzExpr||o.transformParameterExpr))return !spatialFrameCurrent();
  // Pure geometry can accept rapid successive constructions in the same
  // projection, but never interpret clicks in a retained old camera view.
  return Boolean(spatialDepthFrame&&(spatialDepthFrame.document!==doc||spatialDepthFrame.projectionKey!==spatialProjectionKey(doc.scene3d)));
@@ -1294,14 +1299,14 @@ function projectSpatialFace(camera,face,type){
  if(type==='polygon'){const projected=face.map(p=>camera.project(p));return projected.every(Boolean)?projected:[];}
  return camera.projectPrimitive(face);
 }
-function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
+function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false,values=spatialScalarValues()){
  if(!scene.geometry?.length&&!(!exporting&&spatialDraft?.document===doc))return;
  const camera=spatialCamera(scene),bounds=scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene);
  const hasPreview=!exporting&&spatialGesture?.document===doc&&spatialGesture.preview;
  const objects=hasPreview?(scene.geometry||[]).map(o=>o.id===spatialGesture.id?{...o,...(o.type==='pointOnObject'?{parameters:spatialGesture.preview}:{xyz:spatialGesture.preview})}:o):(scene.geometry||[]);
  // The staged frame owns a JSON clone, not the live geometry array.
  // Cache committed snapshots by content; never replace it with preview/export state.
- const resolved=exporting||hasPreview?resolveGeometry3D(objects):cachedSpatialResolution(objects),ink=isBlackCanvas()?'#ffffff':'#000000';
+ const resolved=exporting||hasPreview?resolveGeometry3D(objects,values):cachedSpatialResolution(objects,values),ink=isBlackCanvas()?'#ffffff':'#000000';
  const labels=document.createDocumentFragment(),fills=document.createDocumentFragment(),strokes=document.createDocumentFragment();
  for(const o of objects){
   if(o.hidden)continue;
@@ -1354,9 +1359,9 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
    const target=spatialDraft.hoverId;
    if(!target||objects.length>=1000)return;
    let parameter;try{if(spatialParameterizedTool(spatialDraft.mode))parameter=numericExpression($('geometry3d-parameter').value);}catch{return;}
-   const candidates=spatialRelationCandidates(objects,spatialDraft.mode,[...spatialDraft.refs,target],parameter);
+   const candidates=spatialRelationCandidates(objects,spatialDraft.mode,[...spatialDraft.refs,target],parameter,spatialScalarValues());
    if(objects.length+candidates.length>1000||!candidates.length)return;
-   const preview=resolveGeometry3D([...objects,...candidates]);
+   const preview=resolveGeometry3D([...objects,...candidates],spatialScalarValues());
    const attrs={stroke:ink,fill:'none','stroke-dasharray':'4 3','stroke-width':1.8,'data-geometry3d-relation-preview':'true','pointer-events':'none'};
    for(const o of candidates){
     if(spatialMeasurementTool(o.type)){drawSpatialMeasurement(svg,o,preview,camera,occluded,ink,true);continue;}
@@ -1403,7 +1408,7 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false){
 
 }
 function selectSpatial(id){
- spatialSelected=id?{document:doc,id}:null;selected3d=null;
+ spatialSelected=id?{document:doc,id}:null;selected3d=null;selectedSlider=null;
  render3DList();renderProperties();scheduleRender();
 }
 function spatialPlane(){return constructionPlane($('geometry3d-plane').value,numericExpression($('geometry3d-offset').value));}
@@ -1425,7 +1430,7 @@ function commitSpatialShape(){
  return update(()=>{const items=doc.scene3d.geometry??=[];
   const add=o=>{let n=1;while(items.some(item=>item.id===`g${n}`))n++;const id=`g${n}`;items.push({id,...o});return id;};
   const refs=draft.points.map(p=>p.id??add({type:'point',xyz:p.xyz}));
-  const id=add({type:draft.mode,refs});spatialSelected={document:doc,id};selected3d=null;
+  const id=add({type:draft.mode,refs});spatialSelected={document:doc,id};selected3d=null;selectedSlider=null;
  });
 }
 const spatialPlaneType=t=>['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane'].includes(t);
@@ -1488,11 +1493,11 @@ function startSpatialGesture(e,x,y){
   const next=[...refs,chosen.id];
   if(next.length<spatialRelationArity(mode)){spatialDraft={document:doc,mode,refs:next};selectSpatial(chosen.id);return true;}
   let parameter;try{if(spatialParameterizedTool(mode))parameter=numericExpression($('geometry3d-parameter').value);}catch(error){notice(error.message);return true;}
-  const candidates=spatialRelationCandidates(objects,mode,next,parameter);
+  const candidates=spatialRelationCandidates(objects,mode,next,parameter,spatialScalarValues());
   if(!candidates.length){notice('No valid spatial construction for these references.');return true;}
   if(objects.length+candidates.length>1000){notice('Spatial geometry limit reached.');return true;}
   spatialDraft=null;
-  update(()=>{objects.push(...candidates);spatialSelected={document:doc,id:candidates.at(-1).id};selected3d=null;});return true;
+  update(()=>{objects.push(...candidates);spatialSelected={document:doc,id:candidates.at(-1).id};selected3d=null;selectedSlider=null;});return true;
  }
  if(mode==='pointOnObject'){
   const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);
@@ -1503,7 +1508,7 @@ function startSpatialGesture(e,x,y){
   if(!parameters){notice('Choose a visible constraint object from a non-edge-on view.');return true;}
   if(objects.length>=1000){notice('Spatial geometry limit reached.');return true;}
   update(()=>{let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;
-   objects.push({id,type:'pointOnObject',refs:[parent.id],parameters,...(frameNormal?{frameNormal}:{})});spatialSelected={document:doc,id};selected3d=null;});return true;
+   objects.push({id,type:'pointOnObject',refs:[parent.id],parameters,...(frameNormal?{frameNormal}:{})});spatialSelected={document:doc,id};selected3d=null;selectedSlider=null;});return true;
  }
  if(mode==='select'&&hit?.type==='pointOnObject'){
   selectSpatial(hit.id);spatialGesture={document:doc,scene:doc.scene3d,pointerId:e.pointerId,mode,id:hit.id,camera,constrained:true,original:hit.parameters,screenStart:[x,y]};
@@ -1511,7 +1516,7 @@ function startSpatialGesture(e,x,y){
  }
  // Selection uses existing geometry, not the offset for creating new points.
  if(mode==='select'&&!hit){const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);const target=pickSpatialMeasurementLabel(objects,x,y)??pickSpatialLinear(objects,camera,bounds,x,y)??pickSpatialSurface(objects,camera,bounds,x,y);selectSpatial(target?.id);return Boolean(target);}
- if(mode==='select'&&hit.type!=='point'){selectSpatial(hit.id);return true;}
+ if(mode==='select'&&(hit.type!=='point'||hit.xyzExpr)){selectSpatial(hit.id);return true;}
  let plane;try{const name=$('geometry3d-plane').value;plane=mode==='select'?constructionPlane(name,hit.xyz[name==='XY'?2:name==='XZ'?1:0]):spatialPlane();}catch(error){notice(error.message);return true;}
 
  if(spatialShapeTools.has(mode)){
@@ -1540,7 +1545,7 @@ function startSpatialGesture(e,x,y){
   update(()=>{const items=doc.scene3d.geometry??=[];
    const add=(o)=>{let n=1;while(items.some(item=>item.id===`g${n}`))n++;const id=`g${n}`;items.push({id,...o});return id;};
    const ref=p=>p.id&&items.some(o=>o.id===p.id)?p.id:add({type:'point',xyz:p.xyz});
-   const id=add({type:mode,refs:[ref(first),ref(endpoint)]});spatialSelected={document:doc,id};selected3d=null;
+   const id=add({type:mode,refs:[ref(first),ref(endpoint)]});spatialSelected={document:doc,id};selected3d=null;selectedSlider=null;
   });return true;
  }
  if(hit&&(mode==='point'||hit.type!=='point')){selectSpatial(hit.id);return true;}
@@ -1574,8 +1579,8 @@ function finishSpatialGesture(e){
   const p=pointOnConstructionPlane(g.camera,x,y,g.plane);
   if(p&&!(e.pointerType==='touch'&&g.mode==='point'&&Math.hypot(x-g.screenStart[0],y-g.screenStart[1])>10))update(()=>{
    const objects=doc.scene3d.geometry??=[];
-   if(g.mode==='point'){if(objects.length>=1000){notice('Spatial geometry limit reached.');return;}let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;objects.push({id,type:'point',xyz:snapSpatialPlanePoint(p,g.plane)});spatialSelected={document:doc,id};selected3d=null;}
-   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point')o.xyz=snapSpatialPlanePoint(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane);}
+   if(g.mode==='point'){if(objects.length>=1000){notice('Spatial geometry limit reached.');return;}let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;objects.push({id,type:'point',xyz:snapSpatialPlanePoint(p,g.plane)});spatialSelected={document:doc,id};selected3d=null;selectedSlider=null;}
+   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point'&&!o.xyzExpr)o.xyz=snapSpatialPlanePoint(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane);}
   });else scheduleRender();
  }else scheduleRender();return true;
 }
@@ -1777,7 +1782,7 @@ function render(){
  // A camera move, a new document, or a mode switch invalidates every pending
  // sample and DOM batch. Exports always use the independent synchronous path.
  const epoch=sceneRenderEpoch;
- const snapshotDocument=doc,snapshot=JSON.parse(JSON.stringify(doc.scene3d)),interactive=!!(cameraDrag||autoOrbit)&&uiPrefs.fast3DOrbit!==false;
+ const snapshotValues=spatialScalarValues(),snapshotDocument=doc,snapshot=JSON.parse(JSON.stringify(doc.scene3d)),interactive=!!(cameraDrag||autoOrbit)&&uiPrefs.fast3DOrbit!==false;
  sceneRenderTask=create3DProjectionTask(snapshot,size.w,size.h,{interactive});
  sceneRenderPending=true;
  setRenderInfo(`${snapshot.plots.length} 3D plots · rendering…`);
@@ -1818,8 +1823,8 @@ function render(){
     }
     // One atomic replacement: no half-lit or partly missing 3D scene.
     const occluded=snapshot.plots.length?opaquePointOcclusion(result.faces,size.w,size.h,spatialCamera(snapshot).perspectiveMode):()=>false;
-    drawSpatialPoints(staged,snapshot,false,occluded);
-    spatialDepthFrame={document:snapshotDocument,key:spatialDepthKey(snapshot),projectionKey:spatialProjectionKey(snapshot),hasPlots:Boolean(snapshot.plots.length),occluded};
+    drawSpatialPoints(staged,snapshot,false,occluded,snapshotValues);
+    spatialDepthFrame={document:snapshotDocument,key:spatialDepthKey(snapshot,snapshotValues),projectionKey:spatialProjectionKey(snapshot),hasPlots:Boolean(snapshot.plots.length),occluded};
     svg.replaceChildren(staged);sceneRenderPending=false;
     if(!$('export-menu').hidden)setupExport();lastRender=performance.now()-start;
     setRenderInfo(`${snapshot.plots.length} 3D plots · ${Math.round(lastRender)} ms${interactive?(autoOrbit?' · orbit preview':' · drag preview'):''}${plotLimitedInScene?' · PLOT LIMIT: reduce detail/plots':''}`);
@@ -1965,7 +1970,7 @@ function addObjectOrderGrip(row,id,dimension){
 }
 function render3DList(){
  const root=$('objects-3d');root.hidden=false;root.replaceChildren();$('object-count').textContent=String((doc.scene3d?.plots.length||0)+(doc.scene3d?.geometry?.length||0));
- $('objects').hidden=true;const filter=($('object-search').value||'').trim().toLowerCase(),showHidden=$('show-hidden').checked;
+ $('objects').hidden=true;const filter=objectInputMode==='find'?($('object-search').value||'').trim().toLowerCase():'',showHidden=$('show-hidden').checked;
  if(!doc.scene3d)return;
  for(const plot of [...doc.scene3d.plots].reverse()){
   if(!showHidden&&plot.hidden)continue;
@@ -1973,7 +1978,7 @@ function render3DList(){
   const row=document.createElement('div');row.className='object';row.dataset.plot3d=String(plot.id);row.dataset.locked=plot.locked?'true':'false';
   if(plot.hidden)row.classList.add('hidden');if(selected3d===plot.id)row.classList.add('selected');
   const info=document.createElement('div');info.className='object-label';const name=document.createElement('strong');name.textContent=translatedGeneratedPlotName(plot.name,plot.kind,uiPrefs.language);name.title=name.textContent;info.append(name);
-  row.onclick=()=>{spatialSelected=null;selected3d=plot.id;render3DList();renderProperties();scheduleRender();};
+  row.onclick=()=>{spatialSelected=null;selectedSlider=null;selected3d=plot.id;render3DList();renderProperties();scheduleRender();};
   function action(label,callback,disabled=false){
    const button=document.createElement('button');button.type='button';button.className='plot3d-action';button.title=translated(label,uiPrefs.language);button.setAttribute('aria-label',translated(label,uiPrefs.language));button.disabled=disabled;
    button.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PLOT3D_ACTION_PATHS[label]}</svg><span class="sr-only">${translated(label,uiPrefs.language)}</span>`;
@@ -2000,6 +2005,11 @@ function render3DList(){
   root.append(row);
  }
  const geometry=doc.scene3d.geometry||[];
+ for(const item of doc.algebra?.sliders??[]){
+  if(!showHidden&&!item.visible)continue;
+  if(filter&&!item.name.toLowerCase().includes(filter))continue;
+  root.append(createSliderRow(item));
+ }
  for(const o of [...geometry].reverse()){
   if(!showHidden&&o.hidden||filter&&!`${o.name||o.id} ${o.type}`.toLowerCase().includes(filter))continue;
   const row=document.createElement('div');row.className='object';row.dataset.spatialId=o.id;
@@ -2019,7 +2029,7 @@ function render3DList(){
   root.append(row);
  }
 }
-let objectInputMode='algebra'; // 2D default; the 3D list always remains searchable.
+let objectInputMode='algebra'; // Both dimensions share Algebra / Find.
 let unifiedSliderRows=[];
 function renderList({resetScroll=false}={}){
  if(in3D()){render3DList();return;}
@@ -2180,19 +2190,26 @@ function parse2DRegionBound(source){
 }
 function renderProperties3D(root){
  root.classList.add('properties-3d');
+ if(selectedSlider){const item=doc.algebra?.sliders.find(s=>s.name===selectedSlider);if(item){renderSliderProperties(root,item);return;}}
  const spatial=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);
  if(spatial){
   const generation=documentGeneration;
   const edit=fn=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!live)throw Error('Spatial object changed.');clearDraft();fn(live);});
   propertyName(root,{...spatial,name:spatial.name||spatial.id},()=>doc.scene3d.geometry.map(o=>({...o,name:o.name||o.id})),edit);
+  const definition=spatialConstructionExpression(doc,spatial);
+  if(definition!==null){
+   const input=field(root,'Expression',definition,'text',value=>edit(o=>applySpatialConstructionExpression(doc,o.id,value)));
+   input.classList.add('construction-expression-editor');input.dataset.spatialExpressionId=spatial.id;
+   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();input.blur();}});
+  }
   const shape=resolveCommittedSpatial(doc.scene3d.geometry).get(spatial.id),xyz=shape?.xyz;
   for(const [label,value] of spatialObjectMeasurements(spatial.type,shape)){
    const input=field(root,label,value,'number',()=>false);input.readOnly=true;input.disabled=true;
   }
-  if(xyz){for(const [i,axis] of ['X','Y','Z'].entries())field(root,axis,xyz[i],'number',v=>edit(o=>{if(o.type!=='point')throw Error('Dependent point is read-only.');o.xyz[i]=v;})).disabled=spatial.type!=='point';
+  if(xyz){for(const [i,axis] of ['X','Y','Z'].entries())field(root,axis,xyz[i],'number',v=>edit(o=>{if(o.type!=='point'||o.xyzExpr)throw Error('Dependent point is read-only.');o.xyz[i]=v;})).disabled=spatial.type!=='point'||Boolean(spatial.xyzExpr);
    propertyCheck(root,'Show label',spatial.showLabel!==false,v=>edit(o=>{o.showLabel=v;}));}
   if(spatialMeasurementTool(spatial.type))propertyCheck(root,'Show label',spatial.showLabel!==false,v=>edit(o=>{o.showLabel=v;}));
-  if(spatialParameterizedTool(spatial.transform??spatial.type))field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}));
+  if(spatialParameterizedTool(spatial.transform??spatial.type)&&spatial.transformParameterExpr===undefined)field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}));
   if(spatial.type==='pointOnObject'){
    const parent=doc.scene3d.geometry.find(o=>o.id===spatial.refs[0]);
    if(spatialSphereType(parent?.type)){
@@ -2264,7 +2281,7 @@ function sliderAffected(name){return sliderDependents(doc,name);}
 const lockedAxisIds=Object.values(AXIS_OBJECTS).filter(o=>o.locked).map(o=>o.id);
 function objectEffectivelyLocked(id){return effectivelyLocked(doc,id,lockedAxisIds);}
 function anyObjectLocked(ids){const locked=lockedObjectIds(doc,lockedAxisIds);return [...ids].some(id=>locked.has(id));}
-function selectSlider(name){selected=null;selectedIds.clear();selectedSlider=name;renderList();renderAlgebra();renderProperties();scheduleRender();}
+function selectSlider(name){selected=null;selectedIds.clear();spatialSelected=null;selected3d=null;selectedSlider=name;renderList();renderAlgebra();renderProperties();scheduleRender();}
 // A slider's semantic definition is independent of its Name, like every other
 // Properties Expression. Do not store a second formula that could go stale.
 function sliderExpression(slider){
@@ -2294,9 +2311,9 @@ function renderSliderProperties(root,item){
   const previous=selectedSlider;
   if(playingSliders.has(item.name))stopSliderPlayback(item.name,{refresh:false});
   const ok=edit(live=>{
-   if(!validSliderName(v)||doc.objects.some(o=>o.name===v)||doc.algebra.sliders.some(x=>x!==live&&x.name===v))throw Error('Invalid or duplicate slider name.');
+   if(!validSliderName(v)||doc.objects.some(o=>o.name===v)||(doc.scene3d?.geometry??[]).some(o=>o.name===v||o.id===v)||doc.algebra.sliders.some(x=>x!==live&&x.name===v))throw Error('Invalid or duplicate slider name.');
    const old=live.name;for(const o of doc.objects){if(o.xyExpr)o.xyExpr=o.xyExpr.map(f=>f.replace(new RegExp('\\b'+old+'\\b','g'),v));if(o.measureExpr)for(const k of Object.keys(o.measureExpr))o.measureExpr[k]=o.measureExpr[k].replace(new RegExp('\\b'+old+'\\b','g'),v);if(['function','implicit','domainColoring'].includes(o.type)&&o.expr)o.expr=o.expr.replace(new RegExp('\\b'+old+'\\b','g'),v);
-    if(['parametric','vectorField'].includes(o.type))for(const key of ['xExpr','yExpr','rExpr'])if(o[key])o[key]=o[key].replace(new RegExp('\\b'+old+'\\b','g'),v);}live.name=v;selectedSlider=v;
+    if(['parametric','vectorField'].includes(o.type))for(const key of ['xExpr','yExpr','rExpr'])if(o[key])o[key]=o[key].replace(new RegExp('\\b'+old+'\\b','g'),v);}for(const o of doc.scene3d?.geometry??[]){if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(f=>f.replace(new RegExp('\\b'+old+'\\b','g'),v));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=o.transformParameterExpr.replace(new RegExp('\\b'+old+'\\b','g'),v);}live.name=v;selectedSlider=v;
   });
   if(ok===false)selectedSlider=previous;
   return ok;
@@ -2324,7 +2341,7 @@ function renderSliderProperties(root,item){
  valueInput.onpointerdown=startTrackEdit;valueInput.onkeydown=startTrackEdit;
  valueInput.oninput=()=>{
   startTrackEdit();const before=JSON.stringify(doc);
-  try{const live=doc.algebra?.sliders.find(s=>s.name===item.name);if(!live||live.locked||documentGeneration!==generation)throw Error('Slider changed or locked.');live.value=Number(valueInput.value);recalculateAlgebra(doc);validateDoc(doc);expressionInput.value=sliderExpression(live);documentRevision++;const row=[...document.querySelectorAll('#objects [data-slider], #algebra-list [data-slider]')].find(el=>el.dataset.slider===live.name);const label=row?.querySelector('.algebra-entry-label');if(label)label.textContent=live.name+' = '+Number(live.value.toPrecision(7));renderList();scheduleRender();}
+  try{const live=doc.algebra?.sliders.find(s=>s.name===item.name);if(!live||live.locked||documentGeneration!==generation)throw Error('Slider changed or locked.');live.value=Number(valueInput.value);recalculateAlgebra(doc);validateDoc(doc);expressionInput.value=sliderExpression(live);documentRevision++;const row=[...document.querySelectorAll(in3D()?'#objects-3d [data-slider]':'#objects [data-slider], #algebra-list [data-slider]')].find(el=>el.dataset.slider===live.name);const label=row?.querySelector('.algebra-entry-label');if(label)label.textContent=live.name+' = '+Number(live.value.toPrecision(7));renderList();scheduleRender();}
   catch(error){doc=JSON.parse(before);valueInput.value=String(doc.algebra?.sliders.find(s=>s.name===item.name)?.value??item.value);notice(error.message);renderList();scheduleRender();}
  };
  valueInput.onchange=()=>{commitEdit(sliderBefore);sliderBefore=null;if(playingSliders.size)playbackBefore=JSON.stringify(doc);renderAlgebra();renderProperties();};
@@ -2647,7 +2664,7 @@ function openAlgebraActions(name,trigger){
  menu.style.left=`${Math.max(6,Math.min(innerWidth-w-6,r.right-w))}px`;
  menu.style.top=`${Math.max(6,Math.min(innerHeight-h-6,r.bottom+h+3<innerHeight?r.bottom+3:r.top-h-3))}px`;
 }
-function deleteSlider(name){const slider=doc.algebra?.sliders.find(s=>s.name===name);if(!slider)return;
+function deleteSlider(name){if(spatialUsesSlider(name)){notice('Delete dependent spatial constructions first.');return;}const slider=doc.algebra?.sliders.find(s=>s.name===name);if(!slider)return;
  const ids=sliderAffected(name);if(slider.locked||anyObjectLocked(ids)){notice('Unlock slider and dependent objects before deleting.');return;}
  const objects=clone(doc.objects.filter(o=>ids.has(o.id))),saved=clone(slider);
  if(update(()=>{doc.algebra.sliders=doc.algebra.sliders.filter(s=>s.name!==name);doc.objects=doc.objects.filter(o=>!ids.has(o.id));if(selectedSlider===name)selectedSlider=null;})){
@@ -2664,24 +2681,27 @@ function algebraSliderGrip(row,name){
  touchReorder(grip,row,node=>{const dest=node?.closest('.object[data-slider]');return dest?.parentElement===row.parentElement?dest:null;},(dest,before)=>update(()=>{const list=doc.algebra.sliders,from=list.findIndex(x=>x.name===name),to=list.findIndex(x=>x.name===dest.dataset.slider);if(from<0||to<0)return;const [moving]=list.splice(from,1);list.splice(list.findIndex(x=>x.name===dest.dataset.slider)+(before?1:0),0,moving);}));
  grip.ondragstart=e=>{activeAlgebraSliderDrag=name;e.dataTransfer?.setData('text/plain',name);if(e.dataTransfer)e.dataTransfer.effectAllowed='move';row.classList.add('object-dragging');};
  grip.ondragend=()=>{activeAlgebraSliderDrag=null;document.querySelectorAll('.object-drop-target,.object-dragging').forEach(el=>el.classList.remove('object-drop-target','object-dragging'));};
- grip.onkeydown=e=>{if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const up=e.key==='ArrowUp';if(update(()=>{const list=doc.algebra.sliders,index=list.findIndex(x=>x.name===name),target=index+(up?1:-1);if(index>=0&&target>=0&&target<list.length)[list[index],list[target]]=[list[target],list[index]];})){requestAnimationFrame(()=>[...document.querySelectorAll('#objects [data-slider], #algebra-list [data-slider]')].find(r=>r.dataset.slider===name)?.querySelector('.object-order-grip')?.focus());}};
+ grip.onkeydown=e=>{if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const up=e.key==='ArrowUp';if(update(()=>{const list=doc.algebra.sliders,index=list.findIndex(x=>x.name===name),target=index+(up?1:-1);if(index>=0&&target>=0&&target<list.length)[list[index],list[target]]=[list[target],list[index]];})){requestAnimationFrame(()=>[...document.querySelectorAll(in3D()?'#objects-3d [data-slider]':'#objects [data-slider], #algebra-list [data-slider]')].find(r=>r.dataset.slider===name)?.querySelector('.object-order-grip')?.focus());}};
  row.ondragover=e=>{if(!activeAlgebraSliderDrag||activeAlgebraSliderDrag===name)return;e.preventDefault();row.classList.add('object-drop-target');};
  row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('object-drop-target');};
  row.ondrop=e=>{row.classList.remove('object-drop-target');const source=activeAlgebraSliderDrag;activeAlgebraSliderDrag=null;if(!source||source===name)return;e.preventDefault();e.stopPropagation();const b=row.getBoundingClientRect();update(()=>{const list=doc.algebra.sliders,from=list.findIndex(x=>x.name===source);if(from<0)return;const [moving]=list.splice(from,1),target=list.findIndex(x=>x.name===name);list.splice(target+(e.clientY<b.top+b.height/2?1:0),0,moving);});};
  return grip;
 }
 function algebraMore(row,label,callback){const button=document.createElement('button');button.type='button';button.className='object-menu-toggle';button.textContent='⋯';button.title=translated('Object actions',uiPrefs.language);button.setAttribute('aria-label',translated('Object actions',uiPrefs.language)+': '+label);button.setAttribute('aria-haspopup','menu');button.setAttribute('aria-controls','object-action-menu');button.onclick=e=>{e.stopPropagation();callback(button);};row.append(button);return button;}
-function renderAlgebra(){
- const wrapper=$('algebra-list');if(!wrapper)return;
- const previousScroll=wrapper.scrollTop;wrapper.replaceChildren();
- for(const item of [...(doc.algebra?.sliders??[])].reverse()){
+function createSliderRow(item){
   const row=document.createElement('div');row.className='object algebra-object-row'+(selectedSlider===item.name?' selected':'')+(!item.visible?' hidden':'');row.dataset.slider=item.name;row.dataset.locked=item.locked?'true':'false';row.tabIndex=0;row.setAttribute('role','listitem');
   row.append(algebraSliderGrip(row,item.name));
   const icon=document.createElement('span');icon.className='glyph slider-algebra-glyph';icon.innerHTML=`<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${glyph.slider}</svg>`;row.append(icon);
   const info=document.createElement('span');info.className='object-label';const name=document.createElement('strong');name.className='algebra-entry-label';name.textContent=item.name+' = '+Number(item.value.toPrecision(7));name.title=name.textContent;info.append(name);row.append(info);
   const play=document.createElement('button');play.type='button';play.className='slider-play-toggle';play.textContent=playingSliders.has(item.name)?'⏸':'▶';play.title=playingSliders.has(item.name)?'Pause slider':'Play slider';play.setAttribute('aria-label',play.title+' '+item.name);play.disabled=item.locked||!item.visible;play.onclick=e=>{e.stopPropagation();toggleSliderPlayback(item.name);};row.append(play);
   algebraMore(row,item.name,btn=>openAlgebraActions(item.name,btn));
-  row.onclick=e=>{if(e.target.closest('button'))return;selectSlider(item.name);};row.onkeydown=e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectSlider(item.name);}};wrapper.append(row);
+  row.onclick=e=>{if(e.target.closest('button'))return;selectSlider(item.name);};row.onkeydown=e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectSlider(item.name);}};return row;
+}
+function renderAlgebra(){
+ const wrapper=$('algebra-list');if(!wrapper)return;
+ const previousScroll=wrapper.scrollTop;wrapper.replaceChildren();
+ for(const item of [...(doc.algebra?.sliders??[])].reverse()){
+  wrapper.append(createSliderRow(item));
  }
  wrapper.scrollTop=previousScroll;
  unifiedSliderRows=[...wrapper.querySelectorAll('[data-slider]')];
@@ -3818,7 +3838,12 @@ function deleteSelected(){
  const ok=update(()=>{doc.objects=doc.objects.filter(o=>!union.has(o.id));selected=null;selectedIds.clear();});
  if(ok&&removed.length){trash.unshift({at:Date.now(),objects:removed});trash=trash.slice(0,20);persistTrash();notice(`Deleted ${removed.length} objects. Restore them under Recently Deleted.`);}
 }
-let copied2DObjects=null,paste2DCount=0;
+let copied2DObjects=null,paste2DCount=0,copiedSpatialObjects=null;
+function spatialClipboardSelection(){return spatialSelected?.document===doc?spatialSelected.id:null;}
+function pasteSpatialClipboard(snapshot){
+ if(!snapshot)return false;
+ return update(()=>{const ids=pasteSpatialSelection(doc,snapshot);spatialSelected={document:doc,id:ids.at(-1)};selected3d=null;selectedSlider=null;});
+}
 function copySelectedObjects(){
  if(in3D())return false;
  const selection=activeSelection();if(!selection.length)return false;
@@ -4501,6 +4526,9 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
   const mod=e.ctrlKey||e.metaKey;
   const drawingFocus=document.activeElement===document.body||document.activeElement===$('drawing')||document.activeElement?.classList?.contains('object');
   if(mod&&!e.altKey&&e.key.toLowerCase()==='a'&&!in3D()&&drawingFocus){e.preventDefault();setSelection(doc.objects.map(o=>o.id));}
+  else if(mod&&!e.altKey&&in3D()&&drawingFocus&&e.key.toLowerCase()==='c'&&spatialClipboardSelection()){e.preventDefault();copiedSpatialObjects=captureSpatialSelection(doc,[spatialClipboardSelection()]);notice('Copied spatial object and defining dependencies.');}
+  else if(mod&&!e.altKey&&in3D()&&drawingFocus&&e.key.toLowerCase()==='v'&&copiedSpatialObjects){e.preventDefault();pasteSpatialClipboard(copiedSpatialObjects);}
+  else if(mod&&!e.altKey&&in3D()&&drawingFocus&&e.key.toLowerCase()==='d'&&spatialClipboardSelection()){e.preventDefault();pasteSpatialClipboard(captureSpatialSelection(doc,[spatialClipboardSelection()]));}
   else if(mod&&!e.altKey&&e.key.toLowerCase()==='x'&&!in3D()&&drawingFocus&&activeSelection().length){e.preventDefault();cutSelectedObjects();}
   else if(mod&&!e.altKey&&e.key.toLowerCase()==='d'&&!in3D()&&drawingFocus&&activeSelection().length){e.preventDefault();duplicateSelectedObjects();}
   else if(mod&&!e.altKey&&e.key.toLowerCase()==='c'&&!in3D()&&drawingFocus&&activeSelection().length){e.preventDefault();copySelectedObjects();}
@@ -4531,7 +4559,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  plotMode.addEventListener('change',()=>{plotInput.value='';plotY.value='';syncPlotMode();plotInput.focus();});
  syncPlotMode();
  const algebraForm=$('algebra-form');if(algebraForm)algebraForm.onsubmit=e=>{e.preventDefault();const source=$('algebra-input').value.trim();if(!source)return;
-  const ok=update(()=>{submit2DAlgebra(doc,source);});if(ok)$('algebra-input').value='';
+  const ok=update(()=>{const created=submitAlgebra(doc,source);if(in3D()){selected3d=null;if(created.id){selectedSlider=null;spatialSelected={document:doc,id:created.id};}else{spatialSelected=null;selectedSlider=created.name;}}});if(ok)$('algebra-input').value='';
  };
  const algebraEntry=$('unified-algebra-input'),algebraSearch=$('object-search');
  const searchIcon=$('object-find-icon'),algebraIcon=$('object-algebra-icon'),inputToggle=$('object-input-toggle');
@@ -4558,13 +4586,13 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  // Context-sensitive, non-destructive assistance for Algebra and all 2D/3D plot inputs.
  for(const input of [algebraEntry,plotInput,plotY,$('command-z')]){
   attachInputAssistant(input,()=>({kind:input===algebraEntry?'algebra':'plot',dimension:in3D()?'3d':'2d',mode:plotMode.value,
-   symbols:(input===algebraEntry?[...doc.objects.map(o=>o.name),...(doc.algebra?.sliders??[]).map(s=>s.name)]:in3D()?[]:(doc.algebra?.sliders??[]).map(s=>s.name)).filter(name=>typeof name==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(name))}));
+   symbols:(input===algebraEntry?[...(in3D()?(doc.scene3d?.geometry??[]).flatMap(o=>[spatialInputName(o),o.id]):doc.objects.map(o=>o.name)),...(doc.algebra?.sliders??[]).map(s=>s.name)]:in3D()?[]:(doc.algebra?.sliders??[]).map(s=>s.name)).filter(name=>typeof name==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(name))}));
  }
  $('command-form').onsubmit=e=>{e.preventDefault();const mode=plotMode.value,value=plotInput.value.trim(),y=plotY.value.trim();
   let raisedDomainBudget=false;
   const success=update(()=>{
    let curve;
-   if(in3D()){const c=$('command-z').value.trim();if(!doc.scene3d)doc.scene3d=newScene3D();const plot=add3DPlot(doc.scene3d,mode,[value,y,c],undefined,doc.settings.namingConvention);plot.color=canvasForeground();spatialSelected=null;selected3d=plot.id;}
+   if(in3D()){const c=$('command-z').value.trim();if(!doc.scene3d)doc.scene3d=newScene3D();const plot=add3DPlot(doc.scene3d,mode,[value,y,c],undefined,doc.settings.namingConvention);plot.color=canvasForeground();spatialSelected=null;selectedSlider=null;selected3d=plot.id;}
    else if(mode==='parametric'){parseParametric(value,y,'t',functionSliderParameters(doc));curve=append(doc,{type:'parametric',xExpr:value,yExpr:y,parameter:'t',tMin:0,tMax:2*Math.PI});}
    else if(mode==='implicit'){parseImplicit(value,functionSliderParameters(doc));curve=append(doc,{type:'implicit',expr:value});}
    else if(mode==='vectorField'||mode==='domainColoring'){
@@ -4624,7 +4652,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  $('conflict-load').onclick=()=>{if(!localizedConfirm('Replace this tab with the newer local project? Download your current version first if needed.'))return;try{const latest=localStorage.getItem(STORAGE);if(!latest)throw Error('No saved project found.');stopAutoOrbit();if(drag)cancelDrag();doc=validateDoc(JSON.parse(latest));normalizeLoadedBackground();documentRevision++;documentGeneration++;clearDraft();clearTimeout(saveTimer);dirty=false;lastStored=latest;setStorageConflict(false);saveStatus('Loaded newer local project');documentHistory.clear();detachTrashDependencies();selected=null;selectedIds.clear();syncHistory();renderAll();}catch(e){notice('Cannot load other tab: '+e.message);}};
  $('conflict-overwrite').onclick=()=>{if(!localizedConfirm('Overwrite the other tab’s local project with this tab’s version? This may discard its changes.'))return;try{lastStored=localStorage.getItem(STORAGE);setStorageConflict(false);enqueueSave();}catch(e){notice(e.message);}};
  window.addEventListener('blur',()=>{finishPinch(true);pendingTouchTap=null;touchContacts.clear();touchBlocked=false;cancelCameraDrag();if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});if(drag)cancelDrag();if(spatialDraft||draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playingSliders.size){stopAllSliderPlayback();renderAlgebra();renderProperties();}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playingSliders.size){stopAllSliderPlayback();renderAlgebra();if(in3D())render3DList();renderProperties();}
   // A gesture in progress has not committed an undoable transaction. Do not
   // allow autosave or tab switching to preserve its temporary coordinates.
   if(document.visibilityState==='hidden'){stopAutoOrbit();finishPinch(true);pendingTouchTap=null;touchContacts.clear();touchBlocked=false;cancelCameraDrag();if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});if(drag)cancelDrag();if(spatialDraft||draftStart||draftPoints.length||draftNode||draftReference){clearDraft();scheduleRender();}if(dirty&&!storageConflict)persistNow();}

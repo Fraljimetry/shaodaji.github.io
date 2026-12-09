@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {submit3DAlgebra as add,applySpatialConstructionExpression as edit,spatialConstructionExpression as expr} from '../src/construction_expression3d.mjs';
+import {resolveGeometry3D,createSpatialResolutionCache,validateGeometry3D} from '../src/geometry3d_model.mjs';
+import {scalarValues} from '../src/algebra.mjs';
+const seed=()=>{const d=newDoc();for(const s of ['t=Slider(-2,2,0.1,1)','O=(0,0,0)','A=(1,0,0)','B=(0,0,1)','L=Line(O,B)','S=Sphere(O,A)'])add(d,s);return d;};
+test('parameter formulas drive point and whole shape, including recovery and cache',()=>{const d=seed(),p=add(d,'P=Rotate(A,L,amount=t*pi/2)'),s=add(d,'T=Dilate(S,O,amount=1/t)'),m=add(d,'v=Volume(T)'),cache=createSpatialResolutionCache();const run=()=>cache(d.scene3d.geometry,scalarValues(d));assert.ok(Math.abs(run().get(p.id).xyz[1]-1)<1e-12);assert.equal(run().get(s.id).radius,1);d.algebra.sliders[0].value=0;assert.equal(run().get(s.id),null);assert.equal(run().get(m.id),null);assert.deepEqual(run().get(p.id).xyz,[1,0,0]);d.algebra.sliders[0].value=-2;assert.equal(run().get(s.id).radius,.5);assert.ok(Math.abs(run().get(m.id).value-Math.PI/6)<1e-12);validateDoc(JSON.parse(JSON.stringify(d)));});
+test('formula edits preserve identity and remove stale fields',()=>{const d=seed(),p=add(d,'P=Rotate(A,L,amount=t)');assert.equal(expr(d,p),'Rotate(A, L, amount=t)');edit(d,p.id,'Rotate(A,L,amount=2)');assert.equal(p.transformParameterExpr,undefined);assert.equal(p.transformParameter,2);edit(d,p.id,'Rotate(A,L,amount=1/t)');assert.equal(p.transformParameter,undefined);assert.equal(p.transformParameterExpr,'1/t');const before=JSON.stringify(d);assert.throws(()=>edit(d,p.id,'Rotate(A,L,amount=1/t+unknown)'));assert.equal(JSON.stringify(d),before);assert.throws(()=>validateGeometry3D(d.scene3d.geometry.map(o=>o.id===p.id?{...o,transformParameter:1}:o)));});

@@ -1,5 +1,5 @@
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round66601';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round447';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round699';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round699';
 import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round458';
 
@@ -55,7 +55,7 @@ export function constructionExpression(doc,o,{fullPrecision=false}={}){
  if(o.type==='spline'&&o.closed===false)options=[];
  return `${kind}(${[...names,...options].join(', ')})`;
 }
-function parseConstructor(rhs){
+export function parseConstructor(rhs){
  const m=rhs.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(([\s\S]*)\)$/);
  if(!m)throw Error('Use a supported semantic constructor.');
  const parts=splitAlgebraArguments(m[2]);
@@ -347,7 +347,7 @@ export function submit2DAlgebra(doc,source){
   if(!name){
    // Slider names are valid Algebra identifiers, unlike display names such as
    // "Segment 3"; never collide with existing object or slider names.
-   const occupied=new Set([...doc.objects.map(o=>o.name),...(doc.algebra?.sliders??[]).map(s=>s.name)]);
+   const occupied=new Set([...doc.objects.map(o=>o.name),...(doc.scene3d?.geometry??[]).flatMap(o=>[o.id,o.name]),...(doc.algebra?.sliders??[]).map(s=>s.name)]);
    for(let i=1;i<=100000;i++){const candidate=`Slider${i}`;if(!occupied.has(candidate)){name=candidate;break;}}
    if(!name)throw Error('Automatic slider names exhausted.');
   }

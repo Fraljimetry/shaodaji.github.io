@@ -8,6 +8,8 @@ const PLOT_COMPLEX_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','sinh','c
 const COMPLEX_MODES = new Set(['domainColoring','domain3d']);
 const MODE_VARIABLES = Object.freeze({function:['x'],parametric:['t'],implicit:['x','y'],vectorField:['x','y'],domainColoring:['z','i'],surface3d:['x','y'],parametric3d:['u','v'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i']});
 const CONSTRUCTORS = ['Slider','Segment','Vector','Arrow','Line','Ray','Midpoint','PerpBisector','Circle','CircleThrough3','Ellipse','Rectangle','Parallelogram','Triangle','Quadrilateral','Polygon','Polyline','Bezier','Spline','ClosedSpline','Angle','AngleBisector','CircularArc','Hyperbola','Parallel','Perpendicular','Foot','Intersect','RegularPolygon','Rotate','Dilate','FixedLength','FixedAngle','Point','Text','Node','Morphism','CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Reflect','Translate','Invert','Transform'];
+const SPATIAL_CONSTRUCTORS=['Slider','Point','Segment','Line','Ray','Vector','Midpoint','Triangle','Polygon','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
+const SPATIAL_EXAMPLES=['A = (0, 0, 0)','B = (1, 2, 3)','s = Segment(A, B)','P = Plane(A, B, C)','S = Sphere(A, B)','t = Slider(0, 2*pi, 0.01, 0)','P = (cos(t), sin(t), t)'];
 const CONSTANTS = ['pi','e','phi'];
 const PLOT_TEMPLATES = Object.freeze({
  '2d:function':['sin(x)','cos(x)','x^2','sqrt(abs(x))'],
@@ -33,13 +35,14 @@ export function completionCandidates(input,{kind='algebra',dimension='2d',mode='
  if(delimiterScan(text,pos).quote)return [];
  const tail=prefix.match(/[A-Za-z][A-Za-z0-9_]*$/)?.[0]||'';
  const isAlgebra=kind==='algebra';
+ const constructors=dimension==='3d'?SPATIAL_CONSTRUCTORS:CONSTRUCTORS;
  const functions=isAlgebra?ALGEBRA_FUNCTIONS:COMPLEX_MODES.has(mode)?PLOT_COMPLEX_FUNCTIONS:PLOT_REAL_FUNCTIONS;
- const names=isAlgebra?[...symbols.slice(0,300),...CONSTRUCTORS,...functions,...CONSTANTS]:[...symbols.slice(0,300),...functions,...CONSTANTS,...(MODE_VARIABLES[mode]||[])];
+ const names=isAlgebra?[...symbols.slice(0,300),...constructors,...functions,...CONSTANTS]:[...symbols.slice(0,300),...functions,...CONSTANTS,...(MODE_VARIABLES[mode]||[])];
  const options=[];
  if(tail.length>=1){
   for(const name of new Set(names)){
    if(name.toLowerCase().startsWith(tail.toLowerCase())){
-    const isFunction=functions.includes(name)||(isAlgebra&&CONSTRUCTORS.includes(name));
+    const isFunction=functions.includes(name)||(isAlgebra&&constructors.includes(name));
     // Avoid duplicating an existing call's opening parenthesis.
     const next=text.slice(pos).match(/^[A-Za-z0-9_]*/)?.[0]||'';
     const alreadyOpen=text[pos+next.length]==='(';
@@ -53,7 +56,7 @@ export function completionCandidates(input,{kind='algebra',dimension='2d',mode='
   return functions.slice(0,8).map(name=>({label:name+'(…)',insert:name+'()',cursor:-1,replace:0,replaceAfter:0,kind:'function'}));
  }
  if(text.trim())return [];
- const samples=isAlgebra?ALGBRA_EXAMPLES:PLOT_TEMPLATES[`${dimension}:${mode}`]||[];
+ const samples=isAlgebra?(dimension==='3d'?SPATIAL_EXAMPLES:ALGBRA_EXAMPLES):PLOT_TEMPLATES[`${dimension}:${mode}`]||[];
  return samples.map(s=>({label:s,insert:s,replace:0,cursor:0,kind:'example'}));
 }
 export function applyCompletion(text,start,end,candidate){
@@ -140,11 +143,13 @@ function delimiterScan(input,caret){
  }
  return {stack,error,quote};
 }
-export function argumentContext(input,caret=String(input??'').length){
+export function argumentContext(input,caret=String(input??'').length,{kind='algebra',dimension='2d'}={}){
  const {stack,error,quote}=delimiterScan(input,caret);
  if(error!==-1||quote)return null;
- const active=[...stack].reverse().find(x=>x.ch==='('&&Object.hasOwn(SIGNATURES,x.name));
- return active?{name:active.name,index:active.index,args:SIGNATURES[active.name]}:null;
+ const spatial=kind==='algebra'&&dimension==='3d';
+ const signatures=spatial?{...SIGNATURES,Point:['x','y','z'],Plane:['point A','point B','point C'],Circle:['point A','point B','point C'],Sphere:['center','point on sphere'],Intersect:['geometry A','geometry B','branch=0 or 1 (two-branch types)'],Foot:['point','line or plane'],Parallel:['point','line or plane'],Normal:['point','plane'],TangentPlane:['point on sphere','sphere'],Circumsphere:['point A','point B','point C','point D'],Translate:['geometry','vector'],Reflect:['geometry','plane'],Rotate:['geometry','axis','amount=angle (rad)'],Dilate:['geometry','center','amount=factor'],AxialReflection:['geometry','axis'],PointReflection:['geometry','center'],Distance:['point A','point B'],Angle:['point A or geometry A','vertex or geometry B','point C (point angle only)'],Volume:['solid'],SurfaceArea:['solid']}:SIGNATURES;
+ const active=[...stack].reverse().find(x=>x.ch==='('&&Object.hasOwn(signatures,x.name)&&(!spatial||SPATIAL_CONSTRUCTORS.includes(x.name)||ALGEBRA_FUNCTIONS.includes(x.name)));
+ return active?{name:active.name,index:active.index,args:signatures[active.name]}:null;
 }
 /** Only diagnose lexical errors that are certain at edit time; incomplete formulas
  * are intentionally allowed until the real parser validates submission.
@@ -182,7 +187,7 @@ export function attachInputAssistant(input,context){
  function show({force=false}={}){
   if(composing||input.disabled||input.hidden||!input.isConnected){close();assist.hidden=true;return;}
   const caret=input.selectionStart??input.value.length;
-  const argument=argumentContext(input.value,caret);const diagnostic=expressionDiagnostics(input.value);
+  const argument=argumentContext(input.value,caret,context());const diagnostic=expressionDiagnostics(input.value);
   assist.hidden=!(argument||diagnostic);
   if(diagnostic?.severity==='error'){assist.textContent=diagnostic.message;assist.dataset.severity='error';}
   else if(argument){assist.textContent=`${argument.name}(${argument.args.map((arg,i)=>i===Math.min(argument.index,argument.args.length-1)?'['+arg+']':arg).join(', ')})`;assist.dataset.severity='hint';}

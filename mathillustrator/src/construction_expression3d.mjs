@@ -1,0 +1,125 @@
+import {parseConstructor,submit2DAlgebra} from './construction_expression.mjs?cut=round699';
+import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round699';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round699';
+
+// Spatial names are dimension-local. Existing unnamed toolbar objects retain
+// their displayed ID as a reference; ambiguous legacy names never resolve silently.
+export const spatialInputName=o=>identifier.test(o.name??'')?o.name:o.id;
+const elementary=Object.freeze({Segment:'segment',Line:'line',Ray:'ray',Vector:'arrow',Midpoint:'midpoint',Triangle:'triangle',Polygon:'polygon',Plane:'plane',Circle:'circle',Sphere:'sphere'});
+// Dispatch by persisted mathematical role, never by current resolved shape.
+// The same definition remains valid when a parent temporarily degenerates.
+const derived=Object.freeze({Intersect:['lineIntersection','linePlaneIntersection','planeIntersection','lineSphereIntersection','lineCircleIntersection','planeSphereCircle','sphereSphereCircle','circleCircleIntersection'],Foot:['perpendicularFoot'],Parallel:['parallelThrough','parallelPlane'],Normal:['normalPlane'],TangentPlane:['tangentPlane'],Circumsphere:['circumsphere'],Distance:['distanceMeasurement'],Angle:['angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement'],Volume:['volumeMeasurement'],SurfaceArea:['surfaceAreaMeasurement']});
+const transforms=Object.freeze({Translate:'translatedPoint',Reflect:'reflectedPoint',Rotate:'rotatedPoint',Dilate:'dilatedPoint',AxialReflection:'axialReflection',PointReflection:'pointReflection'});
+const parameterized=new Set(['rotatedPoint','dilatedPoint']);
+const branched=new Set(['lineSphereIntersection','lineCircleIntersection','circleCircleIntersection']);
+const identifier=/^[A-Za-z][A-Za-z0-9_]*$/;
+function derivedDefinition(kind,parents,options){
+ const candidates=derived[kind];
+ const accepts=(type,items)=>spatialRelationArity(type)===items.length&&items.every((o,i)=>spatialRelationAccepts(type,i,o.type));
+ let refs=parents,type=candidates.find(t=>accepts(t,refs));
+ // Intersections with heterogeneous roles have a canonical kernel order.
+ // Preserve same-role order, which can determine branch orientation.
+ if(!type&&kind==='Intersect'&&parents.length===2){refs=[...parents].reverse();type=candidates.find(t=>accepts(t,refs));}
+ if(!type)throw Error('Invalid spatial reference roles for '+kind+'.');
+ const keys=Object.keys(options);
+ if(branched.has(type)){
+  if(keys.length!==1||!Object.hasOwn(options,'branch')||![0,1].includes(options.branch))throw Error('Specify branch=0 or branch=1 for this spatial intersection.');
+ }else if(keys.length)throw Error('This spatial constructor does not accept options.');
+ return {type,refs:refs.map(o=>o.id),...(branched.has(type)?{branch:options.branch}:{})};
+}
+function parseSpatialDefinition(objects,rhs,values){
+ const {kind,args,options}=parseConstructor(/^\([\s\S]*\)$/.test(rhs)?`Point${rhs}`:rhs);
+ let candidate;
+ if(kind==='Point'){
+  if(Object.keys(options).length)throw Error('This spatial constructor does not accept options.');
+  if(args.length!==3)throw Error('A spatial point needs three coordinate expressions.');
+  const names=spatialFormulaNames(args,values);
+  if(names.size)candidate={type:'point',xyzExpr:args};
+  else {const xyz=args.map(expr=>evaluateAlgebra(expr));if(!safeCoord3D(xyz))throw Error('Invalid spatial coordinates.');candidate={type:'point',xyz};}
+ }else{
+  if(!Object.hasOwn(elementary,kind)&&!Object.hasOwn(derived,kind)&&!Object.hasOwn(transforms,kind))throw Error('Unsupported spatial constructor: '+kind);
+  const parents=args.map(arg=>{
+   if(!identifier.test(arg))throw Error('Expected a spatial reference: '+arg);
+   const matches=objects.filter(o=>spatialInputName(o)===arg||o.id===arg);
+   if(matches.length!==1)throw Error((matches.length?'Ambiguous':'Unknown')+' spatial reference: '+arg);
+   return matches[0];
+  });
+  if(Object.hasOwn(transforms,kind)){
+   const type=transforms[kind];
+   if(parents.length!==2||!parents.every((o,i)=>spatialRelationAccepts(type,i,o.type)))throw Error('Invalid spatial transformation references.');
+   const keys=Object.keys(options);let parameter,parameterExpr;
+   if(parameterized.has(type)){
+    if(keys.length!==1||!Object.hasOwn(options,'amount')||!['number','string'].includes(typeof options.amount))throw Error('Specify a transformation amount.');
+    const formula=String(options.amount);
+    if(spatialFormulaNames([formula],values).size)parameterExpr=formula;
+    else parameter=evaluateAlgebra(formula);
+   }else if(keys.length)throw Error('This spatial constructor does not accept options.');
+   const whole=spatialTransformWholeType(parents[0].type);
+   return {type:whole?parents[0].type:type,...(whole?{transform:type}:{}),refs:parents.map(o=>o.id),...(parameterized.has(type)?(parameterExpr!==undefined?{transformParameterExpr:parameterExpr}:{transformParameter:parameter}):{})};
+  }
+  if(Object.hasOwn(derived,kind))return derivedDefinition(kind,parents,options);
+  if(Object.keys(options).length)throw Error('This spatial constructor does not accept options.');
+  candidate={type:elementary[kind],refs:parents.map(o=>o.id)};
+ }
+ return candidate;
+}
+export function submit3DAlgebra(doc,source){
+ const text=String(source).trim();
+ if(!text)throw Error('Enter an Algebra construction.');
+ if(/^(?:[A-Za-z][A-Za-z0-9_]*\s*=\s*)?Slider\(/i.test(text))return submit2DAlgebra(doc,text);
+ if(!doc.scene3d)throw Error('Spatial scene is missing.');
+ const objects=doc.scene3d.geometry??[];
+ if(!Array.isArray(objects))throw Error('Spatial geometry collection is missing.');
+ if(objects.length>=1000)throw Error('Spatial geometry limit reached.');
+ const assignment=text.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*([\s\S]+)$/);
+ const explicit=assignment?.[1],rhs=assignment?assignment[2]:text;
+ const occupied=new Set([...objects.map(spatialInputName),...(doc.algebra?.sliders??[]).map(s=>s.name)]);
+ // Reserve ID-shaped names to avoid ambiguity when a future toolbar object is added.
+ if(explicit&&(occupied.has(explicit)||/^g[1-9]\d*$/.test(explicit)))throw Error('Spatial name is reserved or already in use.');
+ const candidate=parseSpatialDefinition(objects,rhs,scalarValues(doc));
+ const ids=new Set(objects.map(o=>o.id));let n=1;while(ids.has(`g${n}`)||occupied.has(`g${n}`))n++;
+ const id=`g${n}`;
+ const object={id,...candidate,...(explicit?{name:explicit}:{})};
+ validateGeometry3D([...objects,object]);
+ // A valid definition may be temporarily degenerate. Keep its identity and
+ // let the existing resolver propagate/recover undefined geometry.
+ if(doc.scene3d.geometry===undefined)doc.scene3d.geometry=objects;
+ objects.push(object);
+ return object;
+}
+export function submitAlgebra(doc,source){
+ return doc.settings.plot3dEnabled===true?submit3DAlgebra(doc,source):submit2DAlgebra(doc,source);
+}
+
+// Use the exact numeric representation in the editable definition. No display
+// rounding can leak back into the mathematical document.
+export function spatialConstructionExpression(doc,o){
+ if(o.type==='point'&&o.transform!==undefined)return null;
+ if(o.type==='point')return `(${(o.xyzExpr??o.xyz).join(', ')})`;
+ const kind=Object.keys(transforms).find(k=>transforms[k]===(o.transform??o.type))??Object.keys(elementary).find(k=>elementary[k]===o.type)??Object.keys(derived).find(k=>derived[k].includes(o.type));
+ if(!kind)return null;
+ const objects=doc.scene3d.geometry;
+ const names=o.refs.map(id=>{
+  const parent=objects.find(x=>x.id===id);if(!parent)return null;
+  const name=spatialInputName(parent);
+  const unique=ref=>objects.filter(x=>spatialInputName(x)===ref||x.id===ref).length===1;
+  return unique(name)?name:unique(id)&&identifier.test(id)?id:null;
+ });
+ return names.every(Boolean)?`${kind}(${[...names,...(branched.has(o.type)?[`branch=${o.branch}`]:[]),...(parameterized.has(o.transform??o.type)?[`amount=${o.transformParameterExpr??o.transformParameter}`]:[])].join(', ')})`:null;
+}
+export function applySpatialConstructionExpression(doc,id,source){
+ const objects=doc.scene3d.geometry;
+ const index=objects.findIndex(o=>o.id===id),old=objects[index];
+ if(!old||spatialConstructionExpression(doc,old)===null)throw Error('Unsupported spatial expression edit.');
+ const candidate=parseSpatialDefinition(objects,String(source).trim(),scalarValues(doc));
+ if(candidate.type!==old.type)throw Error('Spatial expression must preserve the object type.');
+ const next={...old,...candidate};
+ for(const key of ['transform','transformParameter','transformParameterExpr'])if(!Object.hasOwn(candidate,key))delete next[key];
+ if(candidate.type==='point')delete next[candidate.xyzExpr?'xyz':'xyzExpr'];
+ const snapshot=objects.slice();snapshot[index]=next;
+ validateGeometry3D(snapshot);
+ if(candidate.type==='point')delete old[candidate.xyzExpr?'xyz':'xyzExpr'];
+ for(const key of ['transform','transformParameter','transformParameterExpr'])if(!Object.hasOwn(candidate,key))delete old[key];
+ Object.assign(old,candidate);
+ return old;
+}

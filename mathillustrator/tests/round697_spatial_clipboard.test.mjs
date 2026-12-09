@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {submit3DAlgebra as add} from '../src/construction_expression3d.mjs';
+import {captureSpatialSelection as capture,pasteSpatialSelection as paste} from '../src/spatial_clipboard.mjs';
+import {resolveGeometry3D} from '../src/geometry3d_model.mjs';
+import {scalarValues} from '../src/algebra.mjs';
+const seed=()=>{const d=newDoc();for(const s of ['t=Slider(-2,2,0.1,1)','O=(0,0,0)','A=(1/t,0,0)','L=Segment(O,A)'])add(d,s);return d;};
+test('copy closure remaps shared parents and retains scalar formulas',()=>{const d=seed(),l=d.scene3d.geometry.at(-1),c=capture(d,[l.id]);const [id]=paste(d,c);const o=d.scene3d.geometry.find(o=>o.id===id);assert.equal(c.objects.length,3);assert.ok(o.refs.every(r=>!l.refs.includes(r)));assert.equal(o.name,undefined);assert.deepEqual(d.scene3d.geometry.find(x=>x.id===o.refs[1]).xyzExpr,['1/t','0','0']);d.algebra.sliders[0].value=0;assert.equal(resolveGeometry3D(d.scene3d.geometry,scalarValues(d)).get(id),null);d.algebra.sliders[0].value=2;assert.ok(resolveGeometry3D(d.scene3d.geometry,scalarValues(d)).get(id));validateDoc(JSON.parse(JSON.stringify(d)));});
+test('missing parameter and malformed closure reject atomically',()=>{const d=seed(),c=capture(d,[d.scene3d.geometry.at(-1).id]),target=newDoc(),before=JSON.stringify(target);assert.throws(()=>paste(target,c));assert.equal(JSON.stringify(target),before);const original=JSON.stringify(d);assert.throws(()=>paste(d,{...c,roots:[c.objects[0].id]}));assert.equal(JSON.stringify(d),original);});
+test('copy snapshot is independent of later source mutation',()=>{const d=seed(),c=capture(d,[d.scene3d.geometry.at(-1).id]);d.scene3d.geometry[0].xyz[0]=5;const [id]=paste(d,c),o=d.scene3d.geometry.find(x=>x.id===id);assert.deepEqual(d.scene3d.geometry.find(x=>x.id===o.refs[0]).xyz,[0,0,0]);});

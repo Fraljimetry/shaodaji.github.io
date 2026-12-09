@@ -1170,11 +1170,7 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 .object-tools #object-search{flex:1 1 90px;width:auto;min-width:0;max-width:none}
 .object-tools label{margin-left:auto;flex:none;font-size:11px}
 #objects .algebra-object-row{min-height:var(--object-row-height,43px)}
-html.three-d #unified-algebra-form{display:none!important}
-
-/* The 3D workspace keeps its existing Find field; Algebra is 2D-only. */
-html.three-d #object-input-toggle{display:none!important}
-html.three-d #object-search{display:block!important}
+/* Both dimensions share the existing Algebra / Find switch. */
 
 /* Round 238: Enter submits the unified input; no redundant action button. */
 .object-tools .unified-entry-form input{min-width:0}
@@ -1224,7 +1220,7 @@ html.three-d #object-search{display:block!important}
 #command-form #plot-inputs .input-assist-popup .input-assist-option{min-height:31px;box-sizing:border-box;}
 
 /* Round 267: Formula and semantic Expression editors occupy a full row. */
-.properties:not(.properties-3d) > .field:has(> input.construction-expression-editor),
+.properties > .field:has(> input.construction-expression-editor),
 .properties:not(.properties-3d) > .field.formula-expression-field,
 .properties.properties-3d > .field.formula-expression-field {
  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;

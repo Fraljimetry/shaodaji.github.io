@@ -65,7 +65,7 @@ function tokenizeAlgebra(source){
  if(tokenCache.size>=TOKEN_CACHE_LIMIT)tokenCache.delete(tokenCache.keys().next().value);
  tokenCache.set(source,tokens);return tokens;
 }
-export function evaluateAlgebra(source,values={}){
+export function evaluateAlgebra(source,values={},syntax=null){
  const tokens=tokenizeAlgebra(source);
  let cursor=0;const peek=()=>tokens[cursor]?.type;
  function atom(){const t=tokens[cursor++];if(!t)throw Error('Incomplete expression.');
@@ -78,10 +78,11 @@ export function evaluateAlgebra(source,values={}){
     if(peek()!==')'){args.push(expression(0));while(peek()===','){cursor++;if(args.length>=16)throw Error('Too many arguments.');args.push(expression(0));}}
     if(tokens[cursor++]?.type!==')')throw Error('Missing function parenthesis.');
     if((['min','max','hypot'].includes(lower)&&args.length<2)||(['atan2','pow','mod'].includes(lower)&&args.length!==2)||(lower==='clamp'&&args.length!==3)||(!['min','max','hypot','atan2','pow','mod','clamp'].includes(lower)&&args.length!==1))throw Error('Incorrect function argument count.');
-    return FUNCTIONS[lower](...args);
+    return syntax?0:FUNCTIONS[lower](...args);
    }
-   if(Object.hasOwn(values,name))return values[name];
+   if(Object.hasOwn(values,name)){syntax?.names?.add(name);return values[name];}
    if(Object.hasOwn(CONSTANTS,lower))return CONSTANTS[lower];
+   if(syntax?.allowUnknown){syntax.names?.add(name);return 0;}
    throw Error('Undefined parameter: '+name);
   }
   throw Error('Expected number or parameter.');
@@ -89,10 +90,14 @@ export function evaluateAlgebra(source,values={}){
  const precedence={'+':1,'-':1,'*':2,'/':2,'^':4};
  function expression(min){let x=atom();while(precedence[peek()]>=min){const op=tokens[cursor++].type,p=precedence[op],y=expression(p+(op==='^'?0:1));
   x=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='/'?x/y:x**y;
-  if(!Number.isFinite(x)||Math.abs(x)>1e9)throw Error('Expression result out of range.');
+  if(!syntax&&(!Number.isFinite(x)||Math.abs(x)>1e9))throw Error('Expression result out of range.');
  }return x;}
- const v=expression(0);if(cursor!==tokens.length)throw Error('Unexpected expression token.');if(!Number.isFinite(v)||Math.abs(v)>1e9)throw Error('Expression result out of range.');return v;
+ const v=expression(0);if(cursor!==tokens.length)throw Error('Unexpected expression token.');if(!syntax&&(!Number.isFinite(v)||Math.abs(v)>1e9))throw Error('Expression result out of range.');return v;
 }
+export function spatialFormulaNames(expressions,values={},allowUnknown=false){
+ const names=new Set();for(const expression of expressions)evaluateAlgebra(expression,values,{names,allowUnknown});return names;
+}
+export const scalarValues=doc=>Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]));
 // Parameterized measurement properties are stored beside their numeric cache.
 // The renderer sees only ordinary numeric fields; the document retains formulas.
 export const MEASUREMENT_FIELDS=Object.freeze({
@@ -118,6 +123,7 @@ export function validateAlgebra(doc){
   if(doc.objects?.some(o=>o.name===s.name))throw Error('Slider and object names must be distinct.');
   seen.add(s.name);values[s.name]=s.value;
  }
+ for(const o of doc.scene3d?.geometry??[]){if(o.xyzExpr)spatialFormulaNames(o.xyzExpr,values);if(o.transformParameterExpr!==undefined)spatialFormulaNames([o.transformParameterExpr],values);}
  for(const o of doc.objects??[]){
   if(o.measureExpr!==undefined){
    const fields=MEASUREMENT_FIELDS[o.type];
@@ -142,7 +148,7 @@ export function recalculateAlgebra(doc){const values=Object.fromEntries((doc.alg
  return values;
 }
 export function createSlider(doc,name,{min=0,max=10,step=.1,value=5,xy=[0,0],visible=true,playSpeed=1,playMode='periodic'}={}){
- if(!validSliderName(name)||doc.objects.some(o=>o.name===name)||(doc.algebra?.sliders??[]).some(s=>s.name===name))throw Error('Slider name is invalid or already in use.');
+ if(!validSliderName(name)||doc.objects.some(o=>o.name===name)||(doc.scene3d?.geometry??[]).some(o=>o.name===name||o.id===name)||(doc.algebra?.sliders??[]).some(s=>s.name===name))throw Error('Slider name is invalid or already in use.');
  const s={name,min,max,step,value,xy,visible,playSpeed,playMode};
  const hadAlgebra=doc.algebra!==undefined;
  doc.algebra??={sliders:[]};doc.algebra.sliders.push(s);
