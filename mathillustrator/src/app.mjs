@@ -187,7 +187,7 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 const spatialGlyphAliases=Object.freeze({circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
 const spatialGlyphs=Object.freeze({
  crossSection:'<path d="M3 7H16V22H3ZM3 7L9 2H22V17L16 22M16 7L22 2"/><path d="M0 16L7 9H24L17 16Z"/>',
- axialReflection:'<path d="M12 1V23M4 10C4 1 20 1 20 10M17 7L20 10L23 7"/>'+glyphDots([[4,16],[20,16]]),
+ axialReflection:'<path d="M12 1V23M4 9C4 0 20 0 20 9V14M17 11L20 14L23 11"/>'+glyphDots([[4,19],[20,19]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
 
  surfaceAreaMeasurement:'<path d="M1 21L6 3H23L18 21Z"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>',
@@ -202,7 +202,7 @@ const spatialGlyphs=Object.freeze({
  linePlaneIntersection:'<path d="M2 18L8 8H22L16 18ZM12 2V22"/>'+glyphDot(12,13),
  planeIntersection:'<path d="M1 17L7 7H23L17 17ZM4 3H20V21H4Z"/><path d="M4 12H20" stroke-width="2.5"/>',
  lineSphereIntersection:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)"/><path d="M2 12H22"/>'+glyphDots([[4,12],[20,12]]),
- planeSphereCircle:'<circle cx="12" cy="12" r="7.5"/><path d="M0 21L5 3H24L19 21Z"/><ellipse cx="12" cy="12" rx="7.5" ry="4.5"/>',
+ planeSphereCircle:'<circle cx="12" cy="12" r="9"/><path d="M0 17L3 7H24L21 17Z"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>',
  circumsphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>'+glyphDots([[12,3],[3,12],[21,12],[12,21]]),
  parallelPlane:'<path d="M1 10L6 1H23L18 10ZM1 23L6 14H23L18 23Z"/>'+glyphDot(13,5.5),
  perpendicularPlane:'<path d="M1 20L6 9H23L18 20ZM12 1V16H16V12H12"/>'+glyphDot(8,16),
@@ -212,8 +212,8 @@ const spatialGlyphs=Object.freeze({
  cuboid:'<path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
  prism:'<path d="M2 4H22L12 10ZM2 4V17L12 23L22 17V4M12 10V23"/>',
  cylinder:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/>',
- cone:'<path d="M3 19L12 2L21 19"/><ellipse cx="12" cy="19" rx="9" ry="3"/>',
- pyramid:'<path d="M2 17L8 12L22 17L16 22ZM12 2L2 17M12 2L8 12M12 2L22 17M12 2L16 22"/>',
+ cone:'<path d="M3 19L12 2L21 19M3 19A9 3 0 0 0 21 19"/>',
+ pyramid:'<path d="M2 17L12 22L22 17M12 2L2 17M12 2L22 17M12 2V22"/>',
  sphereSphereCircle:'<circle cx="8.5" cy="12" r="8"/><circle cx="15.5" cy="12" r="8"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
 });
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};

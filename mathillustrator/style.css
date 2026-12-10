@@ -821,30 +821,30 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* Round 148: compact pairs only for short, predetermined settings / style selectors.
    Explicitly do not compact expression inputs, names, labels or free-form text. */
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid,
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid,
 .properties > .compact-properties-grid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  column-gap:9px;row-gap:7px;align-items:end;min-width:0;margin:7px 0 9px;
 }
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid > .field,
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field,
 .properties > .compact-properties-grid > .field{
  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;
  gap:4px;min-width:0;margin:0;text-align:left;font-size:11px;line-height:1.35;
 }
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid > .field > select,
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > select,
 .properties > .compact-properties-grid > .field > select{
  box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:30px;min-height:30px;
  padding:4px 5px;text-overflow:ellipsis;
 }
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid > .field > select:focus-visible,
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > select:focus-visible,
 .properties > .compact-properties-grid > .field > select:focus-visible{outline-offset:1px}
 /* The theme and background remain adjacent; background remains full-width. */
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid + .field:has(> #background),
-.rightpanel .settings-sections .controls > .section-body > .compact-settings-grid + .field:has(> #scene3d-background){margin-top:5px}
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid + .field:has(> #background),
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid + .field:has(> #scene3d-background){margin-top:5px}
 @media(max-width:360px){
- .rightpanel .settings-sections .controls > .section-body > .compact-settings-grid,
+ .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid,
  .properties > .compact-properties-grid{column-gap:6px}
- .rightpanel .settings-sections .controls > .section-body > .compact-settings-grid > .field,
+ .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field,
  .properties > .compact-properties-grid > .field{font-size:10.5px}
 }
 
@@ -1057,30 +1057,30 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* Round 171: background and transparent export share the same two tracks in
    2D and 3D; align the compact picker with Stroke's first-column picker. */
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row {
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;
   align-items:center;min-width:0;margin:7px 0 9px;
 }
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field {
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .field {
   display:flex;flex-direction:row;align-items:center;justify-content:space-between;
   gap:5px;min-width:0;margin:0;font-size:11px;min-height:30px;
 }
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field > input[type=color] {
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .field > input[type=color] {
   box-sizing:border-box;flex:0 0 39px;width:39px!important;min-width:39px!important;
   max-width:39px!important;height:29px;min-height:29px;padding:2px;
   margin-left:auto;
 }
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .check {
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .check {
   display:inline-flex;align-items:center;gap:5px;min-width:0;
   margin:0;font-size:11px;line-height:1.3;white-space:normal;
 }
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .check input[type=checkbox] {
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .check input[type=checkbox] {
   margin:0;flex:none;
 }
 @media(max-width:360px){
- .rightpanel .settings-sections .controls > .section-body > .background-transparent-row{column-gap:6px}
- .rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field,
- .rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .check{font-size:10px}
+ .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row{column-gap:6px}
+ .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .field,
+ .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .check{font-size:10px}
 }
 
 /* Hide only controls belonging to the other workspace; retain the 3D mode toggle. */
@@ -1359,7 +1359,7 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 
 /* Round 413: keep canvas keyboard focus without a visible perimeter. */
 #drawing:focus{outline:none;box-shadow:none}
-.rightpanel .settings-sections .controls > .section-body > .background-transparent-row > .field > .canvas-background-toggle{box-sizing:border-box;flex:0 0 39px;width:39px!important;min-width:39px!important;max-width:39px!important;height:29px;min-height:29px;padding:6px 4px;margin-left:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);display:grid;place-items:stretch}
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .background-transparent-row > .field > .canvas-background-toggle{box-sizing:border-box;flex:0 0 39px;width:39px!important;min-width:39px!important;max-width:39px!important;height:29px;min-height:29px;padding:6px 4px;margin-left:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface);display:grid;place-items:stretch}
 .canvas-background-toggle::before{content:"";background:var(--canvas-swatch,#ffffff);border:1px solid #777;border-radius:0}
 
 /* Mobile layout: overlay drawers, full-width canvas and reachable controls. */
