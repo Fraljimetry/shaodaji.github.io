@@ -49,8 +49,8 @@ def run():
                 elif status == 'enabled': expect(field(name)).to_be_enabled()
                 else: expect(field(name)).to_be_disabled()
             def assert_swatches(disabled):
-                buttons = props.locator('.style-controls-grid button[data-color-value], .plot-color-grid button[data-color-value]')
-                if not buttons.count(): buttons = props.locator('.style-controls-grid .color-swatches button, .plot-color-grid .color-swatches button')
+                buttons = props.locator('.style-controls-grid button[data-color-value], .shared-stroke-appearance button[data-color-value]')
+                if not buttons.count(): buttons = props.locator('.style-controls-grid .color-swatches button, .shared-stroke-appearance .color-swatches button')
                 assert buttons.count() > 0, 'No swatches found'
                 assert all(b.is_disabled()==disabled for b in buttons.all())
             def order(names):
@@ -82,7 +82,7 @@ def run():
                 if has_region:
                     assert props.locator('.plot-region-editor').get_attribute('aria-label')==('绘制区域' if lang=='zh' else 'Drawing region')
                     expect(props.locator('.plot-region-editor :is(h1,h2,h3,h4,h5,h6)')).to_have_count(0)
-                    layout = props.locator('.plot-region-editor').evaluate('''e=>{const a=e.parentElement.querySelector(':scope > .style-controls-grid, :scope > .plot-color-grid');return {regionMargin:parseFloat(getComputedStyle(e).marginTop),appearanceMargin:parseFloat(getComputedStyle(a).marginTop),schemeMargin:e.parentElement.querySelector(':scope > [data-property-label="Color scheme"]') ? parseFloat(getComputedStyle(e.parentElement.querySelector(':scope > [data-property-label="Color scheme"]')).marginTop):null,columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1}}''')
+                    layout = props.locator('.plot-region-editor').evaluate('''e=>{const a=e.parentElement.querySelector(':scope > .style-controls-grid, :scope > .shared-stroke-appearance');return {regionMargin:parseFloat(getComputedStyle(e).marginTop),appearanceMargin:parseFloat(getComputedStyle(a).marginTop),schemeMargin:e.parentElement.querySelector(':scope > [data-property-label="Color scheme"]') ? parseFloat(getComputedStyle(e.parentElement.querySelector(':scope > [data-property-label="Color scheme"]')).marginTop):null,columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1}}''')
                     assert layout=={'regionMargin':12,'appearanceMargin':0 if has_scheme or vector else 12,'schemeMargin':0 if complex3 else 12 if has_scheme else None,'columns':2,'overflow':False}, (mode,lang,layout)
                     if vector: order(['x min','x max','Region inequality','Normalize lengths','Density','Stroke'])
                     if complex3: order(['Region inequality','Height represents','Color scheme','Fill'])
@@ -112,7 +112,7 @@ def run():
                     for bound in ['z min','z max']:assert_state(bound,'enabled' if three else 'absent')
                     if has_scheme: order(['x min','x max','Region inequality','Color scheme']+(['Resolution'] if implicit or complex2 else [])+[color])
                     if has_scheme:
-                        last=field('Resolution' if implicit or complex2 else 'Color scheme').locator('xpath=..');assert last.evaluate('e=>e.nextElementSibling.matches(".style-controls-grid,.plot-color-grid")')
+                        last=field('Resolution' if implicit or complex2 else 'Color scheme').locator('xpath=..');assert last.evaluate('e=>e.nextElementSibling.matches(".style-controls-grid,.shared-stroke-appearance")')
                     if complex3: assert_state('Height represents','enabled')
                     checks+=1
                 if has_range: field('Color range').uncheck()

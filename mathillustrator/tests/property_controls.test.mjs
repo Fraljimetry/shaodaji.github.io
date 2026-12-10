@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPropertyControls,numericExpression,rangeHint} from '../src/property_controls.mjs';
+import {createPropertyControls,numericExpression,rangeHint,appearanceCapabilities,formatMeasurement} from '../src/property_controls.mjs';
 
 class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.listeners={};this.attributes={};this.classList={contains:()=>false,add:()=>{}};}
@@ -36,4 +36,36 @@ test('parameter range edits are atomic and invalid drafts restore all bounds',()
  const enter={key:'Enter',isComposing:false,preventDefault(){},stopPropagation(){}};
  min.value='2';max.value='pi';min.listeners.keydown(enter);assert.equal(commits,1);assert.equal(object.tMax,Math.PI);
  min.value='4';max.value='3';max.listeners.keydown(enter);assert.equal(commits,1);assert.equal(min.value,'2');assert.equal(max.value,String(Math.PI));assert.equal(messages.length,1);
+});
+
+test('dimension-neutral appearance roles preserve point, stroke and raster capabilities',()=>{
+ assert.deepEqual(appearanceCapabilities({point:true}),{size:true,width:false,fill:false,opacity:false,range:false});
+ assert.equal(appearanceCapabilities().width,true);
+ assert.equal(appearanceCapabilities({raster:true}).width,false);
+ assert.equal(appearanceCapabilities({fill:true,opacity:true,range:true}).fill,true);
+});
+
+test('shared measurements format finite values without mutating the model',()=>{
+ const {controls,root}=fixture();
+ for(const value of [2.653164812345,48.3054556789,0,-4.335416158040364]){
+  const input=controls.measurementField(root,'Distance',value);
+  assert.equal(input.value,String(Number(value.toPrecision(7))));
+  assert.equal(input.readOnly,true);
+ }
+ assert.equal(controls.measurementField(root,'Distance',null).value,'—');
+});
+
+test('initial and live measurement formatting share the finite-value contract',()=>{
+ const {controls,root}=fixture();
+ for(const value of [undefined,null,NaN,Infinity,-Infinity,0,-0,1e-12,1e24,-1.234567891]){
+  const expected=Number.isFinite(value)?String(Number(value.toPrecision(7))):'—';
+  assert.equal(formatMeasurement(value),expected);
+  assert.equal(controls.measurementField(root,'Distance',value).value,expected);
+ }
+});
+test('precision-aware numeric fields preserve stored precision and accept arithmetic',()=>{
+ const {controls,root}=fixture();let value=Math.PI;
+ const input=controls.field(root,'Parameter',value,'number',v=>{value=v;},{precision:true});
+ assert.equal(input.value,'3.141593');input.listeners.focus();assert.equal(input.value,String(Math.PI));
+ input.onchange();assert.equal(value,Math.PI);input.value='pi/4';input.onchange();assert.equal(value,Math.PI/4);
 });

@@ -1,0 +1,1040 @@
+{
+  "format": "mathillustrator-project",
+  "version": 1,
+  "meta": {
+    "title": "3D Properties audit — all spatial geometry and plot types"
+  },
+  "settings": {
+    "grid": true,
+    "snap": false,
+    "snapStep": 0.5,
+    "correction": "ultra",
+    "plotQuality": "balanced",
+    "plotBudget": 1000000,
+    "implicitGrid": 12,
+    "showAxes": true,
+    "stroke": "#000000",
+    "fill": "#000000",
+    "opacity": 1,
+    "width": 2,
+    "pointSize": 5,
+    "namingConvention": "pascal",
+    "page": "infinite",
+    "background": "#ffffff",
+    "exportRegion": "viewport",
+    "exportGuides": true,
+    "exportScale": 2,
+    "exportTransparent": false,
+    "showLabels": true,
+    "freehandClose": "near",
+    "labelPlacement": "avoid",
+    "snapAnchors": true,
+    "snapObjects": true,
+    "polygonSides": 6,
+    "plot3dEnabled": true,
+    "fillByType": {},
+    "modules": {
+      "basic": true,
+      "construction": true,
+      "illustration": true,
+      "diagram": true
+    }
+  },
+  "scene3d": {
+    "plots": [
+      {
+        "id": 1,
+        "kind": "surface3d",
+        "name": "Surface 1",
+        "a": "sin(x)*cos(y)",
+        "b": "",
+        "c": "",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": -4,
+          "zMax": 4
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false
+      },
+      {
+        "id": 2,
+        "kind": "parametric3d",
+        "name": "ParametricSurface 2",
+        "a": "cos(u)*sin(v)",
+        "b": "sin(u)*sin(v)",
+        "c": "cos(v)",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": -4,
+          "zMax": 4
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false,
+        "uMin": 0,
+        "uMax": 6.283185307179586,
+        "vMin": 0,
+        "vMax": 6.283185307179586
+      },
+      {
+        "id": 3,
+        "kind": "implicit3d",
+        "name": "ImplicitSurface 3",
+        "a": "x^2+y^2+z^2=1",
+        "b": "",
+        "c": "",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": -4,
+          "zMax": 4
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false
+      },
+      {
+        "id": 4,
+        "kind": "vector3d",
+        "name": "VectorField 4",
+        "a": "-y",
+        "b": "x",
+        "c": "z",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": -4,
+          "zMax": 4
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false,
+        "density": 5,
+        "normalized": true,
+        "lineWidth": 1.5
+      },
+      {
+        "id": 5,
+        "kind": "domain3d",
+        "name": "DomainColoring 5",
+        "a": "z^2",
+        "b": "",
+        "c": "",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": 0,
+          "zMax": 34
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false,
+        "heightMode": "modulus",
+        "colorMode": "phase-modulus"
+      }
+    ],
+    "nextId": 6,
+    "options": {
+      "yaw": -38,
+      "pitch": 26,
+      "projection": "perspective",
+      "cube": true,
+      "lighting": true,
+      "mesh": false,
+      "opacity": 0.86,
+      "detail": 22,
+      "zoom": 1,
+      "grid": false,
+      "axes": false
+    },
+    "geometry": [
+      {
+        "id": "g1",
+        "type": "point",
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "name": "O",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g2",
+        "type": "point",
+        "xyz": [
+          2,
+          0,
+          0
+        ],
+        "name": "A",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g3",
+        "type": "point",
+        "xyz": [
+          0,
+          2,
+          0
+        ],
+        "name": "B",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g4",
+        "type": "point",
+        "xyz": [
+          0,
+          0,
+          2
+        ],
+        "name": "C",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g5",
+        "type": "point",
+        "xyz": [
+          -2,
+          0,
+          0
+        ],
+        "name": "D",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g6",
+        "type": "point",
+        "xyz": [
+          2,
+          2,
+          0
+        ],
+        "name": "E",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g7",
+        "type": "point",
+        "xyz": [
+          0,
+          0,
+          -2
+        ],
+        "name": "F",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g8",
+        "type": "point",
+        "xyz": [
+          0,
+          0,
+          1
+        ],
+        "name": "H",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g9",
+        "type": "point",
+        "xyz": [
+          2,
+          0,
+          1
+        ],
+        "name": "I",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g10",
+        "type": "point",
+        "xyz": [
+          0,
+          2,
+          1
+        ],
+        "name": "J",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g11",
+        "type": "point",
+        "xyzExpr": [
+          "t",
+          "1",
+          "1"
+        ],
+        "name": "FormulaPoint",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g12",
+        "type": "line",
+        "refs": [
+          "g5",
+          "g2"
+        ],
+        "name": "XAxis",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g13",
+        "type": "line",
+        "refs": [
+          "g7",
+          "g4"
+        ],
+        "name": "ZAxis",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g14",
+        "type": "plane",
+        "refs": [
+          "g1",
+          "g2",
+          "g3"
+        ],
+        "name": "XYPlane",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g15",
+        "type": "plane",
+        "refs": [
+          "g1",
+          "g2",
+          "g4"
+        ],
+        "name": "XZPlane",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g16",
+        "type": "plane",
+        "refs": [
+          "g8",
+          "g9",
+          "g10"
+        ],
+        "name": "SectionPlane",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g17",
+        "type": "sphere",
+        "refs": [
+          "g1",
+          "g2"
+        ],
+        "name": "FirstSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g18",
+        "type": "sphere",
+        "refs": [
+          "g2",
+          "g1"
+        ],
+        "name": "SecondSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g19",
+        "type": "circle",
+        "refs": [
+          "g2",
+          "g3",
+          "g5"
+        ],
+        "name": "XYCircle",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g20",
+        "type": "circle",
+        "refs": [
+          "g2",
+          "g4",
+          "g5"
+        ],
+        "name": "XZCircle",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g21",
+        "type": "midpoint",
+        "refs": [
+          "g2",
+          "g3"
+        ],
+        "name": "Mid",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g22",
+        "type": "segment",
+        "refs": [
+          "g2",
+          "g3"
+        ],
+        "name": "Edge",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g23",
+        "type": "ray",
+        "refs": [
+          "g1",
+          "g3"
+        ],
+        "name": "DirectionRay",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g24",
+        "type": "arrow",
+        "refs": [
+          "g1",
+          "g2"
+        ],
+        "name": "DirectionVector",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g25",
+        "type": "triangle",
+        "refs": [
+          "g1",
+          "g2",
+          "g3"
+        ],
+        "name": "TriangleShape",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g26",
+        "type": "polygon",
+        "refs": [
+          "g1",
+          "g2",
+          "g6",
+          "g3"
+        ],
+        "name": "PolygonShape",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g27",
+        "type": "lineIntersection",
+        "refs": [
+          "g12",
+          "g13"
+        ],
+        "name": "LineHit",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g28",
+        "type": "linePlaneIntersection",
+        "refs": [
+          "g13",
+          "g14"
+        ],
+        "name": "PlaneHit",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g29",
+        "type": "planeIntersection",
+        "refs": [
+          "g14",
+          "g15"
+        ],
+        "name": "PlaneLine",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g30",
+        "type": "lineSphereIntersection",
+        "refs": [
+          "g12",
+          "g17"
+        ],
+        "branch": 0,
+        "name": "SphereHit0",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g31",
+        "type": "lineSphereIntersection",
+        "refs": [
+          "g12",
+          "g17"
+        ],
+        "branch": 1,
+        "name": "SphereHit1",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g32",
+        "type": "lineCircleIntersection",
+        "refs": [
+          "g12",
+          "g19"
+        ],
+        "branch": 0,
+        "name": "CircleHit0",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g33",
+        "type": "lineCircleIntersection",
+        "refs": [
+          "g12",
+          "g19"
+        ],
+        "branch": 1,
+        "name": "CircleHit1",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g34",
+        "type": "planeSphereCircle",
+        "refs": [
+          "g14",
+          "g17"
+        ],
+        "name": "PlaneSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g35",
+        "type": "sphereSphereCircle",
+        "refs": [
+          "g17",
+          "g18"
+        ],
+        "name": "SphereSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g36",
+        "type": "circleCircleIntersection",
+        "refs": [
+          "g19",
+          "g20"
+        ],
+        "branch": 0,
+        "name": "CircleCircle",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g37",
+        "type": "perpendicularFoot",
+        "refs": [
+          "g4",
+          "g14"
+        ],
+        "name": "FootOnPlane",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g38",
+        "type": "perpendicularFoot",
+        "refs": [
+          "g3",
+          "g12"
+        ],
+        "name": "FootOnLine",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g39",
+        "type": "parallelThrough",
+        "refs": [
+          "g3",
+          "g12"
+        ],
+        "name": "ParallelLine",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g40",
+        "type": "parallelPlane",
+        "refs": [
+          "g4",
+          "g14"
+        ],
+        "name": "ParallelPlaneShape",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g41",
+        "type": "normalPlane",
+        "refs": [
+          "g2",
+          "g14"
+        ],
+        "name": "NormalLine",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g42",
+        "type": "tangentPlane",
+        "refs": [
+          "g2",
+          "g17"
+        ],
+        "name": "TangentPlaneShape",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g43",
+        "type": "circumsphere",
+        "refs": [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        "name": "CircumSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g44",
+        "type": "translatedPoint",
+        "refs": [
+          "g3",
+          "g24"
+        ],
+        "name": "Translated",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g45",
+        "type": "reflectedPoint",
+        "refs": [
+          "g4",
+          "g14"
+        ],
+        "name": "Reflected",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g46",
+        "type": "rotatedPoint",
+        "refs": [
+          "g2",
+          "g13"
+        ],
+        "transformParameter": 0.7853981633974483,
+        "name": "Rotated",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g47",
+        "type": "dilatedPoint",
+        "refs": [
+          "g2",
+          "g1"
+        ],
+        "transformParameter": 2,
+        "name": "Dilated",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g48",
+        "type": "axialReflection",
+        "refs": [
+          "g2",
+          "g13"
+        ],
+        "name": "Axial",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g49",
+        "type": "pointReflection",
+        "refs": [
+          "g2",
+          "g1"
+        ],
+        "name": "Central",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g50",
+        "type": "distanceMeasurement",
+        "refs": [
+          "g1",
+          "g2"
+        ],
+        "name": "DistanceValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g51",
+        "type": "angleMeasurement",
+        "refs": [
+          "g2",
+          "g1",
+          "g3"
+        ],
+        "name": "AngleValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g52",
+        "type": "dihedralAngleMeasurement",
+        "refs": [
+          "g14",
+          "g15"
+        ],
+        "name": "DihedralValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g53",
+        "type": "linePlaneAngleMeasurement",
+        "refs": [
+          "g13",
+          "g14"
+        ],
+        "name": "LinePlaneValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g54",
+        "type": "surfaceAreaMeasurement",
+        "refs": [
+          "g17"
+        ],
+        "name": "AreaValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g55",
+        "type": "volumeMeasurement",
+        "refs": [
+          "g17"
+        ],
+        "name": "VolumeValue",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g56",
+        "type": "sphere",
+        "transform": "translatedPoint",
+        "refs": [
+          "g17",
+          "g24"
+        ],
+        "name": "TransformedSphere",
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g57",
+        "name": "ConstrainedSegment",
+        "type": "pointOnObject",
+        "refs": [
+          "g22"
+        ],
+        "parameters": [
+          0.4
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g58",
+        "name": "ConstrainedPlane",
+        "type": "pointOnObject",
+        "refs": [
+          "g14"
+        ],
+        "parameters": [
+          0.6,
+          0.8
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g59",
+        "name": "ConstrainedCircle",
+        "type": "pointOnObject",
+        "refs": [
+          "g19"
+        ],
+        "parameters": [
+          0.4
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g60",
+        "name": "ConstrainedSphere",
+        "type": "pointOnObject",
+        "refs": [
+          "g17"
+        ],
+        "parameters": [
+          0,
+          0,
+          1
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g61",
+        "name": "PerpendicularLine",
+        "type": "perpendicularThrough",
+        "refs": [
+          "g3",
+          "g12"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g62",
+        "name": "AngleBisectorLine",
+        "type": "angleBisector",
+        "refs": [
+          "g2",
+          "g1",
+          "g3"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g63",
+        "name": "PerpendicularPlaneShape",
+        "type": "perpendicularPlane",
+        "refs": [
+          "g3",
+          "g12"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g64",
+        "name": "BisectorPlaneShape",
+        "type": "bisectorPlane",
+        "refs": [
+          "g1",
+          "g2"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g65",
+        "name": "TetrahedronShape",
+        "type": "tetrahedron",
+        "refs": [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        "hidden": false,
+        "showLabel": false
+      },
+      {
+        "id": "g66",
+        "name": "CuboidShape",
+        "type": "cuboid",
+        "refs": [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g67",
+        "name": "PrismShape",
+        "type": "prism",
+        "refs": [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g68",
+        "name": "PyramidShape",
+        "type": "pyramid",
+        "refs": [
+          "g1",
+          "g2",
+          "g6",
+          "g3",
+          "g4"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g69",
+        "name": "CylinderShape",
+        "type": "cylinder",
+        "refs": [
+          "g1",
+          "g4",
+          "g2"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g70",
+        "name": "ConeShape",
+        "type": "cone",
+        "refs": [
+          "g1",
+          "g4",
+          "g2"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g71",
+        "name": "SolidSection",
+        "type": "crossSection",
+        "refs": [
+          "g66",
+          "g16"
+        ],
+        "hidden": true,
+        "showLabel": false
+      },
+      {
+        "id": "g72",
+        "name": "CurvedSection",
+        "type": "crossSection",
+        "refs": [
+          "g69",
+          "g16"
+        ],
+        "hidden": true,
+        "showLabel": false
+      }
+    ]
+  },
+  "objects": [],
+  "nextId": 1,
+  "algebra": {
+    "sliders": [
+      {
+        "name": "t",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 1,
+        "xy": [
+          0,
+          0
+        ],
+        "visible": true,
+        "playSpeed": 1,
+        "playMode": "periodic"
+      }
+    ]
+  }
+}

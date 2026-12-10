@@ -27,6 +27,26 @@ const solidTypes=new Set([...sphereTypes,...Object.keys(spatialSolidArity)]);
 const relationRefs={crossSection:[new Set(Object.keys(spatialSolidArity)),planeTypes],axialReflection:[pointTypes,lineTypes],pointReflection:[pointTypes,pointTypes],surfaceAreaMeasurement:[solidTypes],volumeMeasurement:[solidTypes],dihedralAngleMeasurement:[planeTypes,planeTypes],linePlaneAngleMeasurement:[lineTypes,planeTypes],angleBisector:[pointTypes,pointTypes,pointTypes],circleCircleIntersection:[circleTypes,circleTypes],circumsphere:[pointTypes,pointTypes,pointTypes,pointTypes],parallelPlane:[pointTypes,planeTypes],perpendicularPlane:[pointTypes,lineTypes],tangentPlane:[pointTypes,sphereTypes],bisectorPlane:[pointTypes,pointTypes],distanceMeasurement:[pointTypes,pointTypes],angleMeasurement:[pointTypes,pointTypes,pointTypes],translatedPoint:[pointTypes,new Set(['arrow'])],reflectedPoint:[pointTypes,planeTypes],rotatedPoint:[pointTypes,lineTypes],dilatedPoint:[pointTypes,pointTypes],lineSphereIntersection:[lineTypes,sphereTypes],lineCircleIntersection:[lineTypes,circleTypes],planeSphereCircle:[planeTypes,sphereTypes],sphereSphereCircle:[sphereTypes,sphereTypes],perpendicularFoot:[pointTypes,new Set([...lineTypes,...planeTypes])],parallelThrough:[pointTypes,lineTypes],perpendicularThrough:[pointTypes,lineTypes],normalPlane:[pointTypes,planeTypes],lineIntersection:[lineTypes,lineTypes],linePlaneIntersection:[lineTypes,planeTypes],planeIntersection:[planeTypes,planeTypes]};
 export const spatialRelationArity=type=>relationRefs[type]?.length??0;
 export function spatialRelationAccepts(type,index,parentType){return Object.hasOwn(relationRefs,type)&&Boolean(relationRefs[type][index]?.has(parentType)||index===0&&transformTypes.has(type)&&transformableShapes.has(parentType));}
+// Tool-level dispatch only: persisted construction types and reference order stay canonical.
+const intersectionTools=Object.freeze({intersectionPoints:['lineIntersection','linePlaneIntersection','lineCircleIntersection','lineSphereIntersection','circleCircleIntersection'],intersectionCurve:['planeIntersection','planeSphereCircle','sphereSphereCircle']});
+export function spatialIntersectionDispatch(mode,first,second){
+ for(const type of intersectionTools[mode]??[]){
+  if(spatialRelationAccepts(type,0,first)&&spatialRelationAccepts(type,1,second))return {type,reverse:false};
+  if(spatialRelationAccepts(type,0,second)&&spatialRelationAccepts(type,1,first))return {type,reverse:true};
+ }return null;
+}
+export function spatialToolAccepts(mode,previous,parent){
+ if(!Object.hasOwn(intersectionTools,mode))return spatialRelationAccepts(mode,previous.length,parent);
+ if(previous.length===1)return !!spatialIntersectionDispatch(mode,previous[0],parent);
+ return previous.length===0&&intersectionTools[mode].some(type=>spatialRelationAccepts(type,0,parent)||spatialRelationAccepts(type,1,parent));
+}
+export const spatialToolArity=mode=>Object.hasOwn(intersectionTools,mode)?2:spatialRelationArity(mode);
+export function spatialToolCandidates(objects,mode,refs,parameter,values){
+ if(!Object.hasOwn(intersectionTools,mode))return spatialRelationCandidates(objects,mode,refs,parameter,values);
+ if(refs.length!==2)return [];
+ const dispatch=spatialIntersectionDispatch(mode,...refs.map(id=>objects.find(o=>o.id===id)?.type));
+ return dispatch?spatialRelationCandidates(objects,dispatch.type,dispatch.reverse?[refs[1],refs[0]]:refs,parameter,values):[];
+}
 // Resolve all currently available branches before committing a single history step.
 export function spatialRelationCandidates(objects,type,refs,transformParameter,values={}){
  if(!Object.hasOwn(relationRefs,type)||refs.length!==relationRefs[type].length||new Set(refs).size!==refs.length||refs.some((id,i)=>!spatialRelationAccepts(type,i,objects.find(o=>o.id===id)?.type))||parameterizedTransforms.has(type)&&!Number.isFinite(transformParameter))return [];
@@ -50,6 +70,11 @@ export function validateGeometry3D(objects,dependencyNames=null,values={}){
   ids.add(o.id);
   if(o.name!==undefined&&(!xmlTextSafe(o.name)||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH))throw Error('Invalid spatial object name.');
   if(['hidden','showLabel'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid spatial visibility.');
+  if(o.pointLabel!==undefined&&(!spatialPointType(o.type)||typeof o.pointLabel!=='string'||o.pointLabel.length>1000||!xmlTextSafe(o.pointLabel)))throw Error('Invalid spatial point label text.');
+  if(o.pointLabelMode!==undefined&&(!spatialPointType(o.type)||!['plain','latex'].includes(o.pointLabelMode)))throw Error('Invalid spatial point label mode.');
+  const displayAllowed=!spatialPointType(o.type);
+  if(o.displayLabel!==undefined&&(!displayAllowed||typeof o.displayLabel!=='string'||o.displayLabel.length>1000||!xmlTextSafe(o.displayLabel)))throw Error('Invalid spatial display label text.');
+  if(o.displayLabelMode!==undefined&&(!displayAllowed||!['plain','latex'].includes(o.displayLabelMode)))throw Error('Invalid spatial display label mode.');
   if(o.color!==undefined&&(typeof o.color!=='string'||!/^#[0-9a-f]{6}$/i.test(o.color)))throw Error('Invalid spatial color.');
   for(const [key,min,max] of [['pointSize',1,100],['lineWidth',.1,30]])if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<min||o[key]>max))throw Error('Invalid spatial size.');
   if(o.transform!==undefined){

@@ -23,10 +23,10 @@ with sync_playwright() as pw:
         assert page.locator('#scene3d-projection').is_hidden()
         settings.click()
         buttons = palette.locator('[data-spatial-tool]')
-        assert buttons.count() == 51
-        assert buttons.locator('svg').count() == 51
+        assert buttons.count() == 45, buttons.count()
+        assert buttons.locator('svg').count() == 45
         assert not (mismatches := page.evaluate('''() => {
-          const aliases={circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'};
+          const aliases={circle:'circleThrough3',lineIntersection:'intersection',intersectionPoints:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'};
           return ['point','midpoint','pointOnObject','segment','line','ray','arrow','triangle','polygon','parallelThrough','perpendicularThrough','perpendicularFoot','select',...Object.keys(aliases).filter(t=>t!=='lineIntersection')].filter(t=>{
             const a=document.querySelector(`[data-spatial-tool="${t}"] svg`);
             const b=document.querySelector(`[data-tool-choice="${aliases[t]||t}"] svg`);
@@ -41,6 +41,6 @@ with sync_playwright() as pw:
         palette.locator('[data-spatial-tool=point]').click()
         assert palette.locator('[data-spatial-tool="point"]').get_attribute('aria-pressed') == 'true'
         assert not errors, errors
-        print('Round641 Chromium: 51 glyphs, exact 2D reuse, size, visibility and bidirectional tool selection verified')
+        print('Round641 Chromium: 45 glyphs, exact 2D reuse, size, visibility and bidirectional tool selection verified')
     finally:
         browser.close()

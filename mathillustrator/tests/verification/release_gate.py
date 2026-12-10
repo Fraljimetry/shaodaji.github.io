@@ -159,6 +159,16 @@ def command_specs(profile, cases):
             ('browser-r750', [py, 'tests/browser_round750_tutorial_navigation.py'], 150, 'browser'),
             ('browser-r744', [py, 'tests/browser_round744_raster_typography.py'], 150, 'browser'),
             ('browser-r651-sections', [py, 'tests/browser_round651_curved_sections.py'], 150, 'browser'),
+            ('browser-r830', [py, 'tests/browser_round830_shared_properties.py', 'tests/fixtures/spatial_properties_audit.json'], 150, 'browser'),
+            ('browser-r832', [py, 'tests/browser_round832_geometry_headings.py'], 150, 'browser'),
+            ('browser-r834', [py, 'tests/browser_round834_spatial_latex.py'], 150, 'browser'),
+            ('browser-r836', [py, 'tests/browser_round836_coordinate_contract.py'], 150, 'browser'),
+            ('browser-r837', [py, 'tests/browser_round837_shared_plot_appearance.py', 'tests/fixtures/spatial_properties_audit.json'], 150, 'browser'),
+            ('browser-r848', [py, 'tests/browser_round848_measurement_labels.py'], 150, 'browser'),
+            ('browser-r839', [py, 'tests/browser_round839_property_parity.py'], 150, 'browser'),
+            ('browser-r841', [py, 'tests/browser_round841_unified_intersections.py'], 150, 'browser'),
+            ('browser-r842', [py, 'tests/browser_round842_intersection_curves.py'], 150, 'browser'),
+            ('browser-r843', [py, 'tests/browser_round843_mixed_intersections.py'], 150, 'browser'),
             ('browser-r756-sustained', [py, 'tests/browser_round756_spatial_sustained.py'], 150, 'browser'),
         ]
     return checks
@@ -170,6 +180,8 @@ PORTABLE_BROWSER_CHECKS = frozenset({
     'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
     'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',
     'browser-r744', 'browser-r747', 'browser-r750', 'browser-r798',
+    'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r848',
+    'browser-r841', 'browser-r842', 'browser-r843',
     'browser-r801', 'browser-r804', 'browser-r807', 'browser-r810', 'browser-r813',
 })
 

@@ -1754,6 +1754,10 @@
         "showLabel": {
           "type": "boolean"
         },
+        "displayLabel": {"type": "string", "maxLength": 1000},
+        "displayLabelMode": {"enum": ["plain", "latex"]},
+        "pointLabel": {"type": "string", "maxLength": 1000},
+        "pointLabelMode": {"enum": ["plain", "latex"]},
         "color": {
           "$ref": "#/$defs/color"
         },

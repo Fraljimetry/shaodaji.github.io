@@ -4,6 +4,11 @@ import {compileRegionCondition} from './region_condition.mjs?cut=round458';
 import {parse3DRangeExpression} from './plot3d.mjs?cut=round753';
 import {localizeUI,translated} from './i18n.mjs?cut=round420';
 
+// Capability adapters decide mathematical roles; common controls decide layout.
+export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
+ return Object.freeze({size:Boolean(point),width:!point&&!raster,fill:Boolean(fill),opacity:Boolean(opacity),range:Boolean(range)});
+}
+
 export function rangeHint(opts={}){
  if(opts.hint)return opts.hint;
  const {min,max}=opts;
@@ -21,6 +26,11 @@ export function numericExpression(raw,{min=-Infinity,max=Infinity,integer=false}
  if(value<min||value>max)throw Error(`Value must be within ${min}–${max}.`);
  if(integer&&!Number.isInteger(value))throw Error('A whole number is required.');
  return value;
+}
+
+// One display contract for initial and synchronized read-only measurements.
+export function formatMeasurement(value){
+ return Number.isFinite(value)?String(Number(value.toPrecision(7))):'—';
 }
 
 // DOM controls depend on injected UI services, never on application document state.
@@ -50,6 +60,12 @@ function field(parent,label,value,type,onChange,opts={}){
   if(onChange(parsed)===false)input.value=accepted;
   else{accepted=type==='number'?String(parsed):next;input.value=accepted;}
  };
+ if(type==='number'&&opts.precision){
+  const compact=()=>{input.value=formatMeasurement(Number(accepted));};
+  compact();
+  input.addEventListener('focus',()=>{input.value=accepted;});
+  input.addEventListener('blur',()=>queueMicrotask(()=>{if(document.activeElement!==input)compact();}));
+ }
  wrap.append(input);parent.append(wrap);return input;
 }
 // Bound editors accept the same strict arithmetic grammar as plot formulas.
@@ -140,7 +156,62 @@ function colorControls(slot,{label,value,scope,property,disabled,apply}){
  const swatches=appendColorSwatches(slot,{scope,property,caption:label+' colors',apply});for(const button of swatches.querySelectorAll('button'))button.disabled=disabled;
  return {picker,swatches};
 }
+// Shared inspector composition. Storage and edit transactions belong to callers.
+function appearanceGroup(root,{compact=false,legacyClass='',label='Object appearance'}={}){
+ const grid=document.createElement('div');grid.className='style-controls-grid'+(legacyClass?' '+legacyClass:'');
+ grid.setAttribute('role','group');grid.setAttribute('aria-label',label);
+ if(compact)grid.classList.add('compact-single-style');
+ const slots=new Map();
+ function slot(name){if(slots.has(name))throw Error('Duplicate appearance slot: '+name);const e=document.createElement('div');e.className='style-slot style-'+name;grid.append(e);slots.set(name,e);return e;}
+ function finish(){
+  const names=[...slots.keys()];
+  const simple=names.includes('stroke')&&names.every(name=>['stroke','opacity','width','pointsize','color-range'].includes(name));
+  if(simple){
+   // Isolate this layout from the historical multi-slot grid cascade.
+   grid.classList.remove('style-controls-grid','compact-single-style');
+   grid.classList.add('shared-stroke-appearance');
+   const numbers=document.createElement('div');numbers.className='shared-appearance-numbers';
+   for(const name of ['opacity','width','pointsize','color-range'])if(slots.has(name))numbers.append(slots.get(name));
+   grid.append(numbers);
+  }else if(!slots.has('fill'))grid.classList.add('stroke-only-grid');
+  root.append(grid);return grid;
+ }
+ return {grid,slot,finish};
+}
+function labelEditor(root,{mode='plain',value='',changeMode,changeValue}){
+ const format=propertyChoice(root,'Label format',[['plain','Plain text'],['latex','LaTeX math']],mode,changeMode);
+ const input=field(root,'Label',value,'text',changeValue);input.closest('label').classList.add('short-label-field');
+ return {format,input};
+}
+// Shared coordinate layout and focus precision; adapters own commits.
+function coordinateGrid(root,dimension){
+ const grid=document.createElement('div');grid.className='twocol point-coordinate-grid'+(dimension===3?' spatial-coordinate-grid':'');
+ root.append(grid);return grid;
+}
+function coordinateInput(grid,axis,{read,format,editable=true,expression=false}){
+ const row=document.createElement('label');row.textContent=axis;
+ const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.dataset.numericExpression=String(!expression);
+ input.setAttribute('aria-label',axis.toUpperCase()+' coordinate'+(expression?' or expression':''));
+ input.value=format(read());input.disabled=!editable;
+ input.addEventListener('focus',()=>{input.value=String(read());});
+ input.addEventListener('blur',()=>queueMicrotask(()=>{if(document.activeElement!==input)input.value=format(read());}));
+ row.append(input);grid.append(row);return input;
+}
+// Both inspectors expose exact stored expressions only during editing.
+function expressionPrecision(input,{readExact,sync}){
+ input.addEventListener('focus',()=>{
+  const full=readExact();if(full==null)return;
+  input.value=full;input.dispatchEvent(new CustomEvent('properties-synced',{detail:{value:full}}));
+ });
+ input.addEventListener('blur',()=>queueMicrotask(()=>{if(document.activeElement!==input)sync();}));
+}
+function measurementField(root,label,value){
+ const row=document.createElement('label');row.className='field measurement-field';row.dataset.propertyLabel=label;row.textContent=label;
+ const input=document.createElement('input');input.type='text';input.readOnly=true;input.className='measurement-value';
+ input.value=formatMeasurement(value);input.setAttribute('aria-label',label);input.setAttribute('aria-readonly','true');
+ row.append(input);root.append(row);return input;
+}
 function opacityControl(slot,value,apply){return field(slot,'Opacity',value,'number',apply,{min:0,max:1,step:.05});}
 function widthControl(slot,value,apply,max){return field(slot,'Width',value,'number',apply,{min:.1,max,step:.5});}
- return {field, propertyChoice, propertyCheck, propertyName, lockedProperties, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl};
+ return {field, propertyChoice, propertyCheck, propertyName, lockedProperties, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl, appearanceGroup, labelEditor, coordinateGrid, coordinateInput, measurementField, expressionPrecision};
 }

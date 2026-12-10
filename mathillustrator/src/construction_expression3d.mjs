@@ -1,6 +1,6 @@
-import {parseConstructor,submit2DAlgebra} from './construction_expression.mjs?cut=round753';
+import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round753';
 import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round705';
-import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round753';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round835';
 
 // Spatial names are dimension-local. Existing unnamed toolbar objects retain
 // their displayed ID as a reference; ambiguous legacy names never resolve silently.
@@ -93,9 +93,9 @@ export function submitAlgebra(doc,source){
 
 // Use the exact numeric representation in the editable definition. No display
 // rounding can leak back into the mathematical document.
-export function spatialConstructionExpression(doc,o){
+export function spatialConstructionExpression(doc,o,{fullPrecision=true}={}){
  if(o.type==='point'&&o.transform!==undefined)return null;
- if(o.type==='point')return `(${(o.xyzExpr??o.xyz).join(', ')})`;
+ if(o.type==='point')return `(${(o.xyzExpr??o.xyz).map(fullPrecision?String:displayCoordinate).join(', ')})`;
  const kind=Object.keys(transforms).find(k=>transforms[k]===(o.transform??o.type))??Object.keys(elementary).find(k=>elementary[k]===o.type)??Object.keys(derived).find(k=>derived[k].includes(o.type));
  if(!kind)return null;
  const objects=doc.scene3d.geometry;

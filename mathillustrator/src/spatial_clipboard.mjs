@@ -1,4 +1,4 @@
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round753';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round835';
 import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round705';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
