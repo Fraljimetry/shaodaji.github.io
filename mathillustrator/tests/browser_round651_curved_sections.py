@@ -42,7 +42,7 @@ with sync_playwright() as pw:
             section=objects()[-1];assert section['type']=='crossSection' and section['refs']==[solid,'plane'],section
             outline(section['id']).wait_for(state='attached')
             assert page.locator(f'[data-geometry3d-fill="{section["id"]}"]').count()==1
-            area=page.locator('#properties [data-property-label="Area"] input')
+            area=page.locator('#properties [data-property-label="Area (units²)"] input')
             area.wait_for(state='attached');assert float(area.input_value())>0
         before=state();page.locator('#undo').click();assert len(objects())==len(before['scene3d']['geometry'])-1
         page.locator('#redo').click();assert objects()==before['scene3d']['geometry']
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         for section in objects()[-2:]:
             outline(section['id']).wait_for(state='attached')
             page.locator(f'[data-spatial-id="{section["id"]}"]').click()
-            area=page.locator('#properties [data-property-label="Approx. area"] input');area.wait_for(state='attached');assert float(area.input_value())>0
+            area=page.locator('#properties [data-property-label="Approx. area (units²)"] input');area.wait_for(state='attached');assert float(area.input_value())>0
         with page.expect_download() as pending: page.locator('#save').click()
         saved=json.loads(pending.value.path().read_bytes());assert saved['scene3d']['geometry']==objects()
         page.locator('#export-open').click()

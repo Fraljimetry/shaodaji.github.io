@@ -10,7 +10,7 @@ import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round848';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round855';
 import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round753';
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round753';
 import {attachInputAssistant} from './input_assist.mjs?cut=round699';
@@ -30,7 +30,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round753';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
-import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round840';
+import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round855';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round753';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
@@ -423,6 +423,11 @@ function synchronizeSliderExpression(){
 // A focused Properties editor blocks full panel replacement, but must not
 // freeze *other* fields representing the same state. Sync committed model
 // values into idle controls, never into the focused draft or its undo buffer.
+// Properties use the same displayed units as planar measurements and canvas labels.
+function spatialPropertyMeasurements(type,shape){
+ const units={'Distance':'Distance (units)','Length':'Length (units)','Radius':'Radius (units)','Circumference':'Circumference (units)','Perimeter':'Perimeter (units)','Approx. perimeter':'Approx. perimeter (units)','Area':'Area (units²)','Approx. area':'Approx. area (units²)','Surface area':'Surface area (units²)','Volume':'Volume (units³)'};
+ return spatialObjectMeasurements(type,shape).map(([label,value])=>label==='Angle (rad)'?['Angle (degrees)',value*180/Math.PI]:[units[label]??label,value]);
+}
 function synchronizeRelatedPropertyFields(){
  const root=$('properties');if(!root)return;
  // A focused control owns its draft. All other controls show the *live* model,
@@ -445,7 +450,7 @@ function synchronizeRelatedPropertyFields(){
   if(!live)return;
   const shape=resolveCommittedSpatial(doc.scene3d.geometry).get(live.id);
   for(const [i,input] of [...root.querySelectorAll('.point-coordinate-grid input')].entries())setIdle(input,displayCoordinate(live.xyzExpr?.[i]??shape?.xyz?.[i]??'—'));
-  for(const [label,value] of spatialObjectMeasurements(live.type,shape))setIdle(findField(label),formatMeasurement(value));
+  for(const [label,value] of spatialPropertyMeasurements(live.type,shape))setIdle(findField(label),formatMeasurement(value));
   return;
  }
  if(selectedSlider){
@@ -465,14 +470,14 @@ function synchronizeRelatedPropertyFields(){
  const live=get(doc,selected);if(!live)return;
  const name=live.name;
  const values={Name:name,'Label format':live.pointLabelMode||live.displayLabelMode||live.textMode||'plain',
-  Label:pointRole(live,id=>get(doc,id))?(live.pointLabel||''):(live.displayLabel||''),
+  Label:['text','node','morphism'].includes(live.type)?live.text:pointRole(live,id=>get(doc,id))?(live.pointLabel||''):(live.displayLabel||''),
   'Stroke':live.style?.stroke,'Fill':live.style?.fill,
   'Opacity':live.style?.opacity,'Width':live.style?.width,
   'Size':live.style?.pointSize??doc.settings.pointSize,
   'Point style':live.style?.pointShape||'solid','Line style':live.style?.linePattern||'solid',
   'Number of sides':live.sides,
   'Font':live.fontFamily|| (live.type==='text'?'Arial, sans-serif':'Georgia, serif'),
-  'Font size':live.fontSize||18,'Text / label':live.text,'Arrow label':live.text,
+  'Font size':live.fontSize||18,
   'Bend':live.bend??0,'Label position':live.labelT??.5,'Label distance (px)':live.labelDistance??17,
   'Label shift X (px)':live.labelDx??0,'Label shift Y (px)':live.labelDy??0,
   'Density':live.density,'Transformation amount':live.measureExpr?.amount,
@@ -2280,6 +2285,13 @@ function renderProperties3D(root){
   const generation=documentGeneration;
   const edit=fn=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!live)throw Error('Spatial object changed.');clearDraft();fn(live);});
   propertyName(root,{...spatial,name:spatial.name||spatial.id},()=>doc.scene3d.geometry.map(o=>({...o,name:o.name||o.id})),edit);
+  if(spatialPointType(spatial.type))labelEditor(root,{mode:spatial.pointLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.pointLabel??spatial.name??''),
+    changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.pointLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.pointLabel=value;o.pointLabelMode=v;delete o.showLabel;}),
+    changeValue:v=>edit(o=>{if(o.pointLabelMode==='latex'&&v)validateLatexInput(v);o.pointLabel=v;delete o.showLabel;})});
+  if(!spatialPointType(spatial.type)&&!spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.displayLabel??'',changeMode:v=>edit(o=>{if(v==='latex'&&o.displayLabel)validateLatexInput(o.displayLabel);o.displayLabelMode=v;}),changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;})});
+  if(spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.displayLabel??spatial.name??''),
+   changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.displayLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.displayLabel=value;o.displayLabelMode=v;delete o.showLabel;}),
+   changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;delete o.showLabel;})});
   const definition=spatialConstructionExpression(doc,spatial,{fullPrecision:false});
   if(definition!==null){
    const input=field(root,'Expression',definition,'text',value=>edit(o=>applySpatialConstructionExpression(doc,o.id,value)));
@@ -2288,13 +2300,6 @@ function renderProperties3D(root){
    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();input.blur();}});
   }
   const shape=resolveCommittedSpatial(doc.scene3d.geometry).get(spatial.id),xyz=shape?.xyz;
-  for(const [label,value] of spatialObjectMeasurements(spatial.type,shape)){
-   measurementField(root,label,value);
-  }
-  if(spatialPointType(spatial.type))labelEditor(root,{mode:spatial.pointLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.pointLabel??spatial.name??''),
-    changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.pointLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.pointLabel=value;o.pointLabelMode=v;delete o.showLabel;}),
-    changeValue:v=>edit(o=>{if(o.pointLabelMode==='latex'&&v)validateLatexInput(v);o.pointLabel=v;delete o.showLabel;})});
-  if(!spatialPointType(spatial.type)&&!spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.displayLabel??'',changeMode:v=>edit(o=>{if(v==='latex'&&o.displayLabel)validateLatexInput(o.displayLabel);o.displayLabelMode=v;}),changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;})});
   if(spatialPointType(spatial.type)){
    const coords=coordinateGrid(root,3);
    for(const [i,axis] of ['x','y','z'].entries()){
@@ -2306,9 +2311,6 @@ function renderProperties3D(root){
     };
    }
   }
-  if(spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.displayLabel??spatial.name??''),
-   changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.displayLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.displayLabel=value;o.displayLabelMode=v;delete o.showLabel;}),
-   changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;delete o.showLabel;})});
   if(spatialParameterizedTool(spatial.transform??spatial.type)&&spatial.transformParameterExpr===undefined)field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}),{precision:true});
   if(spatial.type==='pointOnObject'){
    const parent=doc.scene3d.geometry.find(o=>o.id===spatial.refs[0]);
@@ -2318,8 +2320,11 @@ function renderProperties3D(root){
    }
    else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});
   }
+  for(const [label,value] of spatialPropertyMeasurements(spatial.type,shape)){
+   measurementField(root,label,value);
+  }
   const {slot,finish}=appearanceGroup(root,{compact:true,legacyClass:'spatial-appearance-grid'});
-  colorControls(slot('stroke'),{label:'Color',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
+  colorControls(slot('stroke'),{label:'Stroke',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
   const appearance=appearanceCapabilities({point:spatialPointType(spatial.type)});
   if(appearance.size)field(slot('pointsize'),'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
   if(appearance.width)widthControl(slot('width'),spatial.lineWidth??1.8,v=>edit(o=>{o.lineWidth=v;}),30);
@@ -2470,8 +2475,7 @@ function renderProperties(){
  });
  // Name is the first editable property for every selected geometry object.
  propertyName(root,o,()=>doc.objects,edit);
- // Place the name-free semantic expression immediately after Name for every
- // supported construction, before any Label controls or other properties.
+ // Identity and display label precede the name-free construction expression.
  const renderConstructionExpression=()=>{
   const definition=constructionExpression(doc,o);
   if(definition===null)return;
@@ -2486,14 +2490,17 @@ function renderProperties(){
 
   if(o.edgeOf){algebraInput.readOnly=true;algebraInput.title='Derived side: edit the parent construction to change this edge.';}
  };
- renderConstructionExpression();
- if(o.measureExpr){for(const [key,expression] of Object.entries(o.measureExpr))field(root,key==='amount'?'Transformation amount':key==='length'?'Length expression':'Angle (radians) expression',expression,'text',value=>edit(live=>bindMeasurement(doc,live,key,value)));}
  if(pointRole(o,id=>get(doc,id))||!['node','morphism','text'].includes(o.type)){
   const point=pointRole(o,id=>get(doc,id)),key=point?'pointLabel':'displayLabel',modeKey=key+'Mode';
   labelEditor(root,{mode:o[modeKey]||'plain',value:o[key]||'',
    changeMode:v=>edit(live=>{if(v==='latex'&&live[key])validateLatexInput(live[key]);live[modeKey]=v;}),
    changeValue:v=>edit(live=>{if(live[modeKey]==='latex'&&v)validateLatexInput(v);live[key]=v;})});
  }
+ if(['text','node','morphism'].includes(o.type))labelEditor(root,{mode:o.textMode||'plain',value:o.text,multiline:true,
+  changeMode:v=>edit(live=>{if(v==='latex')validateLatexInput(live.text);live.textMode=v;}),
+  changeValue:v=>edit(live=>{if(live.textMode==='latex')validateLatexInput(v);live.text=v;})});
+ renderConstructionExpression();
+ if(o.measureExpr){for(const [key,expression] of Object.entries(o.measureExpr))field(root,key==='amount'?'Transformation amount':key==='length'?'Length expression':'Angle (radians) expression',expression,'text',value=>edit(live=>bindMeasurement(doc,live,key,value)));}
  if(o.type==='triangleCenter'){
   const label=document.createElement('label');label.className='field';label.textContent='Center';const pick=document.createElement('select');
   for(const kind of ['centroid','circumcenter','incenter','orthocenter','excenterA','excenterB','excenterC']){const opt=document.createElement('option');opt.value=kind;opt.textContent=kind.startsWith('excenter')?'Excenter '+kind.at(-1):kind[0].toUpperCase()+kind.slice(1);pick.append(opt);}
@@ -2534,11 +2541,6 @@ function renderProperties(){
    };
   }
  }
- if(['text','node','morphism'].includes(o.type)){
-  const mode=document.createElement('label');mode.className='field';mode.textContent='Label format';mode.dataset.propertyLabel='Label format';const modeSelect=document.createElement('select');
-  for(const [value,label] of [['plain','Plain text'],['latex','LaTeX math']]){const option=document.createElement('option');option.value=value;option.textContent=label;modeSelect.append(option);}
-  modeSelect.value=o.textMode||'plain';modeSelect.onchange=()=>edit(live=>{if(modeSelect.value==='latex')validateLatexInput(live.text);live.textMode=modeSelect.value;});mode.append(modeSelect);root.append(mode);
-  field(root,o.type==='morphism'?'Arrow label':'Text / label',o.text,'multiline',v=>edit(live=>{if(live.textMode==='latex')validateLatexInput(v);live.text=v;}));}
  if(['text','node','morphism'].includes(o.type)&&o.textMode!=='latex'){
   const family=document.createElement('label');family.className='field';family.textContent='Font';family.dataset.propertyLabel='Font';const pick=document.createElement('select');
   for(const [value,label] of [['Georgia, serif','Serif'],['Arial, sans-serif','Sans-serif'],['Consolas, monospace','Monospace'],['Verdana, sans-serif','Verdana'],['Trebuchet MS, sans-serif','Trebuchet'],['Palatino Linotype, serif','Palatino'],['Times New Roman, serif','Times']]){const option=document.createElement('option');option.value=value;option.textContent=label;pick.append(option);}

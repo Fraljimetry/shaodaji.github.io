@@ -18,6 +18,10 @@ A1–A8 established this ownership map, supplementing the v1 schema, mathematica
 | Export | `export_fidelity.mjs`, `diagram.mjs`, application exporter | Capture asynchronous image settings and freshness state, isolate editor rendering status, share projected arrow geometry. Only native JSON is the full editable representation. |
 | Persistence | `storage.mjs`, application storage coordination | Browser-local persistence; retain conflict and quota handling. Document and trash storage are not one atomic durable transaction. |
 
+## Properties field order
+
+For editable display labels in either dimension, Name, Label format and Label must be the first three fields, followed by the mathematical definition, construction parameters, derived measurements and appearance. Omit unsupported controls; do not invent rendering capabilities. Read-only angular measurements use degrees in Properties and on canvas; internal angles and editable radian parameters remain unchanged.
+
 ## Editing and rendering boundaries
 
 - Validate edits before acceptance; use stable object IDs, not stale document objects. Preserve gesture-specific mathematical validation and rollback.

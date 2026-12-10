@@ -1,9 +1,9 @@
-"""Properties control order: Name, Expression, label controls where applicable."""
+"""Properties control order: Name, Label format, Label, Expression where applicable."""
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    browser = launch_portable_browser(pw)
     try:
         for theme in ('light', 'dark'):
             page = browser.new_page(viewport={'width': 1100, 'height': 850})
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
                 page.locator('#objects .object').filter(has=page.locator('.object-label strong',has_text=name)).click()
                 labels = page.locator('#properties > label.field')
                 values = [x.strip().split('\n')[0] for x in labels.all_text_contents()]
-                assert values[0:2] == ['Name','Expression'] and values[2].startswith('Label format') and values[3]=='Label', (name,values)
+                assert values[0]=='Name' and values[1].startswith('Label format') and values[2:4]==['Label','Expression'], (name,values)
                 assert page.get_by_label('Expression',exact=True).input_value() == expected
             assert not errors,errors
             page.close()

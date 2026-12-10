@@ -1402,9 +1402,7 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 #settings-3d .spatial-settings-subsection+.spatial-settings-subsection{border-top:1px solid var(--border);padding-top:9px}
 
 /* Spatial geometry uses the established 2D inspector grid; only the extra coordinate differs. */
-.properties .spatial-coordinate-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-.properties .spatial-coordinate-grid>.field{grid-template-columns:12px minmax(0,1fr);margin:0}
-.properties .spatial-coordinate-grid>.field>input{width:100%;max-width:100%;min-width:0}
+.properties .spatial-coordinate-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 .properties>.measurement-field>.measurement-value{width:100%;max-width:100%}
 

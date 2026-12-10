@@ -33,12 +33,12 @@ with sync_playwright() as pw:
         tool('distanceMeasurement');page.mouse.click(*a);page.mouse.click(*c);m=objects()[-1];assert m['type']=='distanceMeasurement'
         # Click a visible measurement stroke away from the original segment and points.
         tool('select');page.mouse.click(*tuple((u+v)/2 for u,v in zip(a,c)))
-        page.locator('#properties [data-property-label="Distance"]').wait_for(state='attached')
+        page.locator('#properties [data-property-label="Distance (units)"]').wait_for(state='attached')
         # Clear selection, then click the rendered measurement label itself.
         tool('select');page.mouse.click(x+150,y+100)
         label=page.locator(f'text[data-geometry3d-measurement="{m["id"]}"]');label.wait_for(state='attached')
         lb=label.bounding_box();page.mouse.click(lb['x']+lb['width']/2,lb['y']+lb['height']/2)
-        page.locator('#properties [data-property-label="Distance"]').wait_for(state='attached')
+        page.locator('#properties [data-property-label="Distance (units)"]').wait_for(state='attached')
         before=state()
         with page.expect_download() as pending: page.locator('#save').click()
         saved=json.loads(pending.value.path().read_bytes());assert saved['scene3d']==before

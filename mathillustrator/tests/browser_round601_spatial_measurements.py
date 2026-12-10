@@ -39,8 +39,8 @@ with sync_playwright() as pw:
         page.locator('#redo').click();assert objects()==before
         assert not errors,errors
         tool('select');page.locator('[data-spatial-id="g3"]').click()
-        length=page.locator('#properties [data-property-label="Length"] input')
-        assert length.is_disabled() and float(length.input_value())>0
+        length=page.locator('#properties [data-property-label="Length (units)"] input')
+        assert length.get_attribute("readonly") is not None and float(length.input_value())>0
         assert not errors,errors
         print('Round601 Chromium: relation previews, constraints, undo/redo and read-only length verified')
     finally: browser.close()

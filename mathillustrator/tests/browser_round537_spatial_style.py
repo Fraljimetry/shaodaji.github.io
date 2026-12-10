@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         page.mouse.click(*coords)
         page.locator('[data-spatial-id="g3"].selected').wait_for()
         width=page.locator('#properties [data-property-label="Width"] input');width.fill('5');width.press('Tab')
-        color=page.locator('#properties [data-property-label="Color"] input');color.fill('#123456');color.dispatch_event('change')
+        color=page.locator('#properties [data-property-label="Stroke"] input');color.fill('#123456');color.dispatch_event('change')
         page.wait_for_function("document.querySelector('[data-geometry3d-linear=g3]')?.getAttribute('stroke')==='#123456'")
         state=json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['geometry']
         assert state[2]['lineWidth']==5 and state[2]['color']=='#123456',state
