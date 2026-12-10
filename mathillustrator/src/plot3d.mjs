@@ -1,5 +1,5 @@
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round965';
-import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round977';
+import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round960';
@@ -759,6 +759,8 @@ export function* stableDepthSortSteps(values,runSize=4096){
  const n=values.length;
  if(n<2)return values;
  const run=Math.max(2,Math.min(8192,Math.floor(runSize)||4096));
+ // A single bounded run needs neither a copied section nor a merge buffer.
+ if(n<=run){values.sort((a,b)=>a.depth-b.depth);yield;return values;}
  for(let start=0;start<n;start+=run){
   const end=Math.min(start+run,n);
   // Array#sort is stable in supported browsers; sorting a run bounds each

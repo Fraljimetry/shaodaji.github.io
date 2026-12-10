@@ -1,7 +1,7 @@
 """Round 33: two consented icons, style fidelity, property size, semicircle and polygon dependency edits."""
 import json, os, re
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, cmd, download
+from browser_smoke import inline_html, cmd, download, launch_portable_browser
 from browser_round29_diagram import project as diagram_project
 
 def stored(page): return json.loads(download(page,'Save').read_text())
@@ -11,7 +11,7 @@ def import_project(page,data):
 
 def run():
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+  browser=launch_portable_browser(pw)
   try:
    page=browser.new_page(viewport={'width':1440,'height':850},accept_downloads=True)
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
@@ -23,6 +23,11 @@ def run():
    assert 'stroke-dasharray' not in polygon_svg,polygon_svg
    spline_svg=page.locator('[data-tool-choice="closedSpline"] svg').inner_html()
    assert spline_svg.count('C')>=2,spline_svg
+   for background,foreground in [('#000000','#ffffff'),('#ffffff','#000000')]:
+    if page.locator('#background').evaluate('e=>e.value')!=background: page.locator('#background').click()
+    assert page.locator('#background').evaluate('e=>e.value')==background
+    assert page.locator('#default-stroke').input_value()==foreground
+    assert page.locator('#default-fill').input_value()==foreground
    assert page.locator('#default-stroke').input_value()=='#000000'
    assert page.locator('#default-fill').input_value()=='#000000'
    cmd(page,'A=(0,0)');cmd(page,'B=(3,0)');cmd(page,'RegularPolygon(A,B,5)')
@@ -67,10 +72,10 @@ def run():
    page.locator('#objects [data-id="o3"]').click()
    path=page.locator('#drawing g[data-id="o3"] path').first
    assert path.get_attribute('stroke')=='#3657ad','selection must preserve existing blue'
-   hook=page.locator('#drawing .morphism-tail-hook');top=hook.get_attribute('d')
+   hook=page.locator('#drawing .latex-morphism-hook');top=hook.get_attribute('d')
    assert top.count(' A')==1 and ' 0 0 0 ' in top,top
    swap=page.get_by_label('Swap side');swap.check()
-   bottom=page.locator('#drawing .morphism-tail-hook').get_attribute('d')
+   bottom=page.locator('#drawing .latex-morphism-hook').get_attribute('d')
    assert bottom.count(' A')==1 and ' 0 0 1 ' in bottom and top!=bottom,(top,bottom)
    assert path.get_attribute('stroke')=='#3657ad'
    # Legacy object colors must survive JSON export/import; new defaults do not migrate saves.
@@ -82,7 +87,7 @@ def run():
    assert '节点边框' in page.locator('#properties label.compact-property-check').inner_text()
    page.set_viewport_size({'width':390,'height':780});assert page.locator('#drawing').is_visible()
    assert not errors,errors
-   print('ROUND33_CHROMIUM_PASS: selected original colors, 2 consented icons, default diagram order/black, compact Node border, semicircular hook mirroring, polygon resizing+undo/redo, JSON/EN-ZH/mobile')
+   print('ROUND33_PASS: selected original colors, 2 consented icons, default diagram order/contrasting defaults, compact Node border, semicircular hook mirroring, polygon resizing+undo/redo, JSON/EN-ZH/mobile')
   finally:browser.close()
 
 if __name__=='__main__':run()

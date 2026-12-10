@@ -57,6 +57,20 @@ with sync_playwright() as pw:
         event('pointerdown',x,y,103,True);event('pointerup',x,y,103,True)
         assert len(state()['objects'])==2,state()['objects']
         page.locator('#undo').click(); assert state()==initial
+        # Cancellation of one of three contacts must not re-arm the surviving pair.
+        before_view=view()
+        event('pointerdown',x-40,y,111,True);event('pointerdown',x+40,y,112,True,False)
+        event('pointerdown',x,y+40,113,True,False)
+        event('pointercancel',x,y+40,113,True,False)
+        event('pointermove',x-100,y,111,True);event('pointermove',x+100,y,112,True,False)
+        assert view()==before_view,'cancelled third contact rearmed pinch'
+        event('pointerup',x-100,y,111,True);event('pointerup',x+100,y,112,True,False)
+        # A panel contact interrupts the current canvas pair until lift.
+        event('pointerdown',x-40,y,114,True);event('pointerdown',x+40,y,115,True,False)
+        event('pointerdown',10,10,116,True,False,target='#undo')
+        event('pointermove',x-100,y,114,True);event('pointermove',x+100,y,115,True,False)
+        assert view()==before_view,'panel interruption rearmed pinch'
+        event('pointerup',x-100,y,114,True);event('pointerup',x+100,y,115,True,False)
         # Spatial pinch must obey the same suppression after undo.
         page.locator('#scene3d-enable').check()
         spatial=state(); assert spatial['scene3d']['options']['zoom']>0

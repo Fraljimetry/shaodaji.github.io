@@ -28,7 +28,7 @@ export function createPlotCache({maxEntries=32,maxCharacters=1200000}={}){
 export function createPlotArtifactCache({maxEntries=32,maxCharacters=1200000}={}){
  const cache=createWeightedCache({maxEntries,maxWeight:maxCharacters,weight:value=>value.content.length});
  return {get(key,compute){const hit=cache.lookup(key);if(hit!==undefined)return hit;
-  const {content,limited}=compute();const value=Object.freeze({content,limited:!!limited});cache.store(key,value);return value;},stats:cache.stats,clear:cache.clear};
+  const artifact=compute();const value=Object.freeze({...artifact,limited:!!artifact.limited});cache.store(key,value);return value;},stats:cache.stats,clear:cache.clear};
 }
 /** Preserve signed zero in sampling identity without colliding with string values. */
 export function samplingKey(value){

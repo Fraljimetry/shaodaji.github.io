@@ -7,7 +7,7 @@ import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round964';
 import {compileRegionCondition} from './region_condition.mjs?cut=round960';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round964';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round325';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round965';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round977';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round960';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
@@ -440,6 +440,22 @@ export function intersectCircles(a,b){
  */
 export function createResolver(doc){
  const objects=new Map([...Object.values(AXIS_OBJECTS).map(o=>[o.id,o]),...doc.objects.map(o=>[o.id,o])]),cache=new Map(),lines=new Map(Object.entries(AXIS_LINES)),circles=new Map();
+ // Cache structural point roles per resolver snapshot. A chain of transformed
+ // points otherwise walks every ancestor again for every resolved image.
+ const pointRoles=new Map();
+ function isPointRole(obj){
+  const path=[],seen=new Set();let current=obj,role=false;
+  while(current){
+   if(pointRoles.has(current.id)){role=pointRoles.get(current.id);break;}
+   if(seen.has(current.id))break;
+   seen.add(current.id);path.push(current.id);
+   if(POINT_LIKE.has(current.type)){role=true;break;}
+   if(current.type!=='transformCopy')break;
+   current=objects.get(current.refs?.[0]);
+  }
+  for(const id of path)pointRoles.set(id,role);
+  return role;
+ }
  const side=o=>derivedSidePoints(o,objects.get(o.edgeOf),ref=>cache.get(ref)||null);
  const pointForLine=ref=>cache.get(ref)||null;
  pointForLine.side=side;
@@ -458,7 +474,7 @@ export function createResolver(doc){
     // resolution (midpoints, intersections, transformations of transformations).
     // Do not classify a transformed curve as a point just because its sampled
     // path happened to contain a single valid vertex.
-    if(obj.type==='transformCopy'&&pointRole(obj,ref=>objects.get(ref))){
+    if(obj.type==='transformCopy'&&isPointRole(obj)){
      // Resolve transformed points from the already-cached parent point.
      // r50Shape() recursively expanded ancestors and overflowed at 4,000.
      const source=cache.get(obj.refs[0]),anchor=cache.get(obj.refs[1]);

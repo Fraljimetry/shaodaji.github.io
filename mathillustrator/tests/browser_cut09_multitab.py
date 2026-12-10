@@ -33,7 +33,7 @@ def run():
    except PlaywrightError as exc:
     if 'ERR_BLOCKED_BY_ADMINISTRATOR' in str(exc):
      print('CUT09_MULTITAB_UNVERIFIED browser policy blocks navigation to a synthetic HTTPS origin')
-     ctx.close();browser.close();return
+     ctx.close();browser.close();raise SystemExit(2)
     raise
    page.locator('#drawing').wait_for()
   assert a.evaluate('Boolean(navigator.locks?.request)')

@@ -36,3 +36,11 @@ test('curved intersections satisfy both sphere equations across orientations',()
   assert.ok(Math.abs(Math.hypot(...p)-1)<1e-9);assert.ok(Math.abs(Math.hypot(...p.map((v,k)=>v-b.center[k]))-1.3)<1e-9);
  }
 });
+
+test('central sphere sections and diameters retain the exact input radius across scales',()=>{
+ for(const radius of [Number.MIN_VALUE,1e-200,1e-8,2,3,1e6]){
+  const s=sphere([0,0,0],radius);
+  assert.equal(ps({origin:[0,0,0],normal:[0,0,1]},s).radius,radius);
+  assert.deepEqual(ls(line([0,0,0],[1,0,0]),s).map(p=>p.xyz),[[-radius,0,0],[radius,0,0]]);
+ }
+});

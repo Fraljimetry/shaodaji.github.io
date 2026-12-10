@@ -27,9 +27,15 @@ with sync_playwright() as pw:
         assert state()['scene3d']['options']['zoom']!=original['scene3d']['options']['zoom']
         undo();touch('touchEnd',[])
         assert state()==original,'Canceled pinch altered document or history'
+        # Browser-protocol cancellation must roll back a live pinch, not commit zoom.
+        touch('touchStart',[(1,x-60,y),(2,x+60,y)])
+        touch('touchMove',[(1,x-100,y),(2,x+100,y)])
+        assert state()['scene3d']['options']['zoom']!=original['scene3d']['options']['zoom']
+        touch('touchCancel',[])
+        assert state()==original,'Native touch cancellation committed zoom'
         page.touchscreen.tap(x+50,y+30)
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length===2")
         undo();assert state()==original
         assert not errors,errors
-        print('Spatial touch history: pending tap, pinch cancellation and recovery verified')
+        print('PASS: Spatial touch history: pending tap, pinch cancellation and recovery verified')
     finally:browser.close()

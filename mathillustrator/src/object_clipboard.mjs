@@ -1,5 +1,5 @@
 import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round960';
-import {append,clone,validateDoc} from './model.mjs?cut=round965';
+import {append,clone,validateDoc} from './model.mjs?cut=round977';
 import {recalculateAlgebra} from './algebra.mjs?cut=round888';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected

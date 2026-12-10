@@ -1,15 +1,18 @@
-# Browser and Node regression inventory — V2 checkpoint 31
+# Browser and Node regression inventory — V2 checkpoint 58
 
 Structural inventory of all browser-prefixed Python files and automatically discovered Node test modules. Registration and entry-point evidence are structural, not behavioral acceptance. Unregistered tests must be reconciled; do not blindly register or certify them.
 
-Browser files: 460; registered: 132; portable gate workflows: 75; Node test modules: 283.
+Browser files: 463; registered: 138; portable gate workflows: 79; Node test modules: 286.
 
-- registered: 132
-- unregistered entry point: 322
+- registered: 138
+- unregistered entry point: 319
 - unregistered needs review: 6
 
 | Browser path | Classification | Gate name | Portable call | Assert count | Entry evidence |
 |---|---|---|---|---:|---|
+| tests/browser_checkpoint57_gallery_race.py | registered | browser-gallery-race | yes | 4 | main |
+| tests/browser_checkpoint44_cache.py | registered | browser-checkpoint44-cache | yes | 2 | with |
+| tests/browser_checkpoint37_recovery.py | registered | browser-checkpoint37-recovery | yes | 7 | with |
 | tests/browser_bulk_appearance_capabilities.py | registered | browser-bulk-appearance-capabilities | yes | 16 | with |
 | tests/browser_color_swatches_current.py | unregistered entry point | — | no | 42 | main |
 | tests/browser_compact_ui_current.py | unregistered entry point | — | no | 22 | main |
@@ -70,14 +73,14 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 | tests/browser_panel_resize_current.py | registered | browser-recent-panel-resize | no | 40 | main |
 | tests/browser_pencil_ultra_current.py | unregistered entry point | — | no | 16 | main |
 | tests/browser_performance.py | unregistered entry point | — | no | 0 | main |
-| tests/browser_planar_gesture_history.py | registered | browser-planar-gesture-history | yes | 19 | with |
+| tests/browser_planar_gesture_history.py | registered | browser-planar-gesture-history | yes | 21 | with |
 | tests/browser_planar_inspector_matrix.py | registered | browser-planar-inspector-matrix | yes | 11 | main |
 | tests/browser_plot_control_matrix.py | registered | browser-plot-control-matrix | yes | 35 | main |
 | tests/browser_plotting_alignment.py | registered | browser-plotting-alignment | yes | 24 | with |
 | tests/browser_properties_layout_current.py | registered | browser-docked-properties | yes | 29 | main |
 | tests/browser_round102_seeded_interactions.py | registered | browser-seeded | no | 6 | main |
 | tests/browser_round103_performance.py | registered | browser-performance | no | 2 | main |
-| tests/browser_round104_churn.py | unregistered entry point | — | no | 5 | with |
+| tests/browser_round104_churn.py | registered | browser-project-churn | no | 5 | with |
 | tests/browser_round106_3d_lifecycle.py | registered | browser-scene-lifecycle | no | 11 | main |
 | tests/browser_round107_3d_export.py | registered | browser-export-three-formats | no | 18 | main |
 | tests/browser_round108_export_fidelity.py | registered | browser-export-fidelity | no | 9 | main |
@@ -242,7 +245,7 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 | tests/browser_round334_camera_clipping.py | registered | browser-camera-clipping | no | 3 | with |
 | tests/browser_round335_trash_dependencies.py | registered | browser-trash-dependencies | no | 11 | main |
 | tests/browser_round339_auto_orbit.py | registered | browser-auto-orbit | no | 38 | with |
-| tests/browser_round33_visual_dependency.py | unregistered entry point | — | no | 26 | main |
+| tests/browser_round33_visual_dependency.py | registered | browser-visual-dependency | yes | 29 | main |
 | tests/browser_round345_footer_center.py | registered | browser-footer-center | no | 2 | with |
 | tests/browser_round34_arrows_shortcuts_dense.py | unregistered entry point | — | no | 30 | main |
 | tests/browser_round35_oblique_geometry.py | registered | browser-oblique-geometry | no | 30 | main |
@@ -381,7 +384,7 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 | tests/browser_round76_remaining_points_lines.py | registered | browser-point-lines | no | 13 | main |
 | tests/browser_round798_portable_mobile.py | registered | browser-r798 | yes | 8 | with |
 | tests/browser_round801_mobile_algebra.py | registered | browser-r801 | yes | 6 | with |
-| tests/browser_round804_mobile_viewport.py | registered | browser-r804 | yes | 7 | with |
+| tests/browser_round804_mobile_viewport.py | registered | browser-r804 | yes | 9 | with |
 | tests/browser_round807_mobile_typography.py | registered | browser-r807 | yes | 8 | with |
 | tests/browser_round810_mobile_workflow.py | registered | browser-r810 | yes | 12 | with |
 | tests/browser_round813_mobile_export.py | registered | browser-r813 | yes | 9 | with |
@@ -458,7 +461,7 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 | tests/browser_spatial_rollback_audit.py | unregistered entry point | — | no | 6 | with |
 | tests/browser_spatial_save_interrupt_audit.py | unregistered entry point | — | no | 6 | with |
 | tests/browser_spatial_selection_offset_audit.py | unregistered entry point | — | no | 3 | with |
-| tests/browser_spatial_touch_history_audit.py | unregistered entry point | — | no | 5 | with |
+| tests/browser_spatial_touch_history_audit.py | registered | browser-spatial-native-touch-history | no | 7 | with |
 | tests/browser_spatial_transform_appearance.py | registered | browser-spatial-transform-appearance | yes | 9 | with |
 | tests/browser_spatial_typography_audit.py | unregistered entry point | — | no | 5 | with |
 | tests/browser_storage.py | unregistered entry point | — | no | 9 | main |
@@ -741,6 +744,7 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 - tests/round875_spatial_snap.test.mjs
 - tests/round87_degenerate_shapes.test.mjs
 - tests/round881_spatial_presentation.test.mjs
+- tests/diagram_cache_checkpoint46.test.mjs
 - tests/round888_cross_dimension_dependencies.test.mjs
 - tests/round889_spatial_shortcuts.test.mjs
 - tests/round905_label_layout.test.mjs
@@ -756,3 +760,6 @@ Browser files: 460; registered: 132; portable gate workflows: 75; Node test modu
 - tests/spatial_transform_appearance.test.mjs
 - tests/stage8_orientation.test.mjs
 - tests/ui_drawing.test.mjs
+
+- tests/checkpoint49_language_reference.test.mjs
+- tests/large_scene_checkpoint41.test.mjs

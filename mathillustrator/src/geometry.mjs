@@ -1,6 +1,6 @@
 /** Model and renderer use precisely the same virtual corners. */
-export {regularPolygonVertices} from './model.mjs?cut=round965';
-import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round965';
+export {regularPolygonVertices} from './model.mjs?cut=round977';
+import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round977';
 import {r50SourceShape} from './geometry_round50.mjs?cut=round325';
 /** Pure geometry helpers for canvas rendering and regression tests. */
 export function smoothPath(raw,mode,scale=50){
@@ -219,8 +219,8 @@ export function fitSceneView(doc,resolver,size){
 }
 
 // Do not duplicate font metrics or create a render/geometry import cycle.
-import {focalEllipse,circumcircle} from './model.mjs?cut=round965';
-import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round54';
+import {focalEllipse,circumcircle} from './model.mjs?cut=round977';
+import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round975';
 
 /** Conservative screen-space rejection for bounded SVG primitives.
  * Return false on malformed/nonfinite data: culling must never make an object

@@ -31,3 +31,21 @@ Checkpoint 25: zero-opacity plot budget, invalid-depth occlusion guard and measu
 Checkpoint 28: scoped export freshness, intrinsic sphere-ray dragging and scale-safe snapping fixes verified. See PROGRESS.md and VERIFICATION.md. 11/60 complete, 19 partial, 30 pending. Next: group movement, pointer lifecycle, undo/redo.
 
 Checkpoint 31: shared spatial group preflight, authoritative canvas-slider release and cross-dimensional touch history cancellation fixed and verified. 11/60 work packages complete, 22 partial, 27 pending. See PROGRESS.md and VERIFICATION.md. Next: compatibility; defer unavailable engines and continue mobile/viewport verification.
+
+Checkpoint 34: CDP cancellation workflow permanently registered; multi-contact pinch cancellation and layout viewport resize recovery fixed. 11/60 complete, 25 partial, 24 pending. See PROGRESS.md and VERIFICATION.md.
+
+Checkpoint 37: failed download cleanup, empty corrupt storage protection, competing import requests and truthful replacement notification. 11/60 complete, 28 partial, 21 pending. See PROGRESS.md and VERIFICATION.md.
+
+Checkpoint 40: interruption guards, corrected repeated project churn and reproducible warm/cold projection benchmark verified. 11/60 complete, 31 partial, 18 pending.
+
+Checkpoint 43: large-scene kernel stress, planar transformation-role memoization and bounded single-run sorting verified. 11/60 complete, 34 partial, 15 pending.
+
+Checkpoint 46: committed locus cache ownership, shared plot artifact cache and retirement of duplicate diagram cache implementation verified. 11/60 complete, 37 partial, 12 pending.
+
+Checkpoint 49: dynamic clipboard localization, bilingual multi-slider/deletion guidance and executable mathematical reference checks verified. 11/60 complete, 40 partial, 9 pending.
+
+Checkpoints 50–55: recovered and verified disjoint Node shard evidence (286 modules, 1293 tests), preserved exact central sphere-section correction and browser gate completion markers. Plot control matrix and responsive drawer test clean exits; historical visual dependency failure remains open; multitab blocked, now exits 2. Checkpoints 53–55 partially executed; 12/60 complete, 43 partial, 5 pending. No full release acceptance.
+
+Checkpoints 56–58: restored historical visual-dependency workflow, verified four controlled gallery startup races, and registered both workflows for all three engines. Bounded scene lifecycle gate passed (8 orbits, 16 mode switches). 12 complete, 43 partial, 5 pending. Next: checkpoints 59–60, deliver cumulative overlay and English handoff even with incomplete checks; no unconditional acceptance.
+
+Checkpoint 60: campaign numbering concluded; 12 complete, 44 partial, 4 pending. CP59 reran syntax, gate self-tests, inventory and Chromium plotting alignment; Firefox/WebKit attempts incomplete (missing binaries). CP60 preserves cumulative manifest-based overlay with exact reconstruction from uploaded CP31 and all eight incremental archives. Round 949 original archive unavailable for independent replay. Continue all incomplete packages; no full release acceptance.

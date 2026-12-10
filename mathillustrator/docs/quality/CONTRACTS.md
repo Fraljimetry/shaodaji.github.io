@@ -39,3 +39,9 @@ Asynchronous raster export freshness includes camera projection, fixed-region co
 
 ### Checkpoints 29–31
 Rigid spatial group translation computes one dependency graph and one lock closure per preflight; shared literal anchors move exactly once, and any invalid/locked target rejects the entire plan. Canvas slider pointermove and pointerup share a relative-to-press value calculation, preserving exact starting value at zero displacement. A pending construction tap or active pinch is cancelled before history navigation in either dimension; cancelled fingers cannot restart a pinch until all contacts lift. No-op gestures must not discard redo.
+
+Cancelled pinch contact sets cannot rearm until all tracked contacts lift, including third-contact cancellation and interruption from outside the drawing. Mobile visible-height constraints refresh on layout and visual viewport resizing; pinch zoom must not masquerade as a keyboard.
+
+Checkpoint 43: structural point-role memoization is scoped to a resolver snapshot; newly created resolvers must reflect edited geometry. Point-image and non-point-image semantics remain distinct. Bounded depth sorting retains stable equal-depth ordering and cooperative yield boundary.
+
+Checkpoint 46: locus cache is scoped to committed generation and revision, with transient geometry never stored or retrieved as committed samples. Plot artifact content, anchor and budget state remain together. Diagram layout cached results are immutable and bounded; whitespace and route dimensions are unchanged.

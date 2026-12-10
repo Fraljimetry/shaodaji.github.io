@@ -6,7 +6,7 @@
 | V2-002 | Spatial Plotting checkboxes moved out of #settings-3d; their compact styling remained scoped to obsolete parent, and nowrap risks narrow-column overflow | Fixed in V2: equal tracks, flexible text, aligned checkbox rows; verified in 24 spatial Chromium combinations |
 | V2-003 | Forced checkbox click failed during expanded alignment regression | Normal actionability-checked pointer click used; rerun passed; no product defect established from forced click alone |
 | V2-004 | Firefox and WebKit executable paths absent | Blocked; no engine fallback |
-| V2-005 | Full Node suite previously timed out | Outstanding; not evidence of a hang |
+| V2-005 | Full Node suite previously timed out | Resolved for checkpoint 52 production source by 286 disjoint successful Node shards; 1293/1293 tests, no skips or failures |
 | V2-006 | Many historical browser workflows unclassified/unregistered | Structural inventory complete; behavioral reconciliation outstanding |
 | V2-007 | Plotting alignment check excluded from compatibility matrix | Fixed; also registered shared Settings and docked Properties, 58 portable workflows total; gate self-tests passed |
 | V2-008 | Translated aria-label values invalidated Snap/Show CSS grid selectors, moving the third Chinese checkbox to a second row | Fixed by stable data-settings-group; accessible names remain translated; both dimensions/languages verified |
@@ -50,3 +50,37 @@
 | V2-040 | Spatial rigid group preflight rebuilt the dependency graph and inherited-lock set per selected shape | Fixed shared preflight graph; 900-segment reference-read bound and real rigid group dragging passed |
 | V2-041 | Canvas slider ignored a final pointerup without pointermove and could jump when grabbed off-center | Fixed common relative displacement calculation, exact stationary value, undo/redo and dependent recomputation; Chromium passed |
 | V2-042 | Pending planar touch/pinch could consume document undo; cancelled contacts could restart pinch | Fixed cancellation-first history and suppression until contacts lift; cross-dimensional browser tests passed |
+
+| V2-043 | Third-contact cancellation or off-canvas panel touch could rearm a pinch before surviving contacts lifted | Fixed suppression until lift; Chromium synthetic regression passed |
+| V2-044 | Layout viewport resize without visualViewport resize retained obsolete keyboard-height CSS | Fixed window resize synchronization; simulated regression passed |
+| V2-045 | Spatial browser-protocol touch cancellation had no permanent release-gate workflow | Registered Chromium-only CDP history test with explicit cancellation and recovery; gate self-tests passed |
+
+| V2-046 | Failed download initiation leaks a temporary object URL and anchor | Fixed cleanup in finally; injected anchor-click failure verified in Chromium |
+| V2-047 | Empty corrupt saved project treated as missing | Fixed null-versus-empty distinction; edit preserves original bytes and conflict pause |
+| V2-048 | Older pending import can win after a newer file selection; rejected replacement reports success | Latest-request guard, immediate file input reset, success only on committed replacement; competing and malformed request regressions passed |
+
+| V2-049 | Pagehide allows pending import and slider playback to survive lifecycle boundary | Fixed request invalidation, export cancellation, playback commit and save timer cleanup; synthetic lifecycle regression passed. Gallery supersession separately needs dedicated race coverage. |
+| V2-050 | Repeated project churn test could observe previous project and imprecise heap measurements | Fixed identity wait and CDP post-GC heap measurement; registered local/release. |
+| V2-051 | Projection benchmark lacked warm correctness checks and machine details | Added warm signature and zero-evaluation checks and CPU/memory metadata. |
+
+| V2-052 | Large-scene regression lacked combined deep planar transform and maximum spatial geometry coverage | Added permanent 6,000/1,000-object kernel stress; browser stress remains open. |
+| V2-053 | Planar resolver repeatedly walked transform ancestry, giving quadratic point-role cost | Memoized structural roles within resolver snapshot; coordinate and non-point regression passed; benchmark median 1684.75 to 7.82 ms. |
+| V2-054 | Single bounded depth-sort run allocated unnecessary copied section and merge buffer | Native stable bounded sort with same yield boundary; exact projected geometry goldens retained; no material speedup established. |
+
+| V2-055 | Locus samples could be stale during slider playback or after generation-only rollback | Fixed committed revision/generation ownership, transient bypass and strict sample bound; Chromium state probe passed. |
+| V2-056 | Application duplicated shared plot artifact cache behavior; shared API discarded anchor metadata | Consolidated production lookup; preserved metadata and eviction behavior. |
+| V2-057 | Diagram layout duplicated LRU and exposed mutable cached layout | Shared weighted cache and immutable results; deterministic eviction regression passed. |
+
+| V2-058 | Dynamic planar clipboard notifications remain English in Chinese UI | Added exact count/name-preserving translation patterns and regressions. |
+| V2-059 | Tutorial describes only one selected spatial slider and incorrectly claims planar dependent slider deletion is prohibited | Corrected bilingual instructions; dependency closure and existing spatial examples verified. |
+| V2-060 | Tutorial conflates case-insensitive standard plotting symbols and case-sensitive custom slider names | Clarified both languages and verified actual numerical parser behavior. |
+
+| V2-061 | Central sphere section radius rounded unnecessarily and propagated into transformed circles | Fixed exact central-section radius, prior targeted and cumulative Node evidence recovered |
+| V2-062 | Recovery and cache browser scripts lacked affirmative gate marker | Fixed markers, prior Chromium gate execution passed |
+| V2-063 | Historical visual-dependency browser workflow fails default stroke assertion | Resolved at Chromium scope: both background defaults and current SVG hook class verified; original authored color, dependency, history, hook and JSON assertions passed; now registered for all engines |
+| V2-064 | True multitab test exited zero when navigation blocked | Fixed blocked branch exit 2; actual cross-tab workflow remains blocked by browser policy |
+
+| V2-065 | Gallery startup supersession lacked direct regression | Added controlled fetch/query race probe: four Chromium scenarios passed; actual navigation/BFCache remains open |
+
+## CP60 remaining acceptance
+The authoritative 60-package ledger is PROGRESS.md: every PARTIAL/PENDING entry remains actionable. In particular, do not equate scoped fixes in this issue register with closure of their parent packages. Full browser matrix, actual multi-tab and gallery navigation/BFCache, native devices, extended endurance, hosted acceptance, and independent original-baseline replay remain outstanding.

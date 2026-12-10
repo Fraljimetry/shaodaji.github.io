@@ -1082,6 +1082,15 @@ export function translated(s,language='en'){
  if(labelLimit)return '标签超过 '+labelLimit[1]+' 字符，未添加对象。';
  const deleted=/^Deleted (\d+) objects\. Restore them under Recently Deleted\.$/.exec(s);
  if(deleted)return '已删除 '+deleted[1]+' 个对象，可在最近删除中恢复。';
+ // Clipboard counts are generated at runtime; preserve user-owned slider names.
+ const copied=/^Copied (\d+) selected object\(s\) and (\d+) defining dependency object\(s\)\.$/.exec(s);
+ if(copied)return `已复制 ${copied[1]} 个选中对象及 ${copied[2]} 个定义依赖对象。`;
+ const cut=/^Cut (\d+) selected object\(s\) and (\d+) dependent object\(s\)\.$/.exec(s);
+ if(cut)return `已剪切 ${cut[1]} 个选中对象及 ${cut[2]} 个依赖对象。`;
+ const pasted=/^(Duplicated|Pasted) (\d+) selected object\(s\) with (\d+) defining dependency object\(s\)( in place)?\.$/.exec(s);
+ if(pasted)return `已${pasted[1]==='Duplicated'?'创建副本':pasted[4]?'原位粘贴':'粘贴'} ${pasted[2]} 个选中对象及 ${pasted[3]} 个定义依赖对象。`;
+ const destination=/^Pasted using destination sliders: (.+)$/.exec(s);
+ if(destination)return `已使用目标项目的滑块粘贴：${destination[1]}`;
  const objectCount=/^(\d+) object\(s\)$/.exec(s);
  if(objectCount)return `${objectCount[1]} 个对象`;
  const status2d=/^(\d+) objects · ([\d.]+) ms(?: · (PLOT LIMIT: zoom\/adjust detail))?$/.exec(s);

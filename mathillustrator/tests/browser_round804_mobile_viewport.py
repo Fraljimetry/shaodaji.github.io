@@ -34,6 +34,11 @@ with sync_playwright() as pw:
             assert css_height()=='', 'pinch zoom incorrectly treated as keyboard'
             viewport(h,1)
             assert css_height()=='', 'restored viewport remains constrained'
+        # A layout viewport resize alone must clear a stale keyboard constraint.
+        viewport(300,1)
+        assert css_height()=='300px'
+        page.evaluate("Object.defineProperty(window.visualViewport,'height',{configurable:true,get:()=>innerHeight});window.dispatchEvent(new Event('resize'))")
+        assert css_height()==''
         viewport(300,1)
         entry.evaluate('(e)=>e.blur()')
         page.wait_for_function("!document.documentElement.style.getPropertyValue('--mi-visible-height')")

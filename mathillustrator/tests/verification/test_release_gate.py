@@ -314,11 +314,28 @@ class GateContractTests(unittest.TestCase):
             self.assertTrue(required <= {name for name, _, _, _ in gate.command_specs(profile, 10000)})
         self.assertTrue(required <= gate.PORTABLE_BROWSER_CHECKS)
 
+    def test_native_touch_workflow_registered_without_cross_engine_cdp(self):
+        for profile in ('quick', 'local', 'release'):
+            self.assertIn('browser-spatial-native-touch-history', {name for name, *_ in gate.command_specs(profile, 1200)})
+        self.assertNotIn('browser-spatial-native-touch-history', gate.PORTABLE_BROWSER_CHECKS)
+
+    def test_recovery_workflow_registered(self):
+        for profile in ('quick', 'local', 'release'):
+            self.assertIn('browser-checkpoint37-recovery', {name for name, *_ in gate.command_specs(profile, 1200)})
+        self.assertIn('browser-checkpoint37-recovery', gate.PORTABLE_BROWSER_CHECKS)
+        for profile in ('quick', 'local', 'release'):
+            self.assertIn('browser-checkpoint44-cache', {name for name, *_ in gate.command_specs(profile, 1200)})
+        self.assertIn('browser-checkpoint44-cache', gate.PORTABLE_BROWSER_CHECKS)
+        for workflow in ('browser-visual-dependency','browser-gallery-race'):
+            for profile in ('quick','local','release'):
+                self.assertIn(workflow, {name for name, *_ in gate.command_specs(profile,1200)})
+            self.assertIn(workflow, gate.PORTABLE_BROWSER_CHECKS)
+
     def test_compatibility_matrix_required(self):
         self.assertEqual(gate.compatibility_specs('quick', 1200), [])
         for profile in ('local', 'release'):
             specs = gate.compatibility_specs(profile, 10000)
-            self.assertEqual(len(specs), 150)
+            self.assertEqual(len(specs), 158)
             self.assertTrue({'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-selection-lock-safety', 'browser-plot-control-matrix', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance', 'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-r829', 'browser-planar-inspector-matrix'} <= gate.PORTABLE_BROWSER_CHECKS)
             self.assertTrue({'browser-export-cancellation', 'browser-r573', 'browser-r576', 'browser-r656', 'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r841', 'browser-r842', 'browser-r843'}.issubset(gate.PORTABLE_BROWSER_CHECKS))
             for engine in ('firefox', 'webkit'):

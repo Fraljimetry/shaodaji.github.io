@@ -50,3 +50,12 @@ test('weighted cache stays bounded through repeated replacements and evictions',
   assert.deepEqual([...c.keys()],[...expected.keys()]);assert.equal(c.stats().weight,[...expected.values()].reduce((a,b)=>a+b,0));
  }
 });
+
+test('shared artifact cache retains label anchors and budget status through reuse and eviction',()=>{
+ const c=createPlotArtifactCache({maxEntries:1,maxCharacters:20});
+ const anchor=[12,34],a=c.get('curve',()=>({content:'M0 0',limited:true,anchor}));
+ assert.deepEqual(a,{content:'M0 0',limited:true,anchor});assert.ok(Object.isFrozen(a));
+ assert.equal(c.get('curve',()=>assert.fail('unexpected resample')),a);
+ c.get('raster',()=>({content:'png',limited:false}));
+ assert.deepEqual(c.get('curve',()=>({content:'M1 1',limited:false,anchor:[1,1]})).anchor,[1,1]);
+});

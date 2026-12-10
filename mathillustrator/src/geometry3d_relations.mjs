@@ -74,7 +74,7 @@ export function spatialLineSphereIntersections(line,sphere){
  const w=sub(sphere.center,line.a),t=dot(w,line.d),offset=sub(w,line.d.map(v=>v*t));
  const distance=norm(offset),r=sphere.radius,tol=roundoff(r,distance);
  if(distance>r+tol)return [];
- const h=Math.abs(distance-r)<=tol?0:Math.sqrt(r-distance)*Math.sqrt(r+distance);
+ const h=distance===0?r:Math.abs(distance-r)<=tol?0:Math.sqrt(r-distance)*Math.sqrt(r+distance);
  return (h===0?[t]:[t-h,t+h]).filter(v=>inDomain(line,v)).map(v=>point(at(line.a,line.d,v))).filter(Boolean);
 }
 export function spatialLineCircleIntersections(line,circle){
@@ -94,7 +94,7 @@ function sphereSection(sphere,normal,distance){
  const center=at(sphere.center,normal,distance);
  if(!safeCoord3D(center))return {kind:'empty'};
  if(Math.abs(d-r)<=tol)return {kind:'point',xyz:center};
- return {kind:'circle',center,normal:[...normal],radius:Math.sqrt(r-d)*Math.sqrt(r+d)};
+ return {kind:'circle',center,normal:[...normal],radius:d===0?r:Math.sqrt(r-d)*Math.sqrt(r+d)};
 }
 export function spatialPlaneSphereIntersection(plane,sphere){
  if(!planeValid(plane)||!sphereValid(sphere))return {kind:'empty'};

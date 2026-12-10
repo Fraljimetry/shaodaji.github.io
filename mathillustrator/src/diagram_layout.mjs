@@ -3,7 +3,8 @@
  * bounds for arrow endpoints and fit-to-view; this does not typeset LaTeX.
  */
 const MAX_TEXT_WIDTH=308, MAX_BOX_WIDTH=340, CACHE_LIMIT=256;
-const cache=new Map();
+import {createWeightedCache} from './plot_cache.mjs?cut=round975';
+const cache=createWeightedCache({maxEntries:CACHE_LIMIT,maxWeight:256_000,weight:layout=>layout.lines.reduce((n,line)=>n+line.length+1,0)});
 function glyphAdvance(ch,size){
  if(ch===' ')return size*.33;
  if(/[ilI.,'`!:;|]/u.test(ch))return size*.34;
@@ -39,9 +40,8 @@ function buildLabel(text,fontSize){
 }
 export function layoutNodeLabel(text,fontSize=17){
  const key=fontSize+'\u0000'+String(text);
- if(cache.has(key)){const found=cache.get(key);cache.delete(key);cache.set(key,found);return found;}
- const result=buildLabel(text,fontSize);cache.set(key,result);
- if(cache.size>CACHE_LIMIT)cache.delete(cache.keys().next().value);
+ const found=cache.lookup(key);if(found!==undefined)return found;
+ const result=buildLabel(text,fontSize);Object.freeze(result.lines);Object.freeze(result);cache.store(key,result);
  return result;
 }
 export function nodeBox(text,fontSize=17){return layoutNodeLabel(text,fontSize);}
@@ -68,7 +68,7 @@ export function boxEdgeToward(center,toward,box,gap=4){
  return [center[0]+d*ux,center[1]+d*uy];
 }
 
-export function nodeLayoutCacheStats(){return {entries:cache.size,limit:CACHE_LIMIT};}
+export function nodeLayoutCacheStats(){return {entries:cache.stats().entries,limit:CACHE_LIMIT};}
 export function edgeBetweenBoxes(a,b,fromBox,toBox,margin=6){
  if(![...a,...b,fromBox.width,fromBox.height,toBox.width,toBox.height,margin].every(Number.isFinite))return null;
  const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy);
