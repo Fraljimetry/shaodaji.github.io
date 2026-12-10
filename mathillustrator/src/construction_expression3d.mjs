@@ -1,6 +1,6 @@
-import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round878';
-import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round705';
-import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round878';
+import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round888';
+import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round888';
 
 // Spatial names are dimension-local. Existing unnamed toolbar objects retain
 // their displayed ID as a reference; ambiguous legacy names never resolve silently.

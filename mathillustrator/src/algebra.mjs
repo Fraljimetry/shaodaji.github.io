@@ -148,6 +148,7 @@ export function recalculateAlgebra(doc){const values=scalarValues(doc),pending=[
  // leave earlier planar dependents updated and later ones stale.
  for(const o of doc.objects??[]){
   const patch={};
+  try{
   if(o.xyExpr){const xy=o.xyExpr.map(x=>evaluateAlgebra(x,values));if(xy.some(x=>Math.abs(x)>1e6))throw Error('Expression point outside coordinate range.');patch.xy=xy;}
   if(o.measureExpr)for(const [field,expression] of Object.entries(o.measureExpr)){
    const bounds=MEASUREMENT_FIELDS[o.type]?.[field];if(!bounds)throw Error('Unsupported programmable measurement.');
@@ -155,6 +156,7 @@ export function recalculateAlgebra(doc){const values=scalarValues(doc),pending=[
    if(value<bounds[0]||value>bounds[1]||(o.type==='transformCopy'&&o.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
    patch[field]=value;
   }
+  }catch(error){throw Error(`Planar dependency ${JSON.stringify(o.name)}: ${error.message}`,{cause:error});}
   if(o.xyExpr||o.measureExpr)pending.push([o,patch]);
  }
  for(const [o,patch] of pending)Object.assign(o,patch);

@@ -2,6 +2,28 @@ import {formatAutomaticName} from './object_naming.mjs?cut=round303';
 /** Scoped editor UI translation, never modifies mathematical object text or exported project data. */
 // Canonical exact UI messages: one entry per English source string.
 const zh=Object.freeze({
+ "Camera": "镜头",
+ "Select / move": "移动",
+ "Navigation": "导航",
+ "Linear geometry": "线性几何",
+ "Shapes": "图形",
+ "Solids": "立体",
+ "Circle through 3 points": "三点圆",
+ "Translate object": "平移",
+ "Rotate object": "旋转",
+ "Reflect object": "反射",
+ "Dilate object": "缩放",
+ "Spatial geometry tools": "三维几何工具",
+ "Construction plane": "构造平面",
+ "Plane offset": "平面偏移",
+ "Choose a valid spatial construction.": "请选择有效的三维构造。",
+ "Spatial geometry limit reached.": "已达到三维几何对象数量上限。",
+ "Wait for the current 3D view before selecting geometry.": "请等待当前三维视图更新后再选择几何对象。",
+ "No valid spatial construction for these references.": "这些引用对象无法形成有效的三维构造。",
+ "Construction plane is edge-on or outside the camera.": "构造平面与视线平行或位于镜头之外。",
+ "Delete dependent spatial constructions first.": "请先删除依赖此滑块的三维构造。",
+ "Restore blocked: defining objects or sliders changed.": "无法恢复：定义对象或滑块已改变。",
+ "Copied spatial object and defining dependencies.": "已复制三维对象及其定义依赖。",
  "Fill object type": "填充对象类型",
  "Object type": "对象类型",
  "Object": "对象",
@@ -144,6 +166,10 @@ const zh=Object.freeze({
  "Drag to resize; arrow keys to adjust width/height": "拖动调整大小；方向键调整宽度与高度",
  "Drag or use arrow keys; Shift for larger steps; double-click to reset": "拖动或用方向键调整；Shift 加速；双击重置",
  "Finish construction": "完成绘制",
+ "Drag to reorder": "拖动调整顺序",
+ "Play slider": "播放滑块",
+ "Pause slider": "暂停滑块",
+ "Slider value": "滑块数值",
  "Drag to reorder; Alt+Up/Down": "拖动调整顺序；Alt+上/下移动",
  "Collapse sections using their arrows. Drag the grip to reorder; with the grip focused, use Alt+↑/↓.": "点击箭头收起分区；拖动把手调整顺序，聚焦把手后可按 Alt+↑/↓。",
  "Settings / 设置": "设置",
@@ -851,6 +877,8 @@ export function translated(s,language='en'){
  if(status2d)return `${status2d[1]} 个对象 · ${status2d[2]} 毫秒${status2d[3]?' · '+translated(status2d[3],language):''}`;
  const status3d=/^(\d+) 3D plots · (rendering…|[\d.]+ ms)(?: · (drag preview|orbit preview))?(?: · (PLOT LIMIT: reduce detail\/plots))?$/.exec(s);
  if(status3d)return `${status3d[1]} 个三维图形 · ${status3d[2]==='rendering…'?translated(status3d[2],language):status3d[2].replace(' ms',' 毫秒')}${status3d[3]?' · '+translated(status3d[3],language):''}${status3d[4]?' · '+translated(status3d[4],language):''}`;
+ const planar=/^Planar dependency ("(?:[^"\\]|\\.)*"): (.*)$/.exec(s);
+ if(planar)return '二维依赖对象 '+planar[1]+'：'+translated(planar[2],language);
  if(s.startsWith('Animation stopped: '))return '动画已停止：'+translated(s.slice('Animation stopped: '.length),language);
  const prefixed=/^(Local save unavailable|Autosave unavailable|Save coordination failed|3D rendering failed|Label move rejected|Move rejected|Open failed|Import failed|Cannot load other tab|LaTeX renderer failed): (.*)$/.exec(s);
  if(prefixed)return lookup(prefixed[1])+'：'+lookup(prefixed[2]);

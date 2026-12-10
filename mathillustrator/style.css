@@ -500,8 +500,8 @@ html[data-theme=dark] #export-open:hover:not(:disabled){background:#2b659d;borde
 /* Round39: 3D is an isolated plotting workspace. Existing 2D objects stay in JSON. */
 #settings-3d{display:none}
 html.three-d #settings-3d{display:block}
-html.three-d .toolgroup:not(#spatial-geometry-tools){display:none!important}
-html:not(.three-d) #spatial-geometry-tools{display:none!important}
+html.three-d .toolgroup:not(#spatial-geometry-tools):not(#spatial-basic-tools){display:none!important}
+html:not(.three-d) :is(#spatial-geometry-tools,#spatial-basic-tools){display:none!important}
 #spatial-geometry-tools [hidden]{display:none!important}
 html:not(.three-d) .settings-3d{display:none!important}
 html.three-d #objects{display:none!important}
@@ -1396,7 +1396,14 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 /* Spatial geometry uses the established 2D inspector grid; only the extra coordinate differs. */
 .properties .spatial-coordinate-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 
-.properties>.measurement-field>.measurement-value{width:100%;max-width:100%}
+/* Measurements use the same value column as editable numeric fields. */
+.properties > .measurement-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);gap:8px;align-items:center;min-width:0}
+.properties > .measurement-field > .measurement-value{width:100%;max-width:100%;min-width:0}
+/* Coordinate captions above inputs on compact inspectors preserve editing space. */
+@media(max-width:700px), (pointer:coarse){
+ .properties .point-coordinate-grid label{grid-template-columns:minmax(0,1fr);gap:3px;align-content:start}
+ .properties .point-coordinate-grid input{min-height:44px}
+}
 
 /* Shared stroke appearance: palette and numeric stack are independent columns.
    No legacy grid-area rules apply to this component. */

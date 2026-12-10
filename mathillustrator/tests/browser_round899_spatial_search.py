@@ -1,0 +1,22 @@
+"""Search spatial geometry by user-facing types in either language."""
+from playwright.sync_api import sync_playwright, expect
+from browser_smoke import inline_html, launch_portable_browser
+with sync_playwright() as pw:
+    browser=launch_portable_browser(pw)
+    try:
+        page=browser.new_page(viewport={'width':1440,'height':900})
+        page.set_content(inline_html(expose_state=True),wait_until='load')
+        page.locator('#scene3d-enable').check()
+        entry=page.locator('#unified-algebra-input')
+        for expression in ['A=(0,0,0)','B=(1,2,3)','s=Segment(A,B)']:
+            entry.fill(expression);entry.press('Enter')
+        root=page.locator('#objects-3d')
+        expect(root.locator('[data-spatial-id]')).to_have_count(3)
+        page.locator('#object-input-toggle').click()
+        search=page.locator('#object-search')
+        search.fill('Point');expect(root.locator('[data-spatial-id]')).to_have_count(2)
+        page.locator('#ui-language').select_option('zh')
+        search.fill('点');expect(root.locator('[data-spatial-id]')).to_have_count(2)
+        search.fill('Segment');expect(root.locator('[data-spatial-id]')).to_have_count(1)
+        print('Spatial search by translated type verified')
+    finally:browser.close()

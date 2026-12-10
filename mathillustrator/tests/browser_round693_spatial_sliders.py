@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         set_value(-1);expect(point).to_have_count(1);expect(line).to_have_count(1)
         page.locator('#undo').click();expect(point).to_have_count(0)
         page.locator('#redo').click();expect(point).to_have_count(1)
-        page.locator('[data-spatial-id="g1"]').click();expect(field('X')).to_be_disabled();expect(field('Expression')).to_have_value('(t, 1/t, 1)')
+        page.locator('[data-spatial-id="g1"]').click();expect(page.locator('#properties .point-coordinate-grid input').nth(0)).to_be_editable();expect(field('Expression')).to_have_value('(t, 1/t, 1)')
         before=state()['scene3d']['geometry'][0];box=point.bounding_box();assert box
         page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down();page.mouse.move(box['x']+45,box['y']+30,steps=5);page.mouse.up()
         assert state()['scene3d']['geometry'][0]==before

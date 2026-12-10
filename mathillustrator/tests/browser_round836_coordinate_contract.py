@@ -26,6 +26,14 @@ with sync_playwright() as pw:
         assert '2*t' in page.locator('#properties .construction-expression-editor').input_value()
         coords.nth(0).fill('missing');coords.nth(0).press('Tab')
         assert coords.nth(0).input_value()=='2*t'
+        # Undefined geometry must not disable the formula used to repair it.
+        entry.fill('C=(1/(t-1),0,0)');entry.press('Enter')
+        page.locator('[data-spatial-id="g3"]').click()
+        assert coords.nth(0).is_enabled()
+        assert coords.nth(0).input_value()=='1/(t-1)'
+        coords.nth(0).fill('t+2');coords.nth(0).press('Tab')
+        assert coords.nth(0).input_value()=='t+2'
+        assert page.locator('[data-geometry3d-point="g3"]').count()==1
         assert not errors,errors
         print('Spatial coordinate precision, formula commit and invalid rollback verified: PASS')
     finally:browser.close()

@@ -1,0 +1,7 @@
+import {formatAutomaticName} from './object_naming.mjs?cut=round303';
+
+/** Spatial presentation aliases: preserve internal constructor types and stored names. */
+export function spatialAutomaticName(type,id,convention){
+ const aliases={distanceMeasurement:'distance',angleMeasurement:'angle',surfaceAreaMeasurement:'surfaceArea',volumeMeasurement:'volume',dihedralAngleMeasurement:'dihedralAngle',linePlaneAngleMeasurement:'linePlaneAngle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation',arrow:'vector'};
+ return formatAutomaticName(aliases[type]??type,id,convention);
+}

@@ -1,5 +1,5 @@
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round878';
-import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round705';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round888';
+import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
 export function captureSpatialSelection(doc,ids){

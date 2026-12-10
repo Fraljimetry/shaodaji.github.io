@@ -1,4 +1,4 @@
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round878';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round888';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round392';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
