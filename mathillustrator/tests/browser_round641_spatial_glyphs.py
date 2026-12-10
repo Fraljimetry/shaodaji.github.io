@@ -14,6 +14,14 @@ with sync_playwright() as pw:
         assert not palette.is_visible()
         page.locator('#scene3d-enable').check()
         assert palette.is_visible()
+        assert palette.evaluate("e=>e.closest('#settings-sections')===null")
+        assert page.locator('#geometry3d-tool').is_hidden()
+        assert page.locator('#geometry3d-plane-controls').is_hidden()
+        settings=page.locator('.settings-collection > h3 .section-toggle')
+        settings.click()
+        assert palette.is_visible()
+        assert page.locator('#scene3d-projection').is_hidden()
+        settings.click()
         buttons = palette.locator('[data-spatial-tool]')
         assert buttons.count() == 51
         assert buttons.locator('svg').count() == 51
@@ -28,8 +36,9 @@ with sync_playwright() as pw:
         assert page.evaluate('''() => [...document.querySelectorAll('#geometry3d-palette svg')].every(s=>getComputedStyle(s).width==='27px'&&getComputedStyle(s).height==='27px')''')
         palette.locator('[data-spatial-tool="plane"]').click()
         assert page.locator('#geometry3d-tool').input_value() == 'plane'
+        assert page.locator('#geometry3d-plane-controls').is_visible()
         assert palette.locator('[aria-pressed="true"]').count() == 1
-        page.locator('#geometry3d-tool').select_option('point')
+        palette.locator('[data-spatial-tool=point]').click()
         assert palette.locator('[data-spatial-tool="point"]').get_attribute('aria-pressed') == 'true'
         assert not errors, errors
         print('Round641 Chromium: 51 glyphs, exact 2D reuse, size, visibility and bidirectional tool selection verified')

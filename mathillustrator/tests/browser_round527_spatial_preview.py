@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         canvas=page.locator('#drawing')
         b=canvas.bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
         for tool in ['segment','line','ray','arrow']:
-            page.locator('#geometry3d-tool').select_option(tool)
+            page.locator('#geometry3d-tool').select_option(tool, force=True)
             before=state()
             page.mouse.click(x,y);settled()
             page.mouse.move(x+65,y+30);settled()

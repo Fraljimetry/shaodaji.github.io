@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.locator('#command-form button').click()
         def settled():page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")
         settled()
-        page.locator('#geometry3d-tool').select_option('point')
+        page.locator('#geometry3d-tool').select_option('point', force=True)
         # Camera edit and synthetic pointer dispatch in the same JS task:
         # the animation-frame callback cannot have installed the new frame yet.
         result=page.evaluate('''()=>{const yaw=document.querySelector('#scene3d-yaw');yaw.value='122';yaw.dispatchEvent(new Event('change',{bubbles:true}));const d=document.querySelector('#drawing'),r=d.getBoundingClientRect();for(const type of ['pointerdown','pointerup'])d.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:7,pointerType:'mouse',button:0,clientX:r.x+r.width*.5,clientY:r.y+r.height*.5}));return {toast:document.querySelector('#toast').textContent,count:(JSON.parse(window.__round36Snapshot()).scene3d.geometry||[]).length};}''')
@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         assert len(json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['geometry'])==1
         settled()
         # Preview disappears on canvas exit without consuming draft or history.
-        page.locator('#geometry3d-tool').select_option('segment');page.mouse.click(box['x']+box['width']*.5,box['y']+box['height']*.5);settled()
+        page.locator('#geometry3d-tool').select_option('segment', force=True);page.mouse.click(box['x']+box['width']*.5,box['y']+box['height']*.5);settled()
         page.mouse.move(box['x']+box['width']*.5+50,box['y']+box['height']*.5+40);settled()
         # Use a synthetic pointerleave to avoid moving across unrelated controls.
         page.locator('[data-geometry3d-preview]').first.wait_for(state='attached')

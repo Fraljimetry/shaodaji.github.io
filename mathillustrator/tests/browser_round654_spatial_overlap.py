@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         doc=state();doc['scene3d']['geometry']=[{'id':i,'type':'point','xyz':[0,0,0],**({'hidden':True} if i=='c' else {})} for i in 'abc']
         page.locator('#open-file').set_input_files({'name':'overlap.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
         marker=page.locator('[data-geometry3d-point="a"]');marker.wait_for(state='attached')
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         page.locator('[data-spatial-id="a"]').click()
         b=marker.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
         page.keyboard.down('Control');page.mouse.click(x,y);page.keyboard.up('Control')

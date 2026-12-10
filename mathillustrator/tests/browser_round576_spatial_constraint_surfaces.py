@@ -19,7 +19,7 @@ with sync_playwright() as pw:
             def objects():
                 return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d'].get('geometry', [])
             def tool(name):
-                page.locator('#geometry3d-tool').select_option(name)
+                page.locator('#geometry3d-tool').select_option(name, force=True)
             tool(kind)
             for dx, dy in ([(-65,-45), (65,-45)] if kind == 'sphere' else [(-65,-45), (65,-45), (65,45)]):
                 page.mouse.click(x+dx, y+dy)

@@ -19,10 +19,10 @@ with sync_playwright() as pw:
         face=page.locator('[data-geometry3d-fill="solid"]').first
         face.wait_for(state='attached')
         pos=page.locator('[data-geometry3d-fill="solid"]').evaluate_all('''faces=>{const f=faces.sort((a,b)=>{const area=f=>{const p=Array.from(f.points);return Math.abs(p.reduce((s,v,i)=>{const q=p[(i+1)%p.length];return s+v.x*q.y-v.y*q.x},0))};return area(b)-area(a)})[0];const p=Array.from(f.points);const q=new DOMPoint(p.reduce((s,v)=>s+v.x,0)/p.length,p.reduce((s,v)=>s+v.y,0)/p.length).matrixTransform(f.getScreenCTM());return [q.x,q.y]}''')
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         page.mouse.click(*pos)
         assert page.locator('[data-spatial-id="solid"]').evaluate("n=>n.classList.contains('selected')")
-        page.locator('#geometry3d-tool').select_option('volumeMeasurement')
+        page.locator('#geometry3d-tool').select_option('volumeMeasurement', force=True)
         page.mouse.click(*pos)
         assert state()['scene3d']['geometry'][-1]['type']=='volumeMeasurement',state()['scene3d']['geometry']
         assert state()['scene3d']['geometry'][-1]['refs']==['solid']

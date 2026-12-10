@@ -18,18 +18,18 @@ with sync_playwright() as pw:
             return b['x']+b['width']/2,b['y']+b['height']/2
         settled()
         b=page.locator('#drawing').bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
-        page.locator('#geometry3d-tool').select_option('midpoint')
+        page.locator('#geometry3d-tool').select_option('midpoint', force=True)
         page.mouse.click(x,y);page.mouse.move(x+100,y+40)
         page.locator('[data-geometry3d-midpoint-preview]').wait_for(state='attached')
         assert not geometry()
         page.mouse.click(x+100,y+40)
         page.locator('[data-geometry3d-point="g3"]').wait_for(state='attached');settled()
         assert geometry()[2]=={'id':'g3','type':'midpoint','refs':['g1','g2']}
-        page.locator('#geometry3d-tool').select_option('segment')
+        page.locator('#geometry3d-tool').select_option('segment', force=True)
         page.mouse.click(*center('g3'));page.mouse.click(*center('g2'));settled()
         page.locator('[data-geometry3d-linear="g4"]').wait_for(state='attached')
         assert geometry()[3]['refs']==['g3','g2']
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         before=geometry(); mx,my=center('g3')
         page.mouse.move(mx,my);page.mouse.down();page.mouse.move(mx+30,my+20,steps=4);page.mouse.up();settled()
         assert geometry()==before

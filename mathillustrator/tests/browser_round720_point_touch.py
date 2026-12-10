@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         def touch(kind,points):
             cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':a,'y':b,'id':i} for i,a,b in points]})
         cdp=page.context.new_cdp_session(page)
-        controls(lambda: page.locator('#geometry3d-tool').select_option('segment'))
+        controls(lambda: page.locator('#geometry3d-tool').select_option('segment', force=True))
         page.touchscreen.tap(x,y)
         page.locator('[data-geometry3d-draft]').wait_for(state='attached')
         touch('touchStart',[(1,x+60,y),(2,x-60,y)])
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         page.locator('[data-geometry3d-draft]').wait_for(state='detached')
         assert not geometry(),geometry()
         controls(lambda: page.locator('#geometry3d-plane').select_option('XY'))
-        controls(lambda: page.locator('#geometry3d-tool').select_option('point'))
+        controls(lambda: page.locator('#geometry3d-tool').select_option('point', force=True))
         offset=page.locator('#geometry3d-offset')
         def set_offset(value):
             offset.fill(value);offset.press('Tab')

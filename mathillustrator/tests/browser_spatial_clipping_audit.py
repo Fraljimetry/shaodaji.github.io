@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         fill=page.locator('[data-geometry3d-fill="tri"]')
         assert fill.count()==1,'Clipped triangle lost its filled interior'
         pos=fill.evaluate('''f=>{const p=Array.from(f.points);const q=new DOMPoint(p.reduce((s,v)=>s+v.x,0)/p.length,p.reduce((s,v)=>s+v.y,0)/p.length).matrixTransform(f.getScreenCTM());return [q.x,q.y]}''')
-        page.locator('#geometry3d-tool').select_option('select');page.mouse.click(*pos)
+        page.locator('#geometry3d-tool').select_option('select', force=True);page.mouse.click(*pos)
         assert page.locator('[data-spatial-id="tri"]').evaluate("n=>n.classList.contains('selected')"),'Visible clipped triangle not selectable'
         # A clipped label anchor must not erase the visible measurement stroke.
         scene['geometry']=[{'id':'a','type':'point','xyz':[0,-.2,0],'hidden':True},{'id':'b','type':'point','xyz':[8,.2,0],'hidden':True},{'id':'distance','type':'distanceMeasurement','refs':['a','b']}]

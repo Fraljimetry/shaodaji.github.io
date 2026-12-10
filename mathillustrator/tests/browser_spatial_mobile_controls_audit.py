@@ -11,6 +11,7 @@ with sync_playwright() as pw:
         page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
         page.locator('#right-collapse').tap()
         page.locator('#scene3d-enable').check()
+        page.locator('[data-spatial-tool=point]').click()
         for w,h in ((390,844),(320,640),(844,390)):
             page.set_viewport_size({'width':w,'height':h})
             for lang in ('en','zh'):

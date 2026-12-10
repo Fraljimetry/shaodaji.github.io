@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_content(inline_html(legacy_search_expanded=False, expose_state=True), wait_until='load')
         page.locator('#scene3d-enable').check()
-        page.locator('#geometry3d-tool').select_option('point')
+        page.locator('#geometry3d-tool').select_option('point', force=True)
         canvas = page.locator('#drawing')
         box = canvas.bounding_box()
         x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         state = lambda: json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']
         before = state()['geometry']
         original_yaw = state()['options']['yaw']
-        page.locator('#geometry3d-tool').select_option('camera')
+        page.locator('#geometry3d-tool').select_option('camera', force=True)
         page.evaluate("window.__beforeOrbit=document.querySelector('#drawing').firstElementChild")
         page.mouse.move(x+100, y+80)
         page.mouse.down()

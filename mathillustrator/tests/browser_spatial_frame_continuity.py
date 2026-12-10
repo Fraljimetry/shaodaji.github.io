@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         outline.wait_for(state='attached')
         def at(fraction):
             return outline.evaluate('''(el,t)=>{const p=el.getPointAtLength(el.getTotalLength()*t),q=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return [q.x,q.y]}''', fraction)
-        page.locator('#geometry3d-tool').select_option('pointOnObject')
+        page.locator('#geometry3d-tool').select_option('pointOnObject', force=True)
         page.mouse.click(*at(.27))
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry.length===8")
         q = geometry()[-1];qid=q['id'];anchor=q['frameNormal']
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         assert obj('u')['xyz'][2]==-.0201
         assert math.dist(before,point_xy())<2,(before,point_xy())
         assert obj(qid)==q
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         page.mouse.move(*point_xy());page.mouse.down();page.mouse.move(*at(.61),steps=8);page.mouse.up()
         moved=obj(qid)
         assert moved['frameNormal']==anchor and abs(moved['parameters'][0]-q['parameters'][0])>.1,(q,moved)

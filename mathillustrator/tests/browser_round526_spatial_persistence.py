@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         canvas=page.locator('#drawing')
         b=canvas.bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
         for i,tool in enumerate(['segment','line','ray','arrow']):
-            page.locator('#geometry3d-tool').select_option(tool)
+            page.locator('#geometry3d-tool').select_option(tool, force=True)
             page.mouse.click(x,y);settled()
             page.locator('[data-geometry3d-draft]').wait_for(state='attached')
             page.mouse.click(x+65,y+30);page.wait_for_function(f"JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length === {3+i}");settled()
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             assert state()['geometry'][-1]['refs']==['g1','g2']
             assert page.locator('[data-geometry3d-linear]').count()==i+1
         assert page.locator('[data-geometry3d-arrow]').count()==1
-        page.locator('#geometry3d-tool').select_option('camera')
+        page.locator('#geometry3d-tool').select_option('camera', force=True)
         page.locator('#plot-mode').select_option('surface3d')
         page.locator('#command').fill('sin(x)*cos(y)')
         page.locator('#command-form button').click();settled()

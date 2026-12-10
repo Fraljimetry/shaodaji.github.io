@@ -34,7 +34,7 @@ with sync_playwright() as pw:
           {'id':'plane','type':'plane','refs':['p6','p7','p8']}]
         load(doc)
         for solid in ('cyl','cone'):
-            page.locator('#geometry3d-tool').select_option('crossSection')
+            page.locator('#geometry3d-tool').select_option('crossSection', force=True)
             count=len(objects());page.mouse.click(*pos(solid,.15))
             assert page.locator(f'[data-spatial-id="{solid}"]').evaluate("el=>el.classList.contains('selected')"),page.locator('#toast').inner_text()
             page.mouse.click(*pos('plane',.35))

@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
         page.locator('#scene3d-enable').check()
         def objects(): return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d'].get('geometry',[])
-        def tool(name): page.locator('#geometry3d-tool').select_option(name)
+        def tool(name): page.locator('#geometry3d-tool').select_option(name, force=True)
         def point(id):
             loc=page.locator(f'[data-geometry3d-point="{id}"]');loc.wait_for(state='attached')
             b=loc.bounding_box();return b['x']+b['width']/2,b['y']+b['height']/2

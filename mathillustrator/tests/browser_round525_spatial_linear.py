@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         canvas=page.locator('#drawing')
         b=canvas.bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
         for i,tool in enumerate(['segment','line','ray','arrow']):
-            page.locator('#geometry3d-tool').select_option(tool)
+            page.locator('#geometry3d-tool').select_option(tool, force=True)
             page.mouse.click(x,y);settled()
             page.locator('[data-geometry3d-draft]').wait_for(state='attached')
             page.mouse.click(x+65,y+30);page.wait_for_function(f"JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length === {3+i}");settled()
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
             assert page.locator('[data-geometry3d-linear]').count()==i+1
         assert page.locator('[data-geometry3d-arrow]').count()==1
         before=page.locator('[data-geometry3d-linear="g3"]').get_attribute('x1')
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-35,y+20,steps=4);page.mouse.up();settled()
         assert page.locator('[data-geometry3d-linear="g3"]').get_attribute('x1')!=before
         page.locator('#undo').click();settled()

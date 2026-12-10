@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         def controls(action):
             page.locator('#right-collapse').tap();action();page.locator('#right-collapse').tap()
         controls(lambda:page.locator('#scene3d-enable').check())
-        controls(lambda:page.locator('#geometry3d-tool').select_option('point'))
+        controls(lambda:page.locator('#geometry3d-tool').select_option('point', force=True))
         b=page.locator('#drawing').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
         def state():return json.loads(page.evaluate('window.__round36Snapshot()'))
         cdp=page.context.new_cdp_session(page)

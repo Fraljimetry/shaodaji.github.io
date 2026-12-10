@@ -12,13 +12,13 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         def state(): return json.loads(page.evaluate('window.__round36Snapshot()'))
         canvas=page.locator('#drawing').bounding_box();x=canvas['x']+canvas['width']/2;y=canvas['y']+canvas['height']/2
-        page.locator('#geometry3d-tool').select_option('segment');page.mouse.click(x-80,y);page.mouse.click(x+80,y)
+        page.locator('#geometry3d-tool').select_option('segment', force=True);page.mouse.click(x-80,y);page.mouse.click(x+80,y)
         page.locator('[data-spatial-id="g3"]').wait_for()
         original=state()['scene3d']['geometry']
         def point(id):
             b=page.locator(f'[data-geometry3d-point="{id}"]').bounding_box();return b['x']+b['width']/2,b['y']+b['height']/2
         page.locator('[data-geometry3d-point="g1"]').wait_for(state='attached')
-        page.locator('#geometry3d-tool').select_option('select')
+        page.locator('#geometry3d-tool').select_option('select', force=True)
         offset=page.locator('#geometry3d-offset');offset.fill('');offset.press('Tab')
         a,b=point('g1'),point('g2');page.mouse.click(*[(u+v)/2 for u,v in zip(a,b)])
         assert page.locator('[data-spatial-id="g3"]').evaluate("n=>n.classList.contains('selected')"),'Invalid offset blocked segment selection'

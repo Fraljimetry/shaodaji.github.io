@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         def edit(label,value):
             field(label).fill(value);field(label).press('Tab')
         b=page.locator('#drawing').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
-        page.locator('#geometry3d-tool').select_option('midpoint')
+        page.locator('#geometry3d-tool').select_option('midpoint', force=True)
         page.mouse.click(x,y);page.mouse.click(x+100,y+40)
         row('g3').wait_for();row('g1').click()
         before=json.loads(page.evaluate('window.__round36Snapshot()'))

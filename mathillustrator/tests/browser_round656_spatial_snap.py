@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         doc['scene3d']['geometry']=[]
         page.locator('#open-file').set_input_files({'name':'snap.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).settings.snap===true")
-        page.locator('#geometry3d-tool').select_option('point')
+        page.locator('#geometry3d-tool').select_option('point', force=True)
         canvas=page.locator('#drawing');b=canvas.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
         for i,(plane,axis) in enumerate([('XY',2),('XZ',1),('YZ',0)]):
             page.locator('#geometry3d-plane').select_option(plane)
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         # The snapped preview and committed endpoint must agree in screen space.
         page.locator('#geometry3d-plane').select_option('XY')
         offset=page.locator('#geometry3d-offset');offset.fill('0.37');offset.press('Tab')
-        page.locator('#geometry3d-tool').select_option('segment')
+        page.locator('#geometry3d-tool').select_option('segment', force=True)
         page.mouse.click(x-90,y-70)
         page.mouse.move(x-110,y+85)
         preview=page.locator('[data-geometry3d-preview-end]')

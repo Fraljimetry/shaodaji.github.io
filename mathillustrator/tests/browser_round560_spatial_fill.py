@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         def state(): return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']
         def objects(): return state().get('geometry',[])
-        def tool(name): page.locator('#geometry3d-tool').select_option(name)
+        def tool(name): page.locator('#geometry3d-tool').select_option(name, force=True)
         def row(id): return page.locator(f'[data-spatial-id="{id}"]')
         def outline(id): return page.locator(f'[data-geometry3d-outline="{id}"]')
         page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")

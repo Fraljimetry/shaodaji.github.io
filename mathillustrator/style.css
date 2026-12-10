@@ -498,7 +498,9 @@ html[data-theme=dark] #export-open:hover:not(:disabled){background:#2b659d;borde
 /* Round39: 3D is an isolated plotting workspace. Existing 2D objects stay in JSON. */
 #settings-3d{display:none}
 html.three-d #settings-3d{display:block}
-html.three-d .toolgroup{display:none!important}
+html.three-d .toolgroup:not(#spatial-geometry-tools){display:none!important}
+html:not(.three-d) #spatial-geometry-tools{display:none!important}
+#spatial-geometry-tools [hidden]{display:none!important}
 html.three-d .geometry-options{display:none!important}
 html.three-d #objects{display:none!important}
 html:not(.three-d) #objects-3d{display:none!important}
@@ -1447,9 +1449,9 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 }
 
 /* Spatial construction controls: match compact numeric editor geometry. */
-#settings-3d .compact-numeric-grid>.field:has(>#geometry3d-plane),
-#settings-3d .compact-numeric-grid>.field:has(>#geometry3d-offset){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.6em,auto) 30px;align-items:end;gap:4px}
-#settings-3d :is(#geometry3d-plane,#geometry3d-offset){box-sizing:border-box;width:100%!important;min-width:0;max-width:100%!important;height:30px;margin:0;font-size:12px;padding-block:4px;justify-self:stretch}
+#spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-plane),
+#spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-offset){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.6em,auto) 30px;align-items:end;gap:4px}
+#spatial-geometry-tools :is(#geometry3d-plane,#geometry3d-offset){box-sizing:border-box;width:100%!important;min-width:0;max-width:100%!important;height:30px;margin:0;font-size:12px;padding-block:4px;justify-self:stretch}
 
 /* Spatial names are free text, not compact numeric properties. */
 .properties.properties-3d > .field[data-property-label="Name"] {
@@ -1457,7 +1459,11 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 }
 
 @media(max-width:700px), (pointer:coarse){
- #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-plane),
- #settings-3d .compact-numeric-grid>.field:has(>#geometry3d-offset){grid-template-rows:minmax(2.6em,auto) 44px}
- #settings-3d :is(#geometry3d-plane,#geometry3d-offset){height:44px;min-height:44px;font-size:16px!important}
+ #spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-plane),
+ #spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-offset){grid-template-rows:minmax(2.6em,auto) 44px}
+ #spatial-geometry-tools :is(#geometry3d-plane,#geometry3d-offset){height:44px;min-height:44px;font-size:16px!important}
 }
+
+/* Match the 2D subsection typography without adding nested cards in 3D. */
+#settings-3d .spatial-settings-subsection{border:0;border-radius:0;padding:0;margin:10px 0 0;background:none}
+#settings-3d .spatial-settings-subsection+.spatial-settings-subsection{border-top:1px solid var(--border);padding-top:9px}

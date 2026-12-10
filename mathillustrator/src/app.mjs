@@ -187,7 +187,7 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 const spatialGlyphAliases=Object.freeze({circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
 const spatialGlyphs=Object.freeze({
  crossSection:'<path d="M3 7H16V22H3ZM3 7L9 2H22V17L16 22M16 7L22 2"/><path d="M0 16L7 9H24L17 16Z"/>',
- axialReflection:'<path d="M12 1V23M4 11C4 3 20 3 20 11M17 8L20 11L23 8"/>'+glyphDots([[4,15],[20,15]]),
+ axialReflection:'<path d="M12 1V23M4 10C4 1 20 1 20 10M17 7L20 10L23 7"/>'+glyphDots([[4,16],[20,16]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
 
  surfaceAreaMeasurement:'<path d="M1 21L6 3H23L18 21Z"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>',
@@ -208,13 +208,13 @@ const spatialGlyphs=Object.freeze({
  perpendicularPlane:'<path d="M1 20L6 9H23L18 20ZM12 1V16H16V12H12"/>'+glyphDot(8,16),
  tangentPlane:'<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="M0 10L5 0H24L19 10Z"/>'+glyphDot(12,6),
  bisectorPlane:'<path d="M1 15L6 9H23L18 15ZM12 2V22M9.5 7H14.5M9.5 17H14.5"/>'+glyphDots([[12,2],[12,22]]),
- tetrahedron:'<path d="M12 2L3 19L21 19ZM12 2L12 13L3 19M12 13L21 19"/>'+glyphDots([[12,2],[3,19],[21,19],[12,13]]),
+ tetrahedron:'<path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',
  cuboid:'<path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
- prism:'<path d="M2 11L11 2L20 11ZM2 11V22H20V11M11 2L11 13L20 22M2 22L11 13"/>',
+ prism:'<path d="M2 4H22L12 10ZM2 4V17L12 23L22 17V4M12 10V23"/>',
  cylinder:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/>',
  cone:'<path d="M3 19L12 2L21 19"/><ellipse cx="12" cy="19" rx="9" ry="3"/>',
- pyramid:'<path d="M2 17L8 12L22 17L16 22ZM12 2L2 17M12 2L8 12M12 2L22 17M12 2L16 22"/>'+glyphDot(12,2),
- sphereSphereCircle:'<circle cx="8" cy="12" r="7"/><circle cx="16" cy="12" r="7"/><ellipse cx="12" cy="12" rx="1.5" ry="5.74"/>'
+ pyramid:'<path d="M2 17L8 12L22 17L16 22ZM12 2L2 17M12 2L8 12M12 2L22 17M12 2L16 22"/>',
+ sphereSphereCircle:'<circle cx="8.5" cy="12" r="8"/><circle cx="15.5" cy="12" r="8"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
 });
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 const spatialToolGroups=[
@@ -228,6 +228,7 @@ const spatialToolGroups=[
 ];
 function syncSpatialToolButtons(){
  const mode=$('geometry3d-tool').value;
+ $('geometry3d-plane-controls').hidden=!(mode==='select'||mode==='point'||spatialLinearTools.has(mode)||spatialShapeTools.has(mode));
  for(const button of $('geometry3d-palette').querySelectorAll('[data-spatial-tool]')){const active=button.dataset.spatialTool===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
 }
 function populateSpatialTools(){

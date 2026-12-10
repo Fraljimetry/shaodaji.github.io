@@ -14,7 +14,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         def state(): return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']
         def objects(): return state().get('geometry',[])
-        def tool(name): page.locator('#geometry3d-tool').select_option(name)
+        def tool(name): page.locator('#geometry3d-tool').select_option(name, force=True)
         def point(id):
             loc=page.locator(f'[data-geometry3d-point="{id}"]');loc.wait_for(state='attached')
             b=loc.bounding_box();return b['x']+b['width']/2,b['y']+b['height']/2

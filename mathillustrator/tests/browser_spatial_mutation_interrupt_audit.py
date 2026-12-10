@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
         def state(): return json.loads(page.evaluate('window.__round36Snapshot()'))
-        def tool(name): page.locator('#geometry3d-tool').select_option(name)
+        def tool(name): page.locator('#geometry3d-tool').select_option(name, force=True)
         def key(name):
             page.evaluate("document.activeElement.blur()")
             page.keyboard.press(name)

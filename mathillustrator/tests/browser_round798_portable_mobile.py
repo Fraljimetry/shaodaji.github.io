@@ -12,6 +12,7 @@ with sync_playwright() as pw:
         page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
         page.locator('#right-collapse').tap()
         page.locator('#scene3d-enable').check()
+        page.locator('[data-spatial-tool=point]').click()
         for w,h in ((390,844),(320,640),(844,390)):
             page.set_viewport_size({'width':w,'height':h})
             for lang in ('en','zh'):
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
                 assert abs(a['width']-b['width'])<1 and abs(a['top']-b['top'])<1,(w,h,lang,fields)
         page.set_viewport_size({'width':390,'height':844})
         page.locator('#ui-language').select_option('en')
-        page.locator('#geometry3d-tool').select_option('point')
+        page.locator('[data-spatial-tool=point]').click()
         offset=page.locator('#geometry3d-offset');offset.fill('2');offset.press('Tab')
         page.locator('#right-collapse').tap()
         canvas=page.locator('#drawing');box=canvas.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2

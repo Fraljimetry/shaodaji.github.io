@@ -20,6 +20,7 @@ with sync_playwright() as pw:
         page.locator('[data-geometry3d-label="a"]').wait_for(state='attached')
         assert page.evaluate('''()=>{const nodes=[...document.querySelectorAll('#drawing [data-geometry3d-point],#drawing [data-geometry3d-label],#drawing [data-geometry3d-measurement]')];const labels=nodes.filter(n=>n.localName==='text');return labels.length===3&&labels.every(n=>n.getAttribute('font-size')==='12'&&n.getAttribute('font-family')==='Arial, sans-serif')&&nodes.slice(-3).every(n=>n.localName==='text')}''')
         assert page.locator('[data-geometry3d-label="c"],[data-geometry3d-label="d"]').count()==0
+        page.locator('[data-spatial-tool=point]').click()
         for width in (1440,1024,768):
             page.set_viewport_size({'width':width,'height':900})
             assert page.evaluate('''()=>{const a=document.querySelector('#geometry3d-plane').getBoundingClientRect(),b=document.querySelector('#geometry3d-offset').getBoundingClientRect();return a.width>0&&b.width>0&&Math.abs(a.width-b.width)<1&&Math.abs(a.top-b.top)<1&&a.height===30&&b.height===30}'''),width
