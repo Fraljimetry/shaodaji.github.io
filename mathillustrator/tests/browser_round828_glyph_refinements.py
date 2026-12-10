@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
 
         axial = page.locator('[data-spatial-tool="axialReflection"] svg path').first.get_attribute('d')
-        assert axial == 'M12 1V23M4 11C7 4 17 4 20 11M16.9 8.6L20 11L16.6 12.9', axial
+        assert axial == 'M12 1V23M3 12C3 0 21 0 21 12M17.8 8.8L21 12L24.2 8.8', axial
 
         pyramid = page.locator('[data-spatial-tool="pyramid"] svg path').first.get_attribute('d')
         assert pyramid == 'M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21', pyramid

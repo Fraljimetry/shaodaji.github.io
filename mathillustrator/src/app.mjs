@@ -78,13 +78,13 @@ const COMMON_COLORS=[
 function syncColorSwatches(){
  for(const group of document.querySelectorAll('[data-color-swatches]')){
   const role=group.dataset.colorSwatches,property=group.dataset.colorProperty;
-  const value=role==='plot3d'?doc.scene3d?.plots.find(plot=>plot.id===selected3d)?.color:role==='default'?doc.settings[property]:role==='bulk'?commonValue(compatibleObjects(activeSelection(),property),property):get(doc,selected)?.style?.[property];
+  const value=role==='geometry3d'?(doc.scene3d?.geometry.find(o=>o.id===spatialSelected?.id)?.color??(isBlackCanvas()?'#ffffff':'#000000')):role==='plot3d'?doc.scene3d?.plots.find(plot=>plot.id===selected3d)?.color:role==='default'?doc.settings[property]:role==='bulk'?commonValue(compatibleObjects(activeSelection(),property),property):get(doc,selected)?.style?.[property];
   if(typeof value!=='string')continue;
   for(const button of group.querySelectorAll('button[data-color]'))
    button.setAttribute('aria-pressed',String(button.dataset.color===value.toLowerCase()));
   // The property pane may keep keyboard focus after a transaction; update its
   // live picker without replacing the focused swatch or invalidating handlers.
-  if(role==='object'||role==='bulk'||role==='plot3d'){
+  if(role==='object'||role==='bulk'||role==='plot3d'||role==='geometry3d'){
    const picker=group.previousElementSibling?.querySelector('input[type=color]');
    if(picker&&picker!==document.activeElement)picker.value=value;
   }
@@ -187,7 +187,7 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 const spatialGlyphAliases=Object.freeze({circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
 const spatialGlyphs=Object.freeze({
  crossSection:'<path d="M3 7H16V22H3ZM3 7L9 2H22V17L16 22M16 7L22 2"/><path d="M0 16L7 9H24L17 16Z"/>',
- axialReflection:'<path d="M12 1V23M4 11C7 4 17 4 20 11M16.9 8.6L20 11L16.6 12.9"/>'+glyphDots([[4,19],[20,19]]),
+ axialReflection:'<path d="M12 1V23M3 12C3 0 21 0 21 12M17.8 8.8L21 12L24.2 8.8"/>'+glyphDots([[3,19],[21,19]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
 
  surfaceAreaMeasurement:'<path d="M1 21L6 3H23L18 21Z"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>',
@@ -2241,9 +2241,9 @@ function renderProperties3D(root){
   }
   const shape=resolveCommittedSpatial(doc.scene3d.geometry).get(spatial.id),xyz=shape?.xyz;
   for(const [label,value] of spatialObjectMeasurements(spatial.type,shape)){
-   const input=field(root,label,value,'number',()=>false);input.readOnly=true;input.disabled=true;
+   const input=field(root,label,Number(value.toPrecision(7)),'text',()=>false);input.readOnly=true;input.classList.add('measurement-value');input.closest('label').classList.add('measurement-field');input.setAttribute('aria-readonly','true');
   }
-  if(spatialPointType(spatial.type)){for(const [i,axis] of ['X','Y','Z'].entries())field(root,axis,xyz?.[i]??'—','number',v=>edit(o=>{if(o.type!=='point'||o.xyzExpr)throw Error('Dependent point is read-only.');o.xyz[i]=v;})).disabled=!xyz||spatial.type!=='point'||Boolean(spatial.xyzExpr);
+  if(spatialPointType(spatial.type)){const coords=document.createElement('div');coords.className='twocol point-coordinate-grid spatial-coordinate-grid';root.append(coords);for(const [i,axis] of ['X','Y','Z'].entries())field(coords,axis,xyz?.[i]??'—','number',v=>edit(o=>{if(o.type!=='point'||o.xyzExpr)throw Error('Dependent point is read-only.');o.xyz[i]=v;})).disabled=!xyz||spatial.type!=='point'||Boolean(spatial.xyzExpr);
    propertyCheck(root,'Show label',spatial.showLabel!==false,v=>edit(o=>{o.showLabel=v;}));}
   if(spatialMeasurementTool(spatial.type))propertyCheck(root,'Show label',spatial.showLabel!==false,v=>edit(o=>{o.showLabel=v;}));
   if(spatialParameterizedTool(spatial.transform??spatial.type)&&spatial.transformParameterExpr===undefined)field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}));
@@ -2255,10 +2255,11 @@ function renderProperties3D(root){
    }
    else for(const [i,value] of spatial.parameters.entries())field(root,['circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}));
   }
-  colorControls(root,{label:'Color',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
-  if(spatialPointType(spatial.type))field(root,'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
-  else widthControl(root,spatial.lineWidth??1.8,v=>edit(o=>{o.lineWidth=v;}),30);
-  propertyCheck(root,'Visible',!spatial.hidden,v=>edit(o=>{o.hidden=!v;}));
+  const appearance=document.createElement('div');appearance.className='style-controls-grid stroke-only-grid spatial-appearance-grid';appearance.setAttribute('role','group');appearance.setAttribute('aria-label','Object appearance');root.append(appearance);
+  const slot=name=>{const e=document.createElement('div');e.className='style-slot style-'+name;appearance.append(e);return e;};
+  colorControls(slot('stroke'),{label:'Color',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
+  if(spatialPointType(spatial.type))field(slot('pointsize'),'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
+  else widthControl(slot('width'),spatial.lineWidth??1.8,v=>edit(o=>{o.lineWidth=v;}),30);
   localizeUI(root,uiPrefs.language);return;
  }
  const selectedPlot=doc.scene3d?.plots.find(p=>p.id===selected3d);if(!selectedPlot)return;

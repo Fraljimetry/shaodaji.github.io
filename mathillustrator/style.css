@@ -514,11 +514,6 @@ html.three-d #drawing:active{cursor:grabbing}
 
 /* Round 42: genuine 3D-specific settings without disturbing 2D layouts. */
 html.three-d .settings-2d-only{display:none!important}
-/* Keep a common label/control edge and equal widths for every 3D property. */
-.properties.properties-3d > .field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);align-items:center;column-gap:6px}
-.properties.properties-3d > .field > :is(input,select){box-sizing:border-box;width:100%!important;min-width:0;max-width:100%!important;flex:none!important;justify-self:stretch}
-.properties.properties-3d > .field > input[type=color]{padding:2px}
-
 /* Round 43: four Interface choices form the requested 2-by-2 grid below Font. */
 .interface-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:5px;align-items:center;margin-top:7px}
 .rightpanel .settings-sections .interface-check-grid>.check{display:flex;gap:4px;align-items:center;margin:3px 0;min-width:0;font-size:10.5px;line-height:1.25;white-space:normal}
@@ -559,11 +554,11 @@ html.three-d .settings-2d-only{display:none!important}
 .properties .compact-numeric-grid>.field>input[data-numeric-expression="true"]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:30px;height:30px;font-size:12px;margin:0;flex:none}
 /* The right edge of Name, Curve line, Curve arrows, Arrow style, routing,
    and other top-level controls stays on the same vertical grid line. */
-.properties:not(.properties-3d)>.field:not(.multiline-field){
+.properties>.field:not(.multiline-field){
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);align-items:center;column-gap:7px;min-width:0;
 }
-.properties:not(.properties-3d)>.field:not(.multiline-field)>:is(input,select){box-sizing:border-box;width:100%;max-width:100%;min-width:0;justify-self:stretch;flex:none}
-.properties:not(.properties-3d)>.field.multiline-field{display:block}
+.properties>.field:not(.multiline-field)>:is(input,select){box-sizing:border-box;width:100%;max-width:100%;min-width:0;justify-self:stretch;flex:none}
+.properties>.field.multiline-field{display:block}
 .properties .diagram-numeric-grid{margin-top:8px;margin-bottom:11px}
 /* No accidental label overflow at narrower widths: labels stay above numbers. */
 @media(max-width:360px){.compact-numeric-grid{column-gap:5px}.compact-numeric-grid>.field{font-size:10.5px}}
@@ -850,11 +845,11 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* Round 149: place brief numeric values next to their labels, not on the
    opposite side of the inspector. Full-width expressions and text are exempt. */
-.properties:not(.properties-3d) > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) {
+.properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) {
  display:grid;grid-template-columns:max-content minmax(64px,100px);
  justify-content:start;column-gap:10px;max-width:100%;
 }
-.properties:not(.properties-3d) > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) > input[data-numeric-expression="true"] {
+.properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) > input[data-numeric-expression="true"] {
  width:100%;max-width:100%;min-width:0;justify-self:start;
 }
 .properties .style-controls-grid > .style-pointsize > .field {
@@ -867,11 +862,11 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* Round 149: text editors span the inspector, with the caption immediately
    above. Keep read-only measurements in their established two-column row. */
-.properties:not(.properties-3d) > .field:has(> input[type=text]:not([readonly]):not([data-numeric-expression="true"])) {
+.properties > .field:has(> input[type=text]:not([readonly]):not([data-numeric-expression="true"])) {
  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
  gap:5px;text-align:left;
 }
-.properties:not(.properties-3d) > .field > input[type=text]:not([readonly]):not([data-numeric-expression="true"]) {
+.properties > .field > input[type=text]:not([readonly]):not([data-numeric-expression="true"]) {
  width:100%;max-width:100%;min-width:0;
 }
 
@@ -901,24 +896,24 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* Round 152: align short Displayed label editors with selectors and numeric values.
    Full-width mathematical expressions and Name remain unchanged. */
-.properties:not(.properties-3d) > .field.short-label-field {
+.properties > .field.short-label-field {
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,53%)!important;
  align-items:center!important;column-gap:8px!important;justify-content:stretch!important;
  margin:7px 0!important;min-width:0!important;
 }
-.properties:not(.properties-3d) > .field.short-label-field > input[type=text] {
+.properties > .field.short-label-field > input[type=text] {
  box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
 }
-.properties:not(.properties-3d) > .field:has(> select) {
+.properties > .field:has(> select) {
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);
  gap:8px;align-items:center;min-width:0;
 }
-.properties:not(.properties-3d) > .field:has(> select) > select {width:100%;min-width:0;max-width:100%}
-.properties:not(.properties-3d) > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) {
+.properties > .field:has(> select) > select {width:100%;min-width:0;max-width:100%}
+.properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) {
  grid-template-columns:minmax(0,1fr) minmax(0,53%);
  justify-content:stretch;column-gap:8px;width:100%;
 }
-.properties:not(.properties-3d) > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) > input {width:100%;min-width:0;max-width:100%}
+.properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) > input {width:100%;min-width:0;max-width:100%}
 
 /* Round 153: short switch + numeric parameter share a single aligned row.
    Long expressions and arbitrary text are deliberately excluded. */
@@ -951,7 +946,7 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
    This applies only to formulas, not Name, Displayed label or arbitrary text.
    Make labels adjacent to the editors without wasting a mostly empty row. */
 .properties > .field.formula-expression-field,
-.properties.properties-3d > .field.formula-expression-field {
+ .properties > .field.formula-expression-field {
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,53%)!important;
  align-items:center!important;column-gap:8px!important;justify-content:stretch!important;
  min-width:0!important;margin:7px 0!important;text-align:left!important;
@@ -1223,8 +1218,8 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 
 /* Round 267: Formula and semantic Expression editors occupy a full row. */
 .properties > .field:has(> input.construction-expression-editor),
-.properties:not(.properties-3d) > .field.formula-expression-field,
-.properties.properties-3d > .field.formula-expression-field {
+.properties > .field.formula-expression-field,
+ .properties > .field.formula-expression-field {
  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;
  margin:8px 0!important;min-width:0!important;
 }
@@ -1453,11 +1448,6 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 #spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-offset){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.6em,auto) 30px;align-items:end;gap:4px}
 #spatial-geometry-tools :is(#geometry3d-plane,#geometry3d-offset){box-sizing:border-box;width:100%!important;min-width:0;max-width:100%!important;height:30px;margin:0;font-size:12px;padding-block:4px;justify-self:stretch}
 
-/* Spatial names are free text, not compact numeric properties. */
-.properties.properties-3d > .field[data-property-label="Name"] {
- display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;min-width:0;
-}
-
 @media(max-width:700px), (pointer:coarse){
  #spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-plane),
  #spatial-geometry-tools .compact-numeric-grid>.field:has(>#geometry3d-offset){grid-template-rows:minmax(2.6em,auto) 44px}
@@ -1467,3 +1457,13 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 /* Match the 2D subsection typography without adding nested cards in 3D. */
 #settings-3d .spatial-settings-subsection{border:0;border-radius:0;padding:0;margin:10px 0 0;background:none}
 #settings-3d .spatial-settings-subsection+.spatial-settings-subsection{border-top:1px solid var(--border);padding-top:9px}
+
+/* Spatial geometry uses the established 2D inspector grid; only the extra coordinate differs. */
+.properties .spatial-coordinate-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.properties .spatial-coordinate-grid>.field{grid-template-columns:12px minmax(0,1fr);margin:0}
+.properties .spatial-coordinate-grid>.field>input{width:100%;max-width:100%;min-width:0}
+.properties .spatial-appearance-grid.stroke-only-grid{grid-template-rows:auto auto;align-items:start;margin-top:8px}
+.properties .spatial-appearance-grid.stroke-only-grid>.style-stroke{grid-area:1/1/3/2}
+.properties .spatial-appearance-grid.stroke-only-grid>.style-width,.properties .spatial-appearance-grid.stroke-only-grid>.style-pointsize{grid-area:1/2/2/3!important}
+.properties-3d .plot-color-options{gap:7px;padding-top:0}
+.properties>.measurement-field>.measurement-value{width:100%;max-width:100%}

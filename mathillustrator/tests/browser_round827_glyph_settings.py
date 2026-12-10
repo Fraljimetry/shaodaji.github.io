@@ -12,8 +12,8 @@ with sync_playwright() as pw:
             return page.locator(f'[data-spatial-tool="{name}"] svg')
         assert glyph('cone').locator('ellipse').count()==0
         assert glyph('cone').locator('path').get_attribute('d').endswith('M3 19A9 3 0 0 0 21 19')
-        assert glyph('pyramid').locator('path').get_attribute('d')=='M2 17L12 22L22 17M12 2L2 17M12 2L22 17M12 2V22'
-        assert glyph('axialReflection').locator('path').get_attribute('d').endswith('V14M17 11L20 14L23 11')
+        assert glyph('pyramid').locator('path').get_attribute('d')=='M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21'
+        assert glyph('axialReflection').locator('path').get_attribute('d').endswith('M17.8 8.8L21 12L24.2 8.8')
         assert glyph('planeSphereCircle').locator('circle').get_attribute('r')=='9'
         assert page.locator('#settings-3d .checks-3d input').evaluate_all('es=>es.map(e=>e.id)')==['scene3d-grid','scene3d-axes','scene3d-cube','scene3d-mesh']
         for w,h in ((1440,900),(390,844),(320,640),(844,390)):
