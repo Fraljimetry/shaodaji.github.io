@@ -1421,3 +1421,6 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 }
 
 .properties .shared-appearance-numbers .style-color-range>.check{display:flex;align-items:center;gap:5px;margin:0;min-width:0;font-size:11px;white-space:normal}
+
+/* Two planar Show controls occupy equal tracks; spatial Show retains three. */
+:root:not(.three-d) .geometry-options .settings-subsection[aria-label="Show"]{grid-template-columns:repeat(2,minmax(0,1fr));}

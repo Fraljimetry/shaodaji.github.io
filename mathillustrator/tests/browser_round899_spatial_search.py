@@ -6,6 +6,16 @@ with sync_playwright() as pw:
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         page.set_content(inline_html(expose_state=True),wait_until='load')
+        entry=page.locator('#unified-algebra-input')
+        for expression in ['A=(0,0)','t=Slider(0,10,1,2)']:
+            entry.fill(expression);entry.press('Enter')
+        expect(page.locator('#object-count')).to_have_text('2')
+        page.locator('#object-input-toggle').click()
+        search=page.locator('#object-search')
+        search.fill('点');expect(page.locator('#objects [data-id]')).to_have_count(1)
+        search.fill('滑块');expect(page.locator('#objects [data-slider]')).to_have_count(1)
+        expect(page.locator('#objects [data-id]')).to_have_count(0)
+        page.locator('#object-input-toggle').click()
         page.locator('#scene3d-enable').check()
         entry=page.locator('#unified-algebra-input')
         for expression in ['A=(0,0,0)','B=(1,2,3)','s=Segment(A,B)']:
@@ -14,6 +24,7 @@ with sync_playwright() as pw:
         expect(root.locator('[data-spatial-id]')).to_have_count(3)
         page.locator('#object-input-toggle').click()
         search=page.locator('#object-search')
+        search.fill('点');expect(root.locator('[data-spatial-id]')).to_have_count(2)
         search.fill('Point');expect(root.locator('[data-spatial-id]')).to_have_count(2)
         page.locator('#ui-language').select_option('zh')
         search.fill('点');expect(root.locator('[data-spatial-id]')).to_have_count(2)

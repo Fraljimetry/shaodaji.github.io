@@ -24,10 +24,14 @@ def run():
             row('g1').locator('.object-order-grip').press('Alt+ArrowUp')
             assert [o['id'] for o in geom()]==['g2','g1'],geom()
             page.locator('#undo').click();assert [o['id'] for o in geom()]==['g1','g2']
-            page.locator('#labels').evaluate('(e)=>{e.checked=false;e.dispatchEvent(new Event("change",{bubbles:true}))}')
-            page.wait_for_function("!document.querySelector('#drawing [data-geometry3d-label]')")
-            page.locator('#labels').evaluate('(e)=>{e.checked=true;e.dispatchEvent(new Event("change",{bubbles:true}))}')
-            page.wait_for_function("!!document.querySelector('#drawing [data-geometry3d-label]')")
+            assert page.locator('#labels').count()==0
+            row('g1').click()
+            label=page.locator('#properties [data-property-label="Label"] input')
+            old_label=label.input_value()
+            label.fill('');label.press('Tab')
+            page.wait_for_function("!document.querySelector('#drawing [data-geometry3d-label=g1]')")
+            label.fill(old_label);label.press('Tab')
+            page.wait_for_function("!!document.querySelector('#drawing [data-geometry3d-label=g1]')")
             before=geom();row('g1').click();row('g1').focus();page.keyboard.press('Delete')
             assert [o['id'] for o in geom()]==['g2'],geom()
             assert page.locator('#trash-count').text_content()=='1'

@@ -35,7 +35,8 @@ with sync_playwright() as pw:
         assert menu(row).locator('[data-action=delete]').is_disabled()
         page.keyboard.press('Escape')
         assert row.locator('.object-menu-toggle').evaluate('(e)=>e===document.activeElement')
-        assert page.locator('#properties').get_by_text('Locked',exact=True).is_visible()
+        assert page.locator('#properties .construction-expression-editor').get_attribute('readonly') is not None
+        assert page.locator('#properties input:not([readonly]):not([disabled]),#properties select:not([disabled]),#properties button:not([disabled])').count()==0
         menu(row).locator('[data-action=lock]').click();settled()
         menu(page.locator('[data-spatial-id="g1"]')).locator('[data-action=lock]').click();settled()
         locked=state();drag(center());settled();assert state()==locked

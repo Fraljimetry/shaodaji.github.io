@@ -133,6 +133,8 @@ const zh=Object.freeze({
  "Raster output exceeds the 36-megapixel / 16384-pixel limit. Lower export resolution or resize the viewport.": "位图输出超过 3600 万像素总量或 16384 像素边长限制。请降低导出分辨率或调整视口大小。",
  "SVG rasterization failed.": "SVG 转换为位图失败。",
  "Selected object cannot be edited.": "无法编辑选中的对象。",
+ "Select one plot at a time.": "一次只能选择一个绘图对象。",
+ "Mixed selection: delete together or select one object to edit.": "混合选择：可一起删除，或选择单个对象进行编辑。",
  "Selection changed while editing.": "编辑期间选中对象已变化。",
  "Source point or line is invalid.": "源点或源直线无效。",
  "Spatial object changed or locked.": "三维对象已更改或锁定。",
@@ -624,6 +626,9 @@ const zh=Object.freeze({
  "y max": "y 上界",
  "Redraw region": "按新范围重绘",
  "Evaluation budget": "计算次数上限",
+ "Grid spacing (px)": "网格间距 (px)",
+ "Mesh resolution": "网格分辨率",
+ "3D mode": "三维模式",
  "Implicit grid (px)": "隐式网格 (px)",
  "Parameter start": "参数起点",
  "Parameter end": "参数终点",
@@ -1080,8 +1085,8 @@ export function translated(s,language='en'){
  if(objectCount)return `${objectCount[1]} 个对象`;
  const status2d=/^(\d+) objects · ([\d.]+) ms(?: · (PLOT LIMIT: zoom\/adjust detail))?$/.exec(s);
  if(status2d)return `${status2d[1]} 个对象 · ${status2d[2]} 毫秒${status2d[3]?' · '+translated(status2d[3],language):''}`;
- const status3d=/^(\d+) 3D plots · (rendering…|[\d.]+ ms)(?: · (drag preview|orbit preview))?(?: · (PLOT LIMIT: reduce detail\/plots))?$/.exec(s);
- if(status3d)return `${status3d[1]} 个三维图形 · ${status3d[2]==='rendering…'?translated(status3d[2],language):status3d[2].replace(' ms',' 毫秒')}${status3d[3]?' · '+translated(status3d[3],language):''}${status3d[4]?' · '+translated(status3d[4],language):''}`;
+ const status3d=/^(\d+) 3D (plots|objects) · (rendering…|[\d.]+ ms)(?: · (drag preview|orbit preview))?(?: · (PLOT LIMIT: reduce detail\/plots))?$/.exec(s);
+ if(status3d)return `${status3d[1]} 个三维${status3d[2]==='objects'?'对象':'图形'} · ${status3d[3]==='rendering…'?translated(status3d[3],language):status3d[3].replace(' ms',' 毫秒')}${status3d[4]?' · '+translated(status3d[4],language):''}${status3d[5]?' · '+translated(status3d[5],language):''}`;
  const planar=/^Planar dependency ("(?:[^"\\]|\\.)*"): (.*)$/.exec(s);
  if(planar)return '二维依赖对象 '+planar[1]+'：'+translated(planar[2],language);
  if(s.startsWith('Animation stopped: '))return '动画已停止：'+translated(s.slice('Animation stopped: '.length),language);

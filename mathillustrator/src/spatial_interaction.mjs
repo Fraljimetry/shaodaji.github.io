@@ -1,4 +1,4 @@
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {spatialFormulaNames} from './algebra.mjs?cut=round888';
 import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
 // Inherited locks prevent direct edits, not mathematical recomputation.
@@ -70,4 +70,48 @@ export function spatialRoundSnap(raw,plane,shape){
  const a=-h*n[k]/m,remaining=r*r-h*h-a*a;if(remaining< -32*Number.EPSILON*r*r)return [];
  const x=n[ij[0]]/m,y=n[ij[1]]/m,b=Math.sqrt(Math.max(0,remaining));
  return (b?[b,-b]:[0]).map(t=>{const p=[...c];p[k]=plane.origin[k];p[ij[0]]+=a*x-t*y;p[ij[1]]+=a*y+t*x;return p;});
+}
+
+// Selection identities are typed: a plot ID must never alias a geometry ID
+// or a slider name. These transient keys are not stored in the project.
+export function spatialSelectionKey(kind,id){
+ if(!['geometry','plot','slider'].includes(kind)||!['number','string'].includes(typeof id)||id===''||(typeof id==='number'&&!Number.isFinite(id)))throw Error('Invalid spatial selection identity.');
+ return JSON.stringify([kind,id]);
+}
+export function spatialSelectionInventory(doc){
+ const entries=new Map();
+ for(const [kind,items] of [['geometry',doc.scene3d?.geometry??[]],['plot',doc.scene3d?.plots??[]],['slider',doc.algebra?.sliders??[]]])for(const item of items){
+  const id=kind==='slider'?item.name:item.id;entries.set(spatialSelectionKey(kind,id),{kind,id,item});
+ }
+ return entries;
+}
+// Pure preflight: no document mutations, no partial result on a blocked edit.
+// Spatial plots accept only their own independent variables, not shared sliders.
+export function spatialDeletionPlan(doc,keys){
+ const inventory=spatialSelectionInventory(doc),geometry=doc.scene3d?.geometry??[],sliders=doc.algebra?.sliders??[],roots=new Set(),plots=new Set(),parameters=new Set(),planar=new Set();
+ if(!keys.length)return null;
+ for(const key of new Set(keys)){
+  const entry=inventory.get(key);if(!entry)return null;
+  if(entry.kind==='geometry')roots.add(entry.id);
+  else if(entry.kind==='plot'){if(entry.item.locked)return null;plots.add(entry.id);}
+  else {if(entry.item.locked)return null;parameters.add(entry.id);}
+ }
+ const targets=createDependencyGraph(geometry).descendants(roots),locked=spatialLockedIds(geometry,sliders);
+ if([...targets].some(id=>locked.has(id)))return null;
+ const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc);
+ for(const name of parameters){
+  if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true).has(name)))return null;
+  for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id))return null;planar.add(id);}
+ }
+ return {geometry:targets,plots,sliders:parameters,planar};
+}
+
+// Normalize selection against the live inventory, retaining activation order.
+export function spatialSelectionTransition(doc,keys,key,mode='replace'){
+ const inventory=spatialSelectionInventory(doc),live=[...new Set(keys)].filter(k=>inventory.has(k));
+ if(mode==='clear')return [];
+ if(!inventory.has(key))return live;
+ if(mode==='replace')return [key];
+ if(mode==='toggle')return live.includes(key)?live.filter(k=>k!==key):[...live,key];
+ throw Error('Invalid spatial selection mode.');
 }

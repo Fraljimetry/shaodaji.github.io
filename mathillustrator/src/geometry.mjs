@@ -199,7 +199,7 @@ export function fitSceneView(doc,resolver,size){
   }else if(geometricPoint(o,resolver)){
    const r=o.style.pointSize??doc.settings.pointSize;
    left=Math.max(left,r);right=Math.max(right,r);top=Math.max(top,r);bottom=Math.max(bottom,r);
-   if(doc.settings.showLabels){right=Math.max(right,10+String(o.name).length*7);top=Math.max(top,22);}
+   if(o.pointLabel??o.name){right=Math.max(right,10+String(o.pointLabel??o.name).length*7);top=Math.max(top,22);}
   }else if(o.type==='text'){
    const s=o.fontSize||18;
    right=Math.max(right,[...o.text].length*s*.65);

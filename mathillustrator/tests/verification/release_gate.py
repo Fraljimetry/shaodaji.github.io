@@ -192,6 +192,8 @@ def command_specs(profile, cases):
             ('browser-r896', [py, 'tests/browser_round896_palette_symmetry.py'], 180, 'browser'),
             ('browser-r897', [py, 'tests/browser_round897_checkbox_alignment.py'], 180, 'browser'),
             ('browser-r898', [py, 'tests/browser_round898_spatial_basic.py'], 180, 'browser'),
+            ('browser-r933', [py, 'tests/browser_round933_mixed_selection.py'], 180, 'browser'),
+            ('browser-r925', [py, 'tests/browser_round925_locked_inspector.py'], 180, 'browser'),
             ('browser-r916', [py, 'tests/browser_round916_chinese_ui.py'], 180, 'browser'),
             ('browser-r908', [py, 'tests/browser_round908_label_orbit.py'], 180, 'browser'),
             ('browser-r905', [py, 'tests/browser_round905_spatial_collision.py'], 180, 'browser'),
@@ -205,7 +207,7 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
-    'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899',
+    'browser-r933', 'browser-r925', 'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899',
     'browser-r856', 'browser-r859', 'browser-r861', 'browser-r864', 'browser-r867', 'browser-r868', 'browser-r870', 'browser-r872', 'browser-r874',
     'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
     'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',

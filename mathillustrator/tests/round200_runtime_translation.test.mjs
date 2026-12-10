@@ -8,6 +8,7 @@ test('Round 200 bilingual runtime statuses including numeric render durations',(
   ['3D rendering failed: sampling interrupted','三维渲染失败：sampling interrupted'],
   ['Same project synchronized','相同项目已同步'],
   ['Local changes pending…','本地更改待保存…'],
+  ['85 3D objects · rendering…','85 个三维对象 · 正在渲染…'],
   ['2 3D plots · rendering…','2 个三维图形 · 正在渲染…'],
   ['2 3D plots · 6220 ms · drag preview','2 个三维图形 · 6220 毫秒 · 拖动预览'],
   ['3 3D plots · 4 ms · PLOT LIMIT: reduce detail/plots','3 个三维图形 · 4 毫秒 · 绘图限制：请降低精度或减少图形'],

@@ -29,9 +29,17 @@ with sync_playwright() as pw:
         for placement in ('standard','avoid'):
             page.locator('#label-placement').select_option(placement)
             assert label.count()==1 and label.bounding_box()['width']>0
-        page.locator('#labels').uncheck()
+        # Labels now belong to each object, not a document-wide switch.
+        def select_object(name):
+            page.locator('#objects .object').filter(has=page.get_by_text(name,exact=True)).first.click()
+        curve_id=json.loads(page.evaluate('window.__round36Snapshot()'))['objects'][-1]['id']
+        def toggle_labels(enabled):
+            page.locator('#objects .object[data-id="'+curve_id+'"]').click()
+            edit_label('C' if enabled else '')
+            select_object('A');edit_label(r'\alpha' if enabled else '')
+        toggle_labels(False)
         assert page.locator('#drawing .point-display-label,.geometry-display-label').count()==0
-        page.locator('#labels').check()
+        toggle_labels(True)
         assert label.count()==1
         assert page.locator('#drawing').evaluate('e=>{const l=e.querySelector(".point-display-label");return [...e.querySelectorAll(".clickable")].every(g=>!!(g.compareDocumentPosition(l)&Node.DOCUMENT_POSITION_FOLLOWING));}')
         page.locator('#export-open').click()
@@ -43,11 +51,11 @@ with sync_playwright() as pw:
         for fmt in ('PNG','JPEG','WebP'):
             images=[]
             for enabled in (True,False):
-                page.locator('#labels').set_checked(enabled)
+                toggle_labels(enabled)
                 page.locator('#export-open').click()
                 images.append(Image.open(io.BytesIO(download(page,fmt).read_bytes())).convert('RGB'))
             assert images[0].size==images[1].size and ImageChops.difference(*images).getbbox(),fmt
-        page.locator('#labels').check()
+        toggle_labels(True)
         print("PASS raster exports",flush=True)
         # A pole at the view center no longer suppresses the explicit label.
         page.locator('#plot-mode').select_option('function')

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
                     rows=page.locator('#settings-sections').evaluate(PROBE)
                     assert len(rows)>=8,(width,spatial,lang,rows)
                     assert ('scene3d-cube' in [r['id'] for r in rows])==spatial
-                    assert ('labels' in [r['id'] for r in rows])!=spatial
+                    assert 'labels' not in [r['id'] for r in rows]
                     for row in rows:
                         count+=1
                         if abs(row['w']-13)>1 or abs(row['h']-13)>1 or not row['label'] or row['dy'] is None or row['dy']>5:issues.append((width,spatial,lang,row))
