@@ -21,11 +21,16 @@ with sync_playwright() as pw:
         assert font(spatial.first.locator('.section-toggle')) == planar_font
         assert float(planar_font[:-2]) < float(font(page.locator('#spatial-geometry-tools > h3 .section-toggle'))[:-2])
         before = order(spatial)
-        assert [x.removeprefix('▾').strip() for x in spatial.locator('.section-toggle').all_text_contents()] == ['Points','Lines','Planes','Shapes','Solids','Intersections','Measurements','Transformations']
+        assert [x.removeprefix('▾').strip() for x in spatial.locator('.section-toggle').all_text_contents()] == ['Points & Vectors','Lines','Planes','Shapes & Surfaces','Solids','Intersections','Measurements','Transformations']
         for tool, label in {'circle':'Circle','parallelThrough':'Parallel line','perpendicularThrough':'Perpendicular line','normalPlane':'Normal line','bisectorPlane':'Bisector plane','translatedPoint':'Translation','rotatedPoint':'Rotation','reflectedPoint':'Plane reflection','axialReflection':'Line reflection','pointReflection':'Point reflection','dilatedPoint':'Dilation','crossSection':'Section'}.items():
             assert page.locator(f'[data-spatial-tool="{tool}"]').get_attribute('aria-label') == label, tool
         assert spatial.nth(0).locator('[data-spatial-tool="perpendicularFoot"]').count() == 1
-        assert spatial.nth(4).locator('[data-spatial-tool="circumsphere"]').count() == 1
+        assert spatial.nth(3).locator('[data-spatial-tool="circumsphere"]').count() == 1
+        counts = [group.locator("[data-spatial-tool]").count() for group in spatial.all()]
+        assert counts == [5,6,6,5,6,3,6,6], counts
+        assert all(n % 3 != 1 for n in counts)
+        assert spatial.nth(0).locator('[data-spatial-tool="arrow"]').count() == 1
+        assert spatial.nth(2).locator('[data-spatial-tool="normalPlane"]').count() == 1
         section = spatial.nth(1)
         section_id = section.get_attribute('data-section-id')
         section.locator('.section-toggle').click()

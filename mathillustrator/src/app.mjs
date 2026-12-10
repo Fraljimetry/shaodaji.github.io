@@ -33,7 +33,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round888';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode} from './math_labels.mjs?cut=round912';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round922';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round923';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round888';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
@@ -222,11 +222,11 @@ const spatialGlyphs=Object.freeze({
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[type==='intersectionCurve'?'planeIntersection':type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 const spatialToolGroups=[
  ['Navigation',['camera','select']],
- ['Points',['point','midpoint','pointOnObject','perpendicularFoot']],
- ['Lines',['segment','line','ray','arrow','parallelThrough','perpendicularThrough','normalPlane','angleBisector']],
- ['Planes',['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']],
- ['Shapes',['triangle','polygon','circle','sphere']],
- ['Solids',['tetrahedron','cuboid','prism','pyramid','cylinder','cone','circumsphere']],
+ ['Points & Vectors',['point','midpoint','pointOnObject','perpendicularFoot','arrow']],
+ ['Lines',['segment','line','ray','parallelThrough','perpendicularThrough','angleBisector']],
+ ['Planes',['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','normalPlane']],
+ ['Shapes & Surfaces',['triangle','polygon','circle','sphere','circumsphere']],
+ ['Solids',['tetrahedron','cuboid','prism','pyramid','cylinder','cone']],
  ['Intersections',['intersectionPoints','intersectionCurve','crossSection']],
  ['Measurements',['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']],
  ['Transformations',['translatedPoint','rotatedPoint','reflectedPoint','axialReflection','pointReflection','dilatedPoint']]
