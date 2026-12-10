@@ -38,7 +38,7 @@ def run():
        assert snap()['scene3d']['plots'][-1]['color']==fg
       else:
        page.locator('#plot-mode').select_option('function');page.locator('#command').fill('x^2');page.locator('#command-form button').click();assert snap()['objects'][-1]['style']['stroke']==fg
-      check='#scene3d-export-transparent' if mode else '#export-transparent'
+      check='#export-transparent' if mode else '#export-transparent'
       for transparent in (False,True):
        page.locator(check).set_checked(transparent)
        page.locator('#export-open').click();png=Image.open(download(page,'PNG')).convert('RGBA');pix=png.getpixel((2,2));assert pix[3]==(0 if transparent else 255),pix

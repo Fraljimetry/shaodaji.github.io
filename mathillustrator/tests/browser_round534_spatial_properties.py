@@ -24,15 +24,19 @@ with sync_playwright() as pw:
         assert objects()[0]['xyz']==[.5,-1,2],objects()
         assert objects()[0]['name']=='Point A'
         page.locator('[data-geometry3d-label="g1"]').wait_for(state='attached')
-        assert row('g1').get_by_role('button',name='Delete').is_disabled()
+        def menu(id):
+            row(id).locator('.object-menu-toggle').click()
+            return page.locator('#object-action-menu')
+        assert menu('g1').locator('[data-action=delete]').is_disabled()
+        page.keyboard.press('Escape')
         row('g3').click();assert field('X').is_disabled()
         expected=(objects()[0]['xyz'][0]+objects()[1]['xyz'][0])/2
         assert float(field('X').input_value())==expected
-        row('g1').get_by_role('button',name='Hide').click()
+        menu('g1').locator('[data-action=visibility]').click()
         page.locator('[data-geometry3d-point="g1"]').wait_for(state='detached')
         assert page.locator('[data-geometry3d-point="g3"]').count()==1
         assert objects()[0]['hidden'] is True
-        row('g3').get_by_role('button',name='Delete').click()
+        menu('g3').locator('[data-action=delete]').click()
         assert len(objects())==2
         page.locator('#undo').click();row('g3').wait_for()
         assert len(objects())==3

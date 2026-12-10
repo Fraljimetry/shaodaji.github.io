@@ -38,13 +38,13 @@ def run():
    assert scene['options']['lighting'] and scene['plots'][0]['kind']=='surface3d'
    # Export transparency: screen remains opaque; only export removes background.
    assert page.locator('#drawing rect').count()>=1
-   page.locator('#scene3d-export-transparent').check()
+   page.locator('#export-transparent').check()
    transparent=ET.fromstring(export_svg())
    ns={'s':'http://www.w3.org/2000/svg'}
    assert not transparent.findall('.//s:rect',ns),'transparent 3D SVG must not have backdrop rectangles'
    assert len(transparent.findall('.//s:polygon',ns))>400
    assert page.locator('#drawing rect').count()>=1,'screen background must remain present'
-   page.locator('#scene3d-export-transparent').uncheck()
+   page.locator('#export-transparent').uncheck()
    opaque=ET.fromstring(export_svg())
    assert len(opaque.findall('.//s:rect',ns))==1,'opaque SVG must contain a background rectangle'
    # World-fixed lighting must not flash/change surface color during orbit.
@@ -53,7 +53,8 @@ def run():
    assert before==sorted(page.locator('#drawing polygon').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("fill"))'))
    # A reciprocal discontinuity has no zero set, including at odd grid density.
    add('implicit3d','1/x')
-   page.locator('#objects-3d .object').filter(has_text='Surface 1').get_by_role('button',name='Hide').click();complete()
+   page.locator('#objects-3d .object').filter(has_text='Surface 1').locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=visibility]').click();complete()
    page.locator('#scene3d-detail').fill('23');page.locator('#scene3d-detail').dispatch_event('change');complete()
    assert page.locator('#drawing polygon').count()==0,'pole must not draw an implicit surface'
    add('implicit3d','x')

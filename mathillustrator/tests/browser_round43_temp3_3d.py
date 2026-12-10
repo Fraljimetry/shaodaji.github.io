@@ -31,7 +31,7 @@ def run():
    assert rect('.interface-check-grid')['y']>rect('#ui-font')['y']
    page.locator('#scene3d-enable').check();finished()
    assert page.locator('#auto-pan').is_hidden()
-   assert page.locator('#scene3d-grid').is_visible() and page.locator('#scene3d-axes').is_visible()
+   assert page.locator('#grid').is_visible() and page.locator('#axes').is_visible()
    assert page.locator('.settings-2d-only:visible').count()==0
    add('domain3d','z^2+1')
    # Actual pointer action regression: old build collapsed 230px -> 38px.
@@ -65,17 +65,21 @@ def run():
    before=sampled();assert len(before)>200
    page.locator('#scene3d-yaw').fill('140');page.locator('#scene3d-yaw').dispatch_event('change');finished()
    assert before==sampled(),'world-anchored light/color must not change with camera orbit'
-   page.locator('#scene3d-grid').check();page.locator('#scene3d-axes').check();finished()
+   page.locator('#grid').check();page.locator('#axes').check();finished()
    assert len(page.locator('#drawing line').all())>=18
    assert scene()['options']['grid'] and scene()['options']['axes']
    # Locked plots have familiar eye/lock/delete icons, with delete disabled.
    row=page.locator('#objects-3d .object').first
-   assert row.locator('.plot3d-action svg').count()==3
-   row.get_by_role('button',name='Lock',exact=True).click()
+   assert row.locator('.object-menu-toggle').count()==1
+   row.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=lock]').click()
    assert scene()['plots'][0]['locked'] is True
-   assert page.locator('#objects-3d .object').first.get_by_role('button',name='Delete').is_disabled()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   assert page.locator('#object-action-menu [data-action=delete]').is_disabled()
+   page.keyboard.press('Escape')
    assert page.locator('#properties').get_by_text('Locked').count()==1
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Unlock').click()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=lock]').click()
    assert scene()['plots'][0]['locked'] is False
    # Right/left canvas orbits retain expected yaw-direction; finish persists to JSON.
    old=scene()['options']['yaw'];canvas=rect('#drawing');cx=canvas['x']+canvas['width']*.50;cy=canvas['y']+canvas['height']*.52

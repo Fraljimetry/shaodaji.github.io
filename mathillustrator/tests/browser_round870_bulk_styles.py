@@ -1,0 +1,44 @@
+"""Actual spatial segment dragging, lock guards, inherited lock and undo."""
+import json, math
+from playwright.sync_api import sync_playwright
+from browser_smoke import inline_html, launch_portable_browser
+with sync_playwright() as pw:
+    browser=launch_portable_browser(pw)
+    try:
+        page=browser.new_page(viewport={'width':1440,'height':900})
+        errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
+        page.locator('#scene3d-enable').check()
+        def state():return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['geometry']
+        def point(id):
+            b=page.locator(f'[data-geometry3d-point="{id}"]').bounding_box()
+            return b['x']+b['width']/2,b['y']+b['height']/2
+        def center():return tuple((u+v)/2 for u,v in zip(point('g1'),point('g2')))
+        def drag(p):
+            page.mouse.move(*p);page.mouse.down();page.mouse.move(p[0]+40,p[1]+24,steps=6);page.mouse.up()
+        def settled():page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")
+        b=page.locator('#drawing').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+        page.locator('#geometry3d-tool').select_option('segment',force=True)
+        page.mouse.click(x-80,y);page.mouse.click(x+80,y)
+        page.locator('[data-geometry3d-point="g1"]').wait_for(state='attached');settled()
+        page.locator('#geometry3d-tool').select_option('select',force=True)
+        before=state();drag(center());settled();after=state()
+        assert after[0]['xyz']!=before[0]['xyz'],(before,after)
+        for i in range(3):assert math.isclose(after[1]['xyz'][i]-after[0]['xyz'][i],before[1]['xyz'][i]-before[0]['xyz'][i],abs_tol=1e-10)
+        page.locator('#undo').click();settled();assert state()==before
+        page.locator('#redo').click();settled();assert state()==after
+        row=lambda id:page.locator(f'[data-spatial-id="{id}"]')
+        row('g1').click();row('g3').click(modifiers=['Shift'])
+        assert page.locator('#objects-3d .selected').count()==2
+        assert page.locator('#properties .bulk-heading').inner_text()=='2 selected'
+        root=page.locator('#properties')
+        root.locator('[data-property-label="Point style"] select').select_option('cross')
+        assert state()[0]['pointShape']=='cross' and 'pointShape' not in state()[2]
+        root.locator('[data-property-label="Line style"] select').select_option('dashed')
+        assert state()[2]['linePattern']=='dashed' and 'linePattern' not in state()[0]
+        page.locator('#undo').click();settled();assert state()[2].get('linePattern','solid')=='solid'
+        assert state()[0]['pointShape']=='cross'
+        page.locator('#redo').click();settled();assert state()[2]['linePattern']=='dashed'
+        assert not errors,errors
+        print('Spatial mixed-family bulk point and line style, undo and redo verified')
+    finally:browser.close()

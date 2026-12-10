@@ -23,12 +23,12 @@ with sync_playwright() as pw:
             with page.expect_download(timeout=45000) as pending:page.locator('#export-options button',has_text=label).click()
             return pending.value.path().read_bytes()
         for theme in ('light','dark'):
-            page.locator('#scene3d-theme').select_option(theme)
+            page.locator('#theme').select_option(theme)
             for bg in ('#ffffff','#000000'):
-                if snap()['settings']['background']!=bg:page.locator('#scene3d-background').click()
+                if snap()['settings']['background']!=bg:page.locator('#background').click()
                 for transparent in (False,True):
-                    page.locator('#scene3d-export-transparent').set_checked(transparent)
-                    page.locator('#scene3d-export-scale').select_option('2')
+                    page.locator('#export-transparent').set_checked(transparent)
+                    page.locator('#export-scale').select_option('2')
                     before=snap();svg=ET.fromstring(export('SVG'))
                     labels=[e for e in svg.iter() if 'data-geometry3d-label' in e.attrib]
                     assert len(labels)==2,[(e.attrib,e.text) for e in labels]

@@ -15,8 +15,8 @@ with sync_playwright() as pw:
             assert page.locator('#export-guides').count()==0
             for mode in (False,True):
                 page.locator('#scene3d-enable').evaluate('(n,v)=>{n.checked=v;n.dispatchEvent(new Event("change",{bubbles:true}));}',mode)
-                picker='#scene3d-background' if mode else '#background'
-                checker='#scene3d-export-transparent' if mode else '#export-transparent'
+                picker='#background' if mode else '#background'
+                checker='#export-transparent' if mode else '#export-transparent'
                 result=page.evaluate('''([picker,checker])=>{
                     const p=document.querySelector(picker),c=document.querySelector(checker),row=p.closest('.background-transparent-row');
                     const pr=p.getBoundingClientRect(),cr=c.closest('label').getBoundingClientRect(),rr=row.getBoundingClientRect();

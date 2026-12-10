@@ -27,8 +27,8 @@ with sync_playwright() as pw:
    page.locator('#theme').select_option('light')
    page.locator('#scene3d-enable').check()
    assert state()['settings']['plot3dEnabled']
-   page.locator('#scene3d-theme').select_option('dark')
-   print('theme values',width,page.locator('#scene3d-theme').input_value(),page.locator('#theme').input_value(),flush=True)
+   page.locator('#theme').select_option('dark')
+   print('theme values',width,page.locator('#theme').input_value(),page.locator('#theme').input_value(),flush=True)
    page.locator('#scene3d-detail').fill('36');page.locator('#scene3d-detail').dispatch_event('change')
    assert state()['scene3d']['options']['detail']==36
    page.locator('#scene3d-detail').fill('999');page.locator('#scene3d-detail').dispatch_event('change')

@@ -40,7 +40,7 @@ def run():
                     if state()['settings']['background']!=bg:button.click()
                 check_swatch('#background')
                 page.locator('#scene3d-enable').check()
-                check_swatch('#scene3d-background')
+                check_swatch('#background')
                 page.locator('#scene3d-enable').uncheck()
                 check_colors(bg,fg)
                 page.locator('#drawing').focus()
@@ -52,10 +52,10 @@ def run():
                 page.locator('#command').fill('x^2');page.locator('#command-form button').click()
                 assert state()['objects'][-1]['style']['stroke']==bg
                 page.locator('#scene3d-enable').check()
-                assert page.locator('#scene3d-background').get_attribute('aria-pressed')==str(fg=='#000000').lower()
+                assert page.locator('#background').get_attribute('aria-pressed')==str(fg=='#000000').lower()
                 page.locator('#plot-mode').select_option('surface3d');page.locator('#command').fill('x+y');page.locator('#command-form button').click()
                 assert state()['scene3d']['plots'][-1]['color']==bg
-                page.locator('#scene3d-background').click();check_colors(bg,fg)
+                page.locator('#background').click();check_colors(bg,fg)
                 assert state()['scene3d']['plots'][-1]['color']==bg
                 page.locator('#command').fill('x-y');page.locator('#command-form button').click()
                 assert state()['scene3d']['plots'][-1]['color']==fg

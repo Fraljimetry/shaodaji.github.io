@@ -42,7 +42,7 @@ def run():
    assert abs(th['x']-bg['x'])<2 and abs(th['width']-bg['width'])<2,(th,bg)
    assert bg['y']>th['y'],(bg,th)
    page.locator('#scene3d-enable').check();page.wait_for_timeout(130)
-   th3=bounds(page,'#scene3d-theme');bg3=bounds(page,'#scene3d-background')
+   th3=bounds(page,'#theme');bg3=bounds(page,'#background')
    assert abs(th3['x']-bg3['x'])<2 and abs(th3['width']-bg3['width'])<2,(th3,bg3)
    assert bg3['y']>th3['y'] and bg3['width']>95,(bg3,th3)
    detail=bounds(page,'#scene3d-detail');opacity=bounds(page,'#scene3d-opacity');yaw=bounds(page,'#scene3d-yaw');pitch=bounds(page,'#scene3d-pitch')

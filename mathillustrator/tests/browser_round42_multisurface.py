@@ -27,7 +27,7 @@ def run():
    assert all(node.is_hidden() for node in page.locator('.settings-2d-only').all())
    assert page.locator('#scene3d-detail').get_attribute('max')=='96'
    assert not page.locator('body').get_by_text('Drag the canvas to orbit. Scroll to zoom.').count()
-   assert page.locator('#scene3d-background').is_visible()
+   assert page.locator('#background').is_visible()
    add('surface3d','sin(x)*cos(y)')
    add('parametric3d','cos(u)*sin(v)','sin(u)*sin(v)','cos(v)')
    add('domain3d','z^2+1')

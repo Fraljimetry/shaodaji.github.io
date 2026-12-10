@@ -26,7 +26,7 @@ def main():
             assert page.locator('#drawing polygon').count()>100
             results={}
             for transparent in (False,True):
-                page.locator('#scene3d-export-transparent').set_checked(transparent)
+                page.locator('#export-transparent').set_checked(transparent)
                 def download(label):
                     page.locator('#export-open').click()
                     opt=page.locator('#export-options button',has_text=label)

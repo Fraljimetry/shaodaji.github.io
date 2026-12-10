@@ -19,6 +19,10 @@ const branchTypes=new Set(['circleCircleIntersection','lineSphereIntersection','
 const circleTypes=new Set(['circle','planeSphereCircle','sphereSphereCircle']);
 const planeTypes=new Set(['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']);
 const sphereTypes=new Set(['sphere','circumsphere']);
+// Legacy disks were outlines; other existing filled constructions retain their defaults.
+export const spatialFillable=type=>circleTypes.has(type)||sphereTypes.has(type)||planeTypes.has(type)||['triangle','polygon','crossSection'].includes(type)||Object.hasOwn(spatialSolidArity,type);
+export const spatialFillEnabled=o=>spatialFillable(o.type)&&(o.fillEnabled??(!circleTypes.has(o.type)&&!sphereTypes.has(o.type)));
+export const spatialFillColor=(o,ink='#000000')=>o.fillColor??o.color??ink;
 const transformTypes=new Set(['translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','axialReflection','pointReflection']);
 const transformableShapes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere',...lineTypes,...circleTypes,...planeTypes,...sphereTypes,...Object.keys(spatialSolidArity)]);
 export const spatialTransformWholeType=type=>transformableShapes.has(type);
@@ -55,7 +59,7 @@ export function spatialRelationCandidates(objects,type,refs,transformParameter,v
   while(ids.has(`g${n}`))n++;const id=`g${n++}`;ids.add(id);
   const source=objects.find(o=>o.id===refs[0]);
   const whole=transformTypes.has(type)&&transformableShapes.has(source?.type);
-  const appearance=whole?Object.fromEntries(['color','lineWidth'].filter(k=>source[k]!==undefined).map(k=>[k,source[k]])):{};
+  const appearance=whole?Object.fromEntries(['color','lineWidth','opacity','fillColor','fillEnabled','linePattern'].filter(k=>source[k]!==undefined).map(k=>[k,source[k]])):{};
   return {id,type:whole?source.type:type,...appearance,...(whole?{transform:type}:{}),refs:[...refs],...(branch===null?{}:{branch}),...(parameterizedTransforms.has(type)?{transformParameter}:{})};
  });
  const resolved=resolveGeometry3D([...objects,...candidates],values);
@@ -69,14 +73,20 @@ export function validateGeometry3D(objects,dependencyNames=null,values={}){
   if(!o||!validId(o.id)||ids.has(o.id)||!GEOMETRY3D_TYPES.includes(o.type))throw Error('Invalid spatial geometry object.');
   ids.add(o.id);
   if(o.name!==undefined&&(!xmlTextSafe(o.name)||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH))throw Error('Invalid spatial object name.');
-  if(['hidden','showLabel'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid spatial visibility.');
+  if(['hidden','showLabel','locked'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid spatial visibility.');
   if(o.pointLabel!==undefined&&(!spatialPointType(o.type)||typeof o.pointLabel!=='string'||o.pointLabel.length>1000||!xmlTextSafe(o.pointLabel)))throw Error('Invalid spatial point label text.');
   if(o.pointLabelMode!==undefined&&(!spatialPointType(o.type)||!['plain','latex'].includes(o.pointLabelMode)))throw Error('Invalid spatial point label mode.');
+  if(o.labelOffset!==undefined&&(!Array.isArray(o.labelOffset)||o.labelOffset.length!==2||!o.labelOffset.every(v=>Number.isFinite(v)&&Math.abs(v)<=300)))throw Error('Invalid spatial label offset.');
   const displayAllowed=!spatialPointType(o.type);
   if(o.displayLabel!==undefined&&(!displayAllowed||typeof o.displayLabel!=='string'||o.displayLabel.length>1000||!xmlTextSafe(o.displayLabel)))throw Error('Invalid spatial display label text.');
   if(o.displayLabelMode!==undefined&&(!displayAllowed||!['plain','latex'].includes(o.displayLabelMode)))throw Error('Invalid spatial display label mode.');
   if(o.color!==undefined&&(typeof o.color!=='string'||!/^#[0-9a-f]{6}$/i.test(o.color)))throw Error('Invalid spatial color.');
-  for(const [key,min,max] of [['pointSize',1,100],['lineWidth',.1,30]])if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<min||o[key]>max))throw Error('Invalid spatial size.');
+  if(o.fillColor!==undefined&&(!spatialFillable(o.type)||typeof o.fillColor!=='string'||!/^#[0-9a-f]{6}$/i.test(o.fillColor)))throw Error('Invalid spatial fill color.');
+  if(o.fillEnabled!==undefined&&(!spatialFillable(o.type)||typeof o.fillEnabled!=='boolean'))throw Error('Invalid spatial fill flag.');
+  if(o.pointShape!==undefined&&(!spatialPointType(o.type)||!['solid','empty','cross'].includes(o.pointShape)))throw Error('Invalid spatial point style.');
+  if(o.linePattern!==undefined&&(spatialPointType(o.type)||!['solid','dashed','dotted'].includes(o.linePattern)))throw Error('Invalid spatial line style.');
+  if(o.opacity!==undefined&&(!Number.isFinite(o.opacity)||o.opacity<0||o.opacity>1))throw Error('Invalid spatial opacity.');
+  for(const [key,min,max] of [['pointSize',1,100],['lineWidth',.1,100]])if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<min||o[key]>max))throw Error('Invalid spatial size.');
   if(o.transform!==undefined){
    if(!transformableShapes.has(o.type)||!transformTypes.has(o.transform)||!Array.isArray(o.refs)||o.refs.length!==2||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid whole-object transformation.');
   }else if(o.type==='point'){

@@ -26,3 +26,8 @@ test('custom measurement labels preserve live measurement and legacy visibility'
   validateGeometry3D(objects);assert.equal(resolveGeometry3D(objects).get('m').value,3);
  }
 });
+test('manual spatial label offsets are bounded and preserved by clipboard',()=>{
+ const d=newDoc();d.scene3d.geometry=[{...point,labelOffset:[20,-30]}];
+ validateDoc(d);const [id]=pasteSpatialSelection(d,captureSpatialSelection(d,['a']));assert.deepEqual(d.scene3d.geometry.find(o=>o.id===id).labelOffset,[20,-30]);
+ for(const labelOffset of [[301,0],[0,Infinity],[0],null,['1',2]])assert.throws(()=>validateGeometry3D([{...point,labelOffset}]));
+});

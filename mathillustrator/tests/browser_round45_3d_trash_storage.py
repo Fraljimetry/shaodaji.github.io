@@ -26,7 +26,8 @@ def run():
    page.locator('#command-form button').click()
    page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')",timeout=35000)
    original=snapshot()['scene3d']['plots'][0]
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Delete').evaluate('e=>e.click()')
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=delete]').evaluate('e=>e.click()')
    assert not snapshot()['scene3d']['plots']
    stored=json.loads(page.evaluate('(key)=>localStorage.getItem(key)',TRASH))
    assert stored[0]['plots3d'][0]==original and stored[0]['objects']==[]

@@ -43,14 +43,20 @@ def run():
    before=full_faces()
    # Lock is a working edit guard, not a decorative icon. Hide remains independent.
    row=page.locator('#objects-3d .object').first
-   row.get_by_role('button',name='Lock',exact=True).click();complete()
+   row.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=lock]').click();complete()
    assert scene()['plots'][0]['locked']
-   assert page.locator('#objects-3d .object').first.get_by_role('button',name='Delete').is_disabled()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   assert page.locator('#object-action-menu [data-action=delete]').is_disabled()
+   page.keyboard.press('Escape')
    assert page.locator('#properties').get_by_text('Locked').count()==1
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Hide').click();complete()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=visibility]').click();complete()
    assert scene()['plots'][0]['hidden'] and scene()['plots'][0]['locked']
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Show').click();complete()
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Unlock').click();complete()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=visibility]').click();complete()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=lock]').click();complete()
    assert not scene()['plots'][0]['locked']
    # Neither vector nor dense raster frames may become transiently empty while orbiting.
    page.evaluate("""() => { const svg=document.querySelector('#drawing');window.__r45Counts=[];
@@ -68,7 +74,8 @@ def run():
    counts=page.evaluate('window.__r45Counts');assert counts and min(counts)>0,counts
    assert scene()['options']['yaw']!= -38
    # Delete stores a full plot snapshot, then restore preserves ID and formula.
-   entry=scene()['plots'][0].copy();page.locator('#objects-3d .object').first.get_by_role('button',name='Delete').click();complete()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   entry=scene()['plots'][0].copy();page.locator('#object-action-menu [data-action=delete]').click();complete()
    assert scene()['plots']==[]
    assert page.locator('#trash-count').inner_text()=='1'
    title=page.locator('#trash-items .trash-names');assert title.get_attribute('title')==entry['name']
@@ -77,7 +84,8 @@ def run():
    assert len(scene()['plots'])==1 and scene()['plots'][0]==entry
    assert page.locator('#trash-count').inner_text()=='0'
    # Delete/restore after switching to 2D must still retain 3D plots and 2D objects.
-   page.locator('#objects-3d .object').first.get_by_role('button',name='Delete').click();complete()
+   page.locator('#objects-3d .object').first.locator('.object-menu-toggle').click()
+   page.locator('#object-action-menu [data-action=delete]').click();complete()
    page.locator('#scene3d-enable').uncheck()
    page.locator('#trash-items button').first.evaluate('e=>e.click()')
    assert len(scene()['plots'])==1 and scene()['plots'][0]==entry

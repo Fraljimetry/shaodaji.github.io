@@ -165,6 +165,15 @@ def command_specs(profile, cases):
             ('browser-r836', [py, 'tests/browser_round836_coordinate_contract.py'], 150, 'browser'),
             ('browser-r837', [py, 'tests/browser_round837_shared_plot_appearance.py', 'tests/fixtures/spatial_properties_audit.json'], 150, 'browser'),
             ('browser-r848', [py, 'tests/browser_round848_measurement_labels.py'], 150, 'browser'),
+            ('browser-r856', [py, 'tests/browser_round856_spatial_opacity.py'], 150, 'browser'),
+            ('browser-r859', [py, 'tests/browser_round859_spatial_fill.py'], 150, 'browser'),
+            ('browser-r861', [py, 'tests/browser_round861_spatial_styles.py'], 150, 'browser'),
+            ('browser-r864', [py, 'tests/browser_round864_spatial_rigid_drag.py'], 150, 'browser'),
+            ('browser-r867', [py, 'tests/browser_round867_spatial_management.py'], 150, 'browser'),
+            ('browser-r868', [py, 'tests/browser_round868_spatial_group.py'], 150, 'browser'),
+            ('browser-r870', [py, 'tests/browser_round870_bulk_styles.py'], 150, 'browser'),
+            ('browser-r872', [py, 'tests/browser_round872_label_drag.py'], 150, 'browser'),
+            ('browser-r874', [py, 'tests/browser_round874_spatial_marquee.py'], 150, 'browser'),
             ('browser-r839', [py, 'tests/browser_round839_property_parity.py'], 150, 'browser'),
             ('browser-r841', [py, 'tests/browser_round841_unified_intersections.py'], 150, 'browser'),
             ('browser-r842', [py, 'tests/browser_round842_intersection_curves.py'], 150, 'browser'),
@@ -177,6 +186,7 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-r856', 'browser-r859', 'browser-r861', 'browser-r864', 'browser-r867', 'browser-r868', 'browser-r870', 'browser-r872', 'browser-r874',
     'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
     'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',
     'browser-r744', 'browser-r747', 'browser-r750', 'browser-r798',

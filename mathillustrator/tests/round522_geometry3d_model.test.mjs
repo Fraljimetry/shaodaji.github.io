@@ -37,5 +37,12 @@ test('spatial styles validate and survive resolution',()=>{
  const point={...p('a',[0,0,0]),color:'#aabbcc',pointSize:8};
  const objects=[point,p('b',[1,0,0]),{...c('s','segment','a','b'),lineWidth:4,color:'#123456'}];
  assert.equal(resolveGeometry3D(JSON.parse(JSON.stringify(objects))).get('s').length,1);
- for(const style of [{color:'red'},{pointSize:0},{pointSize:101},{lineWidth:Infinity},{lineWidth:31}])assert.throws(()=>validateGeometry3D([{...point,...style}]));
+ assert.doesNotThrow(()=>validateGeometry3D([{...point,lineWidth:100}]));
+ for(const style of [{color:'red'},{pointSize:0},{pointSize:101},{lineWidth:Infinity},{lineWidth:101}])assert.throws(()=>validateGeometry3D([{...point,...style}]));
+});
+test('spatial opacity is optional, bounded and independent of mathematical validity',()=>{
+ const objects=[{...p('a',[0,0,0]),opacity:0},p('b',[1,0,0]),{...c('s','segment','a','b'),opacity:.35}];
+ assert.equal(resolveGeometry3D(JSON.parse(JSON.stringify(objects))).get('s').length,1);
+ for(const opacity of [-.01,1.01,NaN,Infinity,null,'0.5'])assert.throws(()=>validateGeometry3D([{...objects[0],opacity}]),/opacity/);
+ for(const opacity of [0,.5,1])assert.doesNotThrow(()=>validateGeometry3D([{...objects[0],opacity}]));
 });
