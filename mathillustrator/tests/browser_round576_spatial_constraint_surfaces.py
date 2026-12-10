@@ -1,10 +1,10 @@
-"""Chromium coverage for plane, circle and sphere constrained points."""
+"""Portable browser coverage for plane, circle and sphere constrained points."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
-    browser = launch_chromium(pw)
+    browser = launch_portable_browser(pw)
     try:
         for kind in ('plane', 'circle', 'sphere'):
             page = browser.new_page(viewport={'width': 1440, 'height': 900})

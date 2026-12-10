@@ -1,5 +1,5 @@
-import {validate3D} from './plot3d.mjs?cut=round888';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round888';
+import {validate3D} from './plot3d.mjs?cut=round965';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round965';
 import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
@@ -48,15 +48,18 @@ export function pasteSpatialMixedSelection(doc,clip,{parameterNames}={}){
  if(!doc.scene3d||!clip||clip.version!==2||!Array.isArray(clip.plots)||(!clip.geometry&&!clip.plots.length))throw Error('Invalid spatial clipboard.');
  const staged={...doc,scene3d:clone(doc.scene3d)},scene=staged.scene3d,names=new Set();
  const geometry=clip.geometry?pasteSpatialSelection(staged,clip.geometry,{parameterNames:names}):[];
- const occupied=new Set([...scene.plots.map(p=>p.name),...scene.geometry.map(o=>o.name)].filter(Boolean).map(n=>n.toLowerCase()));
- const plots=[];
+ const occupied=new Set([...scene.plots.map(p=>p.name),...(scene.geometry??[]).map(o=>o.name)].filter(Boolean).map(n=>n.toLowerCase()));
+ const plots=[],sourceIds=new Set();
  for(const source of clip.plots){
+  if(!source||!Number.isSafeInteger(source.id)||source.id<1||sourceIds.has(source.id))throw Error('Invalid spatial clipboard plot identity.');
+  sourceIds.add(source.id);
   const p=clone(source);p.id=scene.nextId++;
   let name=`Plot_${p.id}`,suffix=1;while(occupied.has(name.toLowerCase()))name=`Plot_${p.id}_${suffix++}`;
   p.name=name;occupied.add(name.toLowerCase());scene.plots.push(p);plots.push(p.id);
  }
  validate3D(scene);
- doc.scene3d.geometry=scene.geometry;doc.scene3d.plots=scene.plots;doc.scene3d.nextId=scene.nextId;
+ if(scene.geometry!==undefined)doc.scene3d.geometry=scene.geometry;
+ doc.scene3d.plots=scene.plots;doc.scene3d.nextId=scene.nextId;
  if(parameterNames)for(const name of names)parameterNames.add(name);
  return {geometry,plots};
 }

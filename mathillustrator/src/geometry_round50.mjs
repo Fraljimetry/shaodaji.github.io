@@ -1,4 +1,4 @@
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round325';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round964';
 /** Round 55 deployment contract: generalCrossings is a required named export.
  * Round 50 geometry primitives. Pure world-coordinate mathematics; no canvas/DOM.
  * Finite and singularity guards are deliberate: undefined geometry must never

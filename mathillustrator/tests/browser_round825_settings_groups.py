@@ -42,5 +42,5 @@ with sync_playwright() as pw:
         assert page.locator('#grid').is_checked()==initial
         assert not page.locator('#settings-3d').is_visible()
         assert not errors,errors
-        print('Shared Settings DOM, independent grid state, new appearance defaults, bilingual responsive containment verified')
+        print('PASS shared Settings DOM, independent grid state, new appearance defaults, bilingual responsive containment', flush=True)
     finally:browser.close()

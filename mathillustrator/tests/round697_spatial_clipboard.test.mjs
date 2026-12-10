@@ -15,3 +15,21 @@ import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from '../src/sp
 import {add3DPlot} from '../src/plot3d.mjs';
 test('mixed copy preserves plot appearance and remaps geometry in one paste',()=>{const d=seed(),p=add3DPlot(d.scene3d,'surface3d',['x+y']);p.opacity=.4;const c=captureSpatialMixedSelection(d,[d.scene3d.geometry.at(-1).id],[p.id]);const result=pasteSpatialMixedSelection(d,c);assert.equal(d.scene3d.geometry.length,6);assert.equal(d.scene3d.plots.length,2);assert.notEqual(result.plots[0],p.id);assert.equal(d.scene3d.plots.at(-1).opacity,.4);assert.equal(d.scene3d.plots.at(-1).a,'x+y');validateDoc(d);});
 test('invalid mixed plot rejects whole paste including geometry',()=>{const d=seed(),p=add3DPlot(d.scene3d,'surface3d',['x+y']);const c=captureSpatialMixedSelection(d,[d.scene3d.geometry.at(-1).id],[p.id]);c.plots[0].opacity=2;const before=JSON.stringify(d);assert.throws(()=>pasteSpatialMixedSelection(d,c));assert.equal(JSON.stringify(d),before);});
+
+test('plot-only clipboard works in a legacy scene without geometry',()=>{
+ const d=newDoc();const p=add3DPlot(d.scene3d,'surface3d',['x+y']);
+ assert.equal(d.scene3d.geometry,undefined);
+ const clip=captureSpatialMixedSelection(d,[],[p.id]);
+ const pasted=pasteSpatialMixedSelection(d,clip);
+ assert.deepEqual(pasted.geometry,[]);assert.equal(d.scene3d.geometry,undefined);
+ assert.equal(d.scene3d.plots.length,2);assert.notEqual(pasted.plots[0],p.id);validateDoc(d);
+});
+test('malformed or duplicate source plot identities reject the entire mixed clipboard',()=>{
+ const d=seed(),p=add3DPlot(d.scene3d,'surface3d',['x+y']);
+ const c=captureSpatialMixedSelection(d,[d.scene3d.geometry.at(-1).id],[p.id]);
+ const before=JSON.stringify(d);
+ for(const plots of [[c.plots[0],c.plots[0]],[{...c.plots[0],id:0}],[null]]){
+  assert.throws(()=>pasteSpatialMixedSelection(d,{...c,plots}),/Invalid spatial clipboard plot identity/);
+  assert.equal(JSON.stringify(d),before);
+ }
+});

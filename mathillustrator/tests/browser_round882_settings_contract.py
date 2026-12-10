@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.set_content(inline_html(expose_state=True),wait_until='load')
         snap=lambda:json.loads(page.evaluate('window.__round36Snapshot()'))
         assert page.locator('#labels').count()==0
-        show=page.locator('.settings-subsection[aria-label="Show"]')
+        show=page.locator('.settings-subsection[data-settings-group="show"]')
         assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==2
         entry=page.locator('#unified-algebra-input')
         entry.fill('A=(1,2)');entry.press('Enter')

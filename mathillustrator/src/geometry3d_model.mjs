@@ -1,13 +1,13 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round753';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round753';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round753';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round753';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round753';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round753';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round961';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round961';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round961';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round961';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round965';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round961';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round888';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round960';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
@@ -26,6 +26,8 @@ export const spatialFillColor=(o,ink='#000000')=>o.fillColor??o.color??ink;
 const transformTypes=new Set(['translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','axialReflection','pointReflection']);
 const transformableShapes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere',...lineTypes,...circleTypes,...planeTypes,...sphereTypes,...Object.keys(spatialSolidArity)]);
 export const spatialTransformWholeType=type=>transformableShapes.has(type);
+// Copy only explicit shape appearance, never identity, visibility or lock state.
+export const spatialWholeTransformAppearance=source=>Object.fromEntries(['color','lineWidth','opacity','fillColor','fillEnabled','linePattern'].filter(k=>source[k]!==undefined).map(k=>[k,source[k]]));
 const parameterizedTransforms=new Set(['rotatedPoint','dilatedPoint']);
 const solidTypes=new Set([...sphereTypes,...Object.keys(spatialSolidArity)]);
 const relationRefs={crossSection:[new Set(Object.keys(spatialSolidArity)),planeTypes],axialReflection:[pointTypes,lineTypes],pointReflection:[pointTypes,pointTypes],surfaceAreaMeasurement:[solidTypes],volumeMeasurement:[solidTypes],dihedralAngleMeasurement:[planeTypes,planeTypes],linePlaneAngleMeasurement:[lineTypes,planeTypes],angleBisector:[pointTypes,pointTypes,pointTypes],circleCircleIntersection:[circleTypes,circleTypes],circumsphere:[pointTypes,pointTypes,pointTypes,pointTypes],parallelPlane:[pointTypes,planeTypes],perpendicularPlane:[pointTypes,lineTypes],tangentPlane:[pointTypes,sphereTypes],bisectorPlane:[pointTypes,pointTypes],distanceMeasurement:[pointTypes,pointTypes],angleMeasurement:[pointTypes,pointTypes,pointTypes],translatedPoint:[pointTypes,new Set(['arrow'])],reflectedPoint:[pointTypes,planeTypes],rotatedPoint:[pointTypes,lineTypes],dilatedPoint:[pointTypes,pointTypes],lineSphereIntersection:[lineTypes,sphereTypes],lineCircleIntersection:[lineTypes,circleTypes],planeSphereCircle:[planeTypes,sphereTypes],sphereSphereCircle:[sphereTypes,sphereTypes],perpendicularFoot:[pointTypes,new Set([...lineTypes,...planeTypes])],parallelThrough:[pointTypes,lineTypes],perpendicularThrough:[pointTypes,lineTypes],normalPlane:[pointTypes,planeTypes],lineIntersection:[lineTypes,lineTypes],linePlaneIntersection:[lineTypes,planeTypes],planeIntersection:[planeTypes,planeTypes]};
@@ -59,7 +61,7 @@ export function spatialRelationCandidates(objects,type,refs,transformParameter,v
   while(ids.has(`g${n}`))n++;const id=`g${n++}`;ids.add(id);
   const source=objects.find(o=>o.id===refs[0]);
   const whole=transformTypes.has(type)&&transformableShapes.has(source?.type);
-  const appearance=whole?Object.fromEntries(['color','lineWidth','opacity','fillColor','fillEnabled','linePattern'].filter(k=>source[k]!==undefined).map(k=>[k,source[k]])):{};
+  const appearance=whole?spatialWholeTransformAppearance(source):{};
   return {id,type:whole?source.type:type,...appearance,...(whole?{transform:type}:{}),refs:[...refs],...(branch===null?{}:{branch}),...(parameterizedTransforms.has(type)?{transformParameter}:{})};
  });
  const resolved=resolveGeometry3D([...objects,...candidates],values);
@@ -184,16 +186,25 @@ export function resolveGeometry3D(objects,values={},dependencyNames=null){
 
 // One committed snapshot only. Content comparison handles in-place edits and
 // history restoration; callers must treat resolved shapes as read-only.
+// JSON normally collapses -0 to 0, and nonfinite numbers/undefined to
+// null (or omits them). Preserve these distinctions in JSON-shaped model
+// data and scalar values. Escape the reserved marker prefix in user strings.
+const resolutionKey=value=>JSON.stringify(value,(_key,v)=>{
+ if(typeof v==='number'&&(Object.is(v,-0)||!Number.isFinite(v)))return '\u0000number:'+(Object.is(v,-0)?'-0':String(v));
+ if(v===undefined)return '\u0000undefined';
+ if(typeof v==='string'&&v.startsWith('\u0000'))return '\u0000'+v;
+ return v;
+});
 export function createSpatialResolutionCache(){
  let objectKey=null,scalarKey=null,result=null,names=null,valueKeys=null;
  return (objects,values={})=>{
-  const next=JSON.stringify(objects);
+  const next=resolutionKey(objects);
   const sameObjects=next===objectKey;
   const dynamic= sameObjects ? names!==null : objects.some(o=>o.xyzExpr||o.transformParameterExpr);
   const keys=dynamic?JSON.stringify(Object.keys(values).sort()):null;
   // Reuse dependency names only for the same geometry and parameter namespace.
   // Namespace changes can shadow constants, so they must force re-resolution.
-  const signature=used=>used?JSON.stringify([...used].map(name=>Object.hasOwn(values,name)?values[name]:null)):null;
+  const signature=used=>used?resolutionKey([...used].map(name=>Object.hasOwn(values,name)?values[name]:undefined)):null;
   const sameNamespace=sameObjects&&keys===valueKeys;
   if(sameNamespace&&signature(names)===scalarKey)return result;
   const used=sameNamespace?names:dynamic?new Set():null;

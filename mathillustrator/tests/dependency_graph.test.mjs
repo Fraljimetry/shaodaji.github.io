@@ -18,8 +18,8 @@ test('iterative traversal detects cycles and missing dependencies, allows explic
  const deep=createDependencyGraph(chain);assert.equal(deep.dependencyOrder(['9999']).length,10000);assert.equal(deep.descendants(['0']).size,10000);
 });
 test('slider dependencies and inherited locks agree without matching identifier substrings',()=>{
- const doc={objects:[...objects,{id:'unrelated',type:'function',expr:'kk+k2'}],algebra:{sliders:[{name:'k',locked:true}]}};
- assert.equal(usesSlider(doc.objects.at(-1),'k'),false);
+ const doc={objects:[...objects,{id:'unrelated',type:'function',expr:'kk+k2'}],algebra:{sliders:[{name:'k',locked:true},{name:'kk'},{name:'k2'}]}};
+ assert.equal(usesSlider(doc.objects.at(-1),'k',['k','kk','k2']),false);
  assert.deepEqual([...sliderDependents(doc,'k')],['a','p','e','q']);
  const locked=lockedObjectIds(doc);for(const o of doc.objects)assert.equal(effectivelyLocked(doc,o.id),locked.has(o.id));
  doc.algebra.sliders[0].locked=false;assert.equal(lockedObjectIds(doc).size,0);
@@ -30,4 +30,14 @@ test('external locked roots are inherited by reference, without becoming documen
  assert.equal(effectivelyLocked(doc,'axis-x',['axis-x']),true);
  assert.equal(effectivelyLocked(doc,'c',['axis-x']),false);
  assert.deepEqual([...lockedObjectIds(doc,['axis-x'])],['axis-x','a','b']);
+});
+
+test('plot dependencies mirror implicit multiplication and variable shadowing',()=>{
+ const plots=[{id:'f',type:'function',expr:'2k+xk'},{id:'i',type:'implicit',expr:'x^2+y^2=2k'},{id:'v',type:'vectorField',xExpr:'yk',yExpr:'x'},{id:'c',type:'domainColoring',expr:'zk+i'},{id:'p',type:'parametric',parameter:'t',xExpr:'tk',yExpr:'t'},{id:'r',type:'parametric',polar:true,parameter:'t',xExpr:'cos(t)',yExpr:'sin(t)',rExpr:'2k'},{id:'u',type:'function',expr:'k2+kk+1e-3'}];
+ const doc={objects:plots,algebra:{sliders:[{name:'k',locked:true},{name:'k2'},{name:'kk'},{name:'t'},{name:'x'}]}};
+ assert.deepEqual([...sliderDependents(doc,'k')],['f','i','v','c','p','r']);
+ assert.deepEqual([...lockedObjectIds(doc)],['f','i','v','c','p','r']);
+ assert.equal(usesSlider(plots[4],'t',['t','k']),false);
+ assert.equal(usesSlider(plots[0],'x',['x','k']),false);
+ assert.equal(usesSlider(plots[6],'k2',['k','k2','kk']),true);
 });

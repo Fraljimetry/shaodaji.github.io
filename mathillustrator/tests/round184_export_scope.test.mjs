@@ -44,3 +44,11 @@ test('3D projected arrow vertices exclude painter depth from SVG polygon coordin
  assert.equal(vertices.map(p=>p.join(',')).join(' ').split(/[ ,]+/).length,6);
  assert.deepEqual(arrow,projectedArrow({start:[400,300],end:[410,300]}));
 });
+
+test('image export freshness includes projection, region and guide configuration',()=>{
+ const doc={settings:{background:'#ffffff',exportScale:2,exportTransparent:false,exportRegion:'viewport',page:'infinite',plot3dEnabled:true,exportGuides:true},scene3d:{options:{yaw:1,pitch:2,zoom:1,projection:'orthographic',fixRegion:true,fixedBounds:{xMin:-1,xMax:1}}}},view={cx:0,cy:0,scale:48},size={w:800,h:600};
+ const capture=()=>imageExportState(doc,view,size,1,2,3).signature,baseline=capture();
+ for(const [target,key,value] of [[doc.scene3d.options,'projection','perspective'],[doc.scene3d.options,'fixRegion',false],[doc.scene3d.options.fixedBounds,'xMax',4],[doc.settings,'plot3dEnabled',false],[doc.settings,'exportGuides',false]]){
+  const original=target[key];target[key]=value;assert.notEqual(capture(),baseline,key);target[key]=original;assert.equal(capture(),baseline,key);
+ }
+});

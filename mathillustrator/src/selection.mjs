@@ -1,5 +1,5 @@
 import {plotState} from './plot_capabilities.mjs?cut=round308';
-import {POINT_LIKE,pointRole} from './model.mjs?cut=round888';
+import {POINT_LIKE,pointRole} from './model.mjs?cut=round965';
 /** Transient editor selection helpers. Never serialize selection into project JSON. */
 export const FILL_TYPES=new Set(['polygon','regularPolygon','ellipse','rectangle','parallelogram','node']);
 export const POINT_TYPES=new Set(POINT_LIKE);
@@ -31,11 +31,22 @@ export function commonValue(objects,property){
 }
 /** Resolve transformed-point styling through the semantic source chain.
  * The optional lookup is deliberately absent for legacy standalone callers. */
-export function compatibleObjects(objects,property,lookup=()=>null){
+export function planarFillable(o,lookup=()=>null,seen=new Set()){
+ if(!o||seen.has(o.id))return false;
+ if((FILL_TYPES.has(o.type)&&o.type!=='node')||['circle','circleThrough3'].includes(o.type))return true;
+ if(['spline','bezier'].includes(o.type))return o.closed===true;
+ if(o.type==='freehand')return o.closed===true||['ellipse','polygon'].includes(o.curveShape);
+ if(o.type==='transformCopy'){seen.add(o.id);return planarFillable(lookup(o.refs?.[0]),lookup,seen);}
+ return false;
+}
+export function planarLinePatternApplicable(o,lookup=()=>null){
+ return !pointRole(o,lookup)&&!plotState(o).raster&&!['freehand','morphism','text','node'].includes(o.type);
+}
+export function compatibleObjects(objects,property,lookup=()=>null,lockedIds=new Set()){
  return objects.filter(o=>{
-  if(o.locked)return false;
+  if(o.locked||lockedIds.has(o.id))return false;
   const state=plotState(o);
   if(property==='stroke'&&!state.solidEnabled||property==='width'&&!state.widthEnabled)return false;
-  return property==='fill'?FILL_TYPES.has(o.type):property==='pointSize'?pointRole(o,lookup):['stroke','width','opacity'].includes(property);
+  return property==='fill'?(o.type==='node'||planarFillable(o,lookup)):['pointSize','pointShape'].includes(property)?pointRole(o,lookup):property==='linePattern'?planarLinePatternApplicable(o,lookup):property==='width'?!pointRole(o,lookup):['stroke','opacity'].includes(property);
  });
 }

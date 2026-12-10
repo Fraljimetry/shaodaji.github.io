@@ -22,3 +22,21 @@ test('sphere ray branch continuity and outside drag',()=>{
  assert.deepEqual(spatialConstraintFromRay('sphere',s,[],ray(0,0),[0,0,-1]),[0,0,-1]);
  assert.deepEqual(spatialConstraintFromRay('sphere',s,[],ray(5,0)),[1,0,0]);
 });
+
+test('sphere pointer retains intrinsic branches at microscopic scales and long ray distances',()=>{
+ for(const radius of [1e-200,1e-160,1e-20,1,1e6]){
+  const shape={center:[0,0,0],radius},r={origin:[0,0,1e7],direction:[0,0,-1],forwardOnly:true};
+  assert.deepEqual(spatialConstraintFromRay('sphere',shape,[],r),[0,0,1]);
+  assert.deepEqual(spatialConstraintFromRay('sphere',shape,[],r,[0,0,-1]),[0,0,-1]);
+  const miss={...r,origin:[radius*2,0,1e7]};
+  assert.equal(spatialConstraintFromRay('sphere',shape,[],miss,undefined,true),null);
+  assert.deepEqual(spatialConstraintFromRay('sphere',shape,[],miss),[1,0,0]);
+  const tangent={...r,origin:[radius,0,1e7]};
+  assert.deepEqual(spatialConstraintFromRay('sphere',shape,[],tangent),[1,0,0]);
+ }
+});
+test('unrepresentable linear pointer parameters are rejected before mutation',()=>{
+ const shape={a:[0,0,0],d:[1,0,0],length:1e-320};
+ assert.equal(spatialConstraintFromRay('line',shape,[],ray(1,0)),null);
+ assert.deepEqual(spatialConstraintFromRay('segment',shape,[],ray(1,0)),[1]);
+});

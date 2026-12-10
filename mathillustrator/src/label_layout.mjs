@@ -6,8 +6,9 @@
 const CELL=72, BUCKET_CAP=40;
 function measure(text){let w=0;for(const ch of String(text))w+=ch.codePointAt(0)>0x2e80?12:/[ilI.,'`!:;|]/u.test(ch)?4.1:/[MW@#%]/u.test(ch)?10.5:7.4;return Math.max(4,w);}
 function rect(x,y,anchor,width,metrics){
- const left=anchor==='end'?x-width:anchor==='middle'?x-width/2:x;
- return {left:left-2,right:left+width+2,top:y-(metrics?.ascent??11)-2,bottom:y+(metrics?.descent??2)+2};
+ const advance=metrics?.advance??width;
+ const origin=anchor==='end'?x-advance:anchor==='middle'?x-advance/2:x;
+ return {left:origin-(metrics?.left??0)-2,right:origin+(metrics?.right??width)+2,top:y-(metrics?.ascent??11)-2,bottom:y+(metrics?.descent??2)+2};
 }
 function intersection(a,b){const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return Math.max(0,w)*Math.max(0,h);}
 export function layoutPointLabels(entries,width,height){

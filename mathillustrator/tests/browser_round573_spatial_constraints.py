@@ -1,10 +1,10 @@
-"""Real Chromium: point-on-segment, constrained drag, parameter editing, persistence."""
+"""Portable browser: point-on-segment, constrained drag, parameter editing, persistence."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
         page.set_default_timeout(7000)
@@ -31,7 +31,11 @@ with sync_playwright() as pw:
         tool('select');page.locator('[data-geometry3d-point="g4"]').wait_for(state='visible');page.mouse.move(*point('g4'));page.mouse.down();page.mouse.move(*at(.8),steps=8);page.mouse.up()
         assert objects()[-1]['parameters'][0]>.6,objects()
         row('g4').click();field=page.locator('#properties [data-property-label="Parameter"] input')
-        field.fill('1/4');field.press('Tab');assert objects()[-1]['parameters']==[.25],objects()
+        # Precision fields expand on focus. Focus before selecting/replacing
+        # the displayed compact number, just as a keyboard user would.
+        field.focus();assert float(field.input_value())==objects()[-1]['parameters'][0]
+        field.press('ControlOrMeta+a');field.press_sequentially('1/4');field.press('Tab')
+        assert objects()[-1]['parameters']==[.25],objects()
         before=state();page.locator('#undo').click();assert objects()[-1]['parameters'][0]>.6
         page.locator('#redo').click();assert state()==before
         with page.expect_download() as pending: page.locator('#save').click()

@@ -40,6 +40,14 @@ function tokenize(source,extraVariables=[]){
  }
  return result;
 }
+/** Dependency discovery uses the same longest-token rules as evaluation.
+ * Independent plot variables shadow equally named sliders. */
+export function curveParameterNames(source,variables,sliderNames){
+ const active=sliderNames.filter(name=>!variables.includes(name));
+ const allowed=new Set(active);
+ const extra=[...variables,...active].filter(name=>!TOKENS.includes(name));
+ return new Set(tokenize(source,extra).filter(t=>t.kind==='word'&&allowed.has(t.value)).map(t=>t.value));
+}
 const R={
  num:x=>x,add:(a,b)=>a+b,sub:(a,b)=>a-b,mul:(a,b)=>a*b,div:(a,b)=>a/b,pow:(a,b)=>a**b,neg:a=>-a,
  fun:(name,args)=>REAL_FUNCS[name](...args),fromVar:(name,vars)=>vars[name],fromConst:name=>CONSTANTS[name]

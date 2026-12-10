@@ -46,3 +46,38 @@ import {parse3D} from '../src/plot3d.mjs';
 test('spatial plot parsers do not accept shared slider variables',()=>{
  for(const p of [{kind:'surface3d',a:'x+qSlider'},{kind:'parametric3d',a:'u',b:'v',c:'qSlider'},{kind:'implicit3d',a:'x+y+z=qSlider'},{kind:'vector3d',a:'x',b:'y',c:'qSlider'},{kind:'domain3d',a:'z+qSlider'}])assert.throws(()=>parse3D(p));
 });
+
+test('multiple slider identities toggle independently and delete atomically',()=>{
+ const d=mixedDoc();d.algebra.sliders.push({name:'b'});const a=key('slider','a'),b=key('slider','b'),g=key('geometry','a');
+ assert.deepEqual(spatialSelectionTransition(d,[a],b,'toggle'),[a,b]);
+ assert.deepEqual(spatialSelectionTransition(d,[a,b,g],a,'toggle'),[b,g]);
+ const before=JSON.stringify(d),p=spatialDeletionPlan(d,[a,b,g]);assert.deepEqual([...p.sliders],['a','b']);assert.deepEqual([...p.geometry],['a','b']);assert.equal(JSON.stringify(d),before);
+ d.algebra.sliders[1].locked=true;assert.equal(spatialDeletionPlan(d,[a,b]),null);d.algebra.sliders[1].locked=false;
+ d.scene3d.geometry[0].xyzExpr=['b','0','0'];assert.equal(spatialDeletionPlan(d,[a,b]),null);
+});
+test('cross-dimensional deletion respects externally locked planar dependencies',()=>{
+ const d=mixedDoc();d.objects=[{id:'p',type:'point',xyExpr:['a','0']},{id:'line',type:'segment',refs:['p','axis']}];
+ assert.deepEqual([...spatialDeletionPlan(d,[key('slider','a')]).planar],['p','line']);
+ assert.equal(spatialDeletionPlan(d,[key('slider','a')],{externalPlanarLocks:['axis']}),null);
+});
+
+import {editorSelectionInventory,planarDeletionPlan} from '../src/spatial_interaction.mjs';
+test('typed planar inventory and mixed deletion preflight share cross-dimensional slider guards',()=>{
+ const d=mixedDoc();d.algebra.sliders.push({name:'b'});
+ d.objects=[{id:'a',type:'point',xyExpr:['a','0']},{id:'b',type:'point',xyExpr:['b','1']},{id:'s',type:'segment',refs:['a','b']},{id:'independent',type:'point'}];
+ const inventory=editorSelectionInventory(d,2);assert.equal(inventory.size,6);assert.equal(inventory.get(key('geometry','a')).item,d.objects[0]);assert.equal(inventory.get(key('slider','a')).item,d.algebra.sliders[0]);assert.equal(inventory.has(key('plot','a')),false);
+ const keys=[key('slider','a'),key('slider','b'),key('geometry','independent')],before=JSON.stringify(d),p=planarDeletionPlan(d,keys);
+ assert.deepEqual([...p.planar].sort(),['a','b','independent','s']);assert.deepEqual([...p.sliders],['a','b']);assert.equal(JSON.stringify(d),before);
+ d.objects[2].locked=true;assert.equal(planarDeletionPlan(d,keys),null);delete d.objects[2].locked;
+ d.scene3d.geometry[0].xyzExpr=['a','0','0'];assert.equal(planarDeletionPlan(d,keys),null);
+ assert.equal(planarDeletionPlan(d,[key('geometry','missing')]),null);
+});
+
+test('large group translation visits the dependency graph once and deduplicates shared anchors',()=>{
+ const o=[point('a',[0,0,0]),point('b',[1,2,3]),...Array.from({length:900},(_,i)=>({id:`s${i}`,type:'segment',refs:['a','b']}))];
+ let reads=0;for(const item of o.slice(2)){const refs=item.refs;Object.defineProperty(item,'refs',{get(){reads++;return refs;}});}
+ const ids=o.slice(2).map(x=>x.id),p=spatialGroupTranslationPlan(o,ids);
+ assert.deepEqual([...spatialTranslatedPoints(p,[1,1,1])],[['a',[1,1,1]],['b',[2,3,4]]]);
+ assert.ok(reads<=2*ids.length,`dependency references read ${reads} times`);
+ o[1].locked=true;assert.equal(spatialGroupTranslationPlan(o,ids),null);
+});

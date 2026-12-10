@@ -1,5 +1,5 @@
 // Intrinsic coordinates for constrained spatial points. No camera or UI state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
@@ -97,14 +97,19 @@ export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHi
   if(type==='segment'||type==='arrow')t=Math.min(shape.length,t);
   xyz=offset(shape.a,shape.d,t);
  }else if(spheres.has(type)){
-  const w=sub(origin,shape.center),t=-dot(w,d),closest=offset(origin,d,t);
-  const delta=shape.radius**2-dot(sub(closest,shape.center),sub(closest,shape.center));
-  if(delta>=0){
-   const root=Math.sqrt(delta),hits=[t-root,t+root].filter(s=>!ray.forwardOnly||s>=0).map(s=>offset(origin,d,s));
+  const r=shape.radius;if(!Number.isFinite(r)||r<=0)return null;
+  // Work in sphere-local coordinates. Squared microscopic distances underflow,
+  // and adding tiny root distances to a long ray parameter loses the branch.
+  const w=sub(origin,shape.center),t=-dot(w,d),closest=offset(w,d,t),distance=Math.hypot(...closest);
+  if(distance<=r){
+   const ratio=distance/r,root=Math.sqrt((1-ratio)*(1+ratio));
+   const local=closest.map(v=>v/r),hits=[-root,root].filter(s=>!ray.forwardOnly||t+s*r>=0).map(s=>unit(offset(local,d,s))).filter(Boolean);
    if(!hits.length)return null;
-   if(previous){const prior=resolveSpatialConstraint(type,shape,points,previous,frameNormal)?.xyz;if(prior)hits.sort((a,b)=>Math.hypot(...sub(a,prior))-Math.hypot(...sub(b,prior)));}
-   xyz=hits[0];
-  }else{if(strictHit||ray.forwardOnly&&t<0)return null;xyz=closest;}
+   if(validSpatialConstraint(type,previous,frameNormal))hits.sort((a,b)=>dot(b,previous)-dot(a,previous));
+   return hits[0];
+  }
+  if(strictHit||ray.forwardOnly&&t<0)return null;
+  return unit(closest);
  }else if(planes.has(type)||circles.has(type)){
   const den=dot(d,shape.normal);if(Math.abs(den)<=1e-10)return null;
   const t=dot(sub(planes.has(type)?shape.origin:shape.center,origin),shape.normal)/den;
@@ -112,7 +117,8 @@ export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHi
   xyz=offset(origin,d,t);
  }else return null;
  if(ray.forwardOnly&&dot(sub(xyz,origin),d)<0)return null;
- return spatialConstraintParameters(type,shape,points,xyz,frameNormal);
+ const parameters=spatialConstraintParameters(type,shape,points,xyz,frameNormal);
+ return validSpatialConstraint(type,parameters,frameNormal)&&resolveSpatialConstraint(type,shape,points,parameters,frameNormal)?parameters:null;
 }
 
 // Spherical editing keeps the stored Cartesian unit direction canonical.

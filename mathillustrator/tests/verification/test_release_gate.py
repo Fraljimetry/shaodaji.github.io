@@ -318,8 +318,9 @@ class GateContractTests(unittest.TestCase):
         self.assertEqual(gate.compatibility_specs('quick', 1200), [])
         for profile in ('local', 'release'):
             specs = gate.compatibility_specs(profile, 10000)
-            self.assertEqual(len(specs), 110)
-            self.assertTrue({'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r841', 'browser-r842', 'browser-r843'}.issubset(gate.PORTABLE_BROWSER_CHECKS))
+            self.assertEqual(len(specs), 150)
+            self.assertTrue({'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-selection-lock-safety', 'browser-plot-control-matrix', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance', 'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-r829', 'browser-planar-inspector-matrix'} <= gate.PORTABLE_BROWSER_CHECKS)
+            self.assertTrue({'browser-export-cancellation', 'browser-r573', 'browser-r576', 'browser-r656', 'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r841', 'browser-r842', 'browser-r843'}.issubset(gate.PORTABLE_BROWSER_CHECKS))
             for engine in ('firefox', 'webkit'):
                 self.assertEqual({name.removesuffix('-' + engine) for name, _, _, _, e in specs if e == engine}, gate.PORTABLE_BROWSER_CHECKS)
             for _, argv, _, _, _ in specs:

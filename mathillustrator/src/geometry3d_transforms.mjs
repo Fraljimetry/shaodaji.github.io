@@ -1,5 +1,5 @@
 // Euclidean point transformations in world coordinates.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];

@@ -3,8 +3,8 @@
  * Do not silently flatten geometry after quantization or exceed TeX's bounded
  * dimensions. This check is deliberately conservative; JSON/SVG stay available.
  */
-import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round888';
-import {regularPolygonVertices} from './geometry.mjs?cut=round924';
+import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round965';
+import {regularPolygonVertices} from './geometry.mjs?cut=round965';
 
 export const TIKZ_DECIMALS = 5;
 export const TIKZ_COORD_LIMIT = 300; // cm; allow 100cm extension for infinite lines
@@ -63,7 +63,8 @@ export function imageExportState(document,view,size,revision,generation,abortTok
  const s=document.settings;
  const camera=document.scene3d?.options;
  return Object.freeze({signature:JSON.stringify([revision,generation,view.cx,view.cy,view.scale,size.w,size.h,abortToken,
-  camera?.yaw,camera?.pitch,camera?.zoom,s.background,s.exportScale,s.exportTransparent,s.exportRegion,s.page]),
+  camera?.yaw,camera?.pitch,camera?.zoom,camera?.projection,camera?.fixRegion,camera?.fixedBounds,
+  s.plot3dEnabled,s.background,s.exportScale,s.exportTransparent,s.exportRegion,s.page,s.exportGuides]),
   background:s.background,factor:s.exportScale,transparent:!!s.exportTransparent});
 }
 /** Rendering an export must not overwrite the editor's last budget status. */

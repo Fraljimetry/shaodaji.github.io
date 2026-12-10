@@ -1,9 +1,9 @@
-"""Real Chromium: grid snap preserves exact plane offset, existing anchors and undo."""
+"""Portable browser: grid snap preserves exact plane offset, existing anchors and undo."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         page.set_default_timeout(8000)
@@ -44,5 +44,5 @@ with sync_playwright() as pw:
         actual=[float(marker.get_attribute(a)) for a in ('cx','cy')]
         assert all(abs(a-b)<1e-7 for a,b in zip(actual,expected)),(expected,actual)
         assert not errors,errors
-        print('Round656 Chromium: all three construction planes snap free coordinates and preserve exact offset')
+        print('Round656: all three construction planes snap free coordinates and preserve exact offset')
     finally: browser.close()

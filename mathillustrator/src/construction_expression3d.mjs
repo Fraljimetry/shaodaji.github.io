@@ -1,6 +1,6 @@
-import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round888';
+import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round965';
 import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
-import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round888';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType,spatialWholeTransformAppearance} from './geometry3d_model.mjs?cut=round965';
 
 // Spatial names are dimension-local. Existing unnamed toolbar objects retain
 // their displayed ID as a reference; ambiguous legacy names never resolve silently.
@@ -79,7 +79,8 @@ export function submit3DAlgebra(doc,source){
  const candidate=parseSpatialDefinition(objects,rhs,scalarValues(doc));
  const ids=new Set(objects.map(o=>o.id));let n=1;while(ids.has(`g${n}`)||occupied.has(`g${n}`))n++;
  const id=`g${n}`;
- const object={id,...candidate,...(explicit?{name:explicit}:{})};
+ const appearance=candidate.transform?spatialWholeTransformAppearance(objects.find(o=>o.id===candidate.refs[0])):{};
+ const object={id,...candidate,...appearance,...(explicit?{name:explicit}:{})};
  validateGeometry3D([...objects,object]);
  // A valid definition may be temporarily degenerate. Keep its identity and
  // let the existing resolver propagate/recover undefined geometry.

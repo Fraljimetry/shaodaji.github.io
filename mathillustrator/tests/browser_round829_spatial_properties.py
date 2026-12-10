@@ -3,6 +3,7 @@ import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html, launch_portable_browser
+from browser_planar_inspector_matrix import configure_panel
 
 path=Path(sys.argv[1]).resolve()
 doc=json.loads(path.read_text(encoding='utf-8'))
@@ -13,27 +14,33 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('dialog',lambda d:d.accept())
-        page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
+        html=inline_html(legacy_search_expanded=False,expose_state=True)
+        hook='window.__round36Snapshot=()=>JSON.stringify(doc);'
+        assert html.count(hook)==1
+        page.set_content(html.replace(hook,hook+'window.__auditSpatialSelect=selectSpatialEntry;',1),wait_until='load')
         page.locator('#open-file').set_input_files(str(path))
         page.locator('#objects-3d [data-spatial-id]').first.wait_for()
         page.locator('#show-hidden').check()
-        props=page.locator('#properties')
         count=0
-        for w,h in [(1440,900),(390,844),(320,640)]:
-            page.set_viewport_size({'width':w,'height':h})
-            if not page.locator('#show-hidden').is_visible(): page.locator('#left-collapse').click()
+        for w,panel in [(1440,'default'),(1440,'min'),(1440,'max'),(390,None),(320,None)]:
+            configure_panel(page,w,panel)
             for lang in ['en','zh']:
                 page.locator('#ui-language').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}))}',lang)
-                for collection,attr in [('geometry','data-spatial-id'),('plots','data-plot3d')]:
-                    for o in (doc['scene3d'][collection] if w==1440 else list({o.get('type',o.get('kind')):o for o in doc['scene3d'][collection]}.values())):
-                        row=page.locator(f'[{attr}="{o["id"]}"]')
-                        row.locator('.object-label').evaluate('e=>e.click()')
-                        assert props.locator('[data-property-label="Name"] input').input_value()==o['name']
-                        result=props.evaluate('''e=>{const grid=e.querySelector('.spatial-appearance-grid,.plot-color-grid'), palette=grid.querySelector('.color-swatches'), color=grid.querySelector('input[type=color]'), a=grid.getBoundingClientRect(), b=palette.getBoundingClientRect(), c=color.getBoundingClientRect();return {visible:a.width>0,fit:e.scrollWidth<=e.clientWidth+2,paletteColumns:getComputedStyle(palette).gridTemplateColumns.split(' ').length,picker:c.width,swatchFit:b.left>=a.left-1&&b.right<=a.right+1,coords:e.querySelectorAll('.spatial-coordinate-grid input').length,visibility:!!e.querySelector('[data-property-label="Visible"]')}}''')
-                        assert result['visible'] and result['fit'] and result['swatchFit'] and result['paletteColumns']==5 and result['picker']<=45 and not result['visibility'],(w,lang,o['name'],result)
+                for collection in ('geometry','plots'):
+                    entries=doc['scene3d'][collection] if panel=='default' else list({o.get('type',o.get('kind')):o for o in doc['scene3d'][collection]}.values())
+                    results=page.evaluate('''([kind,entries])=>entries.map(o=>{
+                        const selected=window.__auditSpatialSelect(kind,o.id),e=document.querySelector('#properties');
+                        const grid=e.querySelector('.shared-stroke-appearance,.style-controls-grid'),palette=grid.querySelector('.color-swatches'),color=grid.querySelector('input[type=color]'),a=grid.getBoundingClientRect(),b=palette.getBoundingClientRect(),c=color.getBoundingClientRect();
+                        return {selected,name:e.querySelector('[data-property-label="Name"] input')?.value,expected:o.name,visible:a.width>0,fit:e.scrollWidth<=e.clientWidth+2,paletteColumns:getComputedStyle(palette).gridTemplateColumns.split(' ').length,picker:c.width,swatchFit:b.left>=a.left-1&&b.right<=a.right+1,coords:e.querySelectorAll('.spatial-coordinate-grid input').length,visibility:!!e.querySelector('[data-property-label="Visible"]')};
+                    })''',['geometry' if collection=='geometry' else 'plot',entries])
+                    assert len(results)==len(entries)
+                    for result in results:
+                        assert result['selected'] and result['name']==result['expected'],result
+                        assert result['visible'] and result['fit'] and result['swatchFit'] and result['paletteColumns']==5 and result['picker']<=45 and not result['visibility'],(w,panel,lang,result)
                         assert result['coords'] in (0,3),result
                         count+=1
-                print(w,lang,count,flush=True)
+                print(w,panel,lang,count,flush=True)
         assert not errors,errors
+        assert count==586,count
         print(f'{count} Properties layout checks completed')
     finally: browser.close()

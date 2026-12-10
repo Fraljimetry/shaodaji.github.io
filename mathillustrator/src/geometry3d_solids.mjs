@@ -51,8 +51,10 @@ export function spatialSolid(type,points){
 // Base center, axial endpoint (top center or apex), point on base rim.
 export function curvedSolid(type,[center,top,rim]){
  const axis=sub(top,center),height=norm(axis),radial=sub(rim,center),radius=norm(radial);
- if(!height||!radius||Math.abs(dot(axis,radial))>EPS*height*radius)return null;
- const n=axis.map(x=>x/height),u=radial.map(x=>x/radius),v=cross(n,u),N=64;
+ if(!height||!radius)return null;
+ const n=axis.map(x=>x/height),u=radial.map(x=>x/radius);
+ if(Math.abs(dot(n,u))>EPS)return null;
+ const v=cross(n,u),N=64;
  const ring=c=>Array.from({length:N},(_,i)=>c.map((x,k)=>x+radius*(Math.cos(2*Math.PI*i/N)*u[k]+Math.sin(2*Math.PI*i/N)*v[k])));
  const cylinder=type==='cylinder',vertices=[...ring(center),...(cylinder?ring(top):[top])];
  const faces=[Array.from({length:N},(_,i)=>N-1-i)];

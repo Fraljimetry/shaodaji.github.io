@@ -1,3 +1,4 @@
+import {curveParameterNames} from './plot_modes.mjs?cut=round960';
 /** Shared structural dependency traversal. Ownership edges are explicitly
  * optional: they affect deletion, clipboard and locks, not geometry resolution. */
 export function objectDependencies(object,{ownership=true}={}){
@@ -37,23 +38,36 @@ export function createDependencyGraph(objects,{ownership=true}={}){
  }
  return {byId,parents,descendants,ancestors,dependencyOrder};
 }
-/** Preserve the editor's existing expression applicability and identifier
- * boundary semantics; this is not a symbolic expression evaluator. */
+/** Plot dependencies follow the actual expression tokenizer, not word
+ * boundaries: e.g. 2k and xk are implicit products, and k2 is a separate
+ * slider when present. Geometry formulas use the strict algebra grammar. */
 export function objectFormulas(o){
  return [...(o.xyExpr||[]),...Object.values(o.measureExpr||{}),...(['function','implicit','domainColoring'].includes(o.type)?[o.expr]:[]),...(['parametric','vectorField'].includes(o.type)?[o.xExpr,o.yExpr,o.rExpr]:[])];
 }
-export function usesSlider(o,name){
+export function usesSlider(o,name,sliderNames=[name]){
  const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const pattern=new RegExp('(?:^|[^A-Za-z0-9_])'+escaped+'(?:$|[^A-Za-z0-9_])');
- return objectFormulas(o).some(f=>typeof f==='string'&&pattern.test(f));
+ if([...(o.xyExpr||[]),...Object.values(o.measureExpr||{})].some(f=>typeof f==='string'&&pattern.test(f)))return true;
+ const uses=(formula,variables)=>typeof formula==='string'&&curveParameterNames(formula,variables,sliderNames).has(name);
+ switch(o.type){
+  case 'function':return uses(o.expr,['x']);
+  case 'implicit':return typeof o.expr==='string'&&o.expr.split('=').some(f=>uses(f,['x','y']));
+  case 'domainColoring':return uses(o.expr,['z','i']);
+  case 'vectorField':return uses(o.xExpr,['x','y'])||uses(o.yExpr,['x','y']);
+  case 'parametric':{
+   const variables=o.parameter?[o.parameter]:['u','v'];
+   return uses(o.xExpr,variables)||uses(o.yExpr,variables)||(o.polar===true&&uses(o.rExpr,['t']));
+  }
+  default:return false;
+ }
 }
 export function sliderDependents(doc,name){
- const graph=createDependencyGraph(doc.objects);
- return graph.descendants(doc.objects.filter(o=>usesSlider(o,name)).map(o=>o.id));
+ const graph=createDependencyGraph(doc.objects),names=[...new Set([...(doc.algebra?.sliders||[]).map(s=>s.name),name])];
+ return graph.descendants(doc.objects.filter(o=>usesSlider(o,name,names)).map(o=>o.id));
 }
 function directLockPredicate(doc,graph,externalLocked){
- const locked=(doc.algebra?.sliders||[]).filter(s=>s.locked),external=new Set(externalLocked);
- return key=>{const o=graph.byId.get(key);return external.has(key)||Boolean(o&&(o.locked||locked.some(s=>usesSlider(o,s.name))));};
+ const sliders=doc.algebra?.sliders||[],locked=sliders.filter(s=>s.locked),names=sliders.map(s=>s.name),external=new Set(externalLocked);
+ return key=>{const o=graph.byId.get(key);return external.has(key)||Boolean(o&&(o.locked||locked.some(s=>usesSlider(o,s.name,names))));};
 }
 export function effectivelyLocked(doc,id,externalLocked=[]){
  const graph=createDependencyGraph(doc.objects);

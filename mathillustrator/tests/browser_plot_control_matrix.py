@@ -2,7 +2,7 @@
 import json
 import os
 from playwright.sync_api import sync_playwright, expect
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 
 MODES_2D = [('function', ('x',), ('f(x)',)), ('parametric', ('cos(t)', 'sin(t)'), ('x(t)', 'y(t)')), ('implicit', ('x=1',), ('F(x, y)',)), ('vectorField', ('x', 'y'), ('X(x, y)', 'Y(x, y)')), ('domainColoring', ('z',), ('F(z)',))]
 MODES_3D = [('surface3d', ('x+y',), ('f(x, y)',)), ('parametric3d', ('u', 'v', 'u+v'), ('x(u, v)', 'y(u, v)', 'z(u, v)')), ('implicit3d', ('x*x+y*y+z*z-1',), ('F(x, y, z)',)), ('vector3d', ('x', 'y', 'z'), ('X(x, y, z)', 'Y(x, y, z)', 'Z(x, y, z)')), ('domain3d', ('z',), ('F(z)',))]
@@ -12,7 +12,7 @@ COMPLEX = ['phase-modulus', 'phase', 'contours', 'phase-contours', 'phase-checke
 
 def run():
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox'])
+        browser = launch_portable_browser(pw)
         try:
             p = browser.new_page(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
             p.set_default_timeout(15000)
@@ -58,16 +58,14 @@ def run():
                 assert [labels.index(n) for n in names] == sorted(labels.index(n) for n in names), labels
             def lock(mode, locked, lang):
                 row = select(mode)
-                if mode.endswith('3d'):
-                    row.get_by_role('button', name=('锁定' if locked else '解锁') if lang=='zh' else ('Lock' if locked else 'Unlock'), exact=True).click()
-                else:
-                    row.locator('.object-menu-toggle').click()
-                    p.locator('#object-action-menu [data-action="lock"]').click()
+                row.locator('.object-menu-toggle').click()
+                p.locator('#object-action-menu [data-action="lock"]').click()
                 assert obj(mode)['locked'] == locked
                 select(mode)
                 if locked:
-                    assert_state('Name','disabled')
-                    assert props.locator('input:not(:disabled),select:not(:disabled),textarea:not(:disabled)').count()==0
+                    expect(field('Name')).not_to_be_editable()
+                    for control in props.locator('input,select,textarea').all():
+                        assert not control.is_editable(), control.evaluate('e=>e.outerHTML')
                 else: assert_state('Name','enabled')
             def matrix(mode, formulas, lang):
                 nonlocal checks

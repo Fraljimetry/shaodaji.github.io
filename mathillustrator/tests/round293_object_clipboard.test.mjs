@@ -40,3 +40,18 @@ test('clipboard is frozen snapshot independent of subsequent original edits',()=
  const {doc,segment,a}=fixture(),clip=captureObjectSelection(doc,[segment.id]);
  doc.objects.find(o=>o.id===a.id).xy=[100,100];const ids=pasteObjectSelection(doc,clip);assert.deepEqual(doc.objects.find(o=>o.id===doc.objects.find(o=>o.id===ids[0]).refs[0]).xy,[.5,.5]);
 });
+
+import {createSlider,algebraPoint} from '../src/algebra.mjs';
+test('planar clipboard refreshes formula caches from destination slider values',()=>{
+ const source=newDoc(),destination=newDoc();
+ createSlider(source,'t',{value:2});createSlider(destination,'t',{value:7});
+ const p=algebraPoint(source,'A','t+1','2*t',(d,xy,name)=>append(d,{type:'point',xy,name}));
+ const clip=captureObjectSelection(source,[p.id]);
+ const [id]=pasteObjectSelection(destination,clip);
+ const added=destination.objects.find(o=>o.id===id);
+ assert.deepEqual(added.xy,[8,14]);assert.deepEqual(added.xyExpr,['t+1','2*t']);
+ assert.deepEqual(p.xy,[3,4]);validateDoc(destination);
+ const missing=newDoc(),before=JSON.stringify(missing);
+ assert.throws(()=>pasteObjectSelection(missing,clip),/Undefined parameter/);
+ assert.equal(JSON.stringify(missing),before);
+});

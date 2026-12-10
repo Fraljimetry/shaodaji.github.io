@@ -1,10 +1,12 @@
 // Point and segment visibility against fully opaque projected plot triangles. Translucent
 // faces deliberately do not suppress geometry; compositing is a separate task.
 export function opaquePointOcclusion(faces,width,height,perspective){
+ const validPoint=p=>Array.isArray(p)&&p.length>=3&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Number.isFinite(p[2])&&(!perspective||p[2]<3.5);
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid occlusion viewport.');
  const cell=64,cols=Math.ceil(width/cell),rows=Math.ceil(height/cell),grid=new Map(),wide=[];
  const clamp=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(v/cell)));
  for(const face of faces){
-  if(face.opacity!==1||face.points.length!==3)continue;
+  if(face?.opacity!==1||!Array.isArray(face.points)||face.points.length!==3||!face.points.every(validPoint))continue;
   const [a,b,c]=face.points,dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1],det=dx*ey-dy*ex;
   if(!Number.isFinite(det)||Math.abs(det)<1e-10)continue;
   const item={a,b,c,dx,dy,ex,ey,det};
@@ -22,7 +24,7 @@ export function opaquePointOcclusion(faces,width,height,perspective){
  };
  const delta=(p,item,w)=>w.reduce((sum,v,i)=>sum+v*metric([item.a,item.b,item.c][i][2]),0)-metric(p[2]);
  const occluded=p=>{
-  if(!p||p[0]<0||p[1]<0||p[0]>=width||p[1]>=height)return false;
+  if(!validPoint(p)||p[0]<0||p[1]<0||p[0]>=width||p[1]>=height)return false;
   for(const item of [...(grid.get(clamp(p[1],rows)*cols+clamp(p[0],cols))||[]),...wide]){
    const w=weights(p,item);
    if(Math.min(...w)<-1e-9)continue;
@@ -34,6 +36,7 @@ export function opaquePointOcclusion(faces,width,height,perspective){
  // projected segment. Intersect their half-space intervals, then subtract the
  // union of covered intervals. Depth tolerance uses the same metric as picking.
  occluded.visibleSegments=(a,b)=>{
+  if(!validPoint(a)||!validPoint(b))return [];
   const candidates=new Set(wide);
   const x0=clamp(Math.min(a[0],b[0]),cols),x1=clamp(Math.max(a[0],b[0]),cols);
   const y0=clamp(Math.min(a[1],b[1]),rows),y1=clamp(Math.max(a[1],b[1]),rows);

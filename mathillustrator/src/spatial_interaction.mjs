@@ -1,9 +1,10 @@
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round960';
 import {spatialFormulaNames} from './algebra.mjs?cut=round888';
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
 // Inherited locks prevent direct edits, not mathematical recomputation.
-export function spatialLockedIds(objects,sliders=[]){
- const graph=createDependencyGraph(objects),locked=new Set(sliders.filter(s=>s.locked).map(s=>s.name));
+export function spatialLockedIds(objects,sliders=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects));}
+function spatialLocks(objects,sliders,graph){
+ const locked=new Set(sliders.filter(s=>s.locked).map(s=>s.name));
  const roots=objects.filter(o=>o.locked||(locked.size&&[...spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true)].some(n=>locked.has(n)))).map(o=>o.id);
  return graph.descendants(roots);
 }
@@ -11,7 +12,10 @@ const rigidTypes=new Set(['segment','line','ray','arrow','triangle','polygon','p
 // Only translate independent literal defining points. Never rewrite a formula,
 // constraint or transformation to manufacture a free degree of freedom.
 export function spatialTranslationPlan(objects,id,sliders=[]){
- const graph=createDependencyGraph(objects),o=graph.byId.get(id),locked=spatialLockedIds(objects,sliders);
+ const graph=createDependencyGraph(objects);return translationPlan(graph,id,spatialLocks(objects,sliders,graph));
+}
+function translationPlan(graph,id,locked){
+ const o=graph.byId.get(id);
  if(!o||locked.has(id)||o.transform||!rigidTypes.has(o.type))return null;
  const refs=[...new Set(o.refs??[])],points=refs.map(r=>graph.byId.get(r));
  if(!points.length||points.some(p=>!p||p.type!=='point'||p.xyzExpr||p.transform||!safeCoord3D(p.xyz)||locked.has(p.id)))return null;
@@ -26,11 +30,11 @@ export function spatialTranslatedPoints(plan,delta){
 
 // A group move is all-or-nothing; shared defining points are moved once.
 export function spatialGroupTranslationPlan(objects,ids,sliders=[]){
- const graph=createDependencyGraph(objects),locked=spatialLockedIds(objects,sliders),plan=new Map();
+ const graph=createDependencyGraph(objects),locked=spatialLocks(objects,sliders,graph),plan=new Map();
  for(const id of new Set(ids)){
   const o=graph.byId.get(id);
   if(!o||locked.has(id))return null;
-  const part=o.type==='point'&&!o.xyzExpr&&!o.transform&&safeCoord3D(o.xyz)?new Map([[id,[...o.xyz]]]):spatialTranslationPlan(objects,id,sliders);
+  const part=o.type==='point'&&!o.xyzExpr&&!o.transform&&safeCoord3D(o.xyz)?new Map([[id,[...o.xyz]]]):translationPlan(graph,id,locked);
   if(!part)return null;
   for(const [key,xyz] of part)plan.set(key,xyz);
  }
@@ -39,37 +43,47 @@ export function spatialGroupTranslationPlan(objects,ids,sliders=[]){
 
 // Snap in the active translation plane only; never change the fixed coordinate.
 export function spatialSnapExclusions(objects,ids){return createDependencyGraph(objects).descendants(ids);}
+// Relative roundoff only: a fixed world-space epsilon silently flattens
+// microscopic off-plane geometry. Construction planes have one unit axis.
+const snapAxis=plane=>safeCoord3D(plane?.origin)&&safeCoord3D(plane?.normal)?plane.normal.findIndex((v,i)=>v===1&&plane.normal.every((w,j)=>i===j||w===0)):-1;
+const onPlane=(value,origin)=>Math.abs(value-origin)<=32*Number.EPSILON*Math.max(Math.abs(value),Math.abs(origin));
+const finiteProjection=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
 export function nearestSpatialSnap(raw,plane,camera,candidates,occluded=()=>false,tolerance=12){
- const axis=plane.normal.indexOf(1),p=camera.project(raw);if(axis<0||!p)return null;
+ const axis=snapAxis(plane);if(axis<0||!safeCoord3D(raw)||!Number.isFinite(tolerance)||tolerance<=0)return null;
+ const p=camera.project(raw);if(!finiteProjection(p))return null;
  let best=null,distance=tolerance;
- for(const xyz of candidates){if(!safeCoord3D(xyz)||Math.abs(xyz[axis]-plane.origin[axis])>1e-9)continue;
-  const q=camera.project(xyz);if(!q||occluded(q))continue;
-  const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<distance){distance=d;best=[...xyz];best[axis]=plane.origin[axis];}
+ for(const xyz of candidates){if(!safeCoord3D(xyz)||!onPlane(xyz[axis],plane.origin[axis]))continue;
+  const exact=[...xyz];exact[axis]=plane.origin[axis];
+  const q=camera.project(exact);if(!finiteProjection(q)||occluded(q))continue;
+  const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<distance){distance=d;best=exact;}
  }return best;
 }
 
 // Exact intersections with the active plane, not screen-space projections
-// of off-plane geometry. For coplanar edges use a world-space foot.
+// of off-plane geometry. For coplanar edges use a normalized world-space foot.
 export function spatialEdgeSnap(raw,plane,a,b){
- const k=plane.normal.indexOf(1);if(k<0||![raw,a,b].every(safeCoord3D))return [];
- const z=plane.origin[k],u=a[k]-z,v=b[k]-z,d=b.map((x,i)=>x-a[i]);
+ const k=snapAxis(plane);if(k<0||![raw,a,b].every(safeCoord3D))return [];
+ const z=plane.origin[k],u=onPlane(a[k],z)?0:a[k]-z,v=onPlane(b[k],z)?0:b[k]-z,d=b.map((x,i)=>x-a[i]);
  let t;
- if(Math.abs(u)<=1e-9&&Math.abs(v)<=1e-9){const n=d.reduce((s,x)=>s+x*x,0);t=n?Math.max(0,Math.min(1,d.reduce((s,x,i)=>s+x*(raw[i]-a[i]),0)/n)):0;}
- else {if(u*v>0||u===v)return [];t=u/(u-v);if(t<0||t>1)return [];}
- const p=a.map((x,i)=>x+t*d[i]);p[k]=z;return [p];
+ if(u===0&&v===0){const n=Math.hypot(...d);t=n?Math.max(0,Math.min(1,d.reduce((s,x,i)=>s+(x/n)*(raw[i]-a[i]),0)/n)):0;}
+ else {if((u>0&&v>0)||(u<0&&v<0)||u===v)return [];t=u/(u-v);if(t<0||t>1)return [];}
+ const p=a.map((x,i)=>x+t*d[i]);p[k]=z;return safeCoord3D(p)?[p]:[];
 }
 // Sphere sections and circle intersections are analytical, including tangency.
 export function spatialRoundSnap(raw,plane,shape){
- const k=plane.normal.indexOf(1),c=shape?.center,r=shape?.radius;
- if(k<0||!safeCoord3D(c)||!Number.isFinite(r)||r<=0)return [];
+ const k=snapAxis(plane),c=shape?.center,r=shape?.radius;
+ if(k<0||!safeCoord3D(raw)||!safeCoord3D(c)||!Number.isFinite(r)||r<=0)return [];
  const h=plane.origin[k]-c[k],ij=[0,1,2].filter(i=>i!==k),n=shape.normal;
- const radial=(center,radius)=>{const p=[...center],dx=raw[ij[0]]-p[ij[0]],dy=raw[ij[1]]-p[ij[1]],l=Math.hypot(dx,dy);p[ij[0]]+=radius*(l?dx/l:1);p[ij[1]]+=radius*(l?dy/l:0);p[k]=plane.origin[k];return [p];};
- if(!n){if(Math.abs(h)>r)return [];const center=[...c];center[k]+=h;return radial(center,Math.sqrt((r-Math.abs(h))*(r+Math.abs(h))));}
+ const radial=(center,radius)=>{const p=[...center],dx=raw[ij[0]]-p[ij[0]],dy=raw[ij[1]]-p[ij[1]],l=Math.hypot(dx,dy);p[ij[0]]+=radius*(l?dx/l:1);p[ij[1]]+=radius*(l?dy/l:0);p[k]=plane.origin[k];return safeCoord3D(p)?[p]:[];};
+ if(!n){if(Math.abs(h)>r)return [];const center=[...c];center[k]=plane.origin[k];return radial(center,r*Math.sqrt((r-Math.abs(h))/r)*Math.sqrt(1+Math.abs(h)/r));}
+ if(!safeCoord3D(n))return [];
  const m=Math.hypot(n[ij[0]],n[ij[1]]);
- if(m<1e-12)return Math.abs(h)<=1e-9?radial(c,r):[];
- const a=-h*n[k]/m,remaining=r*r-h*h-a*a;if(remaining< -32*Number.EPSILON*r*r)return [];
+ if(m<1e-12)return onPlane(c[k],plane.origin[k])?radial(c,r):[];
+ if(Math.abs(h)>r)return [];
+ // Work with normalized lengths so a circle of radius 1e-200 is still a circle.
+ const hr=h/r,a=-hr*n[k]/m,remaining=1-hr*hr-a*a;if(!Number.isFinite(remaining)||remaining< -32*Number.EPSILON)return [];
  const x=n[ij[0]]/m,y=n[ij[1]]/m,b=Math.sqrt(Math.max(0,remaining));
- return (b?[b,-b]:[0]).map(t=>{const p=[...c];p[k]=plane.origin[k];p[ij[0]]+=a*x-t*y;p[ij[1]]+=a*y+t*x;return p;});
+ return (b?[b,-b]:[0]).map(t=>{const p=[...c];p[k]=plane.origin[k];p[ij[0]]+=r*(a*x-t*y);p[ij[1]]+=r*(a*y+t*x);return p;}).filter(safeCoord3D);
 }
 
 // Selection identities are typed: a plot ID must never alias a geometry ID
@@ -78,16 +92,20 @@ export function spatialSelectionKey(kind,id){
  if(!['geometry','plot','slider'].includes(kind)||!['number','string'].includes(typeof id)||id===''||(typeof id==='number'&&!Number.isFinite(id)))throw Error('Invalid spatial selection identity.');
  return JSON.stringify([kind,id]);
 }
-export function spatialSelectionInventory(doc){
- const entries=new Map();
- for(const [kind,items] of [['geometry',doc.scene3d?.geometry??[]],['plot',doc.scene3d?.plots??[]],['slider',doc.algebra?.sliders??[]]])for(const item of items){
+// A shared editor identity inventory. Planar plots are model objects; spatial
+// plots have a distinct ID namespace. Shared sliders retain their own namespace.
+export function editorSelectionInventory(doc,dimension){
+ if(dimension!==2&&dimension!==3)throw Error('Invalid editor dimension.');
+ const entries=new Map(),families=dimension===2?[['geometry',doc.objects??[]]]:[['geometry',doc.scene3d?.geometry??[]],['plot',doc.scene3d?.plots??[]]];
+ for(const [kind,items] of [...families,['slider',doc.algebra?.sliders??[]]])for(const item of items){
   const id=kind==='slider'?item.name:item.id;entries.set(spatialSelectionKey(kind,id),{kind,id,item});
  }
  return entries;
 }
+export function spatialSelectionInventory(doc){return editorSelectionInventory(doc,3);}
 // Pure preflight: no document mutations, no partial result on a blocked edit.
 // Spatial plots accept only their own independent variables, not shared sliders.
-export function spatialDeletionPlan(doc,keys){
+export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
  const inventory=spatialSelectionInventory(doc),geometry=doc.scene3d?.geometry??[],sliders=doc.algebra?.sliders??[],roots=new Set(),plots=new Set(),parameters=new Set(),planar=new Set();
  if(!keys.length)return null;
  for(const key of new Set(keys)){
@@ -98,12 +116,30 @@ export function spatialDeletionPlan(doc,keys){
  }
  const targets=createDependencyGraph(geometry).descendants(roots),locked=spatialLockedIds(geometry,sliders);
  if([...targets].some(id=>locked.has(id)))return null;
- const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc);
+ const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc,externalPlanarLocks);
  for(const name of parameters){
   if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true).has(name)))return null;
   for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id))return null;planar.add(id);}
  }
  return {geometry:targets,plots,sliders:parameters,planar};
+}
+// Planar geometry and shared sliders use one deletion transaction. Slider
+// preflight is shared with the spatial editor so a cross-dimensional dependent
+// or inherited lock cannot be bypassed by switching the active dimension.
+export function planarDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
+ const inventory=editorSelectionInventory(doc,2),roots=new Set(),sliderKeys=[];
+ if(!keys.length)return null;
+ for(const key of new Set(keys)){
+  const entry=inventory.get(key);if(!entry)return null;
+  if(entry.kind==='slider')sliderKeys.push(key);else roots.add(entry.id);
+ }
+ const planarDoc={...doc,objects:doc.objects??[]},targets=createDependencyGraph(planarDoc.objects).descendants(roots);
+ const parameterPlan=sliderKeys.length?spatialDeletionPlan(doc,sliderKeys,{externalPlanarLocks}):{planar:new Set(),sliders:new Set()};
+ if(!parameterPlan)return null;
+ for(const id of parameterPlan.planar)targets.add(id);
+ const locked=lockedObjectIds(planarDoc,externalPlanarLocks);
+ if([...targets].some(id=>locked.has(id)))return null;
+ return {planar:targets,sliders:parameterPlan.sliders};
 }
 
 // Normalize selection against the live inventory, retaining activation order.

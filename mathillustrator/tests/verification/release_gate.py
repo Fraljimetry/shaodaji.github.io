@@ -72,6 +72,20 @@ def command_specs(profile, cases):
         # Regression of quoted-label bracket typing, closing-skip and Backspace fixes.
         ('browser-recent-input-assist', [py, 'tests/browser_round246_input_assist.py'], 120, 'browser'),
         ('browser-implicit-color-range', [py, 'tests/browser_implicit_color_range.py'], 120, 'browser'),
+        ('browser-plotting-alignment', [py, 'tests/browser_plotting_alignment.py'], 120, 'browser'),
+        ('browser-docked-properties', [py, 'tests/browser_properties_layout_current.py'], 120, 'browser'),
+        ('browser-bulk-appearance-capabilities', [py, 'tests/browser_bulk_appearance_capabilities.py'], 120, 'browser'),
+        ('browser-trash-entry-identity', [py, 'tests/browser_trash_entry_identity.py'], 120, 'browser'),
+        ('browser-transparent-plot-budget', [py, 'tests/browser_transparent_plot_budget.py'], 180, 'browser'),
+        ('browser-planar-gesture-history', [py, 'tests/browser_planar_gesture_history.py'], 120, 'browser'),
+        ('browser-selection-lock-safety', [py, 'tests/browser_selection_lock_safety.py'], 120, 'browser'),
+        ('browser-spatial-transform-appearance', [py, 'tests/browser_spatial_transform_appearance.py'], 120, 'browser'),
+        ('browser-shared-ui-typography', [py, 'tests/browser_shared_ui_typography.py'], 180, 'browser'),
+        ('browser-suggestion-typography', [py, 'tests/browser_round250_suggestion_typography.py'], 180, 'browser'),
+        ('browser-toolbar-shell-matrix', [py, 'tests/browser_toolbar_shell_matrix.py'], 180, 'browser'),
+        ('browser-shared-toolbar-typography', [py, 'tests/browser_shared_toolbar_typography.py'], 180, 'browser'),
+        ('browser-planar-inspector-matrix', [py, 'tests/browser_planar_inspector_matrix.py'], 240, 'browser'),
+        ('browser-settings-groups', [py, 'tests/browser_round825_settings_groups.py'], 120, 'browser'),
         ('browser-plot-control-matrix', [py, 'tests/browser_plot_control_matrix.py'], 180, 'browser'),
     ]
     if profile in ('local', 'release'):
@@ -159,6 +173,7 @@ def command_specs(profile, cases):
             ('browser-r750', [py, 'tests/browser_round750_tutorial_navigation.py'], 150, 'browser'),
             ('browser-r744', [py, 'tests/browser_round744_raster_typography.py'], 150, 'browser'),
             ('browser-r651-sections', [py, 'tests/browser_round651_curved_sections.py'], 150, 'browser'),
+            ('browser-r829', [py, 'tests/browser_round829_spatial_properties.py', 'tests/fixtures/spatial_properties_audit.json'], 300, 'browser'),
             ('browser-r830', [py, 'tests/browser_round830_shared_properties.py', 'tests/fixtures/spatial_properties_audit.json'], 150, 'browser'),
             ('browser-r832', [py, 'tests/browser_round832_geometry_headings.py'], 150, 'browser'),
             ('browser-r834', [py, 'tests/browser_round834_spatial_latex.py'], 150, 'browser'),
@@ -168,6 +183,9 @@ def command_specs(profile, cases):
             ('browser-r856', [py, 'tests/browser_round856_spatial_opacity.py'], 150, 'browser'),
             ('browser-r859', [py, 'tests/browser_round859_spatial_fill.py'], 150, 'browser'),
             ('browser-r861', [py, 'tests/browser_round861_spatial_styles.py'], 150, 'browser'),
+            ('browser-r573', [py, 'tests/browser_round573_spatial_constraints.py'], 150, 'browser'),
+            ('browser-r576', [py, 'tests/browser_round576_spatial_constraint_surfaces.py'], 150, 'browser'),
+            ('browser-r656', [py, 'tests/browser_round656_spatial_snap.py'], 150, 'browser'),
             ('browser-r864', [py, 'tests/browser_round864_spatial_rigid_drag.py'], 150, 'browser'),
             ('browser-r867', [py, 'tests/browser_round867_spatial_management.py'], 150, 'browser'),
             ('browser-r868', [py, 'tests/browser_round868_spatial_group.py'], 150, 'browser'),
@@ -207,12 +225,15 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-plot-control-matrix', 'browser-selection-lock-safety', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance',
+    'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-planar-inspector-matrix',
     'browser-r933', 'browser-r925', 'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899',
+    'browser-export-cancellation', 'browser-r573', 'browser-r576', 'browser-r656',
     'browser-r856', 'browser-r859', 'browser-r861', 'browser-r864', 'browser-r867', 'browser-r868', 'browser-r870', 'browser-r872', 'browser-r874',
     'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
     'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',
     'browser-r744', 'browser-r747', 'browser-r750', 'browser-r798',
-    'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r848',
+    'browser-r829', 'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r848',
     'browser-r841', 'browser-r842', 'browser-r843',
     'browser-r801', 'browser-r804', 'browser-r807', 'browser-r810', 'browser-r813',
 })

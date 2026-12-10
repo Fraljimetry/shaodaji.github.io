@@ -22,3 +22,10 @@ test('unrelated scalar edits preserve spatial cache; namespace and dependencies 
  assert.deepEqual(cache(f,{t:3,u:2}).get('a').xyz,[3,Math.PI,0]);
  f[0].xyzExpr[0]='u';assert.deepEqual(cache(f,{t:3,u:2}).get('a').xyz,[2,Math.PI,0]);
 });
+
+test('cache distinguishes signed zero, undefined and nonfinite scalar states',()=>{
+ const cache=createSpatialResolutionCache(),f=[{id:'a',type:'point',xyz:[0,0,0]}];
+ const a=cache(f);f[0].xyz[0]=-0;const b=cache(f);assert.notEqual(a,b);assert.ok(Object.is(b.get('a').xyz[0],-0));
+ const g=[{id:'a',type:'point',xyzExpr:['k','0','0']}];
+ let previous;for(const k of [0,-0,NaN,Infinity,-Infinity,null,undefined,1]){const values={k},actual=cache(g,values);assert.notEqual(actual,previous);assert.deepEqual(actual,resolveGeometry3D(g,values));previous=actual;}
+});

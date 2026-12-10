@@ -1,13 +1,12 @@
 """Round 109: sabotage delayed raster encoding and prove cancelled exports never download."""
-import json, os
+import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 
 
 def main():
     with sync_playwright() as pw:
-        exe=os.environ.get('MATHILLUSTRATOR_CHROMIUM') or ('/usr/bin/chromium' if os.path.isfile('/usr/bin/chromium') else None)
-        browser=pw.chromium.launch(headless=True,args=['--no-sandbox'],**({'executable_path':exe} if exe else {}))
+        browser=launch_portable_browser(pw)
         try:
             page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
             errors=[]; downloads=[]

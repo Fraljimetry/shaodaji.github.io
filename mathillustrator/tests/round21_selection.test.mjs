@@ -23,3 +23,25 @@ test('bulk styles respect locked objects and fill/point categories',()=>{
  assert.equal(commonValue(objects.slice(0,2),'stroke'),'#fff');
  assert.equal(commonValue(objects,'stroke'),null);
 });
+
+test('bulk appearance follows semantic point and closed shape roles',()=>{
+ const objects=[{id:'p',type:'point'},{id:'q',type:'transformCopy',refs:['p']},{id:'c',type:'circle'},{id:'d',type:'transformCopy',refs:['c']},{id:'s',type:'spline',closed:true},{id:'b',type:'bezier',closed:false},{id:'f',type:'freehand',curveShape:'ellipse'},{id:'x',type:'transformCopy',refs:['x']}];
+ const lookup=id=>objects.find(o=>o.id===id);
+ assert.deepEqual(compatibleObjects(objects,'fill',lookup).map(o=>o.id),['c','d','s','f']);
+ assert.deepEqual(compatibleObjects(objects,'pointSize',lookup).map(o=>o.id),['p','q']);
+ assert.deepEqual(compatibleObjects(objects,'width',lookup).map(o=>o.id),['c','d','s','b','f','x']);
+});
+
+test('inherited lock IDs are excluded from every planar bulk appearance operation',()=>{
+ const objects=[{id:'a',type:'circle'},{id:'b',type:'point'},{id:'c',type:'rectangle'}],locked=new Set(['a','b']);
+ for(const property of ['stroke','fill','opacity','width'])assert.deepEqual(compatibleObjects(objects,property,()=>null,locked).map(o=>o.id),['c']);
+ assert.deepEqual(compatibleObjects(objects,'pointSize',()=>null,locked),[]);
+ assert.equal(objects[0].locked,undefined,'capability filtering must not set explicit lock flags');
+});
+
+ test('bulk point and line choices use individual planar applicability',()=>{
+ const objects=[{id:'p',type:'point'},{id:'q',type:'transformCopy',refs:['p']},{id:'l',type:'segment'},{id:'f',type:'freehand'},{id:'i',type:'implicit',colorRange:true},{id:'r',type:'implicit',colorRange:false},{id:'v',type:'vectorField'},{id:'n',type:'node'},{id:'t',type:'text'},{id:'m',type:'morphism'},{id:'x',type:'segment',locked:true}];
+ const lookup=id=>objects.find(o=>o.id===id);
+ assert.deepEqual(compatibleObjects(objects,'pointShape',lookup).map(o=>o.id),['p','q']);
+ assert.deepEqual(compatibleObjects(objects,'linePattern',lookup).map(o=>o.id),['l','r','v']);
+ });
