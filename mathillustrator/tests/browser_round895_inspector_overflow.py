@@ -34,5 +34,6 @@ with sync_playwright() as pw:
         print(f'{count} inspector configurations; {len(issues)} with overflow')
         for issue in issues[:30]: print(issue)
         assert not issues, f'{len(issues)} configurations with horizontal overflow'
+        print('PASS', flush=True)
     finally:
         browser.close()

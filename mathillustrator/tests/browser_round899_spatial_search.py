@@ -18,5 +18,7 @@ with sync_playwright() as pw:
         page.locator('#ui-language').select_option('zh')
         search.fill('点');expect(root.locator('[data-spatial-id]')).to_have_count(2)
         search.fill('Segment');expect(root.locator('[data-spatial-id]')).to_have_count(1)
+        assert search.input_value() == 'Segment'
         print('Spatial search by translated type verified')
+        print('PASS', flush=True)
     finally:browser.close()

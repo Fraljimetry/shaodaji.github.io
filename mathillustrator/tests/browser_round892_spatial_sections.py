@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         page.set_content(html({}), wait_until='load')
         planar = page.locator('#construction-tools > .geometry-subgroup')
         spatial = page.locator('#geometry3d-palette > .geometry-subgroup')
-        page.wait_for_function("document.querySelectorAll('#geometry3d-palette .section-toggle').length >= 7")
+        page.wait_for_function("document.querySelectorAll('#geometry3d-palette .section-toggle').length === 8")
         order = lambda loc: loc.evaluate_all('(es)=>es.map(e=>e.dataset.geometryGroup)')
         planar_order = order(planar)
         font = lambda loc: loc.evaluate('(e)=>getComputedStyle(e).fontSize')
@@ -21,6 +21,11 @@ with sync_playwright() as pw:
         assert font(spatial.first.locator('.section-toggle')) == planar_font
         assert float(planar_font[:-2]) < float(font(page.locator('#spatial-geometry-tools > h3 .section-toggle'))[:-2])
         before = order(spatial)
+        assert [x.removeprefix('▾').strip() for x in spatial.locator('.section-toggle').all_text_contents()] == ['Points','Lines','Planes','Shapes','Solids','Intersections','Measurements','Transformations']
+        for tool, label in {'circle':'Circle','parallelThrough':'Parallel line','perpendicularThrough':'Perpendicular line','normalPlane':'Normal line','bisectorPlane':'Bisector plane','translatedPoint':'Translation','rotatedPoint':'Rotation','reflectedPoint':'Plane reflection','axialReflection':'Line reflection','pointReflection':'Point reflection','dilatedPoint':'Dilation','crossSection':'Section'}.items():
+            assert page.locator(f'[data-spatial-tool="{tool}"]').get_attribute('aria-label') == label, tool
+        assert spatial.nth(0).locator('[data-spatial-tool="perpendicularFoot"]').count() == 1
+        assert spatial.nth(4).locator('[data-spatial-tool="circumsphere"]').count() == 1
         section = spatial.nth(1)
         section_id = section.get_attribute('data-section-id')
         section.locator('.section-toggle').click()
@@ -36,5 +41,6 @@ with sync_playwright() as pw:
         assert spatial.first.locator('.section-toggle').get_attribute('aria-expanded') == 'false'
         assert not errors, errors
         print('Shared subsection typography, collapse, keyboard ordering, independent preferences and language switching verified')
+        print('PASS', flush=True)
     finally:
         browser.close()

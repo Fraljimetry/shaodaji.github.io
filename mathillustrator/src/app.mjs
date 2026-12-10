@@ -13,10 +13,10 @@ import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds} from './dependency_graph.mjs?cut=round311';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round888';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round918';
 import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round888';
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round888';
-import {attachInputAssistant} from './input_assist.mjs?cut=round699';
+import {attachInputAssistant} from './input_assist.mjs?cut=round922';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
 import {compileRegionCondition,inRegion,segmentInRegion} from './region_condition.mjs?cut=round458';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round458';
@@ -32,15 +32,15 @@ import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round888';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round458';
-import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput} from './math_labels.mjs?cut=round438';
-import {localizeUI,translated,translatedGeneratedPlotName} from './i18n.mjs?cut=round888';
+import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode} from './math_labels.mjs?cut=round912';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round922';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round888';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round54';
 import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round315';
 import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round888';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round301';
-import {layoutPointLabels,createLabelLayoutCache} from './label_layout.mjs?cut=round54';
+import {layoutPointLabels,createLabelLayoutCache,visibleSegmentLabelAnchor} from './label_layout.mjs?cut=round907';
 import {createWeightedCache,plotArtifactKey} from './plot_cache.mjs?cut=round392';
 import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mjs?cut=round54';
 import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round54';
@@ -222,14 +222,16 @@ const spatialGlyphs=Object.freeze({
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[type==='intersectionCurve'?'planeIntersection':type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 const spatialToolGroups=[
  ['Navigation',['camera','select']],
- ['Points & measurements',['point','midpoint','pointOnObject','distanceMeasurement','angleMeasurement',...spatialObjectMeasurementTypes]],
- ['Linear geometry',['segment','line','ray','arrow','parallelThrough','perpendicularThrough','perpendicularFoot','normalPlane','angleBisector']],
- ['Shapes',['triangle','polygon','circle','sphere','circumsphere']],
+ ['Points',['point','midpoint','pointOnObject','perpendicularFoot']],
+ ['Lines',['segment','line','ray','arrow','parallelThrough','perpendicularThrough','normalPlane','angleBisector']],
  ['Planes',['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']],
- ['Solids',Object.keys(spatialSolidArity)],
+ ['Shapes',['triangle','polygon','circle','sphere']],
+ ['Solids',['tetrahedron','cuboid','prism','pyramid','cylinder','cone','circumsphere']],
  ['Intersections',['intersectionPoints','intersectionCurve','crossSection']],
- ['Transformations',['translatedPoint','rotatedPoint','reflectedPoint','dilatedPoint','axialReflection','pointReflection']]
+ ['Measurements',['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']],
+ ['Transformations',['translatedPoint','rotatedPoint','reflectedPoint','axialReflection','pointReflection','dilatedPoint']]
 ];
+const spatialLegacyToolNames=Object.freeze({circle:'Circle through 3 points',parallelThrough:'Parallel through point',perpendicularThrough:'Perpendicular through point',normalPlane:'Normal to plane',bisectorPlane:'Perpendicular bisector plane',translatedPoint:'Translate object',rotatedPoint:'Rotate object',reflectedPoint:'Reflect object',axialReflection:'Axial reflection',dilatedPoint:'Dilate object',crossSection:'Cross-section'});
 function syncSpatialToolButtons(){
  const mode=$('geometry3d-tool').value;
  $('geometry3d-plane-controls').hidden=!(mode==='select'||mode==='point'||spatialLinearTools.has(mode)||spatialShapeTools.has(mode));
@@ -329,7 +331,9 @@ function localizedConfirm(message){return window.confirm(translated(message,uiPr
 function localizedPrompt(message,initial){return window.prompt(translated(message,uiPrefs.language),initial);}
 function notice(msg){const e=$('toast');e.textContent=translated(msg,uiPrefs.language);e.classList.add('visible');clearTimeout(notice.timer);notice.timer=setTimeout(()=>e.classList.remove('visible'),3400);}
 function safeStorageSet(key,value){try{localStorage.setItem(key,value);return true;}catch(e){notice('Local save unavailable: '+e.message);return false;}}
+let saveStatusSource="";
 function saveStatus(message,canRetry=false){
+ saveStatusSource=message;
  const node=$('autosave-info');if(node)node.textContent=translated(message,uiPrefs.language);
  const retry=$('retry-autosave');if(retry)retry.hidden=!canRetry;
 }
@@ -951,6 +955,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   const pt=resolver.at(o.id);if(!pt)return;const [x,y]=project(pt);
   const radius=Number(o.style.pointSize??doc.settings.pointSize)||5;
   const displayedLabel=o.pointLabel||o.name;
+  const labelMode=pointLabelRenderMode(displayedLabel,o.pointLabelMode,!o.pointLabel);
   const reach=doc.settings.showLabels?Math.max(50,displayedLabel.length*14+18):0;
   // Offscreen point culling preserves visible labels that reach into the frame.
   if(x < -radius-reach || x > size.w+radius || y < -radius-22 || y > size.h+radius+22)return;
@@ -962,7 +967,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    item.append(el('path',{d:`M${x-radius} ${y-radius}L${x+radius} ${y+radius}M${x-radius} ${y+radius}L${x+radius} ${y-radius}`,stroke:o.style.stroke,'stroke-width':Math.max(1.5,radius*.34),'stroke-linecap':'round',fill:'none',opacity,'pointer-events':'none'}));
   }else item=el('circle',{cx:x,cy:y,r:radius,stroke:o.style.stroke,fill:pointShape==='empty'?'transparent':o.style.stroke,'stroke-width':pointShape==='empty'?Math.max(1.5,radius*.30):1,opacity});
   if(doc.settings.showLabels&&opacity>0){const placed=labelPositions?.get(o.id),lx=placed?.x??x+8,ly=placed?.y??y-9;
-   const label=o.pointLabel&&o.pointLabelMode==='latex'?latexDisplay({...o,text:displayedLabel,textMode:'latex'},lx,ly,12,{anchor:placed?.anchor||'start',exporting}):el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':placed?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity},displayedLabel);
+   const label=labelMode==='latex'?latexDisplay({...o,text:o.pointLabel?displayedLabel:automaticMathLabel(displayedLabel),textMode:'latex'},lx,ly,12,{anchor:placed?.anchor||'start',exporting}):el('text',{'xml:space':'preserve',x:lx,y:ly,'text-anchor':placed?.anchor||'start','font-size':12,'font-family':'Arial, sans-serif',fill:o.style.stroke,opacity},displayedLabel);
    label.classList.add('point-display-label');label.setAttribute('aria-label',displayedLabel);label.setAttribute('pointer-events','none');labelFrame.labels.push(label);}
 
   finishRenderedObject(svg,item,o,isSel,opacity);return;
@@ -1331,6 +1336,13 @@ function spatialMeasurementText(value){
 // Measure native SVG text using the same font, without forcing SVG layout on
 // detached staging frames. Only move labels whose anchors are on screen.
 let spatialLabelMeasureContext;
+function planarLabelMetrics(text,mode,fontSize){
+ if(mode==='latex'&&mathReady()){try{return mathMetrics(text,fontSize);}catch{/* Render path reports invalid TeX. */}}
+ spatialLabelMeasureContext??=document.createElement('canvas').getContext('2d');
+ const ctx=spatialLabelMeasureContext;if(!ctx)return undefined;
+ ctx.font=`${fontSize}px Arial, sans-serif`;const m=ctx.measureText(text);
+ return {width:Math.max(m.width,m.actualBoundingBoxRight||0),ascent:Math.max(fontSize,m.actualBoundingBoxAscent||0),descent:Math.max(fontSize/4,m.actualBoundingBoxDescent||0)};
+}
 function spatialLabelPosition(p,text,gapX,gapY,italic=false,runs=null,metrics=null){
  const [px,py]=p,x=px+gapX,y=py-gapY;
  if(px<0||px>size.w||py<0||py>size.h)return {x,y};
@@ -1342,18 +1354,38 @@ function spatialLabelPosition(p,text,gapX,gapY,italic=false,runs=null,metrics=nu
  const fits=right+left+4<=size.w;
  const nextX=fits?Math.max(2+left,Math.min(size.w-2-right,x+right>size.w-2?px-gapX-right:x)):x;
  const nextY=ascent+descent+4<=size.h?Math.max(ascent+2,Math.min(size.h-descent-2,y-ascent<2?py+gapY+ascent:y)):y;
- return {x:nextX,y:nextY};
+ return {x:nextX,y:nextY,metrics:{width:left+right,ascent,descent}};
 }
 // Single-letter point identifiers are conventional mathematical symbols; all other names stay literal.
+
 const spatialMathIdentifier=name=>/^[A-Za-zα-ωΑ-Ω]$/u.test(name);
+// The shared screen-space layout runs once per committed frame, including exports.
+const spatialLabelEntries=new WeakMap();
+function recordSpatialLabel(target,o,p,position,label){
+ const entries=spatialLabelEntries.get(target);if(!entries||!position.metrics)return;
+ entries.push({id:o.id,x:p[0],y:p[1],metrics:position.metrics,preferred:[position.x,position.y,'start'],fixed:!!o.labelOffset,label});
+}
+function settleSpatialLabels(target){
+ const entries=spatialLabelEntries.get(target);if(!entries?.length)return;
+ // Depth sorting is for drawing points, not assigning label priority.
+ const layout=layoutPointLabels([...entries].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),size.w,size.h);
+ for(const entry of entries){const next=layout.get(entry.id);if(!next||entry.fixed)continue;
+  const [x,y]=entry.preferred;const dx=next.x-x-(next.anchor==='end'?entry.metrics.width:next.anchor==='middle'?entry.metrics.width/2:0),dy=next.y-y;
+  if(dx||dy){const label=entry.label;label.setAttribute('x',Number(label.getAttribute('x'))+dx);label.setAttribute('y',Number(label.getAttribute('y'))+dy);label.setAttribute('data-auto-label-offset',JSON.stringify([dx,dy]));}
+ }
+}
 function appendSpatialLabel(target,o,p,text,mode,gap,color,exporting,automatic=false){
- if(!text||o.showLabel===false)return;
- const italic=automatic&&spatialMathIdentifier(text),isLatex=mode==='latex'&&!automatic;
- let metrics=null;if(isLatex){try{metrics=mathMetrics(text,12);}catch{/* Renderer handles invalid or not-yet-ready TeX. */}}
+ if(!text||o.showLabel===false||!visibleSegmentLabelAnchor(p,p,size.w,size.h))return;
+ // Automatic mathematical point names follow the selected format; arbitrary
+ // object names remain literal unless the user explicitly authors a TeX label.
+ const isLatex=pointLabelRenderMode(text,mode,automatic)==='latex';
+ const italic=automatic&&mode===undefined&&spatialMathIdentifier(text);
+ const tex=automatic&&isLatex?automaticMathLabel(text):text;
+ let metrics=null;if(isLatex){try{metrics=mathMetrics(tex,12);}catch{/* Renderer handles invalid or not-yet-ready TeX. */}}
  const position=spatialLabelPosition(p,text,gap,gap,italic,null,metrics);
  position.x+=o.labelOffset?.[0]??0;position.y+=o.labelOffset?.[1]??0;
- const label=isLatex?latexDisplay({...o,text,textMode:'latex'},position.x,position.y,12,{color,opacity:o.opacity??1,exporting}):el('text',{'xml:space':'preserve',...position,fill:color,'font-size':12,'font-family':'Arial, sans-serif','font-style':italic?'italic':'normal'},text);
- label.setAttribute('opacity',o.opacity??1);label.setAttribute('data-geometry3d-label',o.id);label.setAttribute('pointer-events','none');label.setAttribute('aria-label',text);target.append(label);
+ const label=isLatex?latexDisplay({...o,text:tex,textMode:'latex'},position.x,position.y,12,{color,opacity:o.opacity??1,exporting}):el('text',{'xml:space':'preserve',x:position.x,y:position.y,fill:color,'font-size':12,'font-family':'Arial, sans-serif','font-style':italic?'italic':'normal'},text);
+ label.setAttribute('opacity',o.opacity??1);label.setAttribute('data-geometry3d-label',o.id);label.setAttribute('pointer-events','none');label.setAttribute('aria-label',text);target.append(label);recordSpatialLabel(target,o,p,position,label);
 }
 const spatialDash=(o,fallback)=>({'dashed':'7 5','dotted':'2 5','solid':'none'}[o.linePattern]??fallback);
 function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=false,selected=false,labelTarget=svg,exporting=false){
@@ -1365,7 +1397,7 @@ function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=fal
  for(let i=1;i<positions.length;i++){
   const [a,b]=camera.projectPrimitive([positions[i-1],positions[i]]);if(a&&b)for(const [u,v] of visibleSpatialSegments(occluded,a,b))svg.append(el('line',{...attrs,x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:color,opacity:o.opacity??1,'stroke-width':(o.lineWidth??1.2)+(selected?1.2:0),'stroke-dasharray':spatialDash(o,'4 3'),'pointer-events':'none'}));
  }
- if(p&&!occluded(p)&&o.showLabel!==false){
+ if(p&&!occluded(p)&&o.showLabel!==false&&visibleSegmentLabelAnchor(p,p,size.w,size.h)){
   const angle=['angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement'].includes(o.type);
   const symbol=o.type==='surfaceAreaMeasurement'?'S':o.type==='volumeMeasurement'?'V':'';
   if(o.displayLabel!==undefined){
@@ -1379,15 +1411,26 @@ function drawSpatialMeasurement(svg,o,resolved,camera,occluded,color,preview=fal
    if(label?.getAttribute('data-geometry3d-label')===o.id)for(const [key,value] of Object.entries(attrs))label.setAttribute(key,value);
    return;
   }
+  // An automatic measurement must honor its stored format too. Keep descriptive
+  // names literal, just as automatic point names are kept literal.
+  if(o.displayLabelMode==='latex'&&(!o.name||automaticMathLabel(o.name)!==null)){
+   const number=Number((angle?shape.value*180/Math.PI:shape.value).toPrecision(6));
+   const numeric=String(number).replace(/e([+-]?\d+)$/,'\\times 10^{$1}');
+   const text=[o.name?`${automaticMathLabel(o.name)}: `:'',symbol?`${symbol} = `:'',numeric,angle?'^{\\circ}':''].join('');
+   appendSpatialLabel(labelTarget,o,p,text,'latex',8,color,exporting);
+   const label=labelTarget.lastElementChild;
+   if(label?.getAttribute('data-geometry3d-label')===o.id)for(const [key,value] of Object.entries(attrs))label.setAttribute(key,value);
+   return;
+  }
   const runs=[];
-  if(o.name)runs.push({text:o.name,italic:spatialMathIdentifier(o.name)},{text:': '});
+  if(o.name)runs.push({text:o.name,italic:o.displayLabelMode===undefined&&spatialMathIdentifier(o.name)},{text:': '});
   if(symbol)runs.push({text:symbol,italic:true},{text:' = '});
   runs.push({text:spatialMeasurementText(angle?shape.value*180/Math.PI:shape.value)+(angle?'°':'')});
   const text=runs.map(r=>r.text).join('');
   const position=spatialLabelPosition(p,text,8,10,false,runs);position.x+=o.labelOffset?.[0]??0;position.y+=o.labelOffset?.[1]??0;
-  const label=el('text',{'xml:space':'preserve',...attrs,'data-geometry3d-label':o.id,...position,fill:color,opacity:o.opacity??1,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'});
+  const label=el('text',{'xml:space':'preserve',...attrs,'data-geometry3d-label':o.id,'aria-label':text,x:position.x,y:position.y,fill:color,opacity:o.opacity??1,'font-size':12,'font-family':'Arial, sans-serif','pointer-events':'none'});
   for(const run of runs)label.append(el('tspan',{'font-style':run.italic?'italic':'normal'},run.text));
-  labelTarget.append(label);
+  labelTarget.append(label);recordSpatialLabel(labelTarget,o,p,position,label);
  }
 }
 // Use identical projected face boundaries for fill and interior picking.
@@ -1406,11 +1449,12 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false,values=s
  // Cache committed snapshots by content; never replace it with preview/export state.
  const resolved=exporting||hasPreview?resolveGeometry3D(objects,values):cachedSpatialResolution(objects,values),ink=isBlackCanvas()?'#ffffff':'#000000';
  const labels=document.createDocumentFragment(),fills=document.createDocumentFragment(),strokes=document.createDocumentFragment();
+ if(doc.settings.labelPlacement==='avoid')spatialLabelEntries.set(labels,[]);
  const labelAnchors=new Map();
  function rememberAnchor(o,a,b){
   if(!o.displayLabel)return;
-  const p=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-  if(p[0]<0||p[0]>size.w||p[1]<0||p[1]>size.h)return;
+  const p=visibleSegmentLabelAnchor(a,b,size.w,size.h);
+  if(!p)return;
   const score=Math.hypot(p[0]-size.w/2,p[1]-size.h/2);
   if(score<(labelAnchors.get(o.id)?.score??Infinity))labelAnchors.set(o.id,{p,score});
  }
@@ -1467,7 +1511,7 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false,values=s
  }
  for(const o of objects){const anchor=labelAnchors.get(o.id);if(anchor&&!o.hidden)appendSpatialLabel(labels,o,anchor.p,o.displayLabel,o.displayLabelMode,8,o.color??ink,exporting);}
  // Same label-last contract as 2D; construction previews remain transient overlays.
- svg.append(labels);
+ settleSpatialLabels(labels);svg.append(labels);
  if(!exporting&&spatialDraft?.document===doc){
   if(spatialRelationTools.has(spatialDraft.mode)){
    const target=spatialDraft.hoverId;
@@ -1664,7 +1708,7 @@ function startSpatialGesture(e,x,y){
  if(mode==='select'&&!cycle&&!e.shiftKey){
   const target=pickSpatialLabel(objects,x,y);
   if(target){selectSpatial(target.id);if(spatialIsLocked(target.id))return true;
-   spatialGesture={document:doc,scene:doc.scene3d,pointerId:e.pointerId,mode,id:target.id,label:true,original:target.labelOffset??[0,0],screenStart:[x,y]};
+   spatialGesture={document:doc,scene:doc.scene3d,pointerId:e.pointerId,mode,id:target.id,label:true,original:target.labelOffset??JSON.parse(Array.from($('drawing').querySelectorAll('[data-geometry3d-label]')).find(n=>n.getAttribute('data-geometry3d-label')===target.id)?.getAttribute('data-auto-label-offset')??'[0,0]'),screenStart:[x,y]};
    try{$('drawing').setPointerCapture(e.pointerId);}catch{}return true;
   }
  }
@@ -1856,7 +1900,7 @@ function draw(svg,{exporting=false}={}){
    for(const o of doc.objects){if(!geometricPoint(o,resolver)||!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0)continue;
     const p=resolver.at(o.id);if(!p)continue;const [x,y]=project(p);
     if(x < -100||x > size.w+100||y < -100||y > size.h+100)continue;
-    entries.push({id:o.id,x,y,text:o.pointLabel||o.name});
+    entries.push({id:o.id,x,y,text:o.pointLabel||o.name,metrics:planarLabelMetrics(o.pointLabel||(o.pointLabelMode==='latex'?automaticMathLabel(o.name):null)||o.name,pointLabelRenderMode(o.pointLabel||o.name,o.pointLabelMode,!o.pointLabel),12)});
    }
    // Geometry display labels join the same collision budget as point labels;
    // new projects avoid text-to-text overlaps without changing author content.
@@ -1864,14 +1908,14 @@ function draw(svg,{exporting=false}={}){
     if(!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0||!o.displayLabel||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
     const anchor=labelFrame.anchor(o);
     if(!anchor||!anchor.every(Number.isFinite)||anchor[0]<-100||anchor[0]>size.w+100||anchor[1]<-100||anchor[1]>size.h+100)continue;
-    entries.push({id:o.id,x:anchor[0],y:anchor[1],text:o.displayLabel});
+    entries.push({id:o.id,x:anchor[0],y:anchor[1],text:o.displayLabel,metrics:planarLabelMetrics(o.displayLabel,o.displayLabelMode,13)});
    }
    return layoutPointLabels(entries,size.w,size.h);
   };
   // A drag edits anchor coordinates before documentRevision increments, so
   // bypass the cache while a point/node is being moved. All settled document
   // changes, undo/import, viewport changes and resize enter the cache key.
-  const key=JSON.stringify([documentRevision,documentGeneration,view.cx,view.cy,view.scale,size.w,size.h,doc.settings.labelPlacement]);
+  const key=JSON.stringify([documentRevision,documentGeneration,view.cx,view.cy,view.scale,size.w,size.h,doc.settings.labelPlacement,mathReady()]);
   labels=['point','slider'].includes(drag?.kind)?build():labelCache.get(key,build);
  }
  // Exports may run while an editing gesture is active. Never overwrite the
@@ -2215,7 +2259,7 @@ function render3DList({resetScroll=false}={}){
  }
  for(const o of [...geometry].reverse()){
   const typeLabel=[...$('geometry3d-tool').options].find(option=>option.value===o.type)?.textContent??o.type;
-  if(!showHidden&&o.hidden||filter&&!`${o.name||o.id} ${o.type} ${typeLabel} ${translated(typeLabel,uiPrefs.language)}`.toLowerCase().includes(filter))continue;
+  if(!showHidden&&o.hidden||filter&&!`${o.name||o.id} ${o.type} ${typeLabel} ${translated(typeLabel,uiPrefs.language)} ${spatialLegacyToolNames[o.type]??''} ${translated(spatialLegacyToolNames[o.type]??'',uiPrefs.language)}`.toLowerCase().includes(filter))continue;
   const row=document.createElement('div');row.className='object';row.dataset.spatialId=o.id;row.dataset.locked=lockedGeometry.has(o.id)?'true':'false';
   if(o.hidden)row.classList.add('hidden');if(spatialSelectionHas(o.id))row.classList.add('selected');
   const icon=document.createElement('span');icon.className='glyph';icon.innerHTML=spatialGlyphSvg(o.type);
@@ -2437,11 +2481,11 @@ function renderProperties3D(root){
   const edit=fn=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!live||spatialIsLocked(live.id))throw Error('Spatial object changed or locked.');clearDraft();fn(live);});
   propertyName(root,{...spatial,name:spatial.name||spatial.id},()=>doc.scene3d.geometry.map(o=>({...o,name:o.name||o.id})),edit);
   if(spatialPointType(spatial.type))labelEditor(root,{mode:spatial.pointLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.pointLabel??spatial.name??''),
-    changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.pointLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.pointLabel=value;o.pointLabelMode=v;delete o.showLabel;}),
+    changeMode:v=>edit(o=>{if(v==='latex'&&o.showLabel!==false&&o.pointLabel)validateLatexInput(o.pointLabel);o.pointLabelMode=v;}),
     changeValue:v=>edit(o=>{if(o.pointLabelMode==='latex'&&v)validateLatexInput(v);o.pointLabel=v;delete o.showLabel;})});
-  if(!spatialPointType(spatial.type)&&!spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.displayLabel??'',changeMode:v=>edit(o=>{if(v==='latex'&&o.displayLabel)validateLatexInput(o.displayLabel);o.displayLabelMode=v;}),changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;})});
+  if(!spatialPointType(spatial.type)&&!spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.displayLabel??''),changeMode:v=>edit(o=>{if(v==='latex'&&o.showLabel!==false&&o.displayLabel)validateLatexInput(o.displayLabel);o.displayLabelMode=v;}),changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;delete o.showLabel;})});
   if(spatialMeasurementTool(spatial.type))labelEditor(root,{mode:spatial.displayLabelMode??'plain',value:spatial.showLabel===false?'':(spatial.displayLabel??spatial.name??''),
-   changeMode:v=>edit(o=>{const value=o.showLabel===false?'':(o.displayLabel??o.name??'');if(v==='latex'&&value)validateLatexInput(value);o.displayLabel=value;o.displayLabelMode=v;delete o.showLabel;}),
+   changeMode:v=>edit(o=>{if(v==='latex'&&o.showLabel!==false&&o.displayLabel)validateLatexInput(o.displayLabel);o.displayLabelMode=v;}),
    changeValue:v=>edit(o=>{if(o.displayLabelMode==='latex'&&v)validateLatexInput(v);o.displayLabel=v;delete o.showLabel;})});
   const definition=spatialConstructionExpression(doc,spatial,{fullPrecision:false});
   if(definition!==null){
@@ -2606,7 +2650,9 @@ function renderSliderProperties(root,item){
  };
  valueInput.onchange=()=>{commitEdit(sliderBefore);sliderBefore=null;if(playingSliders.size)playbackBefore=JSON.stringify(doc);renderAlgebra();renderProperties();};
 
- // Spatial sliders have no canvas representation; preserve planar appearance without exposing inert controls.
+ // Keep the live track next to its definition in both dimensions.
+ root.insertBefore(valueTrack,range);
+ // Spatial sliders have no canvas representation.
  if(in3D())return;
  const appearance=document.createElement('div');appearance.className='style-controls-grid stroke-only-grid slider-appearance-grid';appearance.setAttribute('role','group');appearance.setAttribute('aria-label','Slider appearance');root.append(appearance);
  const colorSlot=document.createElement('div');colorSlot.className='style-slot style-stroke';appearance.append(colorSlot);field(colorSlot,'Color',item.color??'#2563eb','color',v=>edit(live=>{live.color=v;}));appendColorSwatches(colorSlot,{scope:'object',property:'stroke',apply:v=>edit(live=>{live.color=v;})});
@@ -3082,7 +3128,7 @@ function sync3DInterface(){
  }
  localizeUI(select,uiPrefs.language);
  syncPlotModeControl();
- $('mode-label').textContent=enabled?'3D':'Select · drag points to edit';
+ $('mode-label').textContent=translated(enabled?'3D':'Select · drag points to edit',uiPrefs.language);
 }
 function syncSettings(){
  syncSelectedObjectFillControls();
@@ -3108,14 +3154,14 @@ function syncSettings(){
 // An existing document's per-type defaults remain untouched for JSON compatibility.
 function syncSelectedObjectFillControls(){
  const checkbox=$('new-fill-enabled');if(!checkbox)return;
- if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);checkbox.disabled=spatialSelectionIds().length>1||!o||spatialIsLocked(o.id)||!spatialFillable(o.type);checkbox.checked=!!o&&spatialFillEnabled(o);checkbox.title=checkbox.disabled?'Select one closed fillable object to change its fill.':'';return;}
+ if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);checkbox.disabled=spatialSelectionIds().length>1||!o||spatialIsLocked(o.id)||!spatialFillable(o.type);checkbox.checked=!!o&&spatialFillEnabled(o);checkbox.title=translated(checkbox.disabled?'Select one closed fillable object to change its fill.':'',uiPrefs.language);return;}
  const objects=activeSelection();
  const o=!in3D()&&!selectedSlider&&objects.length===1?objects[0]:null;
  const eligible=!!o&&fillableClosedShape(o,{object:id=>get(doc,id)});
  checkbox.disabled=!eligible||objectEffectivelyLocked(o.id);
  checkbox.checked=eligible?shapeFillEnabled(o):false;
- checkbox.title=!eligible?'Select one closed fillable object to change its fill.':
-  checkbox.disabled?'Unlock the selected object to change its fill.':'';
+ checkbox.title=translated(!eligible?'Select one closed fillable object to change its fill.':
+  checkbox.disabled?'Unlock the selected object to change its fill.':'',uiPrefs.language);
 }
 function setupSettings(){
  const fillEnabled=$('new-fill-enabled');
@@ -4382,6 +4428,7 @@ function setupExport(){
     $('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();
    }catch(e){notice(e.message);}finally{exportBusy=false;if(!$('export-menu').hidden)setupExport();}};root.append(b);
  }
+ localizeUI(root,uiPrefs.language);
 }
 /** Keep keyboard focus inside an open overlay, including Shift+Tab from its
  * first control. Background keyboard commands are separately suppressed.
@@ -4407,7 +4454,7 @@ function setupInterface(){
  for(const [id,key] of [['selection-preview','selectionPreview'],['fast-3d-orbit','fast3DOrbit']]){
   const input=$(id);input.checked=uiPrefs[key]!==false;input.onchange=()=>{uiPrefs[key]=input.checked;savePrefs();if(key==='fast3DOrbit')scheduleRender();else setHoverPick(null);};
  }
- function applyLanguage(){closeObjectMenu();document.documentElement.lang=uiPrefs.language==='zh'?'zh':'en';localizeUI(document.documentElement,uiPrefs.language);updateModeLabel(tool);syncPlotModeControl();renderProperties();setRenderInfo(renderInfoSource);}
+ function applyLanguage(){closeObjectMenu();document.documentElement.lang=uiPrefs.language==='zh'?'zh':'en';localizeUI(document.documentElement,uiPrefs.language);updateModeLabel(tool);syncPlotModeControl();renderProperties();setRenderInfo(renderInfoSource);$('autosave-info').textContent=translated(saveStatusSource,uiPrefs.language);syncSelectedObjectFillControls();}
  $('ui-language').value=uiPrefs.language==='zh'?'zh':'en';
  const languageSwitch=$('ui-language');
  languageSwitch.title='Click once to switch English / 中文';
@@ -4865,7 +4912,7 @@ $('objects').addEventListener('scroll',()=>{closeObjectMenu();renderListWindow()
  // Context-sensitive, non-destructive assistance for Algebra and all 2D/3D plot inputs.
  for(const input of [algebraEntry,plotInput,plotY,$('command-z')]){
   attachInputAssistant(input,()=>({kind:input===algebraEntry?'algebra':'plot',dimension:in3D()?'3d':'2d',mode:plotMode.value,
-   symbols:(input===algebraEntry?[...(in3D()?(doc.scene3d?.geometry??[]).flatMap(o=>[spatialInputName(o),o.id]):doc.objects.map(o=>o.name)),...(doc.algebra?.sliders??[]).map(s=>s.name)]:in3D()?[]:(doc.algebra?.sliders??[]).map(s=>s.name)).filter(name=>typeof name==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(name))}));
+   symbols:(input===algebraEntry?[...(in3D()?(doc.scene3d?.geometry??[]).flatMap(o=>[spatialInputName(o),o.id]):doc.objects.map(o=>o.name)),...(doc.algebra?.sliders??[]).map(s=>s.name)]:in3D()?[]:(doc.algebra?.sliders??[]).map(s=>s.name)).filter(name=>typeof name==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(name))}),s=>translatedInputHint(s,uiPrefs.language));
  }
  $('command-form').onsubmit=e=>{e.preventDefault();const mode=plotMode.value,value=plotInput.value.trim(),y=plotY.value.trim();
   let raisedDomainBudget=false;

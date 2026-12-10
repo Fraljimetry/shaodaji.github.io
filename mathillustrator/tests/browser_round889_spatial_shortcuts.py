@@ -26,4 +26,5 @@ with sync_playwright() as pw:
         expect(mode).to_have_value('select')
         assert not errors,errors
         print('Spatial shortcut routing and text input protection verified')
+        print('PASS', flush=True)
     finally:browser.close()

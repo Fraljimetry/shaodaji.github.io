@@ -14,6 +14,7 @@ with sync_playwright() as pw:
         root=page.locator('#properties')
         expect(root.locator('.slider-appearance-grid')).to_have_count(0)
         expect(root.locator('.slider-property-value-range')).to_be_visible()
+        assert root.evaluate('e=>{const t=e.querySelector(".slider-property-track");return t.previousElementSibling.dataset.propertyLabel==="Expression" && t.nextElementSibling.classList.contains("slider-range-grid")}')
         before=json.loads(page.evaluate('window.__round36Snapshot()'))['algebra']['sliders'][0]
         page.locator('#ui-language').select_option('zh')
         expect(root.locator('[data-property-label="Minimum"]')).to_contain_text('最小值')
@@ -25,6 +26,8 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').uncheck()
         page.locator('#objects [data-slider="t"] .algebra-entry-label').click()
         expect(root.locator('.slider-appearance-grid')).to_be_visible()
+        assert root.evaluate('e=>{const t=e.querySelector(".slider-property-track");return t.previousElementSibling.dataset.propertyLabel==="Expression" && t.nextElementSibling.classList.contains("slider-range-grid")}')
         assert not errors,errors
         print('Spatial slider applicability, bilingual controls, stored appearance and planar inspector verified')
+        print('PASS', flush=True)
     finally:browser.close()

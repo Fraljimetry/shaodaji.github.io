@@ -22,4 +22,5 @@ with sync_playwright() as pw:
         search.fill('not-a-match');expect(root.locator('.empty-objects')).to_have_text('No matches')
         assert not errors,errors
         print('Spatial list keyboard navigation, focus restoration, slider order/value search and empty states verified')
+        print('PASS', flush=True)
     finally:browser.close()

@@ -36,5 +36,6 @@ with sync_playwright() as pw:
             coords=props.locator('.point-coordinate-grid input').evaluate_all('es=>es.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,p:e.parentElement.getBoundingClientRect().width}))')
             assert len(coords)==3 and all(c['w']>0 and abs(c['w']-c['p'])<2 and c['h']>=44 for c in coords),coords
         print(f'{measured} measurement rows aligned; narrow spatial coordinate inputs verified in both languages')
+        print('PASS', flush=True)
     finally:
         browser.close()

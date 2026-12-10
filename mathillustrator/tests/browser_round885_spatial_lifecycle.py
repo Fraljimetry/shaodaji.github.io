@@ -28,4 +28,5 @@ with sync_playwright() as pw:
         expect(page.locator('#trash-count')).to_have_text('3');page.locator('#trash-items button').first.evaluate('e=>e.click()');expect(plot).to_have_count(1)
         assert not errors,errors
         print('Spatial selection survival, locked slider/plot keyboard protection, deletion and plot restoration verified')
+        print('PASS', flush=True)
     finally:browser.close()

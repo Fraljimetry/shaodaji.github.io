@@ -29,4 +29,5 @@ with sync_playwright() as pw:
         assert not page.locator('#labels').is_checked()
         assert not errors,errors
         print('Independent spatial labels and shared Settings validation verified')
+        print('PASS', flush=True)
     finally:browser.close()

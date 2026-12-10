@@ -162,7 +162,7 @@ export function expressionDiagnostics(input){
 }
 
 /** Each input gets its own accessible popup. It never submits an expression. */
-export function attachInputAssistant(input,context){
+export function attachInputAssistant(input,context,translate=(s)=>s){
  const shell=document.createElement('div');shell.className='input-assist-popup';shell.setAttribute('role','listbox');shell.hidden=true;
  shell.id=`${input.id || 'smart-input'}-suggestions`;input.setAttribute('aria-controls',shell.id);input.setAttribute('aria-expanded','false');input.setAttribute('aria-autocomplete','list');
  input.insertAdjacentElement('afterend',shell);
@@ -189,9 +189,9 @@ export function attachInputAssistant(input,context){
   const caret=input.selectionStart??input.value.length;
   const argument=argumentContext(input.value,caret,context());const diagnostic=expressionDiagnostics(input.value);
   assist.hidden=!(argument||diagnostic);
-  if(diagnostic?.severity==='error'){assist.textContent=diagnostic.message;assist.dataset.severity='error';}
-  else if(argument){assist.textContent=`${argument.name}(${argument.args.map((arg,i)=>i===Math.min(argument.index,argument.args.length-1)?'['+arg+']':arg).join(', ')})`;assist.dataset.severity='hint';}
-  else if(diagnostic){assist.textContent=diagnostic.message;assist.dataset.severity=diagnostic.severity;}
+  if(diagnostic?.severity==='error'){assist.textContent=translate(diagnostic.message);assist.dataset.severity='error';}
+  else if(argument){assist.textContent=`${argument.name}(${argument.args.map((arg,i)=>i===Math.min(argument.index,argument.args.length-1)?'['+translate(arg)+']':translate(arg)).join(', ')})`;assist.dataset.severity='hint';}
+  else if(diagnostic){assist.textContent=translate(diagnostic.message);assist.dataset.severity=diagnostic.severity;}
   suggestions=completionCandidates(input.value,{...context(),caret,force});index=0;
   shell.replaceChildren();
   if(!suggestions.length){close();place();return;}

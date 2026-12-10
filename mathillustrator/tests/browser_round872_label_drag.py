@@ -14,6 +14,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         doc=json.loads(page.evaluate('window.__round36Snapshot()'))
         formula=r'\frac{x_1}{y^2}'
+        doc['settings']['labelPlacement']='standard'
         doc['scene3d']['geometry']=[{'id':'a','type':'point','name':'A','xyz':[-2,0,0],'pointLabel':formula,'pointLabelMode':'latex'}, {'id':'b','type':'point','name':'B','xyz':[2,0,0],'pointLabel':'Plain B','pointLabelMode':'plain'}, {'id':'c','type':'point','name':'C','xyz':[0,2,0],'showLabel':False},{'id':'l','type':'segment','refs':['a','b'],'displayLabel':r'\ell_1','displayLabelMode':'latex'},{'id':'m','type':'distanceMeasurement','refs':['a','b'],'displayLabel':'d_1','displayLabelMode':'latex'}]
         page.locator('#open-file').set_input_files({'name':'labels.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
         page.locator('#geometry3d-tool').select_option('select',force=True)

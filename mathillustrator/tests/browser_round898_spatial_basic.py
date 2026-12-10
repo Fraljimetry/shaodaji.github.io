@@ -30,4 +30,5 @@ with sync_playwright() as pw:
         assert geometry.evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('#spatial-basic-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)")
         assert not errors,errors
         print('Spatial Basic, tool activation, slider creation, localization and visible-module keyboard reordering verified')
+        print('PASS', flush=True)
     finally:browser.close()

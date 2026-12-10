@@ -31,4 +31,5 @@ with sync_playwright() as pw:
         print(f'{count} visible Settings checkboxes; {len(issues)} inconsistencies',flush=True)
         for issue in issues:print(issue,flush=True)
         assert not issues
+        print('PASS', flush=True)
     finally:browser.close()

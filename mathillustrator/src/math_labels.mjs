@@ -76,3 +76,18 @@ export function renderLatexSvg(source,x,y,fontSize=17,{anchor='start',vertical='
  return copy;
 }
 export function mathCacheStats(){return {entries:cache.size,limit:CACHE_LIMIT};}
+
+// Automatic names are deliberately narrower than arbitrary user-authored TeX.
+const greekNames=Object.fromEntries(Array.from('αβγδεζηθικλμνξοπρστυφχψωϵϑϕϱςϖΓΔΘΛΞΠΣΥΦΨΩ').map((c,i)=>[c,'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi o pi rho sigma tau upsilon phi chi psi omega varepsilon vartheta varphi varrho varsigma varpi Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega'.split(' ')[i]]));
+export function automaticMathLabel(name){
+ const match=/^([A-Za-zα-ωΑ-Ωϵϑϕϱϖ])(?:(?:_([A-Za-z0-9]+))|([0-9]+))?$/u.exec(name);
+ if(!match)return null;
+ const [,base,sub,digits]=match;
+ // Greek capitals without distinct TeX glyphs use their Unicode glyph directly.
+ const stem=greekNames[base]?(base==='ο'?'o':'\\'+greekNames[base]):base;
+ const suffix=sub??digits;
+ return stem+(suffix===undefined?'':suffix.length===1?'_'+suffix:'_{'+suffix+'}');
+}
+export function pointLabelRenderMode(text,mode,automatic){
+ return mode==='latex'&&(!automatic||automaticMathLabel(text)!==null)?'latex':'plain';
+}

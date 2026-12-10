@@ -23,4 +23,5 @@ with sync_playwright() as pw:
             assert not errors,errors
             page.close()
         print('Concurrent one-shot completion verified in 2D and 3D')
+        print('PASS', flush=True)
     finally:browser.close()

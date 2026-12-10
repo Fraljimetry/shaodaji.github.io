@@ -40,4 +40,5 @@ with sync_playwright() as pw:
         assert json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['options']['yaw']!=before['scene3d']['options']['yaw']
         assert not errors,errors
         print('Spatial touch hold marquee, cancellation, selection retention and quick orbit verified')
+        print('PASS', flush=True)
     finally:browser.close()

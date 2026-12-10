@@ -308,11 +308,17 @@ class GateContractTests(unittest.TestCase):
                         for item in node.items) for node in tree.body),
                     f'{path.name} has no direct execution entrypoint')
 
+    def test_ui_coherence_campaign_registered(self):
+        required = {'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899'}
+        for profile in ('local', 'release'):
+            self.assertTrue(required <= {name for name, _, _, _ in gate.command_specs(profile, 10000)})
+        self.assertTrue(required <= gate.PORTABLE_BROWSER_CHECKS)
+
     def test_compatibility_matrix_required(self):
         self.assertEqual(gate.compatibility_specs('quick', 1200), [])
         for profile in ('local', 'release'):
             specs = gate.compatibility_specs(profile, 10000)
-            self.assertEqual(len(specs), 68)
+            self.assertEqual(len(specs), 106)
             self.assertTrue({'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r841', 'browser-r842', 'browser-r843'}.issubset(gate.PORTABLE_BROWSER_CHECKS))
             for engine in ('firefox', 'webkit'):
                 self.assertEqual({name.removesuffix('-' + engine) for name, _, _, _, e in specs if e == engine}, gate.PORTABLE_BROWSER_CHECKS)
@@ -327,6 +333,12 @@ class GateContractTests(unittest.TestCase):
                 self.assertEqual(run.call_args.args[4]['MATHILLUSTRATOR_BROWSER'], 'firefox')
         with mock.patch.object(gate, 'run_check', return_value={'status': 'INCOMPLETE'}):
             self.assertEqual(gate.run_compatibility_check('test', [], 10, 'browser', 'webkit', {})['status'], 'INCOMPLETE')
+
+    def test_chromium_portable_engine_evidence(self):
+        for identities, expected in [([], 'INCOMPLETE'), ([('firefox', '144')], 'INCOMPLETE'), ([('chromium', '144'), ('webkit', '1')], 'INCOMPLETE'), ([('chromium', '144')], 'PASS')]:
+            with mock.patch.object(gate, 'run_check', return_value={'status': 'PASS', 'browserIdentities': identities}):
+                result = gate.run_compatibility_check('test', [], 10, 'browser', 'chromium', {})
+                self.assertEqual(result['status'], expected)
 
     def test_quick_catalog_check_does_not_claim_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:

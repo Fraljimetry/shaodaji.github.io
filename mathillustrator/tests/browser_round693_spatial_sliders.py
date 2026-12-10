@@ -16,15 +16,17 @@ with sync_playwright() as pw:
         for s in ['t=Slider(-2,2,1,1)','P=(t,1/t,1)','O=(0,0,0)','L=Segment(O,P)']:enter(s)
         point=page.locator('[data-geometry3d-point="g1"]');line=page.locator('[data-geometry3d-linear="g3"]')
         expect(point).to_have_count(1);expect(line).to_have_count(1)
+        point_label=page.locator('[data-geometry3d-label="g1"]')
+        expect(point_label).to_have_count(1)
         row=page.locator('#objects-3d [data-slider="t"]');row.locator('.algebra-entry-label').click()
         expect(field('Value')).to_have_value('1')
         def set_value(v):
             field('Value').fill(str(v));field('Value').press('Tab')
-        set_value(0);expect(point).to_have_count(0);expect(line).to_have_count(0)
+        set_value(0);expect(point).to_have_count(0);expect(line).to_have_count(0);expect(point_label).to_have_count(0)
         assert state()['scene3d']['geometry'][0]['xyzExpr']==['t','1/t','1']
-        set_value(-1);expect(point).to_have_count(1);expect(line).to_have_count(1)
-        page.locator('#undo').click();expect(point).to_have_count(0)
-        page.locator('#redo').click();expect(point).to_have_count(1)
+        set_value(-1);expect(point).to_have_count(1);expect(line).to_have_count(1);expect(point_label).to_have_count(1)
+        page.locator('#undo').click();expect(point).to_have_count(0);expect(point_label).to_have_count(0)
+        page.locator('#redo').click();expect(point).to_have_count(1);expect(point_label).to_have_count(1)
         page.locator('[data-spatial-id="g1"]').click();expect(page.locator('#properties .point-coordinate-grid input').nth(0)).to_be_editable();expect(field('Expression')).to_have_value('(t, 1/t, 1)')
         before=state()['scene3d']['geometry'][0];box=point.bounding_box();assert box
         page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down();page.mouse.move(box['x']+45,box['y']+30,steps=5);page.mouse.up()

@@ -178,6 +178,25 @@ def command_specs(profile, cases):
             ('browser-r841', [py, 'tests/browser_round841_unified_intersections.py'], 150, 'browser'),
             ('browser-r842', [py, 'tests/browser_round842_intersection_curves.py'], 150, 'browser'),
             ('browser-r843', [py, 'tests/browser_round843_mixed_intersections.py'], 150, 'browser'),
+            ('browser-r882', [py, 'tests/browser_round882_settings_contract.py'], 180, 'browser'),
+            ('browser-r883', [py, 'tests/browser_round883_slider_inspector.py'], 180, 'browser'),
+            ('browser-r884', [py, 'tests/browser_round884_spatial_list.py'], 180, 'browser'),
+            ('browser-r885', [py, 'tests/browser_round885_spatial_lifecycle.py'], 180, 'browser'),
+            ('browser-r886', [py, 'tests/browser_round886_slider_completion.py'], 180, 'browser'),
+            ('browser-r889', [py, 'tests/browser_round889_spatial_shortcuts.py'], 180, 'browser'),
+            ('browser-r890', [py, 'tests/browser_round890_pointer_completion.py'], 180, 'browser'),
+            ('browser-r891', [py, 'tests/browser_round891_touch_marquee.py'], 180, 'browser'),
+            ('browser-r892', [py, 'tests/browser_round892_spatial_sections.py'], 180, 'browser'),
+            ('browser-r893', [py, 'tests/browser_round893_inspector_layout.py'], 180, 'browser'),
+            ('browser-r895', [py, 'tests/browser_round895_inspector_overflow.py'], 180, 'browser'),
+            ('browser-r896', [py, 'tests/browser_round896_palette_symmetry.py'], 180, 'browser'),
+            ('browser-r897', [py, 'tests/browser_round897_checkbox_alignment.py'], 180, 'browser'),
+            ('browser-r898', [py, 'tests/browser_round898_spatial_basic.py'], 180, 'browser'),
+            ('browser-r916', [py, 'tests/browser_round916_chinese_ui.py'], 180, 'browser'),
+            ('browser-r908', [py, 'tests/browser_round908_label_orbit.py'], 180, 'browser'),
+            ('browser-r905', [py, 'tests/browser_round905_spatial_collision.py'], 180, 'browser'),
+            ('browser-r904', [py, 'tests/browser_round904_label_format.py'], 180, 'browser'),
+            ('browser-r899', [py, 'tests/browser_round899_spatial_search.py'], 180, 'browser'),
             ('browser-r756-sustained', [py, 'tests/browser_round756_spatial_sustained.py'], 150, 'browser'),
         ]
     return checks
@@ -186,6 +205,7 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899',
     'browser-r856', 'browser-r859', 'browser-r861', 'browser-r864', 'browser-r867', 'browser-r868', 'browser-r870', 'browser-r872', 'browser-r874',
     'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
     'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',
@@ -327,7 +347,10 @@ def main():
     parser.add_argument('--cases', type=int, default=None, help='Trials per mathematical family; local/release default 10000')
     parser.add_argument('--hosted-url', default=None, help='Required with --profile release')
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument('--node-timeout', type=int, default=900, help='Maximum seconds for the complete Node regression (default 900)')
     args = parser.parse_args()
+    if args.node_timeout < 1:
+        parser.error('--node-timeout must be positive')
     cases = args.cases if args.cases is not None else (1200 if args.profile == 'quick' else 10000)
     if not 1 <= cases <= 100000:
         parser.error('--cases must be 1..100000')
@@ -341,11 +364,15 @@ def main():
     print(f"[{args.profile}] baseline-inventory: {results[0]['status']}", flush=True)
     for name, argv, timeout, kind in command_specs(args.profile, cases):
         if name == 'node-regressions':
+            timeout = args.node_timeout
             # Glob expansion without a shell, portable on Windows and Unix.
             files = sorted((ROOT/'tests').glob('*.test.mjs'))
             argv = [argv[0], '--test', '--test-concurrency=2'] + [str(p.relative_to(ROOT)) for p in files]
         print(f'[{args.profile}] {name} ...', flush=True)
-        res = run_check(name, argv, timeout, kind, dict(env, MATHILLUSTRATOR_BROWSER='chromium') if kind == 'browser' else env)
+        if kind == 'browser' and name in PORTABLE_BROWSER_CHECKS:
+            res = run_compatibility_check(name, argv, timeout, kind, 'chromium', env)
+        else:
+            res = run_check(name, argv, timeout, kind, dict(env, MATHILLUSTRATOR_BROWSER='chromium') if kind == 'browser' else env)
         results.append(res)
         print(f"  {res['status']} ({res.get('elapsedSeconds',0)}s)", flush=True)
     for name, argv, timeout, kind, engine in compatibility_specs(args.profile, cases):

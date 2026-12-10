@@ -27,4 +27,5 @@ with sync_playwright() as pw:
         assert options()==after
         assert not errors,errors
         print('Spatial release coordinates, cancelled camera rollback and overlay guard verified (synthetic pointer events)')
+        print('PASS', flush=True)
     finally: browser.close()

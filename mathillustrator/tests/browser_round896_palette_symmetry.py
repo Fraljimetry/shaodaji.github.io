@@ -35,5 +35,6 @@ with sync_playwright() as pw:
         print(f'{count} paired palette configurations; {len(issues)} inconsistencies')
         for issue in issues[:10]: print(issue)
         assert count>0 and not issues, f'{len(issues)} palette inconsistencies'
+        print('PASS', flush=True)
     finally:
         browser.close()
