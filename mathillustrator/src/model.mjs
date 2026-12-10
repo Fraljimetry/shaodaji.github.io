@@ -2,12 +2,12 @@ import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
 import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 export {xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments} from './algebra.mjs?cut=round699';
+import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments} from './algebra.mjs?cut=round705';
 import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round392';
 import {compileRegionCondition} from './region_condition.mjs?cut=round458';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round325';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round325';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round699';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round753';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round458';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments

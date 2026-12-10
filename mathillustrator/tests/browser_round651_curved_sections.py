@@ -12,7 +12,11 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('dialog',lambda d:d.accept())
-        page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
+        html=inline_html(legacy_search_expanded=False,expose_state=True)
+        hook='window.__round36Snapshot=()=>JSON.stringify(doc);'
+        assert html.count(hook)==1
+        html=html.replace(hook,hook+'window.__sectionFrameReady=()=>!frame&&!sceneRenderPending&&spatialFrameCurrent();',1)
+        page.set_content(html,wait_until='load')
         page.locator('#scene3d-enable').check()
         def state(): return json.loads(page.evaluate('window.__round36Snapshot()'))
         def objects(): return state()['scene3d']['geometry']
@@ -21,6 +25,7 @@ with sync_playwright() as pw:
             page.wait_for_function('n=>JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length===n',arg=len(doc['scene3d']['geometry']))
         def outline(id): return page.locator(f'[data-geometry3d-outline="{id}"]')
         def pos(id,fraction):
+            page.wait_for_function('window.__sectionFrameReady?.()===true')
             loc=outline(id);loc.wait_for(state='attached')
             return loc.evaluate('''(el,f)=>{const p=el.getPointAtLength(el.getTotalLength()*f);const q=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return [q.x,q.y]}''',fraction)
         doc=state();points=[[-2,0,-2],[-2,0,2],[-.75,0,-2],[2,0,-2],[2,0,2],[3.25,0,-2],[0,-2,0],[0,2,0],[2,0,0]]
@@ -30,7 +35,9 @@ with sync_playwright() as pw:
         load(doc)
         for solid in ('cyl','cone'):
             page.locator('#geometry3d-tool').select_option('crossSection')
-            count=len(objects());page.mouse.click(*pos(solid,.15));page.mouse.click(*pos('plane',.35))
+            count=len(objects());page.mouse.click(*pos(solid,.15))
+            assert page.locator(f'[data-spatial-id="{solid}"]').evaluate("el=>el.classList.contains('selected')"),page.locator('#toast').inner_text()
+            page.mouse.click(*pos('plane',.35))
             assert len(objects())==count+1,objects()
             section=objects()[-1];assert section['type']=='crossSection' and section['refs']==[solid,'plane'],section
             outline(section['id']).wait_for(state='attached')
@@ -53,5 +60,5 @@ with sync_playwright() as pw:
         assert {o['id'] for o in objects()[-2:]}.issubset(ids)
         page.locator('#new').click();load(saved);assert objects()==saved['scene3d']['geometry']
         assert not errors,errors
-        print('Round651 Chromium: cylinder/cone section creation, exact/approximate properties, undo/redo, SVG and save/reopen verified')
+        print('Round651 Chromium PASS: cylinder/cone section creation, exact/approximate properties, undo/redo, SVG and save/reopen verified')
     finally: browser.close()

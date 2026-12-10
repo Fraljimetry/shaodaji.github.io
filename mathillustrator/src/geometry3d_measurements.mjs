@@ -1,5 +1,5 @@
 // Euclidean measurements in world coordinates, independent of projection.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round66601';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const norm=a=>Math.hypot(...a);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);

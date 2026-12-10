@@ -9,7 +9,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def launch_chromium(pw):
-    return pw.chromium.launch(executable_path=os.getenv("MATHILLUSTRATOR_CHROMIUM", "/usr/bin/chromium"), headless=True, args=["--no-sandbox"])
+    executable = os.environ.get("MATHILLUSTRATOR_CHROMIUM") or ("/usr/bin/chromium" if os.path.isfile("/usr/bin/chromium") else None)
+    return pw.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
+
+def launch_portable_browser(pw):
+    """Explicit opt-in for engine-neutral checks; never fall back to Chromium."""
+    engine = os.getenv("MATHILLUSTRATOR_BROWSER", "chromium")
+    if engine not in ("chromium", "firefox", "webkit"):
+        raise ValueError(f"Unsupported browser engine: {engine}")
+    browser = launch_chromium(pw) if engine == "chromium" else getattr(pw, engine).launch(headless=True)
+    if browser.browser_type.name != engine:
+        browser.close()
+        raise RuntimeError(f"Requested {engine}, received {browser.browser_type.name}")
+    print(f"BROWSER_ENGINE={engine} VERSION={browser.version}", flush=True)
+    return browser
 
 # The isolated fixture loads the actual current import graph, not a historical
 # list of cache-busting substitutions. Import maps avoid recursively embedding

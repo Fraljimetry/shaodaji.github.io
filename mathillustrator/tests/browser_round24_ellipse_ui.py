@@ -63,6 +63,9 @@ def run():
    assert saved['displayLabel']=='E_1' and saved['refs']==obj['refs']
    page.locator('#undo').click();assert page.locator('#drawing .geometry-display-label').count()==0
    page.locator('#redo').click();assert page.locator('#drawing .geometry-display-label').count()==1
+   assert page.locator('#objects .object.selected').count()==0, 'History restore should clear selection'
+   page.locator('#objects .object[data-id="'+obj['id']+'"]').click()
+   assert page.locator('#properties .short-label-field input').input_value()=='E_1'
    page.locator('#export-open').click()
    assert page.get_by_role('button',name='TikZ / PGF').count()==0
    assert page.get_by_role('button',name='tikz-cd (semantic)',exact=True).is_disabled()

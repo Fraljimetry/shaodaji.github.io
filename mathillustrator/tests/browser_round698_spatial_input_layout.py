@@ -1,9 +1,9 @@
 """Spatial Properties uses the full-row expression layout and dynamic SVG export."""
 from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -25,5 +25,5 @@ with sync_playwright() as pw:
         svg=ET.fromstring(pending.value.path().read_bytes())
         assert any(e.get('data-geometry3d-point')=='g2' for e in svg.iter())
         assert not errors,errors
-        print('Round698 Chromium: full-row expression, named argument hint and formula-driven SVG point verified')
+        print('PASS: Round698: full-row expression, named argument hint and formula-driven SVG point verified')
     finally:browser.close()

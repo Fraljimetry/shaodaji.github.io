@@ -1,9 +1,9 @@
 """Actual application: typed spatial constructors, branch editing and history."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         errors=[]
@@ -27,5 +27,5 @@ with sync_playwright() as pw:
         row('g7').click();before=objects();field('Expression').fill('Intersect(L,S,branch=2)');field('Expression').press('Enter');assert objects()==before
         algebra.fill('Intersect(L,S)');algebra.press('Enter');assert objects()==before
         assert not errors,errors
-        print('Round694 Chromium: typed creation, canonical references, branch edit, dependent identity, undo/redo and atomic invalid input verified')
+        print('PASS: Round694: typed creation, canonical references, branch edit, dependent identity, undo/redo and atomic invalid input verified')
     finally: browser.close()

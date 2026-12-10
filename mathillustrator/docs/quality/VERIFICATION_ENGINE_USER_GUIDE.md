@@ -1,6 +1,6 @@
 # MathIllustrator — Verification engine user guide (Round 112)
 
-The verification engine is a developer script, **not** a website toolbar feature. Run commands from the `mathillustrator` directory on Windows, macOS or Linux with Node, Python and Playwright/Chromium installed.
+The verification engine is a developer script, **not** a website toolbar feature. Run commands from the `mathillustrator` directory on Windows, macOS or Linux with Node, Python and Playwright installed. Quick checks need Chromium; local and release checks also require Firefox and WebKit.
 
 ## One command, three profiles
 
@@ -43,7 +43,23 @@ On Windows, set environment variables using your preferred shell before invoking
 
 ## Dependencies, scope, and release policy
 
-- Requires modern Node.js, Python 3 with `playwright` installed, and working Chromium binaries (`python -m playwright install chromium`). The existing browser test harness may use `MATHILLUSTRATOR_CHROMIUM` for a system Chromium path.
-- The local gate uses isolated Chromium HTML harnesses, which test real browser JS behavior but not the public web server, CDN or caching. Hosted mode checks HTTPS navigation, application DOM initialization, and page errors. Manual production spot-checks of 2D/3D creation, SVG/PNG/JSON, import and saved-project reload still add value.
+- Requires modern Node.js, Python 3 with `playwright` installed, and working browser binaries. The existing browser test harness may use `MATHILLUSTRATOR_CHROMIUM` for a system Chromium path.
+- Local/release profiles require 74 Chromium workflows and 17 workflows each on Firefox and WebKit (108 browser checks at R819). Missing binaries leave the gate incomplete; no Chromium fallback substitutes for another engine.
+- Windows browser setup and a direct engine-launch probe, from the Workspace root (these commands do not install or modify the application):
+
+```powershell
+Set-Location D:\Workspace
+python -m pip install playwright
+if ($LASTEXITCODE -ne 0) { throw "Playwright installation failed" }
+python -m playwright install chromium firefox webkit
+if ($LASTEXITCODE -ne 0) { throw "Browser installation failed" }
+python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); [(print(n, b.version), b.close()) for n in ('chromium','firefox','webkit') for b in [getattr(p,n).launch()]]; p.stop()"
+if ($LASTEXITCODE -ne 0) { throw "Browser launch failed" }
+python .\mathillustrator\tests\verification\release_gate.py --profile local --output .\download\MathIllustrator_Compatibility_Gate.json
+if ($LASTEXITCODE -ne 0) { throw "Compatibility gate failed or incomplete" }
+```
+
+On Linux, install the required system dependencies using Playwright's documented `install --with-deps` workflow where permitted. If downloads fail, retain the real error and provision the matching Playwright browser builds on an authorized connected host. Do not substitute arbitrary binaries for the Playwright Firefox or WebKit builds. The launch probe above checks bundled engines; the gate also supports the explicit Chromium path override. Narrow viewport and synthetic touch/keyboard checks do not certify physical Android Firefox or iOS Safari.
+- The local gate uses isolated browser HTML harnesses, which test real browser JS behavior but not the public web server, CDN or caching. Hosted mode checks HTTPS navigation, application DOM initialization, and page errors. Manual production spot-checks of 2D/3D creation, SVG/PNG/JSON, import and saved-project reload still add value.
 - The gate produces only its JSON result; no application changes or Git commits.
 - A newly failing invariant should be entered in `BUG_REGISTER_AND_DEBUG_ROUTE.md` with a reproduction and a permanent regression. Do not increase catalog counts as a proxy for quality.

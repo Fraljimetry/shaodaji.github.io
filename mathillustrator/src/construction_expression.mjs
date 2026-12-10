@@ -1,5 +1,5 @@
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round699';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round699';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round753';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round705';
 import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round458';
 
@@ -334,7 +334,7 @@ export function createSemanticConstruction(doc,source){
 export function submit2DAlgebra(doc,source){
  const text=String(source).trim();
  if(!text)throw Error('Enter an Algebra construction.');
- let match=text.match(/^(?:([A-Za-z][A-Za-z0-9_]*)\s*=\s*)?Slider\((.*)\)$/i);
+ let match=text.match(/^(?:([A-Za-z][A-Za-z0-9_]*)\s*=\s*)?Slider\s*\(([\s\S]*)\)$/i);
  if(match){
   const raw=splitAlgebraArguments(match[2]);
   if(raw.length<2||raw.length>6)throw Error('Use Slider(min, max[, step, value, speed, mode]).');

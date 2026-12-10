@@ -13,3 +13,12 @@ test('invalid dependencies never replace last valid snapshot',()=>{
  assert.throws(()=>cache(f.slice(1)),/Missing/);assert.equal(cache(f),first);
  f[2].refs.reverse();assert.deepEqual(cache(f),resolveGeometry3D(f));
 });
+test('unrelated scalar edits preserve spatial cache; namespace and dependencies invalidate',()=>{
+ const f=[{id:'a',type:'point',xyzExpr:['t','pi','0']}],cache=createSpatialResolutionCache();
+ const first=cache(f,{t:1,u:0});assert.equal(cache(f,{t:1,u:2}),first);
+ assert.deepEqual(cache(f,{t:2,u:2}).get('a').xyz,[2,Math.PI,0]);
+ assert.deepEqual(cache(f,{t:2,u:2,pi:4}).get('a').xyz,[2,4,0]);
+ assert.equal(cache(f,{u:2}).get('a'),null);
+ assert.deepEqual(cache(f,{t:3,u:2}).get('a').xyz,[3,Math.PI,0]);
+ f[0].xyzExpr[0]='u';assert.deepEqual(cache(f,{t:3,u:2}).get('a').xyz,[2,Math.PI,0]);
+});

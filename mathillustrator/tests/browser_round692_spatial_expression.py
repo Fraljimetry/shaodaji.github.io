@@ -1,9 +1,9 @@
-"""Current application: spatial programmable editing and history in Chromium."""
+"""Current application: spatial programmable editing and history."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         errors=[]
@@ -26,5 +26,5 @@ with sync_playwright() as pw:
         row('g4').click();assert field('Expression').input_value()=='Midpoint(g1, C)'
         before=objects();field('Expression').fill('Midpoint(g4,C)');field('Expression').press('Enter');assert objects()==before
         assert not errors,errors
-        print('Round692 Chromium: creation, expression edit, undo/redo, descriptive rename and atomic cycle rejection verified')
+        print('PASS: Round692: creation, expression edit, undo/redo, descriptive rename and atomic cycle rejection verified')
     finally: browser.close()

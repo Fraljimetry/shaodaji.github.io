@@ -28,7 +28,9 @@ test('malformed, stale, and invalid programmable measurements reject without sil
  const length=command(doc,'FixedLength(A,B,a)');
  const altered=JSON.parse(JSON.stringify(doc));altered.objects.find(o=>o.id===length.id).length=4;
  assert.throws(()=>validateDoc(altered),/stale measurement/);
- doc.algebra.sliders[0].value=0;recalculateAlgebra(doc);
+ doc.algebra.sliders[0].value=0;
+ assert.throws(()=>recalculateAlgebra(doc),/Measurement is outside/);
+ assert.equal(length.length,1);
  assert.throws(()=>validateDoc(doc),/Invalid fixed length|measurement/);
 });
 test('2D constructors share live point references and existing primitive validity rules',()=>{

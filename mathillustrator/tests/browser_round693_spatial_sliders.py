@@ -1,9 +1,9 @@
 """Spatial sliders: actual application, singularity recovery, history and selection."""
 import json
 from playwright.sync_api import sync_playwright, expect
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -36,5 +36,5 @@ with sync_playwright() as pw:
         expect(row.locator('.algebra-entry-label')).not_to_have_text('u = -1')
         row.get_by_role('button',name='Pause slider u').click();stopped=state()['algebra']['sliders'][0]['value'];page.wait_for_timeout(150);assert state()['algebra']['sliders'][0]['value']==stopped
         assert not errors,errors
-        print('Round693 Chromium: slider creation, singularity/recovery, undo/redo, drag protection, rename and playback verified')
+        print('PASS: Round693: slider creation, singularity/recovery, undo/redo, drag protection, rename and playback verified')
     finally:browser.close()

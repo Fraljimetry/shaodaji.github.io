@@ -102,23 +102,39 @@ export function spatialCurvedSection(type,s,plane){
  const normal=plane.normal.map(v=>v/length),r=s.radius/scale,h=s.height/scale,cylinder=type==='cylinder';
  const frame=[s.u,s.v,s.n],N=frame.map(v=>dot(normal,v)),d=dot(sub(plane.origin,s.center),normal)/scale;
  const rho=Math.hypot(N[0],N[1]);
+ const zeroDot=(a,b)=>Math.abs(dot(a,b))<=roundoff*a.reduce((sum,x,i)=>sum+Math.abs(x*b[i]),0);
  const world=p=>s.center.map((v,i)=>v+scale*p.reduce((sum,x,j)=>sum+x*frame[j][i],0));
  const finish=(vertices,sectionKind,area,perimeter,approximateMeasurements=false)=>({
   vertices:vertices.map(world),normal,sectionKind,area:area*scale**2,perimeter:perimeter*scale,approximateMeasurements,
  });
- if(rho<=EPS){
+ if(zeroDot(normal,s.u)&&zeroDot(normal,s.v)){
   const z=d/N[2];if(z< -roundoff*h||z>h+roundoff*h)return null;
   const t=Math.max(0,Math.min(h,z)),radius=cylinder?r:r*(1-t/h);if(radius<=0)return null;
   const vertices=Array.from({length:128},(_,i)=>[radius*Math.cos(i*Math.PI/64),radius*Math.sin(i*Math.PI/64),t]);
   return finish(vertices,'circle',Math.PI*radius**2,2*Math.PI*radius);
  }
  const radial=[N[0]/rho,N[1]/rho,0],along=[-radial[1],radial[0],0];
- if(Math.abs(N[2])<=EPS&&(cylinder||Math.abs(d)<=EPS)){
+ if(zeroDot(normal,s.n)&&(cylinder||zeroDot(sub(plane.origin,s.center),normal))){
   const offset=d/rho;if(Math.abs(offset)>=r)return null;
   const half=Math.sqrt((r-offset)*(r+offset)),base=radial.map(v=>v*offset);
   const a=base.map((v,i)=>v-half*along[i]),b=base.map((v,i)=>v+half*along[i]);
   if(cylinder)return finish([a,b,[b[0],b[1],h],[a[0],a[1],h]],'rectangle',2*half*h,4*half+2*h);
   return finish([a,b,[0,0,h]],'triangle',half*h,2*half+2*Math.hypot(half,h));
+ }
+ // An unclipped oblique cylinder section is an ellipse. Sampling the base
+ // circle uniformly and lifting onto the plane avoids angular-ray clustering
+ // in elongated ellipses. Keep the sampled-measurement contract.
+ if(cylinder&&N[2]!==0){
+  const z=d/N[2],amplitude=r*rho/Math.abs(N[2]);
+  if(z-amplitude>=0&&z+amplitude<=h){
+   const count=256,vertices=Array.from({length:count},(_,i)=>{
+    const t=2*Math.PI*i/count,x=r*Math.cos(t),y=r*Math.sin(t);
+    return [x,y,(d-N[0]*x-N[1]*y)/N[2]];
+   });
+   const area=count/2*r*r*Math.sin(2*Math.PI/count)/Math.abs(N[2]);
+   const perimeter=vertices.reduce((sum,p,i)=>sum+norm(sub(p,vertices[(i+1)%count])),0);
+   return {...finish(vertices,'curved',area,perimeter,true),analyticSection:{type,center:[...s.center],axis:[...s.n],radius:s.radius,height:s.height,origin:[...plane.origin],normal}};
+  }
  }
  // Support points of the closed convex body in the two normal directions.
  // Strictly interior sections have a seed obtained by interpolating from an

@@ -1,18 +1,19 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round66601';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round66601';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round66601';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round66601';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round66601';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round66601';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round753';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round753';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round753';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round753';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round753';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round753';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round699';
+import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round705';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round311';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
 export const GEOMETRY3D_TYPES=Object.freeze(['point','midpoint','pointOnObject','segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','perpendicularFoot','parallelThrough','perpendicularThrough','normalPlane','lineIntersection','linePlaneIntersection','planeIntersection','lineSphereIntersection','lineCircleIntersection','planeSphereCircle','sphereSphereCircle','translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','axialReflection','pointReflection','distanceMeasurement','angleMeasurement',...spatialObjectMeasurementTypes,'angleBisector','circleCircleIntersection','circumsphere','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane',...Object.keys(spatialSolidArity),'crossSection']);
 const pointTypes=new Set(['circleCircleIntersection','point','midpoint','pointOnObject','perpendicularFoot','lineIntersection','linePlaneIntersection','lineSphereIntersection','lineCircleIntersection','translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','axialReflection','pointReflection']);
+export const spatialPointType=type=>pointTypes.has(type);
 const lineTypes=new Set(['angleBisector','line','ray','segment','arrow','parallelThrough','perpendicularThrough','normalPlane','planeIntersection']);
 const branchTypes=new Set(['circleCircleIntersection','lineSphereIntersection','lineCircleIntersection']);
 const circleTypes=new Set(['circle','planeSphereCircle','sphereSphereCircle']);
@@ -41,7 +42,7 @@ export function spatialRelationCandidates(objects,type,refs,transformParameter,v
  return candidates.filter(o=>resolved.get(o.id)).filter((o,i,all)=>!branchTypes.has(o.type)||!all.slice(0,i).some(p=>resolved.get(p.id).xyz.every((v,k)=>v===resolved.get(o.id).xyz[k])));
 }
 const validId=id=>typeof id==='string'&&id.length>0&&id.length<=128;
-export function validateGeometry3D(objects){
+export function validateGeometry3D(objects,dependencyNames=null,values={}){
  if(!Array.isArray(objects))throw Error('Invalid spatial geometry collection.');
  const ids=new Set();
  for(const o of objects){
@@ -55,7 +56,7 @@ export function validateGeometry3D(objects){
    if(!transformableShapes.has(o.type)||!transformTypes.has(o.transform)||!Array.isArray(o.refs)||o.refs.length!==2||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid whole-object transformation.');
   }else if(o.type==='point'){
    if(o.refs!==undefined)throw Error('Invalid spatial point.');
-   if(o.xyzExpr!==undefined){if(o.xyz!==undefined||!Array.isArray(o.xyzExpr)||o.xyzExpr.length!==3)throw Error('Invalid spatial formula point.');spatialFormulaNames(o.xyzExpr,{},true);}
+   if(o.xyzExpr!==undefined){if(o.xyz!==undefined||!Array.isArray(o.xyzExpr)||o.xyzExpr.length!==3)throw Error('Invalid spatial formula point.');for(const name of spatialFormulaNames(o.xyzExpr,values,true))dependencyNames?.add(name);}
    else if(!safeCoord3D(o.xyz))throw Error('Invalid spatial point.');
   }else if(o.type==='pointOnObject'){
    if(!Array.isArray(o.refs)||o.refs.length!==1||!validId(o.refs[0])||o.xyz!==undefined)throw Error('Invalid constrained spatial point.');
@@ -63,7 +64,7 @@ export function validateGeometry3D(objects){
   if(o.type!=='point'&&o.xyzExpr!==undefined)throw Error('Unexpected spatial coordinate formula.');
   if(branchTypes.has(o.type)?![0,1].includes(o.branch):o.branch!==undefined)throw Error('Invalid spatial intersection branch.');
   if(parameterizedTransforms.has(o.transform??o.type)){
-   if(o.transformParameterExpr!==undefined){if(o.transformParameter!==undefined||typeof o.transformParameterExpr!=='string')throw Error('Invalid spatial transformation formula.');spatialFormulaNames([o.transformParameterExpr],{},true);}
+   if(o.transformParameterExpr!==undefined){if(o.transformParameter!==undefined||typeof o.transformParameterExpr!=='string')throw Error('Invalid spatial transformation formula.');for(const name of spatialFormulaNames([o.transformParameterExpr],values,true))dependencyNames?.add(name);}
    else if(!Number.isFinite(o.transformParameter))throw Error('Invalid spatial transformation parameter.');
   }else if(o.transformParameter!==undefined||o.transformParameterExpr!==undefined)throw Error('Unexpected spatial transformation parameter.');
   if(o.type!=='pointOnObject'&&(o.parameters!==undefined||o.frameNormal!==undefined))throw Error('Unexpected spatial constraint parameters.');
@@ -83,8 +84,8 @@ export function validateGeometry3D(objects){
  return {graph,order};
 }
 /** Resolve a snapshot; null denotes a temporarily undefined construction. */
-export function resolveGeometry3D(objects,values={}){
- const {graph,order}=validateGeometry3D(objects),resolved=new Map();
+export function resolveGeometry3D(objects,values={},dependencyNames=null){
+ const {graph,order}=validateGeometry3D(objects,dependencyNames,dependencyNames?values:{}),resolved=new Map();
  for(const id of order){
   const o=graph.byId.get(id);
   let amount=o.transformParameter;
@@ -149,12 +150,21 @@ export function resolveGeometry3D(objects,values={}){
 // One committed snapshot only. Content comparison handles in-place edits and
 // history restoration; callers must treat resolved shapes as read-only.
 export function createSpatialResolutionCache(){
- let key=null,result=null;
+ let objectKey=null,scalarKey=null,result=null,names=null,valueKeys=null;
  return (objects,values={})=>{
-  const next=JSON.stringify([objects,objects.some(o=>o.xyzExpr||o.transformParameterExpr)?values:null]);
-  if(next===key)return result;
-  const resolved=resolveGeometry3D(objects,values);
-  key=next;result=resolved;return resolved;
+  const next=JSON.stringify(objects);
+  const sameObjects=next===objectKey;
+  const dynamic= sameObjects ? names!==null : objects.some(o=>o.xyzExpr||o.transformParameterExpr);
+  const keys=dynamic?JSON.stringify(Object.keys(values).sort()):null;
+  // Reuse dependency names only for the same geometry and parameter namespace.
+  // Namespace changes can shadow constants, so they must force re-resolution.
+  const signature=used=>used?JSON.stringify([...used].map(name=>Object.hasOwn(values,name)?values[name]:null)):null;
+  const sameNamespace=sameObjects&&keys===valueKeys;
+  if(sameNamespace&&signature(names)===scalarKey)return result;
+  const used=sameNamespace?names:dynamic?new Set():null;
+  const resolved=resolveGeometry3D(objects,values,sameNamespace?null:used);
+  const scalars=signature(used);
+  objectKey=next;scalarKey=scalars;valueKeys=keys;names=used;result=resolved;return resolved;
  };
 }
 // Infinite objects are displayed within the current world region; finite objects

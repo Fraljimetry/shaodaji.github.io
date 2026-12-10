@@ -1,5 +1,5 @@
 // Pure Euclidean relation kernels; no document or camera state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round66601';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round753';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
@@ -42,6 +42,10 @@ export function spatialLineIntersection(a,b){
  if(!lineValid(a)||!lineValid(b))return null;
  const w=sub(b.a,a.a),n=cross(a.d,b.d),den=dot(n,n);
  if(zeroCross(a.d,b.d)||den===0)return null;
+ // Coplanarity must not depend on the distance to a candidate intersection.
+ // Include cancellation in the cross product as well as the final dot.
+ const coplanarError=roundoff(w.reduce((sum,v,i)=>{const j=(i+1)%3,k=(i+2)%3;return sum+Math.abs(v)*(Math.abs(a.d[j]*b.d[k])+Math.abs(a.d[k]*b.d[j]));},0));
+ if(Math.abs(dot(w,n))>coplanarError)return null;
  const t=dot(cross(w,b.d),n)/den,s=dot(cross(w,a.d),n)/den;
  const p=at(a.a,a.d,t),q=at(b.a,b.d,s),tol=roundoff(norm(w),Math.abs(t),Math.abs(s));
  if(norm(sub(p,q))>tol||!inDomain(a,t)||!inDomain(b,s))return null;
@@ -121,8 +125,13 @@ export function spatialCurvedIntersectionPoint(line,shape,type,branch){
 export function spatialAngleBisector(a,b,c){
  if(![a,b,c].every(safeCoord3D))return null;
  const u=unit(sub(a,b)),v=unit(sub(c,b));if(!u||!v)return null;
- const sum=u.map((x,i)=>x+v[i]);if(norm(sum)<=EPS)return null;
- return {a:[...b],d:unit(sum),domain:'infinite'};
+ let d;
+ if(dot(u,v)<0){
+  if(zeroCross(u,v))return null;
+  // Equivalent to u+v, but avoids subtracting nearly equal unit vectors.
+  d=unit(cross(unit(cross(u,v)),sub(u,v)));
+ }else d=unit(u.map((x,i)=>x+v[i]));
+ return d?{a:[...b],d,domain:'infinite'}:null;
 }
 export function spatialRelatedPlane(p,parent,kind){
  if(!safeCoord3D(p))return null;

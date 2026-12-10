@@ -281,6 +281,13 @@ class GateContractTests(unittest.TestCase):
             self.assertEqual(suffix_spoof.returncode, 2, suffix_spoof.stderr)
 
 
+    def test_spatial_consolidation_workflows_required(self):
+        required = {'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
+                    'browser-r706', 'browser-r711', 'browser-r720', 'browser-r726',
+                    'browser-r651-sections', 'browser-r756-sustained', 'browser-r798', 'browser-r801'}
+        for profile in ('local', 'release'):
+            self.assertTrue(required <= {name for name, _, _, _ in gate.command_specs(profile, 10000)})
+
     def test_browser_gate_scripts_have_assertions_and_entrypoints(self):
         import ast
         for name, argv, _, kind in gate.command_specs('local', 10000):
@@ -300,6 +307,25 @@ class GateContractTests(unittest.TestCase):
                         item.context_expr.func.id == 'sync_playwright'
                         for item in node.items) for node in tree.body),
                     f'{path.name} has no direct execution entrypoint')
+
+    def test_compatibility_matrix_required(self):
+        self.assertEqual(gate.compatibility_specs('quick', 1200), [])
+        for profile in ('local', 'release'):
+            specs = gate.compatibility_specs(profile, 10000)
+            self.assertEqual(len(specs), 34)
+            for engine in ('firefox', 'webkit'):
+                self.assertEqual({name.removesuffix('-' + engine) for name, _, _, _, e in specs if e == engine}, gate.PORTABLE_BROWSER_CHECKS)
+            for _, argv, _, _, _ in specs:
+                self.assertIn('launch_portable_browser', (gate.ROOT / argv[1]).read_text(encoding='utf8'))
+
+    def test_compatibility_engine_evidence_fail_closed(self):
+        for output, expected in [('PASS', 'INCOMPLETE'), ('BROWSER_ENGINE=chromium VERSION=144\nPASS', 'INCOMPLETE'), ('BROWSER_ENGINE=firefox VERSION=144\nPASS', 'PASS')]:
+            with mock.patch.object(gate, 'run_check', return_value={'status': 'PASS', 'browserIdentities': __import__('re').findall(r'(?m)^BROWSER_ENGINE=(\S+) VERSION=(\S+)', output)}) as run:
+                result = gate.run_compatibility_check('test', ['python'], 10, 'browser', 'firefox', {'MATHILLUSTRATOR_BROWSER': 'webkit'})
+                self.assertEqual(result['status'], expected)
+                self.assertEqual(run.call_args.args[4]['MATHILLUSTRATOR_BROWSER'], 'firefox')
+        with mock.patch.object(gate, 'run_check', return_value={'status': 'INCOMPLETE'}):
+            self.assertEqual(gate.run_compatibility_check('test', [], 10, 'browser', 'webkit', {})['status'], 'INCOMPLETE')
 
     def test_quick_catalog_check_does_not_claim_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:

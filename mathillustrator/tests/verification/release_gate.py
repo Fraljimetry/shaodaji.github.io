@@ -135,7 +135,65 @@ def command_specs(profile, cases):
             ('browser-runtime-localization', [py, 'tests/browser_round174_i18n_runtime.py'], 120, 'browser'),
             ('browser-tikzcd-export', [py, 'tests/browser_round187_tikzcd_export.py'], 120, 'browser'),
         ]
+        # Current spatial programmable input and consolidation workflows.
+        checks += [
+            ('browser-r692', [py, 'tests/browser_round692_spatial_expression.py'], 150, 'browser'),
+            ('browser-r693', [py, 'tests/browser_round693_spatial_sliders.py'], 150, 'browser'),
+            ('browser-r694', [py, 'tests/browser_round694_spatial_derived_input.py'], 150, 'browser'),
+            ('browser-r698', [py, 'tests/browser_round698_spatial_input_layout.py'], 150, 'browser'),
+            ('browser-r706', [py, 'tests/browser_round706_spatial_clipboard.py'], 150, 'browser'),
+            ('browser-r711', [py, 'tests/browser_round711_project_switch.py'], 150, 'browser'),
+            ('browser-r720', [py, 'tests/browser_round720_point_touch.py'], 150, 'browser'),
+            ('browser-r798', [py, 'tests/browser_round798_portable_mobile.py'], 150, 'browser'),
+            ('browser-r801', [py, 'tests/browser_round801_mobile_algebra.py'], 150, 'browser'),
+            ('browser-r804', [py, 'tests/browser_round804_mobile_viewport.py'], 150, 'browser'),
+            ('browser-r807', [py, 'tests/browser_round807_mobile_typography.py'], 150, 'browser'),
+            ('browser-r810', [py, 'tests/browser_round810_mobile_workflow.py'], 150, 'browser'),
+            ('browser-r813', [py, 'tests/browser_round813_mobile_export.py'], 180, 'browser'),
+            ('browser-r726', [py, 'tests/browser_round726_export_playback.py'], 150, 'browser'),
+            ('browser-r732', [py, 'tests/browser_round732_spatial_notation.py'], 150, 'browser'),
+            ('browser-r735', [py, 'tests/browser_round735_spatial_properties.py'], 150, 'browser'),
+            ('browser-r738', [py, 'tests/browser_round738_spatial_label_edges.py'], 150, 'browser'),
+            ('browser-r741', [py, 'tests/browser_round741_spatial_math_style.py'], 150, 'browser'),
+            ('browser-r747', [py, 'tests/browser_round747_tutorial_examples.py'], 150, 'browser'),
+            ('browser-r750', [py, 'tests/browser_round750_tutorial_navigation.py'], 150, 'browser'),
+            ('browser-r744', [py, 'tests/browser_round744_raster_typography.py'], 150, 'browser'),
+            ('browser-r651-sections', [py, 'tests/browser_round651_curved_sections.py'], 150, 'browser'),
+            ('browser-r756-sustained', [py, 'tests/browser_round756_spatial_sustained.py'], 150, 'browser'),
+        ]
     return checks
+
+
+# These workflows explicitly use launch_portable_browser; historical CDP/GPU
+# checks remain Chromium-only. Missing engines must leave the gate incomplete.
+PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-r692', 'browser-r693', 'browser-r694', 'browser-r698',
+    'browser-r732', 'browser-r735', 'browser-r738', 'browser-r741',
+    'browser-r744', 'browser-r747', 'browser-r750', 'browser-r798',
+    'browser-r801', 'browser-r804', 'browser-r807', 'browser-r810', 'browser-r813',
+})
+
+
+def compatibility_specs(profile, cases):
+    if profile == 'quick':
+        return []
+    portable = [spec for spec in command_specs(profile, cases) if spec[0] in PORTABLE_BROWSER_CHECKS]
+    if {spec[0] for spec in portable} != PORTABLE_BROWSER_CHECKS:
+        raise RuntimeError('Missing required portable browser workflow')
+    return [(f'{name}-{engine}', argv, timeout, kind, engine)
+            for engine in ('firefox', 'webkit') for name, argv, timeout, kind in portable]
+
+
+def run_compatibility_check(name, argv, timeout, kind, engine, env):
+    result = run_check(name, argv, timeout, kind, dict(env, MATHILLUSTRATOR_BROWSER=engine))
+    result['requestedEngine'] = engine
+    if result['status'] == 'PASS':
+        identities = result.get('browserIdentities', [])
+        if not identities or any(actual != engine for actual, _ in identities):
+            result.update(status='INCOMPLETE', reason='Missing or mismatched engine identity evidence')
+        else:
+            result['browserVersion'] = identities[0][1]
+    return result
 
 
 def check_prerequisites(kind):
@@ -195,7 +253,8 @@ def run_check(name, argv, timeout, kind, env, *, cwd=ROOT):
             'no module named \'playwright\'')):
             status = 'INCOMPLETE'
         return dict(name=name, status=status, command=argv, returnCode=p.returncode,
-                    elapsedSeconds=elapsed, stdoutTail=p.stdout[-5000:], stderrTail=p.stderr[-3000:])
+                    elapsedSeconds=elapsed, stdoutTail=p.stdout[-5000:], stderrTail=p.stderr[-3000:],
+                    browserIdentities=re.findall(r'(?m)^BROWSER_ENGINE=(\S+) VERSION=(\S+)', p.stdout) if kind == 'browser' else [])
     except subprocess.TimeoutExpired as exc:
         def captured_tail(value, limit):
             if isinstance(value, bytes):
@@ -264,7 +323,12 @@ def main():
             files = sorted((ROOT/'tests').glob('*.test.mjs'))
             argv = [argv[0], '--test', '--test-concurrency=2'] + [str(p.relative_to(ROOT)) for p in files]
         print(f'[{args.profile}] {name} ...', flush=True)
-        res = run_check(name, argv, timeout, kind, env)
+        res = run_check(name, argv, timeout, kind, dict(env, MATHILLUSTRATOR_BROWSER='chromium') if kind == 'browser' else env)
+        results.append(res)
+        print(f"  {res['status']} ({res.get('elapsedSeconds',0)}s)", flush=True)
+    for name, argv, timeout, kind, engine in compatibility_specs(args.profile, cases):
+        print(f'[{args.profile}] {name} ...', flush=True)
+        res = run_compatibility_check(name, argv, timeout, kind, engine, env)
         results.append(res)
         print(f"  {res['status']} ({res.get('elapsedSeconds',0)}s)", flush=True)
     if args.profile == 'release':
@@ -298,7 +362,7 @@ def main():
             'pythonModules': len(list((ROOT/'tests').rglob('*.py'))),
             'browserScripts': len(list((ROOT/'tests').glob('browser_*.py'))),
             'pendingFixtures': len(list((ROOT/'tests').glob('*.pending.*'))),
-            'selectedBrowserChecks': sum(kind == 'browser' for _, _, _, kind in command_specs(args.profile, cases)),
+            'selectedBrowserChecks': sum(kind == 'browser' for _, _, _, kind in command_specs(args.profile, cases)) + len(compatibility_specs(args.profile, cases)),
         },
         'seed': 1511506142, 'casesPerFamily': cases,
         'performanceBudgetsMs': {'nodeP95': float(env['MI_PERF_P95_MS']),

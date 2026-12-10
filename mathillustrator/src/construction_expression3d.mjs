@@ -1,6 +1,6 @@
-import {parseConstructor,submit2DAlgebra} from './construction_expression.mjs?cut=round699';
-import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round699';
-import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round699';
+import {parseConstructor,submit2DAlgebra} from './construction_expression.mjs?cut=round753';
+import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round705';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType} from './geometry3d_model.mjs?cut=round753';
 
 // Spatial names are dimension-local. Existing unnamed toolbar objects retain
 // their displayed ID as a reference; ambiguous legacy names never resolve silently.
@@ -66,14 +66,14 @@ function parseSpatialDefinition(objects,rhs,values){
 export function submit3DAlgebra(doc,source){
  const text=String(source).trim();
  if(!text)throw Error('Enter an Algebra construction.');
- if(/^(?:[A-Za-z][A-Za-z0-9_]*\s*=\s*)?Slider\(/i.test(text))return submit2DAlgebra(doc,text);
+ if(/^(?:[A-Za-z][A-Za-z0-9_]*\s*=\s*)?Slider\s*\(/i.test(text))return submit2DAlgebra(doc,text);
  if(!doc.scene3d)throw Error('Spatial scene is missing.');
  const objects=doc.scene3d.geometry??[];
  if(!Array.isArray(objects))throw Error('Spatial geometry collection is missing.');
  if(objects.length>=1000)throw Error('Spatial geometry limit reached.');
  const assignment=text.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*([\s\S]+)$/);
  const explicit=assignment?.[1],rhs=assignment?assignment[2]:text;
- const occupied=new Set([...objects.map(spatialInputName),...(doc.algebra?.sliders??[]).map(s=>s.name)]);
+ const occupied=new Set([...objects.flatMap(o=>[o.id,spatialInputName(o)]),...(doc.algebra?.sliders??[]).map(s=>s.name)]);
  // Reserve ID-shaped names to avoid ambiguity when a future toolbar object is added.
  if(explicit&&(occupied.has(explicit)||/^g[1-9]\d*$/.test(explicit)))throw Error('Spatial name is reserved or already in use.');
  const candidate=parseSpatialDefinition(objects,rhs,scalarValues(doc));
@@ -103,7 +103,7 @@ export function spatialConstructionExpression(doc,o){
   const parent=objects.find(x=>x.id===id);if(!parent)return null;
   const name=spatialInputName(parent);
   const unique=ref=>objects.filter(x=>spatialInputName(x)===ref||x.id===ref).length===1;
-  return unique(name)?name:unique(id)&&identifier.test(id)?id:null;
+  return identifier.test(name)&&unique(name)?name:unique(id)&&identifier.test(id)?id:null;
  });
  return names.every(Boolean)?`${kind}(${[...names,...(branched.has(o.type)?[`branch=${o.branch}`]:[]),...(parameterized.has(o.transform??o.type)?[`amount=${o.transformParameterExpr??o.transformParameter}`]:[])].join(', ')})`:null;
 }

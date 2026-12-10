@@ -78,7 +78,10 @@ export function evaluateAlgebra(source,values={},syntax=null){
     if(peek()!==')'){args.push(expression(0));while(peek()===','){cursor++;if(args.length>=16)throw Error('Too many arguments.');args.push(expression(0));}}
     if(tokens[cursor++]?.type!==')')throw Error('Missing function parenthesis.');
     if((['min','max','hypot'].includes(lower)&&args.length<2)||(['atan2','pow','mod'].includes(lower)&&args.length!==2)||(lower==='clamp'&&args.length!==3)||(!['min','max','hypot','atan2','pow','mod','clamp'].includes(lower)&&args.length!==1))throw Error('Incorrect function argument count.');
-    return syntax?0:FUNCTIONS[lower](...args);
+    if(syntax)return 0;
+    const result=FUNCTIONS[lower](...args);
+    if(!Number.isFinite(result)||Math.abs(result)>1e9)throw Error('Expression result out of range.');
+    return result;
    }
    if(Object.hasOwn(values,name)){syntax?.names?.add(name);return values[name];}
    if(Object.hasOwn(CONSTANTS,lower))return CONSTANTS[lower];
@@ -140,11 +143,21 @@ export function validateAlgebra(doc){
   if(!Array.isArray(o.xy)||o.xy.some((n,i)=>Math.abs(n-xy[i])>1e-7))throw Error('Stale expression point coordinates.');
  }}return values;
 }
-export function recalculateAlgebra(doc){const values=Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]));
+export function recalculateAlgebra(doc){const values=scalarValues(doc),pending=[];
+ // Stage all numeric caches before writing any. A failed evaluation must not
+ // leave earlier planar dependents updated and later ones stale.
  for(const o of doc.objects??[]){
-  if(o.xyExpr)o.xy=o.xyExpr.map(x=>evaluateAlgebra(x,values));
-  if(o.measureExpr)for(const [field,expression] of Object.entries(o.measureExpr))o[field]=evaluateAlgebra(expression,values);
+  const patch={};
+  if(o.xyExpr){const xy=o.xyExpr.map(x=>evaluateAlgebra(x,values));if(xy.some(x=>Math.abs(x)>1e6))throw Error('Expression point outside coordinate range.');patch.xy=xy;}
+  if(o.measureExpr)for(const [field,expression] of Object.entries(o.measureExpr)){
+   const bounds=MEASUREMENT_FIELDS[o.type]?.[field];if(!bounds)throw Error('Unsupported programmable measurement.');
+   const value=evaluateAlgebra(expression,values);
+   if(value<bounds[0]||value>bounds[1]||(o.type==='transformCopy'&&o.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
+   patch[field]=value;
+  }
+  if(o.xyExpr||o.measureExpr)pending.push([o,patch]);
  }
+ for(const [o,patch] of pending)Object.assign(o,patch);
  return values;
 }
 export function createSlider(doc,name,{min=0,max=10,step=.1,value=5,xy=[0,0],visible=true,playSpeed=1,playMode='periodic'}={}){
