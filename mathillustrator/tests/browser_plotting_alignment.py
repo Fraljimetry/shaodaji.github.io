@@ -28,7 +28,7 @@ with sync_playwright() as pw:
                             toggle.click(timeout=5000)
                         assert toggle.is_checked() == spatial, (width, panel_mode, language, spatial)
                         # Translated accessible names must never change grid topology.
-                        for group, expected_ids in (('snap', ['snap','snap-anchors','snap-objects']), ('show', ['grid','axes']+(['scene3d-cube'] if spatial else []))):
+                        for group, expected_ids in (('snap', ['snap','snap-anchors','snap-objects']), ('show', ['grid','axes','show-labels']+(['scene3d-cube'] if spatial else []))):
                             container = page.locator(f'[data-settings-group="{group}"]')
                             assert container.evaluate("e=>getComputedStyle(e).display") == 'grid'
                             assert container.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == len(expected_ids)
@@ -69,8 +69,10 @@ with sync_playwright() as pw:
                             if spatial:
                                 checks = [page.locator('#'+i).locator('..') for i in ('scene3d-mesh','fast-3d-orbit','scene3d-fix-region')]
                                 mesh, orbit, region = [c.bounding_box() for c in checks]
-                                assert abs(mesh['x']-a['x']) <= 1 and abs(orbit['x']-b['x']) <= 1 and abs(region['x']-a['x']) <= 1, (panel_mode, mesh, orbit, region, a, b)
-                                assert mesh['x']+mesh['width'] <= orbit['x'] and max(mesh['y']+mesh['height'], orbit['y']+orbit['height']) <= region['y'], (panel_mode, mesh, orbit, region)
+                                centers = [r['y'] + r['height']/2 for r in (mesh, orbit, region)]
+                                assert max(centers)-min(centers) <= 1, (panel_mode, mesh, orbit, region)
+                                assert max(mesh['width'], orbit['width'], region['width'])-min(mesh['width'], orbit['width'], region['width']) <= 1, (panel_mode, mesh, orbit, region)
+                                assert mesh['x']+mesh['width'] <= orbit['x'] and orbit['x']+orbit['width'] <= region['x'], (panel_mode, mesh, orbit, region)
                                 for check in checks:
                                     assert check.evaluate('(el)=>el.scrollWidth <= el.clientWidth+1'), (width, panel_mode, language, check.inner_text())
                             panel = page.locator('.rightpanel').bounding_box()

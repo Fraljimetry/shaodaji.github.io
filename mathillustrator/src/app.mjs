@@ -1382,7 +1382,10 @@ function recordSpatialLabel(target,o,p,position,label){
  entries.push({id:o.id,x:p[0],y:p[1],metrics:position.metrics,preferred:[position.x,position.y,'start'],fixed:!!o.labelOffset,label});
 }
 function settleSpatialLabels(target){
- const entries=spatialLabelEntries.get(target);if(!entries?.length)return;
+ const entries=spatialLabelEntries.get(target);
+ // Placement metadata is frame-local; do not retain label nodes and metrics
+ // for the lifetime of the installed SVG group.
+ spatialLabelEntries.delete(target);if(!entries?.length)return;
  // Depth sorting is for drawing points, not assigning label priority.
  const layout=layoutPointLabels([...entries].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),size.w,size.h);
  for(const entry of entries){const next=layout.get(entry.id);if(!next||entry.fixed)continue;
