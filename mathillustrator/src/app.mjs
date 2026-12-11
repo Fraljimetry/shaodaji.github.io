@@ -35,7 +35,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=round1022';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1022';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode} from './math_labels.mjs?cut=round912';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1017';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1029';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1022';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round975';
@@ -280,7 +280,7 @@ const toolGroups={
 // existing projects and are never lost from JSON, undo history or SVG export.
 const ESSENTIAL_GEOMETRY=new Set(['point','segment','arrow','line','angle','circle','ellipse','rectangle','parallelogram','polygon','regularPolygon','polyline','bezier','spline','freehand']);
 const geometryCategories=geometryRegistry.filter(g=>g.planar).map(g=>({id:g.id,title:g.title,tools:g.planar}));
-const touchContacts=new Map();let pinch=null;let touchBlocked=false,touchPinchSuppressed=false,pendingTouchTap=null,lastMoveCanvasTap=null;
+const touchContacts=new Map();let pinch=null;let touchBlocked=false,touchPinchSuppressed=false,pendingTouchTap=null,lastMoveCanvasTap=null,spatialTouchHold=null;
 let currentMorphismLabels=new Map();
 const selectedIds=new Set();
 const constructionEmphasis=new Set(); // transient reference highlighting, never persisted
@@ -1285,10 +1285,11 @@ function spatialInteractionFramePending(){
  return Boolean(spatialDepthFrame&&(spatialDepthFrame.document!==doc||spatialDepthFrame.projectionKey!==spatialProjectionKey(doc.scene3d)));
 }
 function currentSpatialOcclusion(){return spatialFrameCurrent()?spatialDepthFrame.occluded:()=>false;}
-function pickSpatialPoint(objects,camera,x,y,eligible=()=>true,selection=null){
+function pickSpatialPoint(objects,camera,x,y,eligible=()=>true,selection=null,all=false){
  const occluded=currentSpatialOcclusion();
  const resolved=resolveCommittedSpatial(objects);
  const hits=objects.map(o=>({o,xyz:resolved.get(o.id)?.xyz})).filter(h=>h.xyz&&!h.o.hidden&&h.o.opacity!==0&&eligible(h.o)).map(h=>({...h,p:camera.project(h.xyz)})).filter(h=>h.p&&!occluded(h.p)).map(h=>({...h,d:Math.hypot(h.p[0]-x,h.p[1]-y)})).filter(h=>h.d<=Math.max(10,(h.o.pointSize??4)+3)).sort((a,b)=>a.d-b.d||b.p[2]-a.p[2]).map(h=>({...h.o,xyz:h.xyz}));
+ if(all)return hits;
  const index=hits.findIndex(h=>h.id===selection?.id);
  return selection?.cycle?hits[(index+1)%hits.length]:index>=0&&['point','pointOnObject'].includes(hits[index].type)?hits[index]:hits[0];
 }
@@ -1312,7 +1313,7 @@ function pickSpatialLabel(objects,x,y){
   }
  }
 }
-function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
+function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true,all=false){
  const resolved=resolveCommittedSpatial(objects),hits=[],occluded=currentSpatialOcclusion();
  for(const o of objects){
   if(o.hidden||o.opacity===0||!eligible(o))continue;
@@ -1329,7 +1330,8 @@ function pickSpatialLinear(objects,camera,bounds,x,y,eligible=()=>true){
   }
   }
  }
- return hits.sort((a,b)=>a.rank-b.rank||a.d-b.d||b.depth-a.depth)[0]?.o;
+ hits.sort((a,b)=>a.rank-b.rank||a.d-b.d||b.depth-a.depth);
+ return all?hits.map(h=>h.o):hits[0]?.o;
 }
 function spatialArrowHead(a,b,occluded=()=>false){
  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)return null;
@@ -1654,6 +1656,34 @@ function snapSpatialAnchor(raw,plane,camera,moving=[]){
  return nearestSpatialSnap(raw,plane,camera,candidates,occluded)??snapSpatialPlanePoint(raw,plane);
 }
 function spatialPlanePick(camera,x,y,plane){return snapSpatialAnchor(pointOnConstructionPlane(camera,x,y,plane),plane,camera);}
+// Editor-only placement feedback, independent of scene rendering and history.
+let spatialPlacementPointer=null;
+function clearSpatialPlacement(){spatialPlacementPointer=null;$('drawing').querySelector('[data-spatial-placement]')?.remove();}
+function paintSpatialPlacement(svg=$('drawing')){
+ svg.querySelector('[data-spatial-placement]')?.remove();
+ const mode=$('geometry3d-tool').value;
+ if(!in3D()||autoOrbit||cameraDrag||pinch||spatialGesture||!(mode==='point'||spatialLinearTools.has(mode)||spatialShapeTools.has(mode))||spatialInteractionFramePending())return;
+ let plane;try{plane=spatialPlane();}catch{return;}
+ const scene=doc.scene3d,camera=spatialCamera(scene),bounds=scene.options.fixRegion===true?scene.options.fixedBounds:scene3DBounds(scene),axis=plane.normal.indexOf(1),free=[0,1,2].filter(i=>i!==axis),axes=['x','y','z'];
+ const corners=[[0,0],[1,0],[1,1],[0,1]].map(bits=>{const p=[...plane.origin];free.forEach((i,j)=>p[i]=bounds[axes[i]+(bits[j]?'Max':'Min')]);return p;});
+ const ink=isBlackCanvas()?'#ffffff':'#000000',g=el('g',{'data-spatial-placement':'true','pointer-events':'none','aria-hidden':'true'});
+ for(let i=0;i<4;i++){const [a,b]=camera.projectPrimitive([corners[i],corners[(i+1)%4]]);if(a&&b)g.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:ink,'stroke-width':1,'stroke-opacity':.28,'stroke-dasharray':'5 4'}));}
+ const pointer=spatialPlacementPointer;
+ if(pointer?.document===doc&&pointer.mode===mode&&pointer.key===spatialProjectionKey(scene)){
+  const [x,y]=pointer.xy,hit=pickSpatialPoint(scene.geometry||[],camera,x,y),xyz=hit?.xyz??spatialPlanePick(camera,x,y,plane),p=xyz&&camera.project(xyz);
+  if(p&&p[0]>=0&&p[0]<=size.w&&p[1]>=0&&p[1]<=size.h){
+   g.append(el('circle',{cx:p[0],cy:p[1],r:6,stroke:ink,fill:'none','stroke-width':1.5,'data-spatial-placement-point':JSON.stringify(xyz)}));
+   const label=`(${xyz.map(v=>Number(v.toPrecision(6))).join(', ')})`,right=p[0]+12+label.length*7<size.w;
+   g.append(el('text',{x:p[0]+(right?12:-12),y:Math.max(14,Math.min(size.h-5,p[1]-10)),'text-anchor':right?'start':'end','font-size':12,fill:ink,stroke:isBlackCanvas()?'#000':'#fff','stroke-width':3,'paint-order':'stroke','data-spatial-placement-coordinates':'true'},label));
+  }
+ }
+ svg.append(g);
+}
+function previewSpatialPlacement(e){
+ const mode=$('geometry3d-tool').value;
+ if(e.pointerType==='touch'||!e.isPrimary||cameraDrag||spatialGesture||pinch){clearSpatialPlacement();return;}
+ spatialPlacementPointer={document:doc,mode,key:spatialProjectionKey(doc.scene3d),xy:xyEvent(e)};paintSpatialPlacement();
+}
 function newSpatialAppearance(o){
  const settings=doc.settings;
  const name=o.name??spatialAutomaticName(o.type,Number(o.id.slice(1)),settings.namingConvention);
@@ -1682,7 +1712,7 @@ function spatialPointerConstraint(objects,parent,camera,x,y,previous,frameNormal
  return spatialConstraintFromRay(parent.type,shape,points,camera.screenRay(x,y),previous,false,frameNormal);
 }
 // Interior hits are valid only on the displayed plane patch or actual sphere.
-function pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible=()=>true){
+function pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible=()=>true,all=false){
  const resolved=resolveCommittedSpatial(objects),ray=camera.screenRay(x,y),occluded=currentSpatialOcclusion(),hits=[];
  for(const parent of objects){
   if(parent.hidden||parent.opacity===0||!eligible(parent)||!spatialPlaneType(parent.type)&&!spatialSphereType(parent.type))continue;
@@ -1693,13 +1723,13 @@ function pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible=()=>tr
   if(spatialPlaneType(parent.type)&&(!spatialConstructionPaths('plane',shape,bounds,camera).length||xyz.some((v,i)=>v<bounds['xyz'[i]+'Min']-1e-9||v>bounds['xyz'[i]+'Max']+1e-9)))continue;
   const p=camera.project(xyz);if(p&&!occluded(p))hits.push({parent,parameters,frameNormal,depth:p[2]});
  }
- return hits.sort((a,b)=>b.depth-a.depth)[0];
+ hits.sort((a,b)=>b.depth-a.depth);return all?hits:hits[0];
 }
 // Filled faces participate in whole-object picking, not point constraints.
-function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true){
+function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true,all=false){
  const hits=[],resolved=resolveCommittedSpatial(objects),occluded=currentSpatialOcclusion();
- const analytic=pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible);
- if(analytic)hits.push({o:analytic.parent,depth:analytic.depth});
+ const analytic=pickSpatialConstraintInterior(objects,camera,bounds,x,y,eligible,true);
+ for(const h of analytic)hits.push({o:h.parent,depth:h.depth});
  for(const o of objects){
   if(o.hidden||o.opacity===0||!eligible(o))continue;
   const shape=resolved.get(o.id);if(!shape)continue;
@@ -1710,7 +1740,7 @@ function pickSpatialSurface(objects,camera,bounds,x,y,eligible=()=>true){
    if(p&&!occluded(p))hits.push({o,depth:p[2]});
   }
  }
- return hits.sort((a,b)=>b.depth-a.depth)[0]?.o;
+ hits.sort((a,b)=>b.depth-a.depth);return all?hits.map(h=>h.o):hits[0]?.o;
 }
 function pickSpatialRelationReference(objects,camera,bounds,x,y,mode,refs=[]){
  const eligible=o=>!refs.includes(o.id)&&spatialToolAccepts(mode,refs.map(id=>objects.find(p=>p.id===id)?.type),o.type);
@@ -1749,8 +1779,14 @@ function startSpatialGesture(e,x,y){
  $('drawing').focus();
  const camera=spatialCamera(doc.scene3d),objects=doc.scene3d.geometry||[];
  const cycle=mode==='select'&&(e.ctrlKey||e.metaKey);
- const hit=pickSpatialPoint(objects,camera,x,y,()=>true,mode==='select'?{id:spatialSelected?.document===doc?spatialSelected.id:null,cycle}:null);
- if(cycle&&hit){selectSpatial(hit.id);return true;}
+ const hit=cycle?null:pickSpatialPoint(objects,camera,x,y,()=>true,mode==='select'?{id:spatialSelected?.document===doc?spatialSelected.id:null,cycle}:null);
+ if(cycle||(mode==='select'&&e.pointerType==='touch')){
+  const bounds=doc.scene3d.options.fixRegion===true?doc.scene3d.options.fixedBounds:scene3DBounds(doc.scene3d);
+  const candidates=[...pickSpatialPoint(objects,camera,x,y,()=>true,null,true),pickSpatialMeasurementLabel(objects,x,y),...pickSpatialLinear(objects,camera,bounds,x,y,()=>true,true),...pickSpatialSurface(objects,camera,bounds,x,y,()=>true,true)].filter(Boolean);
+  const ids=[...new Set(candidates.map(o=>o.id))],next=cycleSelection(ids,spatialSelected?.document===doc?spatialSelected.id:null);
+  if(cycle&&next){selectSpatial(next);return true;}
+  if(!cycle&&ids.length>1)spatialTouchHold={pointerId:e.pointerId,document:doc,ids,from:spatialSelected?.document===doc?spatialSelected.id:null,x,y,at:performance.now(),moved:false};
+ }
  if(mode==='select'&&!cycle&&!e.shiftKey){
   const target=pickSpatialLabel(objects,x,y);
   if(target){selectSpatial(target.id);if(spatialIsLocked(target.id))return true;
@@ -1857,6 +1893,17 @@ function startSpatialGesture(e,x,y){
  spatialGesture={document:doc,scene:doc.scene3d,pointerId:e.pointerId,mode,id:hit?.id,camera,plane,start,screenStart:[x,y],original:hit?.xyz,preview:hit?.xyz};
  try{$('drawing').setPointerCapture(e.pointerId);}catch{}scheduleRender();return true;
 }
+// Modifiers are evaluated identically for the preview and the committed Move.
+function spatialDragAnchor(g,p,e){
+ const raw=g.original.map((v,i)=>v+p[i]-g.start[i]);
+ if(e.shiftKey){
+  const axes=[0,1,2].filter(i=>!g.plane.normal[i]);
+  const axis=axes.reduce((a,b)=>Math.abs(raw[a]-g.original[a])>=Math.abs(raw[b]-g.original[b])?a:b);
+  return g.original.map((v,i)=>i===axis?raw[i]:v);
+ }
+ if(e.altKey)return raw;
+ return snapSpatialAnchor(raw,g.plane,g.camera,g.whole?[...g.plan.keys()]:[g.id]);
+}
 function moveSpatialGesture(e){
  const g=spatialGesture;if(!g||g.pointerId!==e.pointerId)return false;
  if(g.document!==doc||g.scene!==doc.scene3d){spatialGesture=null;return true;}
@@ -1866,8 +1913,8 @@ function moveSpatialGesture(e){
  if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
   if(parent){const p=spatialPointerConstraint(objects,parent,g.camera,...xyEvent(e),g.preview||g.original,o.frameNormal);if(p){g.preview=p;scheduleRender();}}return true;}
  const p=pointOnConstructionPlane(g.camera,...xyEvent(e),g.plane);
- if(p&&g.whole){const anchor=snapSpatialAnchor(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane,g.camera,g.whole?[...g.plan.keys()]:[g.id]);g.preview=spatialTranslatedPoints(g.plan,anchor.map((v,i)=>v-g.original[i]));scheduleRender();return true;}
- if(p&&g.original){g.preview=snapSpatialAnchor(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane,g.camera,g.whole?[...g.plan.keys()]:[g.id]);scheduleRender();}
+ if(p&&g.whole){const anchor=spatialDragAnchor(g,p,e);g.preview=spatialTranslatedPoints(g.plan,anchor.map((v,i)=>v-g.original[i]));scheduleRender();return true;}
+ if(p&&g.original){g.preview=spatialDragAnchor(g,p,e);scheduleRender();}
  return true;
 }
 function finishSpatialGesture(e){
@@ -1879,7 +1926,7 @@ function finishSpatialGesture(e){
   if(g.whole){
    const objects=doc.scene3d.geometry,plan=g.ids?spatialGroupTranslationPlan(objects,g.ids,doc.algebra?.sliders??[]):spatialTranslationPlan(objects,g.id,doc.algebra?.sliders??[]);
    const p=pointOnConstructionPlane(g.camera,...xyEvent(e),g.plane);
-   if(plan&&p&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>3){const anchor=snapSpatialAnchor(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane,g.camera,g.whole?[...g.plan.keys()]:[g.id]),next=spatialTranslatedPoints(plan,anchor.map((v,i)=>v-g.original[i]));if(next){update(()=>{for(const o of objects)if(next.has(o.id))o.xyz=next.get(o.id);});return true;}}
+   if(plan&&p&&Math.hypot(...xyEvent(e).map((v,i)=>v-g.screenStart[i]))>3){const anchor=spatialDragAnchor(g,p,e),next=spatialTranslatedPoints(plan,anchor.map((v,i)=>v-g.original[i]));if(next){update(()=>{for(const o of objects)if(next.has(o.id))o.xyz=next.get(o.id);});return true;}}
    scheduleRender();return true;
   }
   if(g.constrained){const objects=doc.scene3d.geometry,o=objects.find(o=>o.id===g.id),parent=objects.find(p=>p.id===o?.refs[0]);
@@ -1894,7 +1941,7 @@ function finishSpatialGesture(e){
    const ok=update(()=>{
    const objects=doc.scene3d.geometry??=[];
    if(g.mode==='point'){if(objects.length>=1000){notice('Spatial geometry limit reached.');return;}let n=1;while(objects.some(o=>o.id===`g${n}`))n++;const id=`g${n}`;objects.push(newSpatialAppearance({id,type:'point',xyz:snapSpatialAnchor(p,g.plane,g.camera)}));spatialSelected={document:doc,id};setSelectedPlots([]);setSliderSelection([]);}
-   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point'&&!o.xyzExpr)o.xyz=snapSpatialAnchor(g.original.map((v,i)=>v+p[i]-g.start[i]),g.plane,g.camera,g.whole?[...g.plan.keys()]:[g.id]);}
+   else {const o=objects.find(o=>o.id===g.id);if(o?.type==='point'&&!o.xyzExpr)o.xyz=spatialDragAnchor(g,p,e);}
   });if(ok&&g.mode==='point')afterOneConstruction();}else scheduleRender();
  }else scheduleRender();return true;
 }
@@ -2072,6 +2119,12 @@ function cancelSceneRender(){
  if(sceneRenderTimer){sceneRenderTimer();sceneRenderTimer=null;}
  if(sceneRenderTask){sceneRenderTask.cancel();sceneRenderTask=null;}
 }
+function removeSpatialOperand(){
+ const draft=spatialDraft;if(draft?.document!==doc)return;
+ if(draft.points?.length>1)draft.points.pop();else if(draft.refs?.length>1)draft.refs.pop();else spatialDraft=null;
+ if(spatialDraft){spatialDraft.hover=null;spatialDraft.hoverId=null;}
+ clearSpatialPlacement();scheduleRender();
+}
 function render(){
  const parameterMode=$('geometry3d-tool').value;
  $('geometry3d-parameter-field').hidden=!spatialParameterizedTool(parameterMode);
@@ -2083,6 +2136,17 @@ function render(){
   const resolved=resolveCommittedSpatial(doc.scene3d.geometry||[]);
   spatialFinish.disabled=!resolveSpatialConstruction(spatialDraft.mode,spatialDraft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz));
  }else spatialFinish.disabled=false;
+ const draft=in3D()&&spatialDraft?.document===doc?spatialDraft:null;
+ const count=draft?(draft.points?.length??draft.refs?.length??1):0;
+ const variable=polygonDraft,minimum=draft?.mode==='polytope'?4:3;
+ const total=draft?(variable?minimum:spatialToolArity(draft.mode)||(spatialLinearTools.has(draft.mode)||draft.mode==='sphere'?2:spatialSolidArity[draft.mode]??3)):0;
+ const progress=$('geometry3d-progress');
+ progress.hidden=!count;$('geometry3d-back').hidden=!count;
+ const message=!count?'':variable?`${count} points selected (minimum ${minimum})`:`${count} of ${total} operands selected`;
+ const detail=variable&&count>=minimum&&spatialFinish.disabled?'Choose additional or different points.':'';
+ const progressText=[message,detail].filter(Boolean).map(t=>translated(t,uiPrefs.language)).join(' · ');
+ if(progress.textContent!==progressText)progress.textContent=progressText;
+
  const finish=$("finish-construction"),hideFinish=in3D()||!((tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));if(finish.hidden!==hideFinish)finish.hidden=hideFinish;
  if(frame){cancelAnimationFrame(frame);frame=0;}
  cancelSceneRender();
@@ -2140,7 +2204,7 @@ function render(){
     const occluded=snapshot.plots.length?opaquePointOcclusion(result.faces,size.w,size.h,spatialCamera(snapshot).perspectiveMode):()=>false;
     drawSpatialPoints(staged,snapshot,false,occluded,snapshotValues);
     spatialDepthFrame={document:snapshotDocument,key:spatialDepthKey(snapshot,snapshotValues),projectionKey:spatialProjectionKey(snapshot),hasPlots:Boolean(snapshot.plots.length),occluded};
-    svg.replaceChildren(staged);paintSpatialMarquee(svg);sceneRenderPending=false;
+    svg.replaceChildren(staged);paintSpatialMarquee(svg);paintSpatialPlacement(svg);sceneRenderPending=false;
     if(!$('export-menu').hidden)setupExport();lastRender=performance.now()-start;
     setRenderInfo(`${snapshotObjectCount} 3D objects · ${Math.round(lastRender)} ms${interactive?(autoOrbit?' · orbit preview':' · drag preview'):''}${plotLimitedInScene?' · PLOT LIMIT: reduce detail/plots':''}`);
     if((cameraDrag||autoOrbit)&&orbitRenderQueued){orbitRenderQueued=false;scheduleRender();}
@@ -3073,7 +3137,7 @@ function renderAlgebra(){
 
 function renderAll(){renderAlgebra();renderList();renderProperties();render();syncSettings();localizeUI(document.documentElement,uiPrefs.language);}
 function select(id){setSelection(id?[id]:[],id);}
-function clearDraft(){spatialDraft=null;draftMeasure=null;draftStart=null;draftPoints=[];draftNode=null;draftReference=null;hover=null;pendingTouchTap=null;}
+function clearDraft(){spatialTouchHold=null;clearSpatialPlacement();spatialDraft=null;draftMeasure=null;draftStart=null;draftPoints=[];draftNode=null;draftReference=null;hover=null;pendingTouchTap=null;}
 const toolInstructions={
  pointOnObject:'Click an existing line, circle or curve; then click the desired constrained position.',
  tangentCircle:'Click an external point, then a circle. Both tangents are constructed.',
@@ -3567,7 +3631,7 @@ function cancelSpatialInteraction(){
  return false;
 }
 function interruptTouch(){
- touchBlocked=true;pendingTouchTap=null;lastMoveCanvasTap=null;
+ touchBlocked=true;pendingTouchTap=null;lastMoveCanvasTap=null;spatialTouchHold=null;
  if(drag)cancelDrag();
  cancelCameraDrag();
  if(spatialGesture){finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});}
@@ -3597,9 +3661,10 @@ function finishPinch(cancel=false){
  if(!cancel&&next!==session.scale)update(()=>{o.zoom=next;},{refreshList:false});else scheduleRender();
 }
 function pointerDown(e){
+ clearSpatialPlacement();
  if(!$('tikzcd-dialog').hidden||!$('export-menu').hidden)return;
  if(e.pointerType==='touch'){
-  if(!touchContacts.size)touchPinchSuppressed=false;
+  if(!touchContacts.size){touchPinchSuppressed=false;spatialTouchHold=null;}
   touchContacts.set(e.pointerId,xyEvent(e));
   if(touchContacts.size>1||!e.isPrimary||touchBlocked){
    if(!touchBlocked){interruptTouch();if(touchContacts.size===2)startPinch();}
@@ -4011,7 +4076,7 @@ function applyCanvasSliderValue(item,gesture,sx){
 function pointerMove(e){
  if(e.pointerType==='touch'&&touchBlocked){if(touchContacts.has(e.pointerId)){touchContacts.set(e.pointerId,xyEvent(e));if(!pinch&&touchContacts.size===2)startPinch();if(pinch)movePinch();}return;}
  if(e.pointerType==='touch'&&touchContacts.has(e.pointerId))touchContacts.set(e.pointerId,xyEvent(e));
- if(in3D()){if(cameraDrag||spatialGesture||e.pointerType==='touch')setHoverPick(null);if(pendingTouchTap?.spatial&&pendingTouchTap.pointerId===e.pointerId){const [x,y]=xyEvent(e);if(Math.hypot(x-pendingTouchTap.sx,y-pendingTouchTap.sy)>10)pendingTouchTap.moved=true;return;}if(moveSpatialGesture(e))return;if(cameraDrag?.pointerId===e.pointerId){
+ if(in3D()){if(spatialTouchHold?.pointerId===e.pointerId){const [x,y]=xyEvent(e);if(Math.hypot(x-spatialTouchHold.x,y-spatialTouchHold.y)>3)spatialTouchHold.moved=true;}previewSpatialPlacement(e);if(cameraDrag||spatialGesture||e.pointerType==='touch')setHoverPick(null);if(pendingTouchTap?.spatial&&pendingTouchTap.pointerId===e.pointerId){const [x,y]=xyEvent(e);if(Math.hypot(x-pendingTouchTap.sx,y-pendingTouchTap.sy)>10)pendingTouchTap.moved=true;return;}if(moveSpatialGesture(e))return;if(cameraDrag?.pointerId===e.pointerId){
   const g=cameraDrag,[x,y]=xyEvent(e);
   if(g.touchMarqueeAt!=null){
    if(Math.hypot(x-g.x,y-g.y)<=4)return;
@@ -4120,7 +4185,7 @@ function pointerUp(e){
   if(!touchContacts.size)touchBlocked=false;
   return;
  }
- if(e?.pointerType==='touch'&&in3D()){touchContacts.delete(e.pointerId);const tap=pendingTouchTap;if(tap?.spatial&&tap.pointerId===e.pointerId){pendingTouchTap=null;const [x,y]=xyEvent(e);if(e.type==='pointerup'&&!tap.moved&&x>=0&&x<=size.w&&y>=0&&y<=size.h&&Math.hypot(x-tap.sx,y-tap.sy)<=10&&tap.document===doc&&tap.mode===$('geometry3d-tool').value){startSpatialGesture(e,x,y);if(spatialGesture?.pointerId===e.pointerId)finishSpatialGesture(e);}return;}}
+ if(e?.pointerType==='touch'&&in3D()){const active=touchContacts.delete(e.pointerId);const hold=spatialTouchHold;spatialTouchHold=null;if(active&&hold?.pointerId===e.pointerId&&hold.document===doc&&$('geometry3d-tool').value==='select'&&e.type==='pointerup'&&!hold.moved&&performance.now()-hold.at>=550&&Math.hypot(...xyEvent(e).map((v,i)=>v-[hold.x,hold.y][i]))<=3){if(spatialGesture?.pointerId===e.pointerId)finishSpatialGesture({pointerId:e.pointerId,type:'pointercancel'});selectSpatial(cycleSelection(hold.ids,hold.from));return;}const tap=pendingTouchTap;if(tap?.spatial&&tap.pointerId===e.pointerId){pendingTouchTap=null;const [x,y]=xyEvent(e);if(e.type==='pointerup'&&!tap.moved&&x>=0&&x<=size.w&&y>=0&&y<=size.h&&Math.hypot(x-tap.sx,y-tap.sy)<=10&&tap.document===doc&&tap.mode===$('geometry3d-tool').value){startSpatialGesture(e,x,y);if(spatialGesture?.pointerId===e.pointerId)finishSpatialGesture(e);}return;}}
  if(spatialGesture?.pointerId===e.pointerId){finishSpatialGesture(e);return;}
  if(in3D()){if(cameraDrag?.pointerId===e.pointerId){if(e.type==='pointerup'){const g=cameraDrag,[x,y]=xyEvent(e);if(g.touchMarqueeAt!=null&&Math.hypot(x-g.x,y-g.y)<=4){selectSpatial(null);}else moveSpatialCamera(e);}const before=cameraDrag;cameraDrag=null;orbitRenderQueued=false;try{if($('drawing').hasPointerCapture(e.pointerId))$('drawing').releasePointerCapture(e.pointerId);}catch{}const o=doc.scene3d.options,nextYaw=o.yaw,nextPitch=o.pitch;o.yaw=before.yaw;o.pitch=before.pitch;if(e.type==='pointerup')update(()=>{o.yaw=nextYaw;o.pitch=nextPitch;});else scheduleRender();}return;}
 
@@ -4965,7 +5030,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  window.addEventListener('pointerup',endOutside);
  window.addEventListener('pointercancel',endOutside);
 
- svg.addEventListener('pointerleave',()=>{if(!drag)setHoverPick(null);if(spatialDraft?.document===doc){spatialDraft.hoverId=null;spatialDraft.hover=null;scheduleRender();}});
+ svg.addEventListener('pointerleave',()=>{clearSpatialPlacement();if(!drag)setHoverPick(null);if(spatialDraft?.document===doc){spatialDraft.hoverId=null;spatialDraft.hover=null;scheduleRender();}});
  svg.addEventListener('contextmenu',e=>e.preventDefault());
  svg.addEventListener('wheel',onWheel,{passive:false});svg.addEventListener('dblclick',e=>{
   if(in3D())return; // 3D camera interactions must never clear 2D selection.
@@ -5017,8 +5082,9 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
   else if(e.key==='Enter'&&['polyline','spline'].includes(tool)){finishDraft();}
   else{const next=canvasShortcut(e,document.activeElement,$('drawing'),false,in3D());if(next){e.preventDefault();if(in3D())selectSpatialTool(next);else selectTool(next);}}
  });
- for(const id of ['geometry3d-tool','geometry3d-plane','geometry3d-offset'])$(id).addEventListener('change',()=>{setHoverPick(null);syncSpatialToolButtons();pendingTouchTap=null;spatialDraft=null;if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});scheduleRender();});
+ for(const id of ['geometry3d-tool','geometry3d-plane','geometry3d-offset'])$(id).addEventListener('change',()=>{clearSpatialPlacement();setHoverPick(null);syncSpatialToolButtons();pendingTouchTap=null;spatialTouchHold=null;if(id==='geometry3d-tool')spatialDraft=null;else if(spatialDraft){spatialDraft.hover=null;spatialDraft.hoverId=null;}if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});scheduleRender();});
  $('geometry3d-parameter').addEventListener('input',scheduleRender);
+ $('geometry3d-back').onclick=removeSpatialOperand;
  $('geometry3d-finish').onclick=()=>{if(['polygon','polytope'].includes(spatialDraft?.mode))commitSpatialShape();};
  $('undo').onclick=undo;$('redo').onclick=redo;
  $('retry-autosave').onclick=()=>{if(storageConflict){saveStatus('Autosave paused · resolve conflict first');return;}

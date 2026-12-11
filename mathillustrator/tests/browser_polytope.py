@@ -7,6 +7,7 @@ with sync_playwright() as pw:
     try:
         page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
         errors=[]
+        page.on('dialog',lambda d:d.accept())
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_content(inline_html(expose_state=True).replace("window.__round36Snapshot=()=>JSON.stringify(doc);", "window.__round36Snapshot=()=>JSON.stringify(doc);window.__polyFrameReady=()=>!frame&&!sceneRenderPending&&spatialFrameCurrent();"),wait_until='load')
         page.locator('#scene3d-enable').check()
@@ -19,7 +20,7 @@ with sync_playwright() as pw:
         assert 'Vertices' in page.locator('#properties').inner_text()
         assert 'Volume' in page.locator('#properties').inner_text()
         assert page.locator('[data-geometry3d-fill="g5"]').count()>0
-        page.locator('#undo').click();assert len(objects())==4
+        page.locator('#undo').click();assert len(objects())==4, objects()
         page.locator('#redo').click();assert len(objects())==5
         assert page.locator('[data-spatial-tool="polytope"]').count()==1
         assert page.locator('[data-spatial-tool="polytope"] svg path').get_attribute("d")=="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"
@@ -36,7 +37,13 @@ with sync_playwright() as pw:
             p=node.evaluate("e=>{const p=new DOMPoint(+e.getAttribute('cx'),+e.getAttribute('cy')).matrixTransform(e.getScreenCTM());return [p.x,p.y]}")
             page.mouse.click(*p)
         page.locator('[data-spatial-tool="polytope"]').click()
-        for id in ['g1','g2','g3','g4']: click_point(id)
+        for id in ['g1','g2','g3']: click_point(id)
+        assert '3 points selected (minimum 4)' in page.locator('#geometry3d-progress').inner_text()
+        page.locator('#geometry3d-back').click()
+        assert len(objects())==4, objects()
+        page.wait_for_function("document.querySelector('#geometry3d-progress').textContent.includes('2 points selected')")
+        for id in ['g3','g4']: click_point(id)
+        page.wait_for_function("document.querySelector('#geometry3d-progress').textContent.includes('4 points selected')")
         page.locator('#geometry3d-finish').click()
         assert objects()[-1]['type']=='polytope' and objects()[-1]['refs']==['g1','g2','g3','g4'],objects()
         # Undo so all defining points are again unoccluded.

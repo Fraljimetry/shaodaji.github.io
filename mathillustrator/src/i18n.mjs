@@ -731,6 +731,8 @@ const zh=Object.freeze({
  "Dodecahedron": "正十二面体",
  "Icosahedron": "正二十面体",
  "Polytope": "凸多面体",
+ "Remove last operand": "移除上一个操作对象",
+ "Choose additional or different points.": "请选择更多点或更换点。",
  "Finish polytope": "完成凸多面体",
  "Finish polygon": "完成多边形",
  "Unsupported regular solid option.": "不支持的正多面体选项。",
@@ -1521,6 +1523,10 @@ const runtimeValidationPatterns=[
 
 export function translated(s,language='en',depth=0){
  if(language!=='zh'||depth>=16)return s;
+ const draftPoints=/^(\d+) points selected \(minimum (\d+)\)$/.exec(s);
+ if(draftPoints)return `已选 ${draftPoints[1]} 个点（至少 ${draftPoints[2]} 个）`;
+ const draftOperands=/^(\d+) of (\d+) operands selected$/.exec(s);
+ if(draftOperands)return `已选 ${draftOperands[1]}/${draftOperands[2]} 个操作对象`;
  const shortcut=/^(.+) \(([A-Z])\)$/.exec(s);
  if(shortcut&&lookup(shortcut[1])!==shortcut[1])return lookup(shortcut[1])+' ('+shortcut[2]+')';
  const range=/^(Range|Minimum|Maximum): ([^\n]+)$/.exec(s);

@@ -31,6 +31,7 @@ with sync_playwright() as pw:
             page.keyboard.press('Escape');settled()
             preview.wait_for(state='detached')
             assert state()==before
+            page.locator('#geometry3d-tool').select_option(tool, force=True)
             page.mouse.click(x,y);page.mouse.move(x+65,y+30);settled()
             preview.wait_for(state='attached')
             page.mouse.click(x+65,y+30);settled()
