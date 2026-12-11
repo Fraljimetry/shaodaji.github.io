@@ -1,0 +1,15 @@
+{
+  "checkpoint": 96,
+  "node_targeted": 45,
+  "invariants": 31000,
+  "invariant_failures": 0,
+  "js_syntax": 60,
+  "python_syntax": 488,
+  "gate_selftests": 36,
+  "browser": "not run",
+  "packages": [
+    19,
+    39,
+    2
+  ]
+}

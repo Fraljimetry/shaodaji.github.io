@@ -111,7 +111,11 @@ def run():
             select_many([geom('P'), slider('t'), slider('u')]); selected(3)
             before = snap()
             slider('u').focus(); page.keyboard.press('Control+d')
-            assert snap() == before, 'clipboard operation silently ignored selected sliders'
+            assert set(sliders()) == {'t','u','t_copy1','u_copy1'}, 'clipboard operation omitted selected sliders'
+            assert len(snap()['scene3d']['geometry']) == len(before['scene3d']['geometry']) + 1
+            selected(3)
+            page.locator('#undo').click(); assert snap() == before
+            select_many([geom('P'), slider('t'), slider('u')]); selected(3)
             slider('u').focus(); page.keyboard.press('Delete')
             assert not sliders() and len(snap()['scene3d']['geometry']) == 1
             entry = json.loads(page.evaluate('(key)=>localStorage.getItem(key)', TRASH))[0]
@@ -174,8 +178,14 @@ def run():
             assert all(sliders()[n]['opacity'] == .42 for n in ('u','v'))
             assert sliders()['t']['opacity'] == .6
             before = snap(); slider2d('v').focus(); page.keyboard.press('Control+d')
-            assert snap() == before, 'mixed planar clipboard silently omitted sliders'
-            expect(page.locator('#toast')).to_have_text('Clipboard operations with selected sliders are not supported.')
+            assert set(sliders()) == {'t','u','v','u_copy1','v_copy1'}, 'mixed planar clipboard omitted sliders'
+            copies=snap()['objects'][len(before['objects']):]
+            assert len(copies) == 3 and copies[-1]['type'] == 'segment'
+            assert set(copies[-1]['refs']) == {o['id'] for o in copies[:2]}
+            selected2d(3)
+            expect(page.locator('#toast')).to_have_text('Duplicated selected objects and sliders.')
+            page.locator('#undo').click(); assert snap() == before
+            select_many([row('T'), slider2d('u'), slider2d('v')]); selected2d(3)
             slider2d('v').focus(); page.keyboard.press('Delete')
             assert set(sliders()) == {'t'}
             assert not {'T','W','X'} & {o['name'] for o in snap()['objects']}
@@ -207,7 +217,7 @@ def run():
             page.locator('#undo').click(); assert snap() == before
             print('Implicit multiplication: inherited lock, atomic deletion and undo passed', flush=True)
             assert not errors, errors
-            print('Planar mixed geometry/sliders: compatible appearance, safe clipboard restriction, atomic deletion, undo/redo and trash passed', flush=True)
+            print('PASS Planar mixed geometry/sliders: compatible appearance, independent clipboard duplication, atomic deletion, undo/redo and trash passed', flush=True)
         finally:
             browser.close()
 

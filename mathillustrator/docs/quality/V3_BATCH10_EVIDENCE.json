@@ -1,0 +1,125 @@
+{
+  "checkpoint": 90,
+  "node": {
+    "affected_exit": 0,
+    "summary": "\n# tests 265\n# suites 0\n# pass 265\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1345.02434\n",
+    "full_attempt": "interrupted without final summary",
+    "last_completed_subtest": 1147
+  },
+  "browser": {
+    "browser1": {
+      "exit": 0,
+      "output": "PASS: R706 Chromium: keyboard clipboard, missing binding rejection, destination binding, undefined save/reopen and recovery verified\n"
+    },
+    "browser2": {
+      "exit": 0,
+      "output": "PASS: R711 Chromium: external project replacement stops old playback, clears history and preserves saved state\n"
+    }
+  },
+  "syntax": {
+    "javascript": 60,
+    "python": 488
+  },
+  "gate_self_tests": 36,
+  "app_reachable_modules": [
+    "algebra.mjs",
+    "anchor_index.mjs",
+    "app.mjs",
+    "construction_expression.mjs",
+    "construction_expression3d.mjs",
+    "dependency_graph.mjs",
+    "diagram.mjs",
+    "diagram_layout.mjs",
+    "diagram_routing.mjs",
+    "document_history.mjs",
+    "export_fidelity.mjs",
+    "freehand_shapes.mjs",
+    "geometry.mjs",
+    "geometry3d_constraints.mjs",
+    "geometry3d_constructions.mjs",
+    "geometry3d_depth.mjs",
+    "geometry3d_measurements.mjs",
+    "geometry3d_model.mjs",
+    "geometry3d_plane.mjs",
+    "geometry3d_relations.mjs",
+    "geometry3d_solids.mjs",
+    "geometry3d_transforms.mjs",
+    "geometry_measurements.mjs",
+    "geometry_pick.mjs",
+    "geometry_round50.mjs",
+    "i18n.mjs",
+    "input_assist.mjs",
+    "keyboard_shortcuts.mjs",
+    "label_layout.mjs",
+    "math_labels.mjs",
+    "mixed_clipboard.mjs",
+    "model.mjs",
+    "numeric_geometry.mjs",
+    "object_clipboard.mjs",
+    "object_naming.mjs",
+    "object_order.mjs",
+    "panel_sizes.mjs",
+    "plot.mjs",
+    "plot3d.mjs",
+    "plot_cache.mjs",
+    "plot_capabilities.mjs",
+    "plot_detail_presets.mjs",
+    "plot_geometry.mjs",
+    "plot_modes.mjs",
+    "project_snapshot.mjs",
+    "properties_layout.mjs",
+    "property_controls.mjs",
+    "region_condition.mjs",
+    "selection.mjs",
+    "spatial_clipboard.mjs",
+    "spatial_interaction.mjs",
+    "spatial_naming.mjs",
+    "spatial_vector.mjs",
+    "storage.mjs",
+    "trash_restore.mjs"
+  ],
+  "retained_test_consumers": {
+    "diagram_global_routing.mjs": [
+      "tests/cut25.test.mjs"
+    ],
+    "floating_panels.mjs": [
+      "tests/floating_panels.test.mjs"
+    ],
+    "gpu_expression3d.mjs": [
+      "tests/round118_gpu_expression.test.mjs",
+      "tests/round120_gpu_numeric_edge.test.mjs",
+      "tests/round173_phi_graphing_audit.test.mjs"
+    ],
+    "gpu_sampling_probe3d.mjs": [
+      "tests/round119_gpu_probe.test.mjs",
+      "tests/round120_gpu_numeric_edge.test.mjs",
+      "tests/round121_gpu_numeric_hardening.test.mjs",
+      "tests/round122_gpu_batch.test.mjs"
+    ],
+    "morphism_label_layout.mjs": [
+      "tests/cut23.test.mjs",
+      "tests/round192_compact_labels.test.mjs",
+      "tests/round193_label_clearance.test.mjs",
+      "tests/round30_ui_diagram.test.mjs",
+      "tests/round44_diagram_styles.test.mjs"
+    ]
+  },
+  "legacy_examples": [
+    "analysis-demo.json",
+    "diagram-demo.json",
+    "gallery-circle-inversion.json",
+    "gallery-enneper.json",
+    "gallery-golden-ratio.json",
+    "gallery-gyroid.json",
+    "gallery-phase-portraits.json",
+    "gallery-spirograph.json",
+    "geometry-demo.json",
+    "regular-polygon-demo.json"
+  ],
+  "remaining": [
+    "full Node rerun on CP90",
+    "full Chromium rerun",
+    "cross-engine and physical device verification",
+    "broader shared UI"
+  ]
+}

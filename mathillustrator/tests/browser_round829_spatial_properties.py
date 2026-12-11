@@ -42,5 +42,5 @@ with sync_playwright() as pw:
                 print(w,panel,lang,count,flush=True)
         assert not errors,errors
         assert count==586,count
-        print(f'{count} Properties layout checks completed')
+        print(f'{count} Properties layout checks completed: PASS')
     finally: browser.close()

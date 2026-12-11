@@ -71,7 +71,7 @@ export function visibleSpatialSegments(occluded,a,b){return occluded.visibleSegm
 // noncollinear triple on the same projected plane, using reciprocal eye depth
 // in perspective mode. Edge-on or clipped faces are not interior candidates.
 export function projectedFaceHit(vertices,x,y,perspective){
- if(vertices.length<3||!vertices.every(p=>p.length>=3&&p.every(Number.isFinite)))return null;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Array.isArray(vertices)||vertices.length<3||!vertices.every(p=>Array.isArray(p)&&p.length>=3&&p.every(Number.isFinite)&&(!perspective||p[2]<3.5)))return null;
  let inside=false;
  for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){
   const a=vertices[i],b=vertices[j];
@@ -81,12 +81,12 @@ export function projectedFaceHit(vertices,x,y,perspective){
  const a=vertices[0];
  for(let i=1;i<vertices.length-1;i++){
   const b=vertices[i],c=vertices[i+1],dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1],det=dx*ey-dy*ex;
-  if(Math.abs(det)<1e-10)continue;
+  if(!Number.isFinite(det)||Math.abs(det)<1e-10)continue;
   const u=((x-a[0])*ey-(y-a[1])*ex)/det,v=(dx*(y-a[1])-dy*(x-a[0]))/det;
   const metric=p=>perspective?1/(3.5-p[2]):p[2];
   const depth=(1-u-v)*metric(a)+u*metric(b)+v*metric(c);
   const z=perspective?3.5-1/depth:depth;
-  return Number.isFinite(z)?[x,y,z]:null;
+  return Number.isFinite(z)&&(!perspective||z<3.5)?[x,y,z]:null;
  }
  return null;
 }

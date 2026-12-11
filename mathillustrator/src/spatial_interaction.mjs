@@ -1,6 +1,6 @@
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round960';
-import {spatialFormulaNames} from './algebra.mjs?cut=round888';
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round982';
+import {spatialFormulaNames} from './algebra.mjs?cut=round1003';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
 // Inherited locks prevent direct edits, not mathematical recomputation.
 export function spatialLockedIds(objects,sliders=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects));}
 function spatialLocks(objects,sliders,graph){
@@ -78,10 +78,10 @@ export function spatialRoundSnap(raw,plane,shape){
  if(!n){if(Math.abs(h)>r)return [];const center=[...c];center[k]=plane.origin[k];return radial(center,r*Math.sqrt((r-Math.abs(h))/r)*Math.sqrt(1+Math.abs(h)/r));}
  if(!safeCoord3D(n))return [];
  const m=Math.hypot(n[ij[0]],n[ij[1]]);
- if(m<1e-12)return onPlane(c[k],plane.origin[k])?radial(c,r):[];
+ if(m===0)return onPlane(c[k],plane.origin[k])?radial(c,r):[];
  if(Math.abs(h)>r)return [];
  // Work with normalized lengths so a circle of radius 1e-200 is still a circle.
- const hr=h/r,a=-hr*n[k]/m,remaining=1-hr*hr-a*a;if(!Number.isFinite(remaining)||remaining< -32*Number.EPSILON)return [];
+ const hr=h/r,ratio=hr/m,a=-ratio*n[k],remaining=(1-Math.abs(ratio))*(1+Math.abs(ratio));if(!Number.isFinite(remaining)||remaining< -32*Number.EPSILON)return [];
  const x=n[ij[0]]/m,y=n[ij[1]]/m,b=Math.sqrt(Math.max(0,remaining));
  return (b?[b,-b]:[0]).map(t=>{const p=[...c];p[k]=plane.origin[k];p[ij[0]]+=r*(a*x-t*y);p[ij[1]]+=r*(a*y+t*x);return p;}).filter(safeCoord3D);
 }

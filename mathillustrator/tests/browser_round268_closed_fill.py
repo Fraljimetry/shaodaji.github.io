@@ -1,9 +1,9 @@
 """Closed-shape fill regression, adapted for Round 270 per-type new-object defaults."""
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
- browser=pw.chromium.launch(headless=True, executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ browser=launch_portable_browser(pw)
  try:
   for theme in ('light','dark'):
    page=browser.new_page(viewport={'width':1200,'height':850},accept_downloads=True)
@@ -43,4 +43,4 @@ with sync_playwright() as pw:
    assert not errors,errors
    page.close()
  finally:browser.close()
-print('Round 268/270 Chromium closed fills PASS')
+print('Round 268/270 closed fills PASS')

@@ -21,6 +21,7 @@ with sync_playwright() as pw:
             if width in (1440,768):
                 page.locator('#command').fill('P=(0,0)')
                 page.locator('#command').press('Enter')
+                page.locator('#object-input-toggle').click()
                 page.locator('#object-search').fill('missing_object_abcdef')
                 for language,expected in [('zh','没有匹配对象'),('en','No matches'),('zh','没有匹配对象')]:
                     page.locator('#ui-language').select_option(language)

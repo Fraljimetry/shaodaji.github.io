@@ -1,10 +1,7 @@
+import {sub,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
 // Pure Euclidean relation kernels; no document or camera state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
 const at=(a,d,t)=>a.map((v,i)=>v+d[i]*t);
-const norm=a=>Math.hypot(...a);
 const unit=a=>{const n=norm(a);return n>0&&Number.isFinite(n)?a.map(v=>v/n):null;};
 const EPS=1e-10;
 const point=p=>safeCoord3D(p)?{xyz:p}:null;
@@ -40,13 +37,15 @@ export function spatialRelatedLine(p,parent,kind){
 // Unique intersections only; coincident lines and contained lines return null.
 export function spatialLineIntersection(a,b){
  if(!lineValid(a)||!lineValid(b))return null;
- const w=sub(b.a,a.a),n=cross(a.d,b.d),den=dot(n,n);
+ const w=sub(b.a,a.a),n=cross(a.d,b.d),den=norm(n);
  if(zeroCross(a.d,b.d)||den===0)return null;
  // Coplanarity must not depend on the distance to a candidate intersection.
  // Include cancellation in the cross product as well as the final dot.
- const coplanarError=roundoff(w.reduce((sum,v,i)=>{const j=(i+1)%3,k=(i+2)%3;return sum+Math.abs(v)*(Math.abs(a.d[j]*b.d[k])+Math.abs(a.d[k]*b.d[j]));},0));
- if(Math.abs(dot(w,n))>coplanarError)return null;
- const t=dot(cross(w,b.d),n)/den,s=dot(cross(w,a.d),n)/den;
+ const normal=unit(n),wScale=Math.max(...w.map(Math.abs));
+ const scaledW=wScale===0?w:w.map(v=>v/wScale);
+ const coplanarError=roundoff(scaledW.reduce((sum,v,i)=>{const j=(i+1)%3,k=(i+2)%3;return sum+Math.abs(v)*(Math.abs(a.d[j]*b.d[k])/den+Math.abs(a.d[k]*b.d[j])/den);},0));
+ if(Math.abs(dot(scaledW,normal))>coplanarError)return null;
+ const t=dot(cross(w,b.d),normal)/den,s=dot(cross(w,a.d),normal)/den;
  const p=at(a.a,a.d,t),q=at(b.a,b.d,s),tol=roundoff(norm(w),Math.abs(t),Math.abs(s));
  if(norm(sub(p,q))>tol||!inDomain(a,t)||!inDomain(b,s))return null;
  return point(p.map((v,i)=>v+(q[i]-v)/2));
@@ -59,14 +58,16 @@ export function spatialLinePlaneIntersection(line,plane){
 }
 export function spatialPlaneIntersection(a,b){
  if(!planeValid(a)||!planeValid(b))return null;
- const n=cross(a.normal,b.normal),den=dot(n,n);if(zeroCross(a.normal,b.normal)||den===0)return null;
+ const n=cross(a.normal,b.normal),den=norm(n);if(zeroCross(a.normal,b.normal)||den===0)return null;
  const delta=dot(sub(b.origin,a.origin),b.normal);
- const origin=at(a.origin,cross(n,a.normal),delta/den);
+ const origin=at(a.origin,cross(unit(n),a.normal),delta/den);
  return safeCoord3D(origin)?{a:origin,d:unit(n),domain:'infinite'}:null;
 }
 
 // Finite intersections ordered by the signed parameter of the first line.
 // Empty arrays mean no isolated points; coincident curves are not enumerated.
+const sectionHeight=(r,d)=>Number.isFinite(r+d)?Math.sqrt(r-d)*Math.sqrt(r+d):Math.sqrt(r-d)*Math.sqrt(r)*Math.sqrt(1+d/r);
+const radicalOffset=(d,a,b)=>{const x=((a-b)/d)*(a+b),sum=d+x;return Number.isFinite(sum)?sum/2:d/2+((a-b)/d)*(a/2+b/2);};
 const sphereValid=s=>safeCoord3D(s?.center)&&Number.isFinite(s.radius)&&s.radius>0;
 const circleValid=c=>sphereValid(c)&&planeValid({origin:c.center,normal:c.normal});
 export function spatialLineSphereIntersections(line,sphere){
@@ -74,7 +75,7 @@ export function spatialLineSphereIntersections(line,sphere){
  const w=sub(sphere.center,line.a),t=dot(w,line.d),offset=sub(w,line.d.map(v=>v*t));
  const distance=norm(offset),r=sphere.radius,tol=roundoff(r,distance);
  if(distance>r+tol)return [];
- const h=distance===0?r:Math.abs(distance-r)<=tol?0:Math.sqrt(r-distance)*Math.sqrt(r+distance);
+ const h=distance===0?r:Math.abs(distance-r)<=tol?0:sectionHeight(r,distance);
  return (h===0?[t]:[t-h,t+h]).filter(v=>inDomain(line,v)).map(v=>point(at(line.a,line.d,v))).filter(Boolean);
 }
 export function spatialLineCircleIntersections(line,circle){
@@ -94,7 +95,7 @@ function sphereSection(sphere,normal,distance){
  const center=at(sphere.center,normal,distance);
  if(!safeCoord3D(center))return {kind:'empty'};
  if(Math.abs(d-r)<=tol)return {kind:'point',xyz:center};
- return {kind:'circle',center,normal:[...normal],radius:d===0?r:Math.sqrt(r-d)*Math.sqrt(r+d)};
+ return {kind:'circle',center,normal:[...normal],radius:d===0?r:sectionHeight(r,d)};
 }
 export function spatialPlaneSphereIntersection(plane,sphere){
  if(!planeValid(plane)||!sphereValid(sphere))return {kind:'empty'};
@@ -105,7 +106,7 @@ export function spatialSphereIntersection(a,b){
  const w=sub(b.center,a.center),d=norm(w),tol=roundoff(a.radius,b.radius,d);
  if(d===0)return {kind:a.radius===b.radius?'coincident':'empty'};
  if(d>a.radius+b.radius+tol||d<Math.abs(a.radius-b.radius)-tol)return {kind:'empty'};
- const n=unit(w),offset=(d+((a.radius-b.radius)/d)*(a.radius+b.radius))/2;
+ const n=unit(w),offset=radicalOffset(d,a.radius,b.radius);
  return sphereSection(a,n,offset);
 }
 
@@ -160,7 +161,7 @@ export function spatialCircleIntersections(a,b){
   if(!zeroCross(a.normal,b.normal)||!zeroDot(w,a.normal))return [];
   const planar=at(w,a.normal,-dot(w,a.normal)),d=norm(planar);
   if(d===0)return [];
-  const n=unit(planar),offset=(d+((a.radius-b.radius)/d)*(a.radius+b.radius))/2;
+  const n=unit(planar),offset=radicalOffset(d,a.radius,b.radius);
   line={a:at(a.center,n,offset),d:unit(cross(a.normal,n)),domain:'infinite'};
  }
  return spatialLineCircleIntersections(line,a).filter(p=>{const w=sub(p.xyz,b.center),r=norm(w);return Math.abs(dot(w,b.normal))<=roundoff(r,b.radius)&&Math.abs(r-b.radius)<=roundoff(r,b.radius);});

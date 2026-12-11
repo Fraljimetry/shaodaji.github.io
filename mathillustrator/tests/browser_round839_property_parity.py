@@ -44,6 +44,10 @@ with sync_playwright() as pw:
             page.locator(f'[data-spatial-id="{obj["id"]}"] .object-label').evaluate('e=>e.click()')
             order=props.evaluate('r=>Array.from(r.children).map(e=>e.dataset.propertyLabel).filter(Boolean)')
             assert order[:3]==['Name','Label format','Label'],(obj['type'],order)
-        print(f'{len(objects)} spatial geometry panels: identity trio verified')
+            if obj['type'].endswith('Measurement'):
+                line_backed=obj['type'] in ('distanceMeasurement','angleMeasurement')
+                assert props.locator('[data-property-label="Width"] input').count()==int(line_backed),obj['type']
+                assert props.locator('[data-property-label="Line style"] select').count()==int(line_backed),obj['type']
+        print(f'{len(objects)} spatial geometry panels: identity trio and six measurement appearances verified')
         print('Both dimensions: label order and expression precision verified: PASS')
     finally: browser.close()

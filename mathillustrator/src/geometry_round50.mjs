@@ -1,4 +1,4 @@
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round964';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
 /** Round 55 deployment contract: generalCrossings is a required named export.
  * Round 50 geometry primitives. Pure world-coordinate mathematics; no canvas/DOM.
  * Finite and singularity guards are deliberate: undefined geometry must never
@@ -155,8 +155,9 @@ export function transformPoint(p,mode,source,amount,other){if(!coord(p)||!coord(
  if(mode==='invert'&&finite(amount)&&amount>0){
   const v=sub(p,source),distance=norm(v);
   // Normalize before scaling to avoid squaring a tiny radius or distance.
-  if(distance>0){const imageRadius=(amount/distance)*amount;
-   if(Number.isFinite(imageRadius))result=add(source,mul(v,imageRadius/distance));
+  if(distance>0){const ratio=amount/distance;
+   const imageRadius=Number.isFinite(ratio)?ratio*amount:(amount*amount)/distance;
+   if(Number.isFinite(imageRadius))result=add(source,mul([v[0]/distance,v[1]/distance],imageRadius));
   }
  }
  return coord(result)?result:null;
@@ -453,7 +454,7 @@ export function r50SourceShape(o,resolver,count=120,pathCache=null){if(!o)return
   // not change the original stroke's renderer or saved data.
   return o.path;
  }
- if(o.type==='polygon'){const pts=resolver.points(o).filter(coord);return pts.length>2?[...pts,pts[0]]:[];}
+ if(o.type==='polygon'){const pts=resolver.points(o);return pts.length>2&&pts.every(coord)?[...pts,pts[0]]:[];}
  if(o.type==='regularPolygon'){
   const [center,vertex]=resolver.points(o),n=o.sides;if(!coord(center)||!coord(vertex)||!Number.isInteger(n)||n<3||n>100)return [];
   if(!distinctPoints(center,vertex))return [];
@@ -502,7 +503,7 @@ export function r50SourceShape(o,resolver,count=120,pathCache=null){if(!o)return
   }
   return path;
  }
- if(o.type==='polyline')return resolver.points(o).filter(coord);
+ if(o.type==='polyline'){const pts=resolver.points(o);return pts.every(coord)?pts:[];}
 
 
  if(o.type==='transformCopy'){

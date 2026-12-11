@@ -43,5 +43,5 @@ with sync_playwright() as pw:
         drag(point('g1'));settled();assert state()==locked
         assert row.get_attribute('data-locked')=='true'
         assert not errors,errors
-        print('Spatial segment rigid drag, undo/redo, direct and inherited lock: verified')
+        print('PASS: Spatial segment rigid drag, undo/redo, direct and inherited lock: verified')
     finally:browser.close()

@@ -41,3 +41,15 @@ test('snapping ignores invalid inputs and nonfinite camera projections',()=>{
  assert.deepEqual(spatialEdgeSnap([0,0,0],null,[0,0,0],[1,0,0]),[]);
  assert.deepEqual(spatialRoundSnap([NaN,0,0],p,{center:[0,0,0],radius:1}),[]);
 });
+
+test('near-parallel circle intersects the active plane at two exact points rather than its entire rim',()=>{
+ const p={normal:[0,0,1],origin:[0,0,0]};
+ for(const tilt of [1e-14,1e-100,1e-200]){
+  const hits=spatialRoundSnap([1,0,0],p,{center:[0,0,0],radius:1,normal:[tilt,0,1]});
+  assert.deepEqual(hits,[[0,1,0],[0,-1,0]]);
+  const shifted=spatialRoundSnap([1,0,0],p,{center:[0,0,tilt/2],radius:1,normal:[tilt,0,1]});
+  assert.equal(shifted.length,2);
+  for(const q of shifted){assert.equal(q[0],.5);assert.ok(Math.abs(Math.abs(q[1])-Math.sqrt(.75))<1e-15);}
+  assert.deepEqual(spatialRoundSnap([1,0,0],p,{center:[0,0,2*tilt],radius:1,normal:[tilt,0,1]}),[]);
+ }
+});

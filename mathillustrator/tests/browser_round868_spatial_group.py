@@ -39,5 +39,5 @@ with sync_playwright() as pw:
         assert len(state())==5 and page.locator('#objects-3d .selected').count()==2
         page.locator('#objects-3d .selected').first.focus();page.keyboard.press('Delete');settled();assert len(state())==3
         assert not errors,errors
-        print('Spatial group selection, rigid drag, undo, duplication and deletion verified')
+        print('Spatial group selection, rigid drag, undo, duplication and deletion verified: PASS')
     finally:browser.close()

@@ -1,8 +1,8 @@
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round960';
-import {compileRegionCondition} from './region_condition.mjs?cut=round960';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round977';
-import {localizeUI,translated} from './i18n.mjs?cut=round976';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round982';
+import {compileRegionCondition} from './region_condition.mjs?cut=round982';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round1003';
+import {localizeUI,translated} from './i18n.mjs?cut=round1003';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
@@ -117,10 +117,10 @@ function propertyChoice(root,label,choices,value,change,disabled=false){
  const row=document.createElement('label');row.className='field';row.dataset.propertyLabel=label;row.textContent=label;
  const select=document.createElement('select');select.setAttribute('aria-label',label);
  for(const [key,name] of choices){const option=document.createElement('option');option.value=key;option.textContent=name;select.append(option);}
- select.value=value;select.disabled=disabled;select.onchange=()=>{if(change(select.value)===false)select.value=value;};row.append(select);root.append(row);return select;
+ select.value=value;select.disabled=disabled;let accepted=select.value;select.addEventListener('properties-synced',event=>{accepted=String(event.detail.value);});select.onchange=()=>{if(change(select.value)===false)select.value=accepted;else accepted=select.value;};row.append(select);root.append(row);return select;
 }
 function propertyCheck(root,label,value,change){
- const row=document.createElement('label');row.className='check';row.dataset.propertyLabel=label;const input=document.createElement('input');input.type='checkbox';input.checked=!!value;input.setAttribute('aria-label',label);input.onchange=()=>{if(change(input.checked)===false)input.checked=!!value;};row.append(input,document.createTextNode(' '+label));root.append(row);return input;
+ const row=document.createElement('label');row.className='check';row.dataset.propertyLabel=label;const input=document.createElement('input');input.type='checkbox';input.checked=!!value;input.setAttribute('aria-label',label);let accepted=input.checked;input.addEventListener('properties-synced',event=>{accepted=Boolean(event.detail.value);});input.onchange=()=>{if(change(input.checked)===false)input.checked=accepted;else accepted=input.checked;};row.append(input,document.createTextNode(' '+label));root.append(row);return input;
 }
 function propertyName(root,object,objects,edit){
  return field(root,'Name',object.name,'text',v=>edit(live=>{const name=v.trim();if(!name||name.length>MAX_OBJECT_NAME_LENGTH||!xmlTextSafe(name)||objects().some(a=>a.id!==live.id&&a.name===name))throw Error('Object names must be unique and nonempty.');live.name=name;}));

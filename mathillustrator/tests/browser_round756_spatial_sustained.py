@@ -15,6 +15,8 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         doc = json.loads(page.evaluate('window.__round36Snapshot()'))
         n = 1000
+        # Keep the entire dense scene inside the viewport at both tested yaw angles.
+        doc["scene3d"]["options"]["zoom"] = 0.65
         doc['scene3d']['geometry'] = [dict(id=f'p{i}', type='point', xyz=[(i%10)/2,(i//10%10)/2,(i//100)/2], name=f'P{i}') for i in range(n)]
         page.locator('#open-file').set_input_files({'name':'dense.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
         page.wait_for_function(f"document.querySelectorAll('[data-geometry3d-point]').length==={n}")
@@ -34,7 +36,7 @@ with sync_playwright() as pw:
                         observer.observe(drawing,{childList:true});
                         yaw.value=String(i%2?-38:32);yaw.dispatchEvent(new Event('change',{bubbles:true}));
                     });
-                    if(drawing.querySelectorAll('[data-geometry3d-point]').length!==n||drawing.querySelectorAll('[data-geometry3d-label]').length!==n)throw Error('missing geometry or labels');
+                    if(drawing.querySelectorAll('[data-geometry3d-point]').length!==n||drawing.querySelectorAll('[data-geometry3d-label]').length!==n)throw Error('missing geometry or labels: '+drawing.querySelectorAll('[data-geometry3d-point]').length+'/'+drawing.querySelectorAll('[data-geometry3d-label]').length);
                     if(row!==document.querySelector('[data-spatial-id]'))throw Error('unexpected list replacement');
                     times.push(performance.now()-start);
                 }

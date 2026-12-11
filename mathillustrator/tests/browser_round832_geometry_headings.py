@@ -11,7 +11,7 @@ with sync_playwright() as pw:
             page.set_viewport_size({'width':width,'height':height})
             for lang in ('en','zh'):
                 page.locator('#ui-language').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}))}',lang)
-                data=page.evaluate('''()=>{const font=e=>[parseFloat(getComputedStyle(e).fontSize),getComputedStyle(e).fontWeight];const a=document.querySelector('#construction-tools .geometry-subgroup .section-toggle');const b=[...document.querySelectorAll('#geometry3d-palette .geometry-subgroup > h4')];const t=document.querySelector('#spatial-geometry-tools > h3 .section-toggle');return {a:font(a),b:b.map(font),t:font(t)}}''')
+                data=page.evaluate('''()=>{const font=e=>[parseFloat(getComputedStyle(e).fontSize),getComputedStyle(e).fontWeight];const a=document.querySelector('#construction-tools .geometry-subgroup .section-toggle');const b=[...document.querySelectorAll('#geometry3d-palette .geometry-subgroup > h4 .section-toggle')];const t=document.querySelector('#spatial-geometry-tools > h3 .section-toggle');return {a:font(a),b:b.map(font),t:font(t)}}''')
                 assert data['b'] and all(x==data['a'] and x[0]<data['t'][0] for x in data['b']),data
                 count+=len(data['b'])
         print(f'{count} comparative heading checks PASS')

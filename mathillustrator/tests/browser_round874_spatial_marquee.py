@@ -27,5 +27,5 @@ with sync_playwright() as pw:
         assert page.locator('[data-spatial-marquee]').count()==0
         assert json.loads(page.evaluate('window.__round36Snapshot()'))==before
         assert not errors,errors
-        print('Spatial marquee window: three objects selected, no document or camera edit')
+        print('Spatial marquee window: three objects selected, no document or camera edit: PASS')
     finally:browser.close()

@@ -64,7 +64,17 @@ def run():
             before = snap(), trash()
             page.locator('#trash-items button').first.evaluate('e=>e.click()')
             assert (snap(), trash()) == before, 'deleted formula rebound across projects'
-            print('Trash identity: stale callbacks, independent restores, undo/redo and slider binding guards passed')
+            # A deleted slider and a newly created spatial object cannot share
+            # an input identity after restoration; retain the entire snapshot.
+            enter('m=Slider(0,10,1,2)')
+            slider = page.locator('#objects [data-slider="m"]')
+            slider.click(); slider.focus(); page.keyboard.press('Delete')
+            page.locator('#scene3d-enable').check(); enter('m=(1,2,3)')
+            before = snap(), trash()
+            page.locator('#trash-items button').first.evaluate('e=>e.click()')
+            assert (snap(), trash()) == before, 'restore reused a spatial input name'
+            assert 'already used' in page.locator('#toast').text_content()
+            print('PASS Trash identity: stale callbacks, independent restores, undo/redo, slider binding and spatial name guards passed')
         finally:
             browser.close()
 

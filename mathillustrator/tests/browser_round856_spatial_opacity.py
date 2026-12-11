@@ -13,7 +13,9 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         fixture=Path(__file__).parent/'fixtures'/'spatial_properties_audit.json'
         project=json.loads(fixture.read_text())
-        for o in project['scene3d']['geometry']: o['hidden']=False
+        for o in project['scene3d']['geometry']:
+            o['hidden']=False
+            o['showLabel']=True
         for plot in project['scene3d']['plots']: plot['hidden']=True
         page.locator('#open-file').set_input_files({'name':'opacity.json','mimeType':'application/json','buffer':json.dumps(project).encode()})
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry.length === 72")
@@ -23,7 +25,7 @@ with sync_playwright() as pw:
         for obj in objects:
             page.locator(f'[data-spatial-id="{obj["id"]}"] .object-label').evaluate('e=>e.click()')
             assert prop.count()==1,(obj['type'],obj['id'])
-        for kind in ('point','arrow','triangle','plane','distanceMeasurement','tetrahedron'):
+        for kind in sorted({o['type'] for o in objects}):
             obj=next(o for o in objects if o['type']==kind and not o.get('hidden'))
             ident=obj['id']
             page.locator(f'[data-spatial-id="{ident}"] .object-label').evaluate('e=>e.click()')
@@ -37,5 +39,5 @@ with sync_playwright() as pw:
             page.locator(selector).first.wait_for(state='detached')
             edit(1)
             page.locator(selector).first.wait_for(state='attached')
-        print(f'{len(objects)} opacity controls; six rendered object families; zero and restoration verified')
+        print(f'PASS: {len(objects)} opacity controls; all 49 rendered object families; zero and restoration verified')
     finally: browser.close()

@@ -1,10 +1,10 @@
 """Chromium: whole-object transformation, parameter editing, selection and export."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
         page.set_default_timeout(7000)
@@ -32,7 +32,10 @@ with sync_playwright() as pw:
         page.locator('#redo').click();assert objects()[-1]['transformParameter']==.5
         tool('distanceMeasurement');page.mouse.click(*a);page.mouse.click(*c);m=objects()[-1];assert m['type']=='distanceMeasurement'
         # Click a visible measurement stroke away from the original segment and points.
-        tool('select');page.mouse.click(*tuple((u+v)/2 for u,v in zip(a,c)))
+        tool('select')
+        stroke=page.locator(f'line[data-geometry3d-measurement="{m["id"]}"]')
+        xy=stroke.evaluate("""e=>{const p=new DOMPoint(.7*e.x1.baseVal.value+.3*e.x2.baseVal.value,.7*e.y1.baseVal.value+.3*e.y2.baseVal.value).matrixTransform(e.getScreenCTM());return [p.x,p.y];}""")
+        page.mouse.click(*xy)
         page.locator('#properties [data-property-label="Distance (units)"]').wait_for(state='attached')
         # Clear selection, then click the rendered measurement label itself.
         tool('select');page.mouse.click(x+150,y+100)
@@ -49,5 +52,5 @@ with sync_playwright() as pw:
         page.locator('#open-file').set_input_files({'name':'transforms.json','mimeType':'application/json','buffer':json.dumps(saved).encode()})
         assert state()==before
         assert not errors,errors
-        print('Round630 Chromium: whole segment dilation, preview, parameter editing, measurement picking, undo/redo, save/reopen and SVG verified')
+        print('PASS: Round630: whole segment dilation, preview, parameter editing, measurement picking, undo/redo, save/reopen and SVG verified')
     finally: browser.close()

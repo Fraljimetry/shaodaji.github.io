@@ -1,0 +1,175 @@
+{
+  "checkpoint": 105,
+  "packages": [
+    21,
+    37,
+    2
+  ],
+  "closed": [
+    "06D",
+    "06E"
+  ],
+  "node_targeted": 78,
+  "browser_distinct_passed": 13,
+  "checks": [
+    {
+      "name": "browser_round109_export_interruptions",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n{\"round\": 109, \"passed\": true, \"cancelled_downloads\": 0, \"fresh_downloads\": 1, \"errors\": []}\n"
+    },
+    {
+      "name": "browser_round187_tikzcd_export",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "ROUND187_CHROMIUM_PASS en 297\nROUND187_CHROMIUM_PASS zh 297\n"
+    },
+    {
+      "name": "browser_round287_atlas_export_fidelity",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "ROUND287_EXPORT_PIXEL_PASS light (1970, 1804) 144600 584120\nROUND287_EXPORT_PIXEL_PASS dark (1970, 1804) 144692 584120\n"
+    },
+    {
+      "name": "browser_round432_export_guides",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PASS viewport False False False\nPASS viewport False True False\nPASS viewport False False True\nPASS viewport False True True\nPASS viewport True False False\nPASS viewport True True False\nPASS viewport True False True\nPASS viewport True True True\nPASS page False False False\nPASS page False True False\nPASS page False False True\nPASS page False True True\nPASS page True False False\nPASS page True True False\nPASS page True False True\nPASS page True True True\n"
+    },
+    {
+      "name": "browser_round433_labels",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PASS label edit, SVG, paint order\nPASS raster exports\nPASS explicit pole\nPASS parametric and polar\nPASS empty contour\nPASS line and opacity\nPASS Round433: point LaTeX, implicit/function/parametric/polar/line labels, empty curve, visibility, paint order, SVG/PNG/JPEG/WebP, 3D isolation, mobile resize\n"
+    },
+    {
+      "name": "browser_round744_raster_typography",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n1440 PNG label ink pixels: 127\n1440 JPEG label ink pixels: 128\n1440 WebP label ink pixels: 127\n390 PNG label ink pixels: 127\n320 PNG label ink pixels: 127\nPASS: desktop/mobile spatial label bounds and raster label ink\n"
+    },
+    {
+      "name": "browser_round813_mobile_export",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS 390 844 opaque ['PNG', 'JPEG', 'WebP']\nFORMAT UNAVAILABLE OR INAPPLICABLE 390 True JPEG\nPASS 390 844 transparent ['PNG', 'WebP']\nPASS 844 390 opaque ['PNG', 'JPEG', 'WebP']\nFORMAT UNAVAILABLE OR INAPPLICABLE 844 True JPEG\nPASS 844 390 transparent ['PNG', 'WebP']\nPASS 320 640 opaque ['PNG', 'JPEG', 'WebP']\nFORMAT UNAVAILABLE OR INAPPLICABLE 320 True JPEG\nPASS 320 640 transparent ['PNG', 'WebP']\nPASS: R813 portable mobile viewport export bytes, codec policy and document invariance\n"
+    },
+    {
+      "name": "browser_round848_measurement_labels",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nSpatial LaTeX rendering, legacy hidden label and SVG export verified: PASS\n"
+    },
+    {
+      "name": "browser_round872_label_drag",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nSpatial plain and LaTeX label dragging, measurement dragging, undo, redo, export verified: PASS\n"
+    },
+    {
+      "name": "browser_round904_label_format",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: automatic math names, literal names, legacy hidden label recovery and SVG export\n"
+    },
+    {
+      "name": "browser_round905_spatial_collision",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: measured spatial labels, manual placement, SVG parity and drag continuity\n"
+    },
+    {
+      "name": "browser_round908_label_orbit",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: stable collision priority across reversed depth and offscreen visibility recovery\n"
+    },
+    {
+      "name": "browser_spatial_export_matrix_audit",
+      "engine": "chromium",
+      "returnCode": 1,
+      "status": "FAIL",
+      "output": "Traceback (most recent call last):\n  File \"/tmp/mi100/mathillustrator/tests/browser_spatial_export_matrix_audit.py\", line 34, in <module>\n    assert len(labels)==2,[(e.attrib,e.text) for e in labels]\n           ^^^^^^^^^^^^^^\nAssertionError: [({'{http://www.w3.org/XML/1998/namespace}space': 'preserve', 'data-geometry3d-measurement': 'm', 'data-geometry3d-label': 'm', 'aria-label': 'Distance: 1', 'x': '284.0255714792717', 'y': '353.9600999093048', 'fill': '#000000', 'opacity': '1', 'font-size': '12', 'font-family': 'Arial, sans-serif', 'pointer-events': 'none', 'data-auto-label-offset': '[-77.029296875,0]'}, None), ({'{http://www.w3.org/XML/1998/namespace}space': 'preserve', 'x': '369.4004576634317', 'y': '340.1878734567557', 'fill': '#000000', 'font-size': '12', 'font-family': 'Arial, sans-serif', 'font-style': 'italic', 'opacity': '1', 'data-geometry3d-label': 'b', 'pointer-events': 'none', 'aria-label': 'β', 'data-auto-label-offset': '[-11.427734375,-9]'}, 'β'), ({'{http://www.w3.org/XML/1998/namespace}space': 'preserve', 'x': '341.5', 'y': '391', 'fill': '#000000', 'font-size': '12', 'font-family': 'Arial, sans-serif', 'font-style': 'normal', 'opacity': '1', 'data-geometry3d-label': 'a', 'pointer-events': 'none', 'aria-label': 'α  A', 'data-auto-label-offset': '[1,28]'}, 'α  A')]\n"
+    },
+    {
+      "name": "browser_spatial_export_matrix_audit_retry",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PASS light #ffffff opaque (1330, 1484)\nPASS light #ffffff transparent (1330, 1484)\nPASS light #000000 opaque (1330, 1484)\nPASS light #000000 transparent (1330, 1484)\nPASS dark #ffffff opaque (1330, 1484)\nPASS dark #ffffff transparent (1330, 1484)\nPASS dark #000000 opaque (1330, 1484)\nPASS dark #000000 transparent (1330, 1484)\nPASS: spatial export theme/background/transparency matrix\n"
+    },
+    {
+      "name": "browser-planar-label-fidelity",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round433_labels.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 7.575,
+      "stdoutTail": "PASS label edit, SVG, paint order\nPASS raster exports\nPASS explicit pole\nPASS parametric and polar\nPASS empty contour\nPASS line and opacity\nPASS Round433: point LaTeX, implicit/function/parametric/polar/line labels, empty curve, visibility, paint order, SVG/PNG/JPEG/WebP, 3D isolation, mobile resize\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-spatial-export-matrix",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_spatial_export_matrix_audit.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 6.492,
+      "stdoutTail": "PASS light #ffffff opaque (1330, 1484)\nPASS light #ffffff transparent (1330, 1484)\nPASS light #000000 opaque (1330, 1484)\nPASS light #000000 transparent (1330, 1484)\nPASS dark #ffffff opaque (1330, 1484)\nPASS dark #ffffff transparent (1330, 1484)\nPASS dark #000000 opaque (1330, 1484)\nPASS dark #000000 transparent (1330, 1484)\nPASS: spatial export theme/background/transparency matrix\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "node-targeted",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "TAP version 13\n# Subtest: explicit smooth curves: independent screen-space chord error and preset budgets\nok 1 - explicit smooth curves: independent screen-space chord error and preset budgets\n  ---\n  duration_ms: 39.92238\n  type: 'test'\n  ...\n# Subtest: explicit plot budget exhaustion is reported and never emits nonfinite vertices\nok 2 - explicit plot budget exhaustion is reported and never emits nonfinite vertices\n  ---\n  duration_ms: 0.387685\n  type: 'test'\n  ...\n# Subtest: spatial planar graph and parametric sphere vertices obey their analytic equations\nok 3 - spatial planar graph and parametric sphere vertices obey their analytic equations\n  ---\n  duration_ms: 88.130048\n  type: 'test'\n  ...\n# Subtest: implicit sphere vertex error decreases with sampling detail under bounded evaluation counts\nok 4 - implicit sphere vertex error decreases with sampling detail under bounded evaluation counts\n  ---\n  duration_ms: 380.510797\n  type: 'test'\n  ...\n# Subtest: 2D fast roundtrip and custom detection\nok 5 - 2D fast roundtrip and custom detection\n  ---\n  duration_ms: 2.037718\n  type: 'test'\n  ...\n# Subtest: 2D balanced roundtrip and custom detection\nok 6 - 2D balanced roundtrip and custom detection\n  ---\n  duration_ms: 2.079971\n  type: 'test'\n  ...\n# Subtest: 2D detailed roundtrip and custom detection\nok 7 - 2D detailed roundtrip and custom detection\n  ---\n  duration_ms: 0.235756\n  type: 'test'\n  ...\n# Subtest: 3D fast roundtrip and custom detection\nok 8 - 3D fast roundtrip and custom detection\n  ---\n  duration_ms: 0.133672\n  type: 'test'\n  ...\n# Subtest: 3D balanced roundtrip and custom detection\nok 9 - 3D balanced roundtrip and custom detection\n  ---\n  duration_ms: 0.252292\n  type: 'test'\n  ...\n# Subtest: 3D detailed roundtrip and custom detection\nok 10 - 3D detailed roundtrip and custom detection\n  ---\n  duration_ms: 0.236157\n  type: 'test'\n  ...\n# Subtest: custom, unknown and inherited names never mutate settings\nok 11 - custom, unknown and inherited names never mutate settings\n  ---\n  duration_ms: 0.239732\n  type: 'test'\n  ...\n# Subtest: zero opacity plots consume no sampling or primitive budget while preserving camera bounds\nok 12 - zero opacity plots consume no sampling or primitive budget while preserving camera bounds\n  ---\n  duration_ms: 13.596846\n  type: 'test'\n  ...\n# Subtest: invalid projected depth cannot poison opaque point or segment occlusion\nok 13 - invalid projected depth cannot poison opaque point or segment occlusion\n  ---\n  duration_ms: 2.133252\n  type: 'test'\n  ...\n# Subtest: label alignment uses actual glyph bearings and advance, not just ink width\nok 14 - label alignment uses actual glyph bearings and advance, not just ink width\n  ---\n  duration_ms: 1.05302\n  type: 'test'\n  ...\n# Subtest: Recognize exactly affine function, implicit line/circle, bounded parametric line and full circle\nok 15 - Recognize exactly affine function, implicit line/circle, bounded parametric line and full circle\n  ---\n  duration_ms: 3.937718\n  type: 'test'\n  ...\n# Subtest: Never classify noncircles from near-equality, incomplete arcs, poles, or unsupported functions\nok 16 - Never classify noncircles from near-equality, incomplete arcs, poles, or unsupported functions\n  ---\n  duration_ms: 0.649961\n  type: 'test'\n  ...\n# Subtest: Recognized curves participate in exact geometric intersection dependencies\nok 17 - Recognized curves participate in exact geometric intersection dependencies\n  ---\n  duration_ms: 7.101125\n  type: 'test'\n  ...\n# Subtest: Polar uses parameter bounds, preserves cartesian components, and ignores legacy radial clipping\nok 18 - Polar uses parameter bounds, preserves cartesian components, and ignores legacy radial clipping\n  ---\n  duration_ms: 1.410951\n  type: 'test'\n  ...\n# Subtest: export menu offers exactly the six maintained formats, no legacy placeholders\nok 19 - export menu offers exactly the six maintained formats, no legacy placeholders\n  ---\n  duration_ms: 2.075024\n  type: 'test'\n  ...\n# Subtest: image export captures immutable settings and detects camera, viewport and dialog changes\nok 20 - image export captures immutable settings and detects camera, viewport and dialog changes\n  ---\n  duration_ms: 0.35053\n  type: 'test'\n  ...\n# Subtest: export budget status is isolated from editor state even on failure\nok 21 - export budget status is isolated from editor state even on failure\n  ---\n  duration_ms: 0.584403\n  type: 'test'\n  ...\n# Subtest: projected vector arrow geometry is shared and preserves width and cutoff\nok 22 - projected vector arrow geometry is shared and preserves width and cutoff\n  ---\n  duration_ms: 0.526575\n  type: 'test'\n  ...\n# Subtest: 3D projected arrow vertices exclude painter depth from SVG polygon coordinates\nok 23 - 3D projected arrow vertices exclude painter depth from SVG polygon coordinates\n  ---\n  duration_ms: 0.386614\n  type: 'test'\n  ...\n# Subtest: image export freshness includes projection, region and guide configuration\nok 24 - image export freshness includes projection, region and guide configuration\n  ---\n  duration_ms: 0.358622\n  type: 'test'\n  ...\n# Subtest: Round 187: pictured commutative diagram exports with preserved curved arrow and hook\nok 25 - Round 187: pictured commutative diagram exports with preserved curved arrow and hook\n  ---\n  duration_ms: 4.728653\n  type: 'test'\n  ...\n# Subtest: Round 187: every visible morphism head and shaft combination has a safe tikz-cd mapping\nok 26 - Round 187: every visible morphism head and shaft combination has a safe tikz-cd mapping\n  ---\n  duration_ms: 24.39095\n  type: 'test'\n  ...\n# Subtest: Round 187: bend grammar rejects duplicates, excessive angles, and arbitrary TikZ commands\nok 27 - Round 187: bend grammar rejects duplicates, excessive angles, and arbitrary TikZ commands\n  ---\n  duration_ms: 0.507677\n  type: 'test'\n  ...\n# Subtest: Round192: own morphism stroke does not push its label away\nok 28 - Round192: own morphism stroke does not push its label away\n  ---\n  duration_ms: 4.03885\n  type: 'test'\n  ...\n# Subtest: Round192: unrelated arrows and nodes remain obstacles\nok 29 - Round192: unrelated arrows and nodes remain obstacles\n  ---\n  duration_ms: 0.745195\n  type: 'test'\n  ...\n# Subtest: Round192: crowded label stays close to its morphism rather than escaping 72px\nok 30 - Round192: crowded label stays close to its morphism rather than escaping 72px\n  ---\n  duration_ms: 0.39029\n  type: 'test'\n  ...\n# Subtest: Round193: horizontal downward label gains real glyph clearance\nok 31 - Round193: horizontal downward label gains real glyph clearance\n  ---\n  duration_ms: 4.91895\n  type: 'test'\n  ...\n# Subtest: Round193: horizontal upward label gains only required clearance\nok 32 - Round193: horizontal upward label gains only required clearance\n  ---\n  duration_ms: 0.489149\n  type: 'test'\n  ...\n# Subtest: Round193: vertical normal accommodates actual text width\nok 33 - Round193: vertical normal accommodates actual text width\n  ---\n  duration_ms: 0.755951\n  type: 'test'\n  ...\n# Subtest: Round193: manual positions are preserved precisely\nok 34 - Round193: manual positions are preserved precisely\n  ---\n  duration_ms: 1.073471\n  type: 'test'\n  ...\n# Subtest: Round193: collision avoidance never pushes label back into own arrow\nok 35 - Round193: collision avoidance never pushes label back into own arrow\n  ---\n  duration_ms: 0.711825\n  type: 'test'\n  ...\n# Subtest: Round193: short default distance maintains a visible difference when automatic placement enabled\nok 36 - Round193: short default distance maintains a visible difference when automatic placement enabled\n  ---\n  duration_ms: 0.613307\n  type: 'test'\n  ...\n# Subtest: Round 196: dense 33-object canvas exports spacious grid and imports without losing arrows\nok 37 - Round 196: dense 33-object canvas exports spacious grid and imports without losing arrows\n  ---\n  duration_ms: 7.092783\n  type: 'test'\n  ...\n# Subtest: Round 196: label placement follows saved T and manual X/Y offsets\nok 38 - Round 196: label placement follows saved T and manual X/Y offsets\n  ---\n  duration_ms: 1.215776\n  type: 'test'\n  ...\n# Subtest: Round 196: restricted importer rejects arbitrary TeX options\nok 39 - Round 196: restricted importer rejects arbitrary TeX options\n  ---\n  duration_ms: 0.442498\n  type: 'test'\n  ...\n# Subtest: Round 196: irregular intervals use median and remain semantic round-trip safe\nok 40 - Round 196: irregular intervals use median and remain semantic round-trip safe\n  ---\n  duration_ms: 0.818707\n  type: 'test'\n  ...\n# Subtest: semantic round-trip uses exported grid spacing rather than default cell dimensions\nok 41 - semantic round-trip uses exported grid spacing rather than default cell dimensions\n  ---\n  duration_ms: 2.021433\n  type: 'test'\n  ...\n# Subtest: R198 explicit 2D: 40 simultaneous high-curvature/singularity functions remain bounded and finite\nok 42 - R198 explicit 2D: 40 simultaneous high-curvature/singularity functions remain bounded and finite\n  ---\n  duration_ms: 212.006507\n  type: 'test'\n  ...\n# Subtest: R198 2D implicit, domain color, parametric, vector field stress stays bounded\nok 43 - R198 2D implicit, domain color, parametric, vector field stress stays bounded\n  ---\n  duration_ms: 56.329341\n  type: 'test'\n  ...\n# Subtest: R198 3D: mixed surface, implicit, parametric, vector and complex-domain sampling finite and repeatable\nok 44 - R198 3D: mixed surface, implicit, parametric, vector and complex-domain sampling finite and repeatable\n  ---\n  duration_ms: 368.273595\n  type: 'test'\n  ...\n# Subtest: R198 fixed region and visibility remain stable across repeated mixed plot changes\nok 45 - R198 fixed region and visibility remain stable across repeated mixed plot changes\n  ---\n  duration_ms: 6.608301\n  type: 'test'\n  ...\n# Subtest: R198 geometry: repeated triangle centers and transforms stay finite for nondegenerate inputs\nok 46 - R198 geometry: repeated triangle centers and transforms stay finite for nondegenerate inputs\n  ---\n  duration_ms: 23.547617\n  type: 'test'\n  ...\n# Subtest: R394 complex polynomial preserves real-axis phase and exact grid values\nok 47 - R394 complex polynomial preserves real-axis phase and exact grid values\n  ---\n  duration_ms: 33.060214\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: surface3d / sin(x)*cos(y)\nok 48 - R209 exact Round208 mesh parity: surface3d / sin(x)*cos(y)\n  ---\n  duration_ms: 56.809682\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: surface3d / sqrt(abs(x*y))+log(1+x^2+y^2)\nok 49 - R209 exact Round208 mesh parity: surface3d / sqrt(abs(x*y))+log(1+x^2+y^2)\n  ---\n  duration_ms: 58.546635\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: parametric3d / cos(u)*sin(v),sin(u)*sin(v),cos(v)\nok 50 - R209 exact Round208 mesh parity: parametric3d / cos(u)*sin(v),sin(u)*sin(v),cos(v)\n  ---\n  duration_ms: 23.849492\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: parametric3d / u*cos(v),u*sin(v),u/3\nok 51 - R209 exact Round208 mesh parity: parametric3d / u*cos(v),u*sin(v),u/3\n  ---\n  duration_ms: 24.831576\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: implicit3d / x^2+y^2+z^2=4\nok 52 - R209 exact Round208 mesh parity: implicit3d / x^2+y^2+z^2=4\n  ---\n  duration_ms: 423.635183\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: implicit3d / sin(3*x)*cos(3*y)+z/2\nok 53 - R209 exact Round208 mesh parity: implicit3d / sin(3*x)*cos(3*y)+z/2\n  ---\n  duration_ms: 547.82825\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: implicit3d / cos(x)*cos(phi*y)+cos(y)*cos(phi*z)+cos(z)*cos(phi*x)\nok 54 - R209 exact Round208 mesh parity: implicit3d / cos(x)*cos(phi*y)+cos(y)*cos(phi*z)+cos(z)*cos(phi*x)\n  ---\n  duration_ms: 278.552218\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: vector3d / sin(x),cos(y),z/2\nok 55 - R209 exact Round208 mesh parity: vector3d / sin(x),cos(y),z/2\n  ---\n  duration_ms: 4.7668\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: vector3d / x*y,y*z,z*x\nok 56 - R209 exact Round208 mesh parity: vector3d / x*y,y*z,z*x\n  ---\n  duration_ms: 3.349539\n  type: 'test'\n  ...\n# Subtest: R209 exact Round208 mesh parity: domain3d / z^2+1\nok 57 - R209 exact Round208 mesh parity: domain3d / z^2+1\n  ---\n  duration_ms: 15.330585\n  type: 'test'\n  ...\n# Subtest: R209 reusable expression variables do not leak values across interleaved samples\nok 58 - R209 reusable expression variables do not leak values across interleaved samples\n  ---\n  duration_ms: 3.085891\n  type: 'test'\n  ...\n# Subtest: R209 cancellation and restart have identical complete results\nok 59 - R209 cancellation and restart have identical complete results\n  ---\n  duration_ms: 760.556938\n  type: 'test'\n  ...\n# Subtest: Round62: a single undefined 3D surface corner does not erase a valid triangle\nok 60 - Round62: a single undefined 3D surface corner does not erase a valid triangle\n  ---\n  duration_ms: 6.959652\n  type: 'test'\n  ...\n# Subtest: Round62: numeric plotting parser safety across all five 2D and 3D modes\nok 61 - Round62: numeric plotting parser safety across all five 2D and 3D modes\n  ---\n  duration_ms: 5.675843\n  type: 'test'\n  ...\n# Subtest: Round62: finite 2D sampling, discontinuity bounds and region work limits\nok 62 - Round62: finite 2D sampling, discontinuity bounds and region work limits\n  ---\n  duration_ms: 9.304964\n  type: 'test'\n  ...\n# Subtest: Round62: 3D camera, clipping and cancellation preserve finite complete output\nok 63 - Round62: 3D camera, clipping and cancellation preserve finite complete output\n  ---\n  duration_ms: 11.842016\n  type: 'test'\n  ...\n# Subtest: Round62: public tutorials do not instruct unsupported geometry command entry\nok 64 - Round62: public tutorials do not instruct unsupported geometry command entry\n  ---\n  duration_ms: 2.569741\n  type: 'test'\n  ...\n# Subtest: R351 explicit step separation across quality, height and subpixel offsets\nok 65 - R351 explicit step separation across quality, height and subpixel offsets\n  ---\n  duration_ms: 234.091384\n  type: 'test'\n  ...\n# Subtest: R351 continuous steep curves, kinks and plateaus remain connected\nok 66 - R351 continuous steep curves, kinks and plateaus remain connected\n  ---\n  duration_ms: 10.242731\n  type: 'test'\n  ...\n# Subtest: R356 sloped jumps and continuous controls\nok 67 - R356 sloped jumps and continuous controls\n  ---\n  duration_ms: 152.428209\n  type: 'test'\n  ...\n# Subtest: R357 rotated parametric jumps and continuous controls\nok 68 - R357 rotated parametric jumps and continuous controls\n  ---\n  duration_ms: 73.222477\n  type: 'test'\n  ...\n# Subtest: spatial labels preserve mathematical identity and legacy visibility\nok 69 - spatial labels preserve mathematical identity and legacy visibility\n  ---\n  duration_ms: 2.379594\n  type: 'test'\n  ...\n# Subtest: invalid spatial label storage is rejected\nok 70 - invalid spatial label storage is rejected\n  ---\n  duration_ms: 0.375807\n  type: 'test'\n  ...\n# Subtest: display labels survive dependency clipboard, serialization and history\nok 71 - display labels survive dependency clipboard, serialization and history\n  ---\n  duration_ms: 2.883095\n  type: 'test'\n  ...\n# Subtest: custom measurement labels preserve live measurement and legacy visibility\nok 72 - custom measurement labels preserve live measurement and legacy visibility\n  ---\n  duration_ms: 0.763403\n  type: 'test'\n  ...\n# Subtest: manual spatial label offsets are bounded and preserved by clipboard\nok 73 - manual spatial label offsets are bounded and preserved by clipboard\n  ---\n  duration_ms: 0.557933\n  type: 'test'\n  ...\n# Subtest: measured spatial labels avoid coincident manual labels\nok 74 - measured spatial labels avoid coincident manual labels\n  ---\n  duration_ms: 4.88573\n  type: 'test'\n  ...\n# Subtest: automatic measured labels fit at each viewport corner when possible\nok 75 - automatic measured labels fit at each viewport corner when possible\n  ---\n  duration_ms: 0.420986\n  type: 'test'\n  ...\n# Subtest: oversized automatic labels maximize visibility without changing size; manual positions remain fixed\nok 76 - oversized automatic labels maximize visibility without changing size; manual positions remain fixed\n  ---\n  duration_ms: 0.272572\n  type: 'test'\n  ...\n# Subtest: visible spatial label anchors clip projected segments and reject offscreen points\nok 77 - visible spatial label anchors clip projected segments and reject offscreen points\n  ---\n  duration_ms: 0.345883\n  type: 'test'\n  ...\n# Subtest: automatic mathematical names normalize Greek and multi-character subscripts\nok 78 - automatic mathematical names normalize Greek and multi-character subscripts\n  ---\n  duration_ms: 0.392803\n  type: 'test'\n  ...\n1..78\n# tests 78\n# suites 0\n# pass 78\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2832.071703\n"
+    },
+    {
+      "name": "js-syntax",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "{\n  \"modules\": 60,\n  \"failed\": 0,\n  \"errors\": [],\n  \"passed\": true\n}\n"
+    },
+    {
+      "name": "python-syntax",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PYTHON_SOURCE_SYNTAX_PASS 488/488\n"
+    },
+    {
+      "name": "gate-selftests",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmp3j2cm8gd/result.json\n----------------------------------------------------------------------\nRan 36 tests in 2.079s\n\nOK\n"
+    },
+    {
+      "name": "semantic-tikzcd-pdflatex",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "LATEX_COMPILE_PASS en 19106\nROUND187_CHROMIUM_PASS en 297\nLATEX_COMPILE_PASS zh 19106\nROUND187_CHROMIUM_PASS zh 297\n"
+    }
+  ],
+  "limitations": [
+    "Other browser engines/physical devices and final cumulative release gate remain outstanding.",
+    "Analytic plot accuracy tests certify specified fixtures only, not arbitrary function plots.",
+    "Exact crossing translucent compositing and historical round42 multisurface failure remain open."
+  ]
+}

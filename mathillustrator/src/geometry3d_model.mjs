@@ -1,13 +1,13 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round961';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round961';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round961';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round977';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round965';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round961';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round983';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round1002';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round983';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round990';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round983';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round983';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round888';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round960';
+import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1003';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round982';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.

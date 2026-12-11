@@ -2,10 +2,10 @@
 
 Structural inventory of all browser-prefixed Python files and automatically discovered Node test modules. Registration and entry-point evidence are structural, not behavioral acceptance. Unregistered tests must be reconciled; do not blindly register or certify them.
 
-Browser files: 463; registered: 138; portable gate workflows: 79; Node test modules: 286.
+Browser files: 463; registered files: 142; registered workflows: 143; portable gate workflows: 79; Node test modules: 286.
 
-- registered: 138
-- unregistered entry point: 319
+- registered files: 142
+- unregistered entry point: 315
 - unregistered needs review: 6
 
 | Browser path | Classification | Gate name | Portable call | Assert count | Entry evidence |
@@ -79,6 +79,7 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_plotting_alignment.py | registered | browser-plotting-alignment | yes | 24 | with |
 | tests/browser_properties_layout_current.py | registered | browser-docked-properties | yes | 29 | main |
 | tests/browser_round102_seeded_interactions.py | registered | browser-seeded | no | 6 | main |
+| tests/browser_mixed_scene_benchmark.py | registered | browser-mixed-scene-benchmark | yes | 8 | with |
 | tests/browser_round103_performance.py | registered | browser-performance | no | 2 | main |
 | tests/browser_round104_churn.py | registered | browser-project-churn | no | 5 | with |
 | tests/browser_round106_3d_lifecycle.py | registered | browser-scene-lifecycle | no | 11 | main |
@@ -158,7 +159,7 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_round205_3d_performance.py | registered | browser-dense-preview-export | no | 15 | main |
 | tests/browser_round20_compact.py | unregistered entry point | — | no | 23 | main |
 | tests/browser_round212_exact_raster.py | unregistered entry point | — | no | 2 | with |
-| tests/browser_round212_implicit_scheduler.py | unregistered entry point | — | no | 7 | with |
+| tests/browser_round212_implicit_scheduler.py | registered | browser-dense-raster-roundtrip | no | 9 | with |
 | tests/browser_round213_scheduler.py | unregistered entry point | — | no | 5 | with |
 | tests/browser_round216_camera_benchmark.py | unregistered entry point | — | no | 1 | with |
 | tests/browser_round217_performance_fixture.py | unregistered entry point | — | no | 5 | with |
@@ -214,7 +215,7 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_round266_plot_slider_selection.py | unregistered entry point | — | no | 16 | with |
 | tests/browser_round267_plot_styles.py | unregistered entry point | — | no | 4 | with |
 | tests/browser_round267_style_guide.py | unregistered entry point | — | no | 18 | with |
-| tests/browser_round268_closed_fill.py | unregistered entry point | — | no | 8 | with |
+| tests/browser_round268_closed_fill.py | registered | browser-r268-closed-fill | yes | 8 | with |
 | tests/browser_round269_slider_edit_playback.py | unregistered entry point | — | no | 9 | with |
 | tests/browser_round26_closure_circle.py | unregistered entry point | — | no | 27 | main |
 | tests/browser_round270_fill_defaults.py | unregistered entry point | — | no | 6 | with |
@@ -257,7 +258,7 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_round39_3d.py | unregistered entry point | — | no | 25 | main |
 | tests/browser_round401_pinch.py | unregistered entry point | — | no | 9 | main |
 | tests/browser_round403_responsive.py | unregistered entry point | — | no | 14 | main |
-| tests/browser_round404_gesture_lifecycle.py | unregistered entry point | — | no | 10 | main |
+| tests/browser_round404_gesture_lifecycle.py | registered | browser-tablet-gesture-lifecycle | no | 10 | main |
 | tests/browser_round405_touch_controls.py | unregistered entry point | — | no | 9 | with |
 | tests/browser_round406_mobile_exports.py | unregistered entry point | — | no | 7 | with |
 | tests/browser_round409_vector_tips.py | unregistered entry point | — | no | 2 | with |
@@ -273,13 +274,13 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_round422_polyline_glyph.py | unregistered needs review | — | no | 1 | review |
 | tests/browser_round426_slider_glyph.py | unregistered needs review | — | no | 3 | review |
 | tests/browser_round427_angle_glyph.py | unregistered needs review | — | no | 5 | review |
-| tests/browser_round428_mobile_layout.py | unregistered entry point | — | no | 19 | main |
-| tests/browser_round429_mobile_edges.py | unregistered entry point | — | no | 6 | main |
+| tests/browser_round428_mobile_layout.py | registered | browser-responsive-planar / browser-responsive-spatial | no | 19 | main |
+| tests/browser_round429_mobile_edges.py | registered | browser-responsive-modals | no | 6 | main |
 | tests/browser_round42_http_startup.py | unregistered entry point | — | no | 6 | main |
 | tests/browser_round42_multisurface.py | unregistered entry point | — | no | 26 | main |
 | tests/browser_round431_glyphs.py | unregistered needs review | — | no | 5 | review |
 | tests/browser_round432_export_guides.py | registered | browser-export-guides | no | 9 | main |
-| tests/browser_round433_labels.py | unregistered entry point | — | no | 20 | with |
+| tests/browser_round433_labels.py | registered | browser-planar-label-fidelity | no | 20 | with |
 | tests/browser_round434_cache.py | unregistered entry point | — | no | 6 | with |
 | tests/browser_round435_labels.py | unregistered entry point | — | no | 3 | with |
 | tests/browser_round438_math_cache.py | unregistered entry point | — | no | 0 | with |
@@ -324,7 +325,7 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_round51r_plot_consistency.py | unregistered entry point | — | no | 26 | main |
 | tests/browser_round51s_axes.py | unregistered entry point | — | no | 12 | main |
 | tests/browser_round51t_geometry.py | unregistered entry point | — | no | 9 | with |
-| tests/browser_round520_visibility.py | unregistered entry point | — | no | 12 | main |
+| tests/browser_round520_visibility.py | registered | browser-six-visible-plots | no | 12 | main |
 | tests/browser_round524_spatial_points.py | unregistered entry point | — | no | 7 | with |
 | tests/browser_round525_spatial_linear.py | unregistered entry point | — | no | 9 | with |
 | tests/browser_round526_spatial_persistence.py | unregistered entry point | — | no | 16 | with |
@@ -448,12 +449,12 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 | tests/browser_spatial_clipping_audit.py | unregistered entry point | — | no | 4 | with |
 | tests/browser_spatial_dense_benchmark.py | unregistered entry point | — | no | 5 | with |
 | tests/browser_spatial_draft_edit_audit.py | unregistered entry point | — | no | 4 | with |
-| tests/browser_spatial_export_matrix_audit.py | unregistered entry point | — | no | 9 | with |
+| tests/browser_spatial_export_matrix_audit.py | registered | browser-spatial-export-matrix | no | 10 | with |
 | tests/browser_spatial_fill_order_audit.py | unregistered entry point | — | no | 3 | with |
 | tests/browser_spatial_frame_audit.py | unregistered entry point | — | no | 4 | with |
 | tests/browser_spatial_frame_continuity.py | unregistered entry point | — | no | 11 | with |
 | tests/browser_spatial_glyph_clearance_audit.py | unregistered entry point | — | no | 2 | with |
-| tests/browser_spatial_history_audit.py | unregistered entry point | — | no | 8 | with |
+| tests/browser_spatial_history_audit.py | registered | browser-spatial-mouse-history | no | 8 | with |
 | tests/browser_spatial_interrupt_audit.py | unregistered entry point | — | no | 7 | with |
 | tests/browser_spatial_mobile_controls_audit.py | unregistered entry point | — | no | 4 | with |
 | tests/browser_spatial_mutation_interrupt_audit.py | unregistered entry point | — | no | 4 | with |
@@ -763,3 +764,24 @@ Browser files: 463; registered: 138; portable gate workflows: 79; Node test modu
 
 - tests/checkpoint49_language_reference.test.mjs
 - tests/large_scene_checkpoint41.test.mjs
+
+
+CP105 inventory: 464 browser-prefixed files; 143 distinct registered browser scripts, 144 registered browser workflows, 80 portable workflows; 297 Node test modules. New registrations browser-planar-label-fidelity and browser-spatial-export-matrix passed through the gate. Historical table counts above retain their original checkpoint scope.
+
+CP111: two additional Chromium-only workflows registered and passed.
+
+CP114: registered browser-export-resource-lifecycle (Chromium-only gate); directly executed and passed.
+
+CP117: registered browser-import-adversarial-checkpoint117; direct Chromium execution passed. Actual browser_cut09_multitab exit 2 (administrator policy).
+
+CP138 incremental reconciliation: R212 and R520 registered and executed; historical inventory header above predates subsequent registrations.
+
+CP142–144: planar 10,000-object capacity and safe-ID preflight prevent partial polygon/derived-side mutation; exact boundary and transactional rejection verified. Maximum 1,000-object spatial scene validated against independent uncached recomputation with 20 parameters; actual Chromium 144 five live sliders, 750 rendered points, 250 segments, exact undo/redo passed. Targeted Node 19/19; JS 60/60; Python 492/492; gate 36/36. New browser regression registered for portable matrix (Firefox/WebKit not run). Cumulative Node run interrupted without final summary. 10B complete at supported local capacity scope; 29 complete, 29 partial, 2 pending. Cross-engine and extended endurance remain separate.
+
+CP154–156: 46/46 targeted Node tests and six actual Chromium 144 workflows passed: new planar current General intersection tool, two analytic circle-circle roots, cancellation, circle-constrained point drag to a distinct target, exact undo/redo; spatial constrained segment drag/parameter edit/reopen, plane/circle/sphere constrained creation, three-plane snap/preview equality, rigid movement with direct/inherited lock protection, planar gesture history. New portable workflow registered; gate self-tests 36/36, JS 60/60, Python 493/493. 07A and 07B COMPLETE at supported local interaction scope with earlier constraint-family/scale evidence. Historical Round27 combined layout/translation/export workflow not rerun in full; current interaction portion has a separate modern regression, layout evidence remains under 02/12. Other engines and physical device scope remains 08/12. No production code changes. 33 complete, 25 partial, 2 pending.
+
+CP169–171: actual Chromium 144 inspector edits and rendered SVG opacity .4/0/restoration for all 45 planar object types, 10 point-role style families (cross/empty/restoration), 30 standard line-pattern families, 33 width controls, 44 enabled solid-color controls and eight fillable representatives; four stroked plot modes separately passed R267. Offscreen atlas objects brought into view using normal zoom; vector field width comparison uses .2 and 7 to account for existing screen-space arrow-length cap. Existing CP159–168 planar/spatial appearance, special freehand/morphism roles, plot mode and closed-shape regressions retained. Targeted Node 9/9, two Chromium workflows, JS 60/60, Python 494/494, gate self-tests 36/36. Registered new portable planar appearance workflow: 86 workflows, 172 additional engine executions not yet run. No production changes. 03C COMPLETE at supported local rendered family/appearance-control scope; cross-engine and broader 03A operation coverage separate. 36 complete, 22 partial, 2 pending.
+
+CP172–174: 49/49 spatial family representatives resolved, six transform operations each (294 cases: 252 accepted, 42 intentionally unsupported); checked persistent reference order, retained type or transformed-point role, analytic translation/dilation coordinates where applicable, and radius/length/area/volume scaling. 45/45 planar types retain their resolved point/line/circle role through JSON validation/reload, alongside existing affine/inversion and dependent-role regressions. 49/49 targeted Node tests, four Chromium workflows (R292, R630, R694, spatial transform appearance). Historical R630 first failed at measurement selection using stale pre-edit screen coordinates; actual current rendered line coordinates transformed to client space preserve real click and label-picking assertions, parameter edit/history, save/reopen and SVG. R630 registered portable, 87 workflows/174 additional engine executions unrun. JS 60/60, Python 494/494, gate self-tests 36/36. No production changes. 03A COMPLETE at local supported family/role and transformation capability scope, broader numerical correctness and cross-engine evidence separate. 37 complete, 21 partial, 2 pending.
+
+CP184–186: planar programmable undefined-state recovery implemented using explicit null coordinate/measurement caches, strict formula and graph validation, dependent geometry suppression, recovery, history, clipboard, restoration, shared dimensional sliders, and bilingual tutorial. Strict legacy model recalculation remains default; editor opts into recovery. Full Node 1439/1439 across 309 modules, targeted 192/192, five current Chromium workflows, JS 60/60, Python 495/495, gate self-tests 36/36. New portable workflow registered; Firefox/WebKit not executed. 05B COMPLETE at supported local scope. 41 complete, 17 partial, 2 pending.

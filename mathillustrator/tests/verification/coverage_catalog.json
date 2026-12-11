@@ -262,7 +262,8 @@
       "coverageType": "measured-benchmark",
       "benchmarkTests": [
         "tests/verification/benchmark_performance.mjs",
-        "tests/browser_round103_performance.py"
+        "tests/browser_round103_performance.py",
+        "tests/browser_mixed_scene_benchmark.py"
       ]
     }
   ]

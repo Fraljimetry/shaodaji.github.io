@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseCurveExpression,parseComplexExpression} from '../src/plot_modes.mjs';
+const html=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+const source=readFileSync(new URL('../src/plot_modes.mjs',import.meta.url),'utf8');
+const section=id=>html.split(`id="${id}">`)[1].split('</section>')[0];
+const realNames=[...source.split('const REAL_FUNCS={')[1].split('};')[0].split('mod:')[0].matchAll(/\b([a-z][a-z0-9]*):/g)].map(m=>m[1]).concat(['mod','clamp']);
+const complexNames=[...source.split('const COMPLEX_FUNCTIONS=')[1].split(';')[0].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+for(const [id,names] of [['real-functions',realNames],['complex-functions',complexNames]])test(`${id}: both language tables match actual parser inventory`,()=>{
+ const tables=[...section(id).matchAll(/<table>(.*?)<\/table>/gs)];assert.equal(tables.length,2);
+ for(const [,table] of tables){const documented=[...table.matchAll(/<td><code>([a-z0-9 ]+)<\/code><\/td>/g)].flatMap(m=>m[1].split(' '));assert.deepEqual(documented.sort(),[...names].sort());}
+});
+test('complex reference examples have independent analytic values',()=>{
+ const cases=[['z^3-1',1,1,[-3,2]],['sin(z)',0,1,[0,Math.sinh(1)]],['log(z)',0,2,[Math.log(2),Math.PI/2]],['conj(z)',3,4,[3,-4]],['re(z)',3,4,[3,0]],['abs(z)',3,4,[5,0]],['pow(z,2)',3,4,[-7,24]],['norm(z)',3,4,[25,0]],['sqrt(z)',-4,0,[0,2]],['arg(z)',0,-1,[-Math.PI/2,0]]];
+ for(const [f,x,y,expected] of cases){const actual=parseComplexExpression(f)(x,y);actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-12,`${f}: ${actual}`));}
+});
+test('real reference multi-argument examples match independent values',()=>{
+ for(const [f,expected] of [['max(0,sin(x))',0],['min(x,0,2)',-2],['clamp(x,-1,1)',-1],['hypot(x,y)',Math.sqrt(13)],['atan2(y,x)',Math.atan2(3,-2)],['mod(x,3)',1],['round(-1.5)',-1]])assert.ok(Math.abs(parseCurveExpression(f,['x','y'])({x:-2,y:3})-expected)<1e-12,f);
+});
+test('spatial tutorial and keyboard reference agree on explicit slider copying',()=>{
+ const spatial=section('spatial-geometry');assert.match(spatial,/Explicitly selected sliders are copied independently under new names/);assert.match(spatial,/显式选中的滑块以新名称独立复制/);assert.doesNotMatch(spatial,/not copied slider definitions|不复制滑块定义/);
+});

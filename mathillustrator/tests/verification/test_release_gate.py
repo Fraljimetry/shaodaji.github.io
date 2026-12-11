@@ -238,6 +238,7 @@ class GateContractTests(unittest.TestCase):
         for name in ('browser-unnamed-algebra', 'browser-transform-objects',
                      'browser-shortcuts', 'browser-paste', 'browser-editing-history',
                      'browser-atlas', 'browser-atlas-fidelity', 'browser-implicit-topology',
+                     'browser-planar-label-fidelity', 'browser-spatial-export-matrix',
                      'browser-legacy-2d-sweep', 'browser-inversion-glyph',
                      'browser-derived-geometry', 'browser-tikzcd-export', 'browser-history-trash',
                      'browser-dependency-locks', 'browser-orbit-detail', 'browser-dense-preview-export'):
@@ -335,8 +336,12 @@ class GateContractTests(unittest.TestCase):
         self.assertEqual(gate.compatibility_specs('quick', 1200), [])
         for profile in ('local', 'release'):
             specs = gate.compatibility_specs(profile, 10000)
-            self.assertEqual(len(specs), 158)
-            self.assertTrue({'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-selection-lock-safety', 'browser-plot-control-matrix', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance', 'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-r829', 'browser-planar-inspector-matrix'} <= gate.PORTABLE_BROWSER_CHECKS)
+            self.assertEqual(len(specs), 176)
+            self.assertIn("browser-spatial-whole-transform", gate.PORTABLE_BROWSER_CHECKS)
+            self.assertIn("browser-planar-appearance-checkpoint171", gate.PORTABLE_BROWSER_CHECKS)
+            self.assertIn("browser-r268-closed-fill", gate.PORTABLE_BROWSER_CHECKS)
+            self.assertIn("browser-mixed-scene-benchmark", gate.PORTABLE_BROWSER_CHECKS)
+            self.assertTrue({'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-selection-lock-safety', 'browser-mixed-slider-clipboard', 'browser-plot-control-matrix', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance', 'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-r829', 'browser-planar-inspector-matrix'} <= gate.PORTABLE_BROWSER_CHECKS)
             self.assertTrue({'browser-export-cancellation', 'browser-r573', 'browser-r576', 'browser-r656', 'browser-r830', 'browser-r832', 'browser-r834', 'browser-r839', 'browser-r841', 'browser-r842', 'browser-r843'}.issubset(gate.PORTABLE_BROWSER_CHECKS))
             for engine in ('firefox', 'webkit'):
                 self.assertEqual({name.removesuffix('-' + engine) for name, _, _, _, e in specs if e == engine}, gate.PORTABLE_BROWSER_CHECKS)

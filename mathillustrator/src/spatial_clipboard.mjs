@@ -1,7 +1,7 @@
-import {validate3D} from './plot3d.mjs?cut=round977';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round977';
-import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round888';
-const clone=x=>JSON.parse(JSON.stringify(x));
+import {validate3D} from './plot3d.mjs?cut=round1003';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1003';
+import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round1003';
+import {clone} from './project_snapshot.mjs?cut=round983';
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
 export function captureSpatialSelection(doc,ids){
  const {graph}=validateGeometry3D(doc.scene3d?.geometry??[]);

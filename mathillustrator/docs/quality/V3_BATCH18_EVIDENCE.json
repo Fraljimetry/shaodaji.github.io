@@ -1,0 +1,68 @@
+{
+  "checkpoint": 114,
+  "packages": [
+    25,
+    33,
+    2
+  ],
+  "closed": [
+    "09A"
+  ],
+  "checks": [
+    {
+      "name": "churn",
+      "returnCode": 0,
+      "output": "{\n  \"round\": 104,\n  \"browser\": \"144.0.7559.96\",\n  \"platform\": \"Linux-6.18.64-x86_64-with-glibc2.41\",\n  \"cpu\": \"x86_64\",\n  \"importMedianMs\": 89.77,\n  \"heapMeasurement\": \"CDP Runtime.getHeapUsage after explicit GC\",\n  \"importCycles\": 12,\n  \"objectsPerCycle\": 120,\n  \"domNodeRange\": [\n    1681,\n    1681\n  ],\n  \"heapGrowthMiB\": 0.6,\n  \"pageErrors\": [],\n  \"passed\": true\n}\n"
+    },
+    {
+      "name": "export",
+      "returnCode": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n{\"round\": 109, \"passed\": true, \"cancelled_downloads\": 0, \"fresh_downloads\": 1, \"errors\": []}\n"
+    },
+    {
+      "name": "gallery",
+      "returnCode": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nGallery race verified: gallery-success\nGallery race verified: newer-file\nGallery race verified: newer-edit\nGallery race verified: pagehide\nPASS gallery startup, supersession, edit and pagehide\n"
+    },
+    {
+      "name": "gate",
+      "returnCode": 0,
+      "output": "[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmpo4zf8z75/result.json\n----------------------------------------------------------------------\nRan 36 tests in 2.098s\n\nOK\n"
+    },
+    {
+      "name": "js",
+      "returnCode": 0,
+      "output": "{\n  \"modules\": 60,\n  \"failed\": 0,\n  \"errors\": [],\n  \"passed\": true\n}\n"
+    },
+    {
+      "name": "node",
+      "returnCode": 0,
+      "output": "TAP version 13\n# Subtest: six archived gallery projects remain native and valid, without tutorial links\nok 1 - six archived gallery projects remain native and valid, without tutorial links\n  ---\n  duration_ms: 20.530801\n  type: 'test'\n  ...\n# Subtest: golden project contains non-overlapping Fibonacci squares and logarithmic spiral\nok 2 - golden project contains non-overlapping Fibonacci squares and logarithmic spiral\n  ---\n  duration_ms: 1.925078\n  type: 'test'\n  ...\n# Subtest: phase portraits contain four different bounded linear fields\nok 3 - phase portraits contain four different bounded linear fields\n  ---\n  duration_ms: 0.639876\n  type: 'test'\n  ...\n# Subtest: 3D presets evaluate to finite points away from singularities\nok 4 - 3D presets evaluate to finite points away from singularities\n  ---\n  duration_ms: 1.943415\n  type: 'test'\n  ...\n# Subtest: inverted points satisfy radial inversion invariant\nok 5 - inverted points satisfy radial inversion invariant\n  ---\n  duration_ms: 0.76141\n  type: 'test'\n  ...\n# Subtest: lineSphereIntersection: tangent creation has one point, existing branches survive coalescence\nok 6 - lineSphereIntersection: tangent creation has one point, existing branches survive coalescence\n  ---\n  duration_ms: 4.888825\n  type: 'test'\n  ...\n# Subtest: lineCircleIntersection: tangent creation has one point, existing branches survive coalescence\nok 7 - lineCircleIntersection: tangent creation has one point, existing branches survive coalescence\n  ---\n  duration_ms: 1.673459\n  type: 'test'\n  ...\n# Subtest: 1000-object reversed dependency chain, JSON roundtrip and missing-parent rejection\nok 8 - 1000-object reversed dependency chain, JSON roundtrip and missing-parent rejection\n  ---\n  duration_ms: 39.718878\n  type: 'test'\n  ...\n# Subtest: constraint parameter arrays must be dense and finite\nok 9 - constraint parameter arrays must be dense and finite\n  ---\n  duration_ms: 2.497573\n  type: 'test'\n  ...\n# Subtest: mixed chain recovers after parent degeneracy and survives reversed JSON roundtrip\nok 10 - mixed chain recovers after parent degeneracy and survives reversed JSON roundtrip\n  ---\n  duration_ms: 4.42179\n  type: 'test'\n  ...\n# Subtest: mixed graph rejects cycles, missing parents and incompatible parent types\nok 11 - mixed graph rejects cycles, missing parents and incompatible parent types\n  ---\n  duration_ms: 0.549891\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 159.465875\n"
+    },
+    {
+      "name": "python",
+      "returnCode": 0,
+      "output": "PYTHON_SOURCE_SYNTAX_PASS 489/489\n"
+    },
+    {
+      "name": "recovery",
+      "returnCode": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nCP36: empty corrupt backup preserved despite edit\nCP35: failed download releases URL and temporary anchor\nCP38: pagehide invalidates pending import and commits playback boundary\nCP37: overlapping reads and malformed replacement preserve newest intent\nPASS failure-path cleanup, storage, import and page lifecycle\n"
+    },
+    {
+      "name": "resources",
+      "returnCode": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS 3 successful raster exports and 1 canceled export release all tracked URLs, canvases and anchors\n"
+    },
+    {
+      "name": "scene",
+      "returnCode": 0,
+      "output": "{\n  \"round\": 106,\n  \"browser\": \"Chromium\",\n  \"cycles\": 20,\n  \"cameraOrbits\": 20,\n  \"modeSwitches\": 40,\n  \"faceRange\": [\n    800,\n    2048\n  ],\n  \"domNodeRange\": [\n    2034,\n    3282\n  ],\n  \"postGCGrowthMiB\": 0.5,\n  \"medianCycleMs\": 367.5,\n  \"pageErrors\": [],\n  \"passed\": true\n}\n"
+    }
+  ],
+  "navigation": {
+    "status": "BLOCKED",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:37865/index.html?example=golden-ratio"
+  },
+  "measurement_note": "Parallel browser processes; heap and functional checks are bounded local evidence, timing is not a controlled performance benchmark."
+}

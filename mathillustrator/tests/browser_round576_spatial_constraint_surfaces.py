@@ -39,5 +39,6 @@ with sync_playwright() as pw:
             assert not errors, errors
             print(f'{kind}: constrained creation verified', flush=True)
             page.close()
+        print('PASS: plane, circle and sphere constrained creation')
     finally:
         browser.close()

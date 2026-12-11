@@ -1,5 +1,7 @@
 import {plotState} from './plot_capabilities.mjs?cut=round308';
-import {POINT_LIKE,pointRole} from './model.mjs?cut=round977';
+import {POINT_LIKE,pointRole} from './model.mjs?cut=round1003';
+import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1003';
+import {spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round983';
 /** Transient editor selection helpers. Never serialize selection into project JSON. */
 export const FILL_TYPES=new Set(['polygon','regularPolygon','ellipse','rectangle','parallelogram','node']);
 export const POINT_TYPES=new Set(POINT_LIKE);
@@ -42,11 +44,31 @@ export function planarFillable(o,lookup=()=>null,seen=new Set()){
 export function planarLinePatternApplicable(o,lookup=()=>null){
  return !pointRole(o,lookup)&&!plotState(o).raster&&!['freehand','morphism','text','node'].includes(o.type);
 }
+export function planarAppearanceApplicable(o,property,lookup=()=>null){
+ const state=plotState(o);
+ if(property==='fill')return o.type==='node'||planarFillable(o,lookup);
+ if(property==='width')return state.widthEnabled&&!pointRole(o,lookup)&&o.type!=='text';
+ if(property==='stroke')return state.solidEnabled;
+ if(property==='pointSize'||property==='pointShape')return pointRole(o,lookup);
+ if(property==='linePattern')return planarLinePatternApplicable(o,lookup);
+ return property==='opacity';
+}
 export function compatibleObjects(objects,property,lookup=()=>null,lockedIds=new Set()){
  return objects.filter(o=>{
   if(o.locked||lockedIds.has(o.id))return false;
-  const state=plotState(o);
-  if(property==='stroke'&&!state.solidEnabled||property==='width'&&!state.widthEnabled)return false;
-  return property==='fill'?(o.type==='node'||planarFillable(o,lookup)):['pointSize','pointShape'].includes(property)?pointRole(o,lookup):property==='linePattern'?planarLinePatternApplicable(o,lookup):property==='width'?!pointRole(o,lookup):['stroke','opacity'].includes(property);
+  return planarAppearanceApplicable(o,property,lookup);
  });
+}
+
+/** Shared single/bulk spatial appearance contract. Reference measurements
+ * render only a label, not the connecting line used by distance/angle. */
+export function spatialAppearanceApplicable(type,property){
+ const point=spatialPointType(type),labelOnly=spatialObjectMeasurementTypes.includes(type);
+ if(property==='fill')return spatialFillable(type);
+ if(property==='pointSize'||property==='pointShape')return point;
+ if(property==='width'||property==='linePattern')return !point&&!labelOnly;
+ return property==='stroke'||property==='opacity';
+}
+export function spatialCompatibleObjects(objects,property){
+ return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(property==='width'&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
 }

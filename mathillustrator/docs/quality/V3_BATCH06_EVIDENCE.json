@@ -1,0 +1,45 @@
+{
+  "checkpoint": 78,
+  "checks": [
+    {
+      "name": "browser-responsive-planar",
+      "status": "PASS",
+      "returnCode": 0,
+      "command": [
+        "python",
+        "tests/browser_round428_mobile_layout.py",
+        "--mode",
+        "2d"
+      ],
+      "stdout": "PASS 2D 320x568: full canvas, controls, header, drawers, footer\nPASS 2D 360x640: full canvas, controls, header, drawers, footer\nPASS 2D 375x667: full canvas, controls, header, drawers, footer\nPASS 2D 390x844: full canvas, controls, header, drawers, footer\nPASS 2D 430x932: full canvas, controls, header, drawers, footer\nPASS 2D 568x320: full canvas, controls, header, drawers, footer\nPASS 2D 667x375: full canvas, controls, header, drawers, footer\nPASS 2D 844x390: full canvas, controls, header, drawers, footer\nPASS 2D 820x1180: full canvas, controls, header, drawers, footer\nPASS 2D 1024x768: full canvas, controls, header, drawers, footer\nPASS 2D 1366x1024: full canvas, controls, header, drawers, footer\nPASS language switch and no uncaught browser errors\n",
+      "engine": "chromium"
+    },
+    {
+      "name": "browser-responsive-spatial",
+      "status": "PASS",
+      "returnCode": 0,
+      "command": [
+        "python",
+        "tests/browser_round428_mobile_layout.py",
+        "--mode",
+        "3d"
+      ],
+      "stdout": "PASS 3D 320x568: full canvas, controls, header, drawers, footer\nPASS 3D 360x640: full canvas, controls, header, drawers, footer\nPASS 3D 375x667: full canvas, controls, header, drawers, footer\nPASS 3D 390x844: full canvas, controls, header, drawers, footer\nPASS 3D 430x932: full canvas, controls, header, drawers, footer\nPASS 3D 568x320: full canvas, controls, header, drawers, footer\nPASS 3D 667x375: full canvas, controls, header, drawers, footer\nPASS 3D 844x390: full canvas, controls, header, drawers, footer\nPASS 3D 820x1180: full canvas, controls, header, drawers, footer\nPASS 3D 1024x768: full canvas, controls, header, drawers, footer\nPASS 3D 1366x1024: full canvas, controls, header, drawers, footer\nPASS language switch and no uncaught browser errors\n",
+      "engine": "chromium"
+    },
+    {
+      "name": "browser-responsive-modals",
+      "status": "PASS",
+      "returnCode": 0,
+      "command": [
+        "python",
+        "tests/browser_round429_mobile_edges.py"
+      ],
+      "stdout": "PASS 320x568 en light\nPASS 320x568 en dark\nPASS 320x568 zh light\nPASS 320x568 zh dark\nPASS 568x320 en light\nPASS 568x320 en dark\nPASS 568x320 zh light\nPASS 568x320 zh dark\nPASS 390x844 en light\nPASS 390x844 en dark\nPASS 390x844 zh light\nPASS 390x844 zh dark\nPASS 844x390 en light\nPASS 844x390 en dark\nPASS 844x390 zh light\nPASS 844x390 zh dark\nPASS 1366x1024 en light\nPASS 1366x1024 en dark\nPASS 1366x1024 zh light\nPASS 1366x1024 zh dark\nPASS simulated keyboard layout contract\n",
+      "engine": "chromium"
+    }
+  ],
+  "targetedNode": "TAP version 13\n# Subtest: capability states distinguish stored settings from active controls\nok 1 - capability states distinguish stored settings from active controls\n  ---\n  duration_ms: 1.704054\n  type: 'test'\n  ...\n# Subtest: registry boundaries agree with stored 2D and 3D model contracts\nok 2 - registry boundaries agree with stored 2D and 3D model contracts\n  ---\n  duration_ms: 7.867194\n  type: 'test'\n  ...\n# Subtest: checked-in schema mirrors the registry palette enums and numeric bounds\nok 3 - checked-in schema mirrors the registry palette enums and numeric bounds\n  ---\n  duration_ms: 1.505584\n  type: 'test'\n  ...\n# Subtest: R92 layouts are docked by default and prior Float preferences are ignored\nok 4 - R92 layouts are docked by default and prior Float preferences are ignored\n  ---\n  duration_ms: 1.475368\n  type: 'test'\n  ...\n# Subtest: R45 collapsed state is explicitly boolean and does not leak into scene files\nok 5 - R45 collapsed state is explicitly boolean and does not leak into scene files\n  ---\n  duration_ms: 0.206913\n  type: 'test'\n  ...\n# Subtest: R45 reject malformed inherited / foreign preference geometry without NaN or prototype leakage\nok 6 - R45 reject malformed inherited / foreign preference geometry without NaN or prototype leakage\n  ---\n  duration_ms: 1.595801\n  type: 'test'\n  ...\n# Subtest: R45 float visual clamping never mutates preferred saved layout\nok 7 - R45 float visual clamping never mutates preferred saved layout\n  ---\n  duration_ms: 0.400435\n  type: 'test'\n  ...\n# Subtest: R45 dock split protects minimum object list space, even on tiny viewport\nok 8 - R45 dock split protects minimum object list space, even on tiny viewport\n  ---\n  duration_ms: 0.207433\n  type: 'test'\n  ...\n# Subtest: point shapes and geometric line patterns survive JSON round-trip\nok 9 - point shapes and geometric line patterns survive JSON round-trip\n  ---\n  duration_ms: 12.011032\n  type: 'test'\n  ...\n# Subtest: invalid point style, illegal line pattern, and wrong role fail without mutating data\nok 10 - invalid point style, illegal line pattern, and wrong role fail without mutating data\n  ---\n  duration_ms: 1.902664\n  type: 'test'\n  ...\n# Subtest: legacy geometry without new styling fields remains valid\nok 11 - legacy geometry without new styling fields remains valid\n  ---\n  duration_ms: 0.796683\n  type: 'test'\n  ...\n# Subtest: R51H: all derived points have one shared geometry role and remain live\nok 12 - R51H: all derived points have one shared geometry role and remain live\n  ---\n  duration_ms: 11.085064\n  type: 'test'\n  ...\n# Subtest: R51H: all computed points appear in the spatial index for snapping and picking\nok 13 - R51H: all computed points appear in the spatial index for snapping and picking\n  ---\n  duration_ms: 2.484994\n  type: 'test'\n  ...\n# Subtest: R51H: generated line kinds can act as line references without accidental circle promotion\nok 14 - R51H: generated line kinds can act as line references without accidental circle promotion\n  ---\n  duration_ms: 3.493357\n  type: 'test'\n  ...\n# Subtest: Round 66: dilation image is a point in the dependency resolver, midpoint, nesting, and saved projects\nok 15 - Round 66: dilation image is a point in the dependency resolver, midpoint, nesting, and saved projects\n  ---\n  duration_ms: 7.495452\n  type: 'test'\n  ...\n# Subtest: Round 66: transformed curves are not points, including a one-vertex curve\nok 16 - Round 66: transformed curves are not points, including a one-vertex curve\n  ---\n  duration_ms: 2.133893\n  type: 'test'\n  ...\n# Subtest: Round 66: singular inversion does not become a point at the origin\nok 17 - Round 66: singular inversion does not become a point at the origin\n  ---\n  duration_ms: 1.571284\n  type: 'test'\n  ...\n# Subtest: published spatial project schema includes the existing runtime repertoire and limits\nok 18 - published spatial project schema includes the existing runtime repertoire and limits\n  ---\n  duration_ms: 1.576782\n  type: 'test'\n  ...\n# Subtest: legacy and anchored spatial project roundtrips preserve exact parameters and positions\nok 19 - legacy and anchored spatial project roundtrips preserve exact parameters and positions\n  ---\n  duration_ms: 6.97795\n  type: 'test'\n  ...\n# Subtest: whole-shape transformations preserve explicit appearance across construction paths\nok 20 - whole-shape transformations preserve explicit appearance across construction paths\n  ---\n  duration_ms: 12.812764\n  type: 'test'\n  ...\n1..20\n# tests 20\n# suites 0\n# pass 20\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 251.097179\n",
+  "gateSelfTests": "......................[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmpjqijsdw6/result.json\n..............\n----------------------------------------------------------------------\nRan 36 tests in 2.429s\n\nOK\n",
+  "note": "Actual Chromium touch emulation; simulated keyboard only. No production changes."
+}

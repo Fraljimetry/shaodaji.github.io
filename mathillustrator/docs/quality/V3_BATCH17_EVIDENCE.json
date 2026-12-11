@@ -1,0 +1,87 @@
+{
+  "checkpoint": 111,
+  "packages": [
+    24,
+    34,
+    2
+  ],
+  "closed": [
+    "07C",
+    "07D",
+    "07E"
+  ],
+  "node_targeted": 29,
+  "browser_distinct_passed": 6,
+  "checks": [
+    {
+      "name": "browser_planar_gesture_history",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS planar slider release, no-op redo preservation, pending touch and pinch undo cancellation, recovery (synthetic pointer events)\n"
+    },
+    {
+      "name": "browser_round404_gesture_lifecycle",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PASS cancelled 2D pinch restores view\nPASS three-finger interruption resumes pinch without ghost points\nPASS blur rolls back orbit and subsequent orbit works\nPASS cancelled 3D pinch restores zoom\n"
+    },
+    {
+      "name": "browser_round868_spatial_group",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nSpatial group selection, rigid drag, undo, duplication and deletion verified: PASS\n"
+    },
+    {
+      "name": "browser_round890_pointer_completion",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nSpatial release coordinates, cancelled camera rollback and overlay guard verified (synthetic pointer events)\nPASS\n"
+    },
+    {
+      "name": "browser_spatial_history_audit",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "Spatial history: drag cancellation, undo/redo, selection reset and rejected import verified\n"
+    },
+    {
+      "name": "browser_spatial_touch_history_audit",
+      "engine": "chromium",
+      "returnCode": 0,
+      "status": "PASS",
+      "output": "PASS: Spatial touch history: pending tap, pinch cancellation and recovery verified\n"
+    },
+    {
+      "name": "browser-spatial-mouse-history",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_spatial_history_audit.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.677,
+      "stdoutTail": "PASS: Spatial history: drag cancellation, undo/redo, selection reset and rejected import verified\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-tablet-gesture-lifecycle",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round404_gesture_lifecycle.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 5.524,
+      "stdoutTail": "PASS cancelled 2D pinch restores view\nPASS three-finger interruption resumes pinch without ghost points\nPASS blur rolls back orbit and subsequent orbit works\nPASS cancelled 3D pinch restores zoom\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    }
+  ],
+  "node_output": "TAP version 13\n# Subtest: paired history restores document and trash through repeated undo/redo without aliases\nok 1 - paired history restores document and trash through repeated undo/redo without aliases\n  ---\n  duration_ms: 1.575491\n  type: 'test'\n  ...\n# Subtest: failed restoration leaves both history stacks intact; branch clears redo\nok 2 - failed restoration leaves both history stacks intact; branch clears redo\n  ---\n  duration_ms: 0.453085\n  type: 'test'\n  ...\n# Subtest: history limits preserve paired entries and retain one oversized snapshot\nok 3 - history limits preserve paired entries and retain one oversized snapshot\n  ---\n  duration_ms: 0.204989\n  type: 'test'\n  ...\n# Subtest: shared commit skips absent and unchanged boundaries\nok 4 - shared commit skips absent and unchanged boundaries\n  ---\n  duration_ms: 0.204399\n  type: 'test'\n  ...\n# Subtest: history budget includes serialized trash and bounds both undo and redo stacks\nok 5 - history budget includes serialized trash and bounds both undo and redo stacks\n  ---\n  duration_ms: 0.381787\n  type: 'test'\n  ...\n# Subtest: 1000 mixed document/trash edits preserve bounded history and branch integrity\nok 6 - 1000 mixed document/trash edits preserve bounded history and branch integrity\n  ---\n  duration_ms: 27.912085\n  type: 'test'\n  ...\n# Subtest: linear camera rays clamp segment and ray parameters\nok 7 - linear camera rays clamp segment and ray parameters\n  ---\n  duration_ms: 7.407674\n  type: 'test'\n  ...\n# Subtest: plane and circle ray mapping\nok 8 - plane and circle ray mapping\n  ---\n  duration_ms: 1.319804\n  type: 'test'\n  ...\n# Subtest: sphere ray branch continuity and outside drag\nok 9 - sphere ray branch continuity and outside drag\n  ---\n  duration_ms: 0.393445\n  type: 'test'\n  ...\n# Subtest: sphere pointer retains intrinsic branches at microscopic scales and long ray distances\nok 10 - sphere pointer retains intrinsic branches at microscopic scales and long ray distances\n  ---\n  duration_ms: 0.473556\n  type: 'test'\n  ...\n# Subtest: unrepresentable linear pointer parameters are rejected before mutation\nok 11 - unrepresentable linear pointer parameters are rejected before mutation\n  ---\n  duration_ms: 0.261816\n  type: 'test'\n  ...\n# Subtest: lock schema and inherited locks\nok 12 - lock schema and inherited locks\n  ---\n  duration_ms: 3.730456\n  type: 'test'\n  ...\n# Subtest: rigid translation preserves differences and does not mutate source\nok 13 - rigid translation preserves differences and does not mutate source\n  ---\n  duration_ms: 0.452985\n  type: 'test'\n  ...\n# Subtest: locked target or defining point prevents whole drag\nok 14 - locked target or defining point prevents whole drag\n  ---\n  duration_ms: 0.24481\n  type: 'test'\n  ...\n# Subtest: formula and derived references are not rewritten\nok 15 - formula and derived references are not rewritten\n  ---\n  duration_ms: 0.784054\n  type: 'test'\n  ...\n# Subtest: invalid translation is rejected atomically\nok 16 - invalid translation is rejected atomically\n  ---\n  duration_ms: 0.134594\n  type: 'test'\n  ...\n# Subtest: group translation deduplicates shared points\nok 17 - group translation deduplicates shared points\n  ---\n  duration_ms: 0.275606\n  type: 'test'\n  ...\n# Subtest: group movement rejects any locked or nonmovable member\nok 18 - group movement rejects any locked or nonmovable member\n  ---\n  duration_ms: 0.191008\n  type: 'test'\n  ...\n# Subtest: typed identities distinguish colliding IDs and retain native ID types\nok 19 - typed identities distinguish colliding IDs and retain native ID types\n  ---\n  duration_ms: 0.266944\n  type: 'test'\n  ...\n# Subtest: mixed deletion preflight includes descendants and is pure\nok 20 - mixed deletion preflight includes descendants and is pure\n  ---\n  duration_ms: 0.706347\n  type: 'test'\n  ...\n# Subtest: one locked or stale member blocks the entire preflight\nok 21 - one locked or stale member blocks the entire preflight\n  ---\n  duration_ms: 0.64182\n  type: 'test'\n  ...\n# Subtest: independent spatial plots do not block slider deletion, formula geometry does\nok 22 - independent spatial plots do not block slider deletion, formula geometry does\n  ---\n  duration_ms: 0.521098\n  type: 'test'\n  ...\n# Subtest: selection transitions preserve typed identity and activation order\nok 23 - selection transitions preserve typed identity and activation order\n  ---\n  duration_ms: 0.259012\n  type: 'test'\n  ...\n# Subtest: selection transitions discard stale entries and reject stale targets\nok 24 - selection transitions discard stale entries and reject stale targets\n  ---\n  duration_ms: 0.137328\n  type: 'test'\n  ...\n# Subtest: spatial plot parsers do not accept shared slider variables\nok 25 - spatial plot parsers do not accept shared slider variables\n  ---\n  duration_ms: 1.634339\n  type: 'test'\n  ...\n# Subtest: multiple slider identities toggle independently and delete atomically\nok 26 - multiple slider identities toggle independently and delete atomically\n  ---\n  duration_ms: 0.663362\n  type: 'test'\n  ...\n# Subtest: cross-dimensional deletion respects externally locked planar dependencies\nok 27 - cross-dimensional deletion respects externally locked planar dependencies\n  ---\n  duration_ms: 0.976536\n  type: 'test'\n  ...\n# Subtest: typed planar inventory and mixed deletion preflight share cross-dimensional slider guards\nok 28 - typed planar inventory and mixed deletion preflight share cross-dimensional slider guards\n  ---\n  duration_ms: 1.54213\n  type: 'test'\n  ...\n# Subtest: large group translation visits the dependency graph once and deduplicates shared anchors\nok 29 - large group translation visits the dependency graph once and deduplicates shared anchors\n  ---\n  duration_ms: 16.120858\n  type: 'test'\n  ...\n1..29\n# tests 29\n# suites 0\n# pass 29\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 164.005499\n",
+  "gate_output": "......................[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmp5gwi9qd4/result.json\n..............\n----------------------------------------------------------------------\nRan 36 tests in 2.031s\n\nOK\n"
+}

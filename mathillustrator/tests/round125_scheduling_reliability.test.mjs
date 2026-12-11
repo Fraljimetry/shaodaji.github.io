@@ -63,3 +63,18 @@ test('Round125 multi-plot camera changes do not resample world meshes',()=>{
  assert.equal(second.faces.length,first.faces.length);
  assert.ok(second.faces.every(f=>f.points.every(p=>p.every(Number.isFinite))));
 });
+
+test('checkpoint147 successive cancelled camera tasks preserve final exact projection and warm cache',()=>{
+ const scene=make('surface3d',['sin(x)*cos(y)'],32);
+ add3DPlot(scene,'implicit3d',['x^2+y^2+z^2=5']);
+ const initial=project3DScene(scene,800,600);assert.ok(initial.faces.length>0);
+ for(let i=0;i<16;i++){
+  scene.options.yaw=i*11;const task=create3DProjectionTask(scene,800,600);
+  for(let j=0;j<3;j++){const status=task.step(0);assert.equal(status.done,false);assert.equal(task.units,j+1);}
+  task.cancel();assert.deepEqual(task.step(20),{done:true,cancelled:true,result:null});
+ }
+ const exact=project3DScene(scene,800,600),task=create3DProjectionTask(scene,800,600);let status;
+ for(let i=0;i<20000;i++){const before=task.units;status=task.step(20);assert.ok(task.units-before<=128);if(status.done)break;}
+ assert.ok(status.done);assert.deepEqual(status.result,exact);assert.equal(exact.evaluations,0);
+ assert.ok(meshCacheStats().estimatedBytes<=meshCacheStats().limitBytes);
+});

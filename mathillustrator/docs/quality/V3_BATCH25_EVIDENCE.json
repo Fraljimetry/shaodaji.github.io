@@ -1,0 +1,443 @@
+{
+  "checkpoint": 135,
+  "summary": "CP133–135: full current Node regression 1378/1378 across 300 modules, zero failures, skipped, cancelled or todo; 310000 seeded mathematical cases across 31 families, zero failures; JS 60/60, Python 491/491, gate self-tests 36/36. Coverage catalog structural validation passed, not executed browser coverage. Reconciled all 60 unique package ledger entries; 28 complete, 30 partial, 2 pending. Refreshed 12A on current source; no new package closures. Current browser matrix, historical raster discrepancy and all outstanding external evidence remain open. No production changes.",
+  "node": {
+    "modules": 300,
+    "tests": 1378,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "exit": 0,
+    "log_sha256": "aeafb9a593446bc58bf6fd131cd78cba0e4401e49fa7de0a44fecdc6c57c5c0d"
+  },
+  "math": {
+    "frameworkVersion": 1,
+    "seed": 1511506142,
+    "results": [
+      {
+        "family": "rotation.isometry",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "reflection.involution",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "translation.isometry",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "dilation.composition",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "inversion.involution",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "circumcircle.incidence",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "segment.projection_roundtrip",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "numeric.degeneracy_scale",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "numeric.domain_and_finite",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "numeric.tolerance_equivariance",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "numeric.adversarial_boundaries",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "shape.polygon_scale",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "line.intersection_symmetry",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "circle.line_incidence",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "circle.circle_incidence",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "line.domain_boundary",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "circle.domain_boundary",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "circle.tangency_branches",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "dependency.branch_identity",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "dependency.recompute",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "dependency.cycles_and_deletion",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "integration.json_roundtrip",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "integration.history_snapshots",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "conic.ellipse_focal_sum",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "conic.parabola_focus_directrix",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "conic.hyperbola_focal_difference",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "curve.spline_interpolation",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "curve.bezier_convex_hull",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "point.support_incidence",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "plot.2d_sampling",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      },
+      {
+        "family": "plot.3d_sampling",
+        "count": 10000,
+        "passed": 10000,
+        "failed": 0,
+        "failures": []
+      }
+    ],
+    "scales": [
+      1e-09,
+      1e-06,
+      0.001,
+      1,
+      1000,
+      1000000
+    ],
+    "total": 310000,
+    "failed": 0
+  },
+  "remaining": [
+    {
+      "package": "01D",
+      "name": "Browser infrastructure",
+      "status": "PARTIAL",
+      "last_evidence": "79 portable workflows registered; explicit Chromium engine evidence confirmed; Firefox and WebKit executables absent."
+    },
+    {
+      "package": "03A",
+      "name": "Geometry capabilities",
+      "status": "PARTIAL",
+      "last_evidence": "spatial whole-object transformation appearance now preserved in toolbar and Algebra paths; full role and capability parity audit remains open."
+    },
+    {
+      "package": "03C",
+      "name": "Appearance",
+      "status": "PARTIAL",
+      "last_evidence": "bulk semantic roles and plots-only spatial scene fix verified."
+    },
+    {
+      "package": "05B",
+      "name": "Undefined recovery",
+      "status": "PARTIAL",
+      "last_evidence": "spatial cache now distinguishes signed zero and nonfinite/undefined scalar states; cached and uncached recovery agree. Planar undefined-state migration remains open."
+    },
+    {
+      "package": "05C",
+      "name": "Precision",
+      "status": "PARTIAL",
+      "last_evidence": "CP94–96 focal ellipse intermediate overflow corrected and three extreme-scale cases passed; spatial construction frame and circumsphere normalization corrected for subnormal lengths; further numerical family coverage remains."
+    },
+    {
+      "package": "05D",
+      "name": "Invariants",
+      "status": "PARTIAL",
+      "last_evidence": "CP99 31,000 additional seeded checks and eleven analytic regressions passed; scale-invariant sphere/line/circle intersection regressions at five scales, including 1e-200."
+    },
+    {
+      "package": "05E",
+      "name": "Degeneracy",
+      "status": "PARTIAL",
+      "last_evidence": "CP99 near-parallel and microscopic skew spatial line/plane intersection regressions passed; curved solid perpendicularity now checked on normalized directions; five scales verified."
+    },
+    {
+      "package": "06A",
+      "name": "Projection/clipping",
+      "status": "PARTIAL",
+      "last_evidence": "CP102 finite extreme bounds and overflowing depth interpolation fixed; actual clipped SVG and solid picking passed. exact near-plane vertices no longer duplicated during polygon clipping; real Chromium clipped plot SVG passed."
+    },
+    {
+      "package": "06B",
+      "name": "Transparency",
+      "status": "PARTIAL",
+      "last_evidence": "CP102 crossing surfaces preserve cooperative/synchronous ordering and do not occlude geometry; exact compositing still open. zero-effective-opacity plots no longer consume sampling or primitive budgets; camera region, plot identities and opacity restoration preserved in Chromium SVG. Existing translucent painter approximation remains explicitly documented."
+    },
+    {
+      "package": "06C",
+      "name": "Occlusion",
+      "status": "PARTIAL",
+      "last_evidence": "CP102 invalid eye-plane picking rejected; solid face and clipped triangle browser checks passed. invalid/nonfinite projected depths and perspective eye-plane values rejected; opaque point and segment depth regressions passed. Construction guides remain translucent by design; full surface-crossing and compatibility matrix remains release scope."
+    },
+    {
+      "package": "07A",
+      "name": "Constrained dragging",
+      "status": "PARTIAL",
+      "last_evidence": "sphere-ray intrinsic branches preserved at five scales, including 1e-200; nonrepresentable linear parameters rejected. Chromium segment drag, keyboard editing, undo/redo/reopen and plane/circle/sphere creation passed."
+    },
+    {
+      "package": "07B",
+      "name": "Snapping",
+      "status": "PARTIAL",
+      "last_evidence": "normalized microscopic edge foot, scale-safe sphere/circle sections, relative plane-membership checks, finite camera projection guards; Chromium three-plane grid snap and preview/commit equality passed."
+    },
+    {
+      "package": "08D",
+      "name": "Mobile gestures",
+      "status": "PARTIAL",
+      "last_evidence": "suppress rearming pinch after third-contact cancellation or off-canvas panel interruption; synthetic event regressions and Chromium CDP cancellation passed. Physical devices outstanding."
+    },
+    {
+      "package": "08E",
+      "name": "Viewport/device compatibility",
+      "status": "PARTIAL",
+      "last_evidence": "refresh keyboard-height constraint on layout viewport resize, in addition to visual viewport events; simulated resize regression passed. Real keyboard, other engines and full viewport matrix outstanding."
+    },
+    {
+      "package": "09B",
+      "name": "Storage",
+      "status": "PARTIAL",
+      "last_evidence": "empty stored strings recognized as malformed recovery copies, preserving the conflict pause and original bytes after editing. Existing compare-and-write and cross-tab-event simulation passed; actual cross-tab stress remains open."
+    },
+    {
+      "package": "09D",
+      "name": "Interruptions",
+      "status": "PARTIAL",
+      "last_evidence": "pagehide invalidates asynchronous import/export requests, commits active slider playback and clears the redundant save timer. Synthetic page lifecycle regression verifies stopped playback, history and rejected delayed file read. Gallery requests share file import supersession; CP57 isolated Chromium startup race verifies successful gallery load, newer file, newer edit and pagehide; actual navigation remains open. CP114 repeated gallery races and recovery; localhost navigation blocked by administrator policy."
+    },
+    {
+      "package": "09E",
+      "name": "Long-running operation",
+      "status": "PARTIAL",
+      "last_evidence": "corrected repeated replacement test to await distinct project identity and collect actual CDP post-GC heap usage; 12 × 120 objects, constant 1681 DOM nodes, +0.56 MiB heap. CP120: 50 imports, 40 camera orbits and 80 switches passed; elapsed-duration sessions and other engines outstanding."
+    },
+    {
+      "package": "10B",
+      "name": "Large scenes",
+      "status": "PARTIAL",
+      "last_evidence": "permanent Node stress fixture validates a 6,000-image planar transformation chain, inherited dependency closure, changed anchor coordinates and non-point transform classification; 1,000 spatial objects exercise shared parents and slider-related cache correctness. CP123 mixed spatial 100/500/1,000-object browser workload passed; larger mixed and multi-slider workloads remain open."
+    },
+    {
+      "package": "10C",
+      "name": "Recomputation",
+      "status": "PARTIAL",
+      "last_evidence": "memoized structural point roles per planar resolver snapshot; avoids repeated ancestor walks, retains invalidation on new resolver, preserves transformed line semantics. Reproducible baseline/current comparison shows median 1684.75 to 7.82 ms for 6,000 chained images. Broader dependency scheduling remains open."
+    },
+    {
+      "package": "10D",
+      "name": "Rendering optimization",
+      "status": "PARTIAL",
+      "last_evidence": "bounded single-run depth sort avoids copied section and unnecessary merge-buffer allocation, retains yield boundary and stable ties. Exact projection goldens and boundary-size regressions passed. Measured aggregate short-run sort time 107.31 to 102.11 ms; not a demonstrated material speedup. Wider interactive/rendering budgets remain open."
+    },
+    {
+      "package": "10E",
+      "name": "Memory",
+      "status": "PARTIAL",
+      "last_evidence": "locus sampling cache now belongs to a committed generation/revision, strictly bounded to 16 entries and 2064 samples; transient slider/gesture coordinates bypass cache. Chromium deterministic state probe verifies live geometry, rollback, replacement and eviction. CP120: 288 projections and forced LRU eviction passed; browser post-GC growth 1.45 MiB (imports) and 0.67 MiB (camera/switches). Extended-duration memory endurance remains open."
+    },
+    {
+      "package": "11A",
+      "name": "Duplication",
+      "status": "PARTIAL",
+      "last_evidence": "CP90 shared arithmetic and snapshot implementation plus prior shared plot cache; broader shared UI consolidation remains open."
+    },
+    {
+      "package": "11C",
+      "name": "Localization",
+      "status": "PARTIAL",
+      "last_evidence": "Chinese dynamic clipboard copy, cut, duplicate, paste, in-place paste and destination-slider notices preserve counts and names; targeted translation regressions passed. CP127–129: 125 additional messages translated; dynamic accessibility attributes and inherited input-hint keys corrected; 28 Node tests and four Chromium workflows passed. Remaining 238 exact literal candidates include internal errors and require reachability review; dynamic coverage remains open."
+    },
+    {
+      "package": "11D",
+      "name": "Bilingual tutorial",
+      "status": "PARTIAL",
+      "last_evidence": "corrected multi-slider selection and planar dependent deletion guidance in both languages; existing four spatial examples executed in Chromium; six viewport/language navigation configurations passed. CP132: corrected contradictory spatial clipboard description in both languages; three actual Chromium tutorial workflows and targeted example tests passed. Wider tutorial content audit remains open."
+    },
+    {
+      "package": "12B",
+      "name": "Browser matrix",
+      "status": "PARTIAL",
+      "last_evidence": "checkpoint 51 recovery/cache gate fixes and Chromium workflows passed; plot control matrix 34 cases and responsive drawer workflow clean exit; full matrix and Firefox/WebKit unavailable. Historical round33 visual-dependency workflow reconciled to contrasting defaults and current hook selector; full original behavior assertions passed and registered at CP56–58."
+    },
+    {
+      "package": "12C",
+      "name": "Stress suite",
+      "status": "PARTIAL",
+      "last_evidence": "310000 seeded kernel cases, large-scene and cache benchmarks, 12x120 project churn; wider browser and endurance stress open."
+    },
+    {
+      "package": "12D",
+      "name": "Issue reconciliation",
+      "status": "PARTIAL",
+      "last_evidence": "recovered prior shard evidence, reconciled manifest, fixed false-zero exit on blocked multitab test; historical visual dependency assertion resolved in CP56; gallery race and bounded scene lifecycle verified in CP57–58."
+    },
+    {
+      "package": "03D",
+      "name": "Shared components",
+      "status": "PARTIAL",
+      "last_evidence": "CP81 consolidated spatial single/bulk appearance applicability and verified browser Properties and bulk edits; broader consolidation remains open."
+    },
+    {
+      "package": "03E",
+      "name": "Justified dimensional differences",
+      "status": "PARTIAL",
+      "last_evidence": "CP81 runtime type inventory and initial dimension-specific capability classification recorded in CAPABILITY_MATRIX.md; operation-level classification remains open."
+    },
+    {
+      "package": "08B",
+      "name": "Firefox",
+      "status": "PENDING",
+      "last_evidence": "executable unavailable; no actual engine execution."
+    },
+    {
+      "package": "08C",
+      "name": "WebKit",
+      "status": "PENDING",
+      "last_evidence": "executable unavailable; no actual engine execution."
+    },
+    {
+      "package": "12E",
+      "name": "Final overlay",
+      "status": "PARTIAL",
+      "last_evidence": "cumulative overlay produced from verified original-baseline change manifest and complete CP31→60 reconstruction; original Round 949 archive not supplied for independent reconstruction. Full release acceptance outstanding."
+    }
+  ],
+  "catalog_only": true,
+  "browser_executed": false
+}

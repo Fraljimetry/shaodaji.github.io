@@ -41,3 +41,18 @@ test('plot dependencies mirror implicit multiplication and variable shadowing',(
  assert.equal(usesSlider(plots[0],'x',['x','k']),false);
  assert.equal(usesSlider(plots[6],'k2',['k','k2','kk']),true);
 });
+
+
+test('malformed and repeated graph identities fail before traversal',()=>{
+ for(const objects of [[{id:'a'},{id:'a'}],[{id:''}],[{id:'a',refs:'b'}],[{id:'a',refs:[null]}],[{id:'a',edgeOf:3}],[null]])assert.throws(()=>createDependencyGraph(objects),/dependency (identity|references)/);
+ const g=createDependencyGraph([{id:'a',refs:['b','b']},{id:'b'}]);assert.deepEqual(g.dependencyOrder(['a']),['b','a']);
+});
+
+test('wide shared dependency graph preserves complete topological order and lock closure at planar capacity',()=>{
+ const objects=[{id:'root',type:'point',locked:true},{id:'other',type:'point'}];
+ for(let i=0;i<4999;i++)objects.push({id:`a${i}`,refs:['root','other']},{id:`b${i}`,refs:[`a${i}`,'other']});
+ const graph=createDependencyGraph(objects),order=graph.dependencyOrder(objects.map(o=>o.id).reverse()),positions=new Map(order.map((id,i)=>[id,i]));
+ assert.equal(order.length,10000);assert.equal(positions.size,10000);
+ for(const o of objects)for(const ref of o.refs??[])assert.ok(positions.get(ref)<positions.get(o.id));
+ const descendants=graph.descendants(['root']);assert.equal(descendants.size,9999);assert.deepEqual(lockedObjectIds({objects}),descendants);
+});

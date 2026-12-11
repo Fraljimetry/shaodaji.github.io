@@ -1,8 +1,6 @@
+import {sub,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Intrinsic coordinates for constrained spatial points. No camera or UI state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
 const unit=v=>{const n=Math.hypot(...v);return n>0&&Number.isFinite(n)?v.map(x=>x/n):null;};
 const offset=(a,u,t)=>a.map((v,i)=>v+u[i]*t);
 const planes=new Set(['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']);

@@ -41,6 +41,50 @@ with sync_playwright() as pw:
             assert byname(name)['style']['fill']=='#234567' and byname(name)['style']['fillEnabled'] is True
         page.locator('#undo').click()
         assert byname('O')['style']['fill']!='#234567'
+        command('N=Node(1,2,"N")');command('T=Text(2,3,"T")')
+        row('N').click()
+        fill=props.locator('.style-fill input[type=color]')
+        assert fill.count()==1
+        before=byname('N')['style'].get('fillEnabled')
+        # A focused swatch retains the inspector; a subsequent native picker
+        # must be able to restore the original color using that same control.
+        if not byname('N').get('nodeBorder'):
+            props.locator('.node-font-row .compact-property-check input').check()
+        assert byname('N')['nodeBorder'] is True
+        initial_fill=byname('N')['style']['fill']
+        swatch=props.locator('.style-fill button[data-color="#ef4444"]')
+        swatch.focus();swatch.click()
+        assert byname('N')['style']['fill']=='#ef4444'
+        assert fill.input_value()=='#ef4444'
+        assert page.locator(f'#drawing [data-id="{byname("N")["id"]}"] rect[fill="#ef4444"]').count()>0
+        fill.focus();fill.fill(initial_fill);fill.dispatch_event('change')
+        assert byname('N')['style']['fill']==initial_fill
+        assert page.locator(f'#drawing [data-id="{byname("N")["id"]}"] [fill="{initial_fill}"]').count()>0
+        fill.fill('#123456');fill.dispatch_event('change')
+        assert byname('N')['style']['fill']=='#123456'
+        assert byname('N')['style'].get('fillEnabled')==before
+        row('T').click()
+        assert props.locator('.style-width').count()==0
+        row('N').click(modifiers=['Control'])
+        assert props.locator('.style-width input').count()==1
+        text_width=byname('T')['style']['width']
+        width=props.locator('.style-width input');width.fill('5');width.press('Tab')
+        assert byname('N')['style']['width']==5
+        assert byname('T')['style']['width']==text_width
+        command('a=Slider(0,10,1,2)')
+        page.locator('#objects [data-slider="a"] .algebra-entry-label').click()
+        slider=lambda:next(s for s in snap()['algebra']['sliders'] if s['name']=='a')
+        slider_picker=props.locator('.slider-appearance-grid input[type=color]')
+        slider_swatch=props.locator('.slider-appearance-grid button[data-color="#ef4444"]')
+        initial_color=slider().get('color','#2563eb')
+        slider_swatch.click()
+        assert slider()['color']=='#ef4444'
+        assert slider_swatch.get_attribute('aria-pressed')=='true'
+        assert slider_picker.input_value()=='#ef4444'
+        slider_picker.focus();slider_picker.fill(initial_color);slider_picker.dispatch_event('change')
+        assert slider()['color']==initial_color
+        assert slider_swatch.get_attribute('aria-pressed')=='false'
+        assert page.locator(f'#drawing [data-slider-control="a"] [data-slider-handle="a"][fill="{initial_color}"]').count()==1
         page.locator('#scene3d-enable').check()
         page.locator('#plot-mode').select_option('vector3d')
         for _ in range(2):
@@ -59,5 +103,5 @@ with sync_playwright() as pw:
         page.locator('#undo').click();assert all(o['lineWidth']==1.5 for o in plots())
         page.locator('#redo').click();assert all(o['lineWidth']==4 for o in plots()), (plots(),page.locator('#toast').inner_text(),width.input_value())
         assert not errors,errors
-        print('Planar point/closed fill roles and spatial vector bulk limits, atomic undo/redo verified')
+        print('PASS Planar point/closed fill roles and spatial vector bulk limits, atomic undo/redo verified')
     finally:browser.close()

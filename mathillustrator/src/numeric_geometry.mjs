@@ -36,11 +36,18 @@ export function perpendicularHeightNonzero(a,b,c){
 export function focalEllipseParameters(p){
  if(!Array.isArray(p)||p.length!==3||!p.every(finitePoint))return null;
  const [f1,f2,q]=p,dx=f2[0]-f1[0],dy=f2[1]-f1[1];
- const c=Math.hypot(dx,dy)/2,a=(Math.hypot(q[0]-f1[0],q[1]-f1[1])+Math.hypot(q[0]-f2[0],q[1]-f2[1]))/2;
+ // Preserve the ordinary-scale result, but halve before an overflowing sum.
+ const halfSum=(x,y)=>Number.isFinite(x+y)?(x+y)/2:x/2+y/2;
+ const halfDistance=(x,y)=>{
+  const d=Math.hypot(x[0]-y[0],x[1]-y[1]);
+  return Number.isFinite(d)?d/2:Math.hypot(x[0]/2-y[0]/2,x[1]/2-y[1]/2);
+ };
+ const c=halfDistance(f1,f2),d1=Math.hypot(q[0]-f1[0],q[1]-f1[1]),d2=Math.hypot(q[0]-f2[0],q[1]-f2[1]);
+ const a=Number.isFinite(d1)&&Number.isFinite(d2)?halfSum(d1,d2):halfDistance(q,f1)+halfDistance(q,f2);
  if(!Number.isFinite(a)||!Number.isFinite(c)||!(a>c&&a-c>64*Number.EPSILON*a))return null;
  // Divide before multiplying to keep the radicand dimensionless.
  const b=c===0?a:a*Math.sqrt(((a-c)/a)*(1+c/a));
- const cx=(f1[0]+f2[0])/2,cy=(f1[1]+f2[1])/2;
+ const cx=halfSum(f1[0],f2[0]),cy=halfSum(f1[1],f2[1]);
  if(!Number.isFinite(b)||b<=0||![cx,cy].every(Number.isFinite))return null;
- return {cx,cy,rx:a,ry:b,angle:Math.atan2(dy,dx)};
+ return {cx,cy,rx:a,ry:b,angle:Number.isFinite(dx)&&Number.isFinite(dy)?Math.atan2(dy,dx):Math.atan2(f2[1]/2-f1[1]/2,f2[0]/2-f1[0]/2)};
 }

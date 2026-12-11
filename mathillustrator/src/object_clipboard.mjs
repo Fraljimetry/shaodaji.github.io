@@ -1,6 +1,6 @@
-import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round960';
-import {append,clone,validateDoc} from './model.mjs?cut=round977';
-import {recalculateAlgebra} from './algebra.mjs?cut=round888';
+import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round982';
+import {append,clone,validateDoc} from './model.mjs?cut=round1003';
+import {recalculateAlgebra} from './algebra.mjs?cut=round1003';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected
  * object so copies can be moved independently of the originals. Nothing is
@@ -58,7 +58,7 @@ export function pasteObjectSelection(doc,clip,{offset=0.5}={}){
    const added=append(doc,copy);mapped.set(oldId,added.id);
   }
   // Formula caches belong to the destination slider values, not the snapshot.
-  recalculateAlgebra(doc);
+  recalculateAlgebra(doc,{recoverUndefined:true});
   validateDoc(doc);
   return clip.roots.map(id=>mapped.get(id)).filter(Boolean);
  }catch(error){

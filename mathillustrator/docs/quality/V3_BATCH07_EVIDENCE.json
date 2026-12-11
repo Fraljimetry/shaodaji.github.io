@@ -1,0 +1,28 @@
+{
+  "checkpoint": 81,
+  "checks": [
+    {
+      "name": "browser-r839",
+      "status": "PASS",
+      "returnCode": 0,
+      "engine": "chromium",
+      "stdout": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n72 spatial geometry panels: identity trio and six measurement appearances verified\nBoth dimensions: label order and expression precision verified: PASS\n"
+    },
+    {
+      "name": "browser-bulk-appearance-capabilities",
+      "status": "PASS",
+      "returnCode": 0,
+      "engine": "chromium",
+      "stdout": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS Planar point/closed fill roles and spatial vector bulk limits, atomic undo/redo verified\n"
+    }
+  ],
+  "initialFailure": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nTraceback (most recent call last):\n  File \"/tmp/mi/mathillustrator/tests/browser_bulk_appearance_capabilities.py\", line 61, in <module>\n    assert not errors,errors\n           ^^^^^^^^^^\nAssertionError: ['spatialBulkCompatible is not defined']\n",
+  "targetedNode": "TAP version 13\n# Subtest: capability states distinguish stored settings from active controls\nok 1 - capability states distinguish stored settings from active controls\n  ---\n  duration_ms: 1.572265\n  type: 'test'\n  ...\n# Subtest: registry boundaries agree with stored 2D and 3D model contracts\nok 2 - registry boundaries agree with stored 2D and 3D model contracts\n  ---\n  duration_ms: 6.220505\n  type: 'test'\n  ...\n# Subtest: checked-in schema mirrors the registry palette enums and numeric bounds\nok 3 - checked-in schema mirrors the registry palette enums and numeric bounds\n  ---\n  duration_ms: 1.499916\n  type: 'test'\n  ...\n# Subtest: numeric property contract accepts arithmetic and rejects invalid limits\nok 4 - numeric property contract accepts arithmetic and rejects invalid limits\n  ---\n  duration_ms: 1.949274\n  type: 'test'\n  ...\n# Subtest: field commits numeric values and restores accepted values after rejection or synchronization\nok 5 - field commits numeric values and restores accepted values after rejection or synchronization\n  ---\n  duration_ms: 1.089415\n  type: 'test'\n  ...\n# Subtest: parameter range edits are atomic and invalid drafts restore all bounds\nok 6 - parameter range edits are atomic and invalid drafts restore all bounds\n  ---\n  duration_ms: 0.634157\n  type: 'test'\n  ...\n# Subtest: dimension-neutral appearance roles preserve point, stroke and raster capabilities\nok 7 - dimension-neutral appearance roles preserve point, stroke and raster capabilities\n  ---\n  duration_ms: 0.15254\n  type: 'test'\n  ...\n# Subtest: shared measurements format finite values without mutating the model\nok 8 - shared measurements format finite values without mutating the model\n  ---\n  duration_ms: 0.292352\n  type: 'test'\n  ...\n# Subtest: initial and live measurement formatting share the finite-value contract\nok 9 - initial and live measurement formatting share the finite-value contract\n  ---\n  duration_ms: 0.324561\n  type: 'test'\n  ...\n# Subtest: precision-aware numeric fields preserve stored precision and accept arithmetic\nok 10 - precision-aware numeric fields preserve stored precision and accept arithmetic\n  ---\n  duration_ms: 0.504402\n  type: 'test'\n  ...\n# Subtest: Round 55 geometry contract has versioned dependency\nok 11 - Round 55 geometry contract has versioned dependency\n  ---\n  duration_ms: 10.161978\n  type: 'test'\n  ...\n# Subtest: every internal module has one canonical versioned URL across all importers\nok 12 - every internal module has one canonical versioned URL across all importers\n  ---\n  duration_ms: 4.615081\n  type: 'test'\n  ...\n# Subtest: all spatial types distinguish point, line and label-only appearance in single and bulk contexts\nok 13 - all spatial types distinguish point, line and label-only appearance in single and bulk contexts\n  ---\n  duration_ms: 1.591954\n  type: 'test'\n  ...\n# Subtest: mixed spatial selection excludes nonvisual sliders and label-only widths\nok 14 - mixed spatial selection excludes nonvisual sliders and label-only widths\n  ---\n  duration_ms: 0.630382\n  type: 'test'\n  ...\n# Subtest: published spatial project schema includes the existing runtime repertoire and limits\nok 15 - published spatial project schema includes the existing runtime repertoire and limits\n  ---\n  duration_ms: 1.363039\n  type: 'test'\n  ...\n# Subtest: legacy and anchored spatial project roundtrips preserve exact parameters and positions\nok 16 - legacy and anchored spatial project roundtrips preserve exact parameters and positions\n  ---\n  duration_ms: 5.347868\n  type: 'test'\n  ...\n# Subtest: whole-shape transformations preserve explicit appearance across construction paths\nok 17 - whole-shape transformations preserve explicit appearance across construction paths\n  ---\n  duration_ms: 11.985824\n  type: 'test'\n  ...\n1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 169.556109\n",
+  "syntax": "55/55",
+  "gateSelfTests": "36/36",
+  "typeCounts": {
+    "planar": 45,
+    "spatial": 49,
+    "plots": 10
+  }
+}

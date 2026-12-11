@@ -69,3 +69,27 @@ test('precision-aware numeric fields preserve stored precision and accept arithm
  assert.equal(input.value,'3.141593');input.listeners.focus();assert.equal(input.value,String(Math.PI));
  input.onchange();assert.equal(value,Math.PI);input.value='pi/4';input.onchange();assert.equal(value,Math.PI/4);
 });
+
+test('shared choice and checkbox rollback to latest accepted edit, not initial render state',()=>{
+ const {controls,root}=fixture();
+ const select=controls.propertyChoice(root,'Style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],'solid',v=>v!=='dotted');
+ select.value='dashed';select.onchange();assert.equal(select.value,'dashed');
+ select.value='dotted';select.onchange();assert.equal(select.value,'dashed');
+ let reject=false;const check=controls.propertyCheck(root,'Visible',false,()=>!reject);
+ check.checked=true;check.onchange();assert.equal(check.checked,true);
+ reject=true;check.checked=false;check.onchange();assert.equal(check.checked,true);
+});
+
+
+test('synchronized color, choice and checkbox controls use the live rollback baseline',()=>{
+ const {controls,root}=fixture();const edits=[];
+ const color=controls.field(root,'Fill','#112233','color',v=>{edits.push(v);return true;});
+ color.value='#445566';color.listeners['properties-synced']({detail:{value:color.value}});
+ color.value='#112233';color.onchange();assert.deepEqual(edits,['#112233']);
+ const select=controls.propertyChoice(root,'Style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],'solid',()=>false);
+ select.value='dashed';select.listeners['properties-synced']({detail:{value:select.value}});
+ select.value='dotted';select.onchange();assert.equal(select.value,'dashed');
+ const check=controls.propertyCheck(root,'Visible',false,()=>false);
+ check.checked=true;check.listeners['properties-synced']({detail:{value:true}});
+ check.checked=false;check.onchange();assert.equal(check.checked,true);
+});

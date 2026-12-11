@@ -40,5 +40,5 @@ with sync_playwright() as pw:
         assert state()[0]['pointShape']=='cross'
         page.locator('#redo').click();settled();assert state()[2]['linePattern']=='dashed'
         assert not errors,errors
-        print('Spatial mixed-family bulk point and line style, undo and redo verified')
+        print('Spatial mixed-family bulk point and line style, undo and redo verified: PASS')
     finally:browser.close()

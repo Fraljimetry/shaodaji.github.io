@@ -48,6 +48,31 @@ export function curveParameterNames(source,variables,sliderNames){
  const extra=[...variables,...active].filter(name=>!TOKENS.includes(name));
  return new Set(tokenize(source,extra).filter(t=>t.kind==='word'&&allowed.has(t.value)).map(t=>t.value));
 }
+/** Rewrite only lexed slider tokens; parentheses preserve implicit-product
+ * boundaries even when the replacement has a longer name. Plot variables
+ * shadow equally named sliders exactly as in the compiler. */
+export function remapCurveSliders(source,variables,sliderNames,mapping,destinationNames=null){
+ const active=sliderNames.filter(name=>!variables.includes(name));
+ const allowed=new Set(active),extra=[...variables,...active].filter(name=>!TOKENS.includes(name));
+ let result='',end=0;const expected=[];
+ const signature=(t,parameters)=>[t.kind,t.value,t.kind==='word'&&parameters.has(t.value)];
+ for(const t of tokenize(source,extra)){
+  if(t.kind==='word'&&allowed.has(t.value)&&mapping.has(t.value)){
+   const name=mapping.get(t.value);result+=source.slice(end,t.start)+'('+name+')';end=t.end;
+   expected.push(['(',undefined,false],['word',name,true],[')',undefined,false]);
+  }else expected.push(signature(t,allowed));
+ }
+ result+=source.slice(end);
+ if(destinationNames){
+  const target=destinationNames.filter(name=>!variables.includes(name));
+  const actual=tokenize(result,[...variables,...target].filter(name=>!TOKENS.includes(name))).map(t=>signature(t,new Set(target)));
+  // The tokenizer records punctuation as its own value. Reject ambiguous
+  // cross-project bindings instead of silently changing an expression.
+  for(const entry of expected)if(entry[0]==='('||entry[0]===')')entry[1]=entry[0];
+  if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('Clipboard plot parameters have incompatible destination bindings.');
+ }
+ return result;
+}
 const R={
  num:x=>x,add:(a,b)=>a+b,sub:(a,b)=>a-b,mul:(a,b)=>a*b,div:(a,b)=>a/b,pow:(a,b)=>a**b,neg:a=>-a,
  fun:(name,args)=>REAL_FUNCS[name](...args),fromVar:(name,vars)=>vars[name],fromConst:name=>CONSTANTS[name]

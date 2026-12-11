@@ -1,0 +1,453 @@
+{
+  "checkpoint": 63,
+  "browser": "Chromium 144.0.7559.96",
+  "checks": [
+    {
+      "name": "browser-bulk-appearance-capabilities",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_bulk_appearance_capabilities.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 5.492,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS Planar point/closed fill roles and spatial vector bulk limits, atomic undo/redo verified\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-checkpoint37-recovery",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_checkpoint37_recovery.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.833,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nCP36: empty corrupt backup preserved despite edit\nCP35: failed download releases URL and temporary anchor\nCP38: pagehide invalidates pending import and commits playback boundary\nCP37: overlapping reads and malformed replacement preserve newest intent\nPASS failure-path cleanup, storage, import and page lifecycle\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-checkpoint44-cache",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_checkpoint44_cache.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 2.942,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nCP44-45 cache lifetime: {'entries': 16, 'weight': 2064, 'hits': 2, 'misses': 28}\nPASS cache lifetime, eviction and plot artifact metadata\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-docked-properties",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_properties_layout_current.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 7.543,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS docked Properties: pointer, keyboard, Escape, collapse, persistence, legacy migration, responsive, localization, export\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-gallery-race",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_checkpoint57_gallery_race.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 6.36,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nGallery race verified: gallery-success\nGallery race verified: newer-file\nGallery race verified: newer-edit\nGallery race verified: pagehide\nPASS gallery startup, supersession, edit and pagehide\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-implicit-color-range",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_implicit_color_range.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 7.97,
+      "stdoutTail": "PASS implicit scalar color range: six region controls, strict masking, ramp pixels, opacity, toggle, undo/redo, JSON, SVG, PNG, bilingual styles, 3D names\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-planar-gesture-history",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_planar_gesture_history.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 4.289,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS planar slider release, no-op redo preservation, pending touch and pinch undo cancellation, recovery (synthetic pointer events)\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-planar-inspector-matrix",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_planar_inspector_matrix.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 16.735,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nmathillustrator_advanced_geometry_atlas.json: 1440/default, cumulative 272, overflow 0\nmathillustrator_advanced_geometry_atlas.json: 1440/min, cumulative 350, overflow 0\nmathillustrator_advanced_geometry_atlas.json: 1440/max, cumulative 428, overflow 0\nmathillustrator_advanced_geometry_atlas.json: 390/None, cumulative 506, overflow 0\nmathillustrator_advanced_geometry_atlas.json: 320/None, cumulative 584, overflow 0\nround198_plot2d.json: 1440/default, cumulative 600, overflow 0\nround198_plot2d.json: 1440/min, cumulative 602, overflow 0\nround198_plot2d.json: 1440/max, cumulative 604, overflow 0\nround198_plot2d.json: 390/None, cumulative 606, overflow 0\nround198_plot2d.json: 320/None, cumulative 608, overflow 0\nplanar_inspector_supplement.json: 1440/default, cumulative 638, overflow 0\nplanar_inspector_supplement.json: 1440/min, cumulative 660, overflow 0\nplanar_inspector_supplement.json: 1440/max, cumulative 682, overflow 0\nplanar_inspector_supplement.json: 390/None, cumulative 704, overflow 0\nplanar_inspector_supplement.json: 320/None, cumulative 726, overflow 0\nPASS: 726 configurations, 45 planar object types\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-plotting-alignment",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_plotting_alignment.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 18.428,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS plotting alignment 1440\nPASS plotting alignment 768\nPASS plotting alignment 390\nPASS plotting alignment 320\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-point-lines",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round76_remaining_points_lines.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.626,
+      "stdoutTail": "ROUND76_CHROMIUM_PASS: on-circle tangent, exact circle roots, legacy/new fixed-angle positions, unbounded drag, Fit, v1 save/reimport, zero page errors\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-recent-input-assist",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round246_input_assist.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.987,
+      "stdoutTail": "ROUND246_COMPLETION_THEME_CHROMIUM_PASS\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-seeded",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round102_seeded_interactions.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 6.428,
+      "stdoutTail": "ROUND102_CHROMIUM_PASS seed=1022026 cases=12 drag/cancel/undo/redo\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-selection-lock-safety",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_selection_lock_safety.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 8.266,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nInherited planar locks: individual, mixed and fully locked selections passed\nStale planar inspector rejected without losing selection\nStale spatial geometry and slider inspectors rejected atomically\nMultiple spatial sliders: pointer/keyboard toggles, lock/unlock, deletion, history and trash passed\nCross-dimensional selection reset, dependency rejection and planar keyboard deletion passed\nPlanar multiple-slider selection, shared bulk appearance, locking and dependency rejection passed\nImplicit multiplication: inherited lock, atomic deletion and undo passed\nPASS Planar mixed geometry/sliders: compatible appearance, safe clipboard restriction, atomic deletion, undo/redo and trash passed\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-settings-groups",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round825_settings_groups.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 4.207,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS shared Settings DOM, independent grid state, new appearance defaults, bilingual responsive containment\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-shared-toolbar-typography",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_shared_toolbar_typography.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 8.107,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: 1020 visible geometry tool typography/containment checks\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-shared-ui-typography",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_shared_ui_typography.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 18.222,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS shared UI typography 1440x900, total 4\nPASS shared UI typography 390x844, total 8\nPASS shared UI typography 320x640, total 12\nPASS shared UI typography 844x390, total 16\nPASS: 16 object-row, menu and dialog typography configurations\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-spatial-native-touch-history",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_spatial_touch_history_audit.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.427,
+      "stdoutTail": "PASS: Spatial touch history: pending tap, pinch cancellation and recovery verified\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-spatial-transform-appearance",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_spatial_transform_appearance.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.505,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: toolbar and Algebra transforms preserve color, width, opacity and pattern; undo/redo retained appearance\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-startup",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_smoke.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 5.908,
+      "stdoutTail": "CHROMIUM_ISOLATED_SMOKE_PASS: startup, tools, commands, search, presets, visibility, SVG/PNG/JSON, frame crop, tikzcd interchange, undo/redo, property edit, legacy direct routing\n",
+      "stderrTail": "",
+      "browserIdentities": []
+    },
+    {
+      "name": "browser-suggestion-typography",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round250_suggestion_typography.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 13.079,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: 40 bilingual expression autocomplete typography and keyboard configurations\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-toolbar-shell-matrix",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_toolbar_shell_matrix.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 9.114,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: 1752 shell and toolbar assertions across 32 configurations\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-transparent-plot-budget",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_transparent_plot_budget.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 3.767,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: local/global zero opacity, retained plot definitions and camera cube, SVG restoration\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-trash-entry-identity",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_trash_entry_identity.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 4.818,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS Trash identity: stale callbacks, independent restores, undo/redo and slider binding guards passed\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    },
+    {
+      "name": "browser-visual-dependency",
+      "status": "PASS",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round33_visual_dependency.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 5.756,
+      "stdoutTail": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nROUND33_PASS: selected original colors, 2 consented icons, default diagram order/contrasting defaults, compact Node border, semicircular hook mirroring, polygon resizing+undo/redo, JSON/EN-ZH/mobile\n",
+      "stderrTail": "",
+      "browserIdentities": [
+        [
+          "chromium",
+          "144.0.7559.96"
+        ]
+      ],
+      "requestedEngine": "chromium",
+      "browserVersion": "144.0.7559.96"
+    }
+  ],
+  "blockers": [
+    "Firefox provisioning failed with EAI_AGAIN DNS for Playwright CDN; WebKit not installed",
+    "Plot control matrix interrupted by outer execution timeout; rerun required"
+  ],
+  "syntax": {
+    "javascript": 55,
+    "python": 487
+  },
+  "gateSelfTests": 36
+}

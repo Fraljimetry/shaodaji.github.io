@@ -31,3 +31,19 @@ test('history budget includes serialized trash and bounds both undo and redo sta
  assert.deepEqual(h.redo('2',[],parse),{document:3,trash:['x'.repeat(100)]});
  h.clear();h.record('4',[]);assert.equal(h.record('5',[]),false);
 });
+
+test('1000 mixed document/trash edits preserve bounded history and branch integrity',()=>{
+ const h=createDocumentHistory();const doc=i=>JSON.stringify({i,dimension:i%2?2:3,geometry:[{id:'p',xyz:[i,-i,0]}]});
+ const trash=i=>[{id:'deleted',revision:i}];
+ let i=0;
+ for(let cycle=0;cycle<20;cycle++){
+  const start=i;
+  for(let j=0;j<50;j++,i++)h.record(doc(i),trash(i));
+  for(let j=0;j<50;j++,i--){const r=h.undo(doc(i),trash(i),parse);assert.deepEqual(r,{document:parse(doc(i-1)),trash:trash(i-1)});}
+  assert.equal(i,start);
+  for(let j=0;j<50;j++,i++){const r=h.redo(doc(i),trash(i),parse);assert.deepEqual(r,{document:parse(doc(i+1)),trash:trash(i+1)});}
+  assert.equal(h.canRedo,false);
+ }
+ for(let j=0;j<80;j++,i--)assert.deepEqual(h.undo(doc(i),trash(i),parse),{document:parse(doc(i-1)),trash:trash(i-1)});
+ assert.equal(h.canUndo,false);h.record(doc(i),trash(i));assert.equal(h.canRedo,false);
+});

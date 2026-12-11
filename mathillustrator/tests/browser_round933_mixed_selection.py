@@ -81,6 +81,6 @@ def run():
             assert len(full()['algebra']['sliders'])==1 and len(snap()['geometry'])==2
             print('Mixed slider lock, atomic deletion, undo, restoration and dependency rejection verified')
             assert not errors,errors
-            print('Mixed geometry/plot deletion, undo, redo and trash restoration verified')
+            print('PASS: Mixed geometry/plot deletion, undo, redo and trash restoration verified')
         finally:browser.close()
 if __name__=='__main__':run()

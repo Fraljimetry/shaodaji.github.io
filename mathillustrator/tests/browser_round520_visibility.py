@@ -32,7 +32,8 @@ def run():
             total = page.locator('#drawing polygon').count()
             assert total > 0
             row = page.locator(f'#objects-3d [data-plot3d="{ids[0]}"]')
-            row.get_by_role('button', name='Hide', exact=True).click()
+            row.locator('.object-menu-toggle').click()
+            page.locator('#object-action-menu').get_by_role('menuitem', name='Hide', exact=True).click()
             finished()
             assert visible() == ids[1:]
             assert page.locator('#drawing polygon').count() < total
@@ -44,7 +45,8 @@ def run():
             assert visible() == ids[1:]
             if not page.locator('#show-hidden').is_checked():
                 page.locator('#show-hidden').check()
-            row.get_by_role('button', name='Show', exact=True).click()
+            row.locator('.object-menu-toggle').click()
+            page.locator('#object-action-menu').get_by_role('menuitem', name='Show', exact=True).click()
             finished()
             assert visible() == ids
             with page.expect_download() as save:
@@ -61,7 +63,7 @@ def run():
                 page.locator('#export-options button').filter(has_text='SVG').click()
             assert exported.value.path().read_text().count('<polygon') == page.locator('#drawing polygon').count()
             assert not errors, errors
-            print('Round520 Chromium: six visible plots, hide/show, undo/redo, save/import, SVG verified')
+            print('PASS ROUND520_CHROMIUM: six visible plots, hide/show, undo/redo, save/import, SVG verified')
         finally:
             browser.close()
 

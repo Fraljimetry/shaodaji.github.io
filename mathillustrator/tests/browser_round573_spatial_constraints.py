@@ -44,5 +44,5 @@ with sync_playwright() as pw:
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length===4")
         assert state()==before
         assert not errors,errors
-        print('Round573 Chromium: constraint construction, drag, parameter edit, undo/redo and reopen verified')
+        print('PASS: Round573 Chromium: constraint construction, drag, parameter edit, undo/redo and reopen verified')
     finally: browser.close()

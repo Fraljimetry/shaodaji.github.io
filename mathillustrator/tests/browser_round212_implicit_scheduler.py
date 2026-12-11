@@ -26,6 +26,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-detail').dispatch_event('change')
         settled()
         reference = hashlib.sha256(png()).hexdigest()
+        original_yaw = json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['options']['yaw']
         # Many changes while a demanding projection is pending: the latest wins.
         for yaw in [-95, -20, 35, 105, 20, 65]:
             page.locator('#scene3d-yaw').fill(str(yaw))
@@ -45,7 +46,13 @@ with sync_playwright() as pw:
         settled()
         assert page.locator('#drawing image[data-3d-raster]').count() == 1
         assert png().startswith(b'\x89PNG\r\n\x1a\n')
+        restored = hashlib.sha256(png()).hexdigest()
+        assert restored != changed, 'canceled camera image was restored instead of the latest yaw'
+        page.locator('#scene3d-yaw').fill(str(original_yaw))
+        page.locator('#scene3d-yaw').dispatch_event('change')
+        settled()
+        assert hashlib.sha256(png()).hexdigest() == reference, 'identical camera/detail did not restore identical raster bytes'
         assert not errors, errors
-        print('PASS ROUND212_CHROMIUM', json.dumps({'formula': EXPR, 'detail': 64, 'rapidYawChanges': 6, 'finalYaw': -65, 'cancelAndRestore': True, 'pageErrors': errors}))
+        print('PASS ROUND212_CHROMIUM', json.dumps({'formula': EXPR, 'detail': 64, 'rapidYawChanges': 6, 'finalYaw': -65, 'cancelAndRestore': True, 'exactRasterRoundtrip': True, 'pageErrors': errors}))
     finally:
         browser.close()

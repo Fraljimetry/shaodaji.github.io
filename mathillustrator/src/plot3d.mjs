@@ -1,12 +1,12 @@
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round977';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1003';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round960';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round982';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round960';
+import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round982';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
@@ -144,7 +144,7 @@ const MAX_MESH_FACES=MAX_3D_FACES;
 const MAX_MESH_CACHE_BYTES=224*1024*1024;
 export function makeCamera(bounds,options,width,height){
  const yaw=options.yaw*Math.PI/180,pitch=options.pitch*Math.PI/180,cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- const center=['x','y','z'].map(axis=>(bounds[axis+'Min']+bounds[axis+'Max'])/2),span=['x','y','z'].map(axis=>(bounds[axis+'Max']-bounds[axis+'Min'])/2);
+ const center=['x','y','z'].map(axis=>{const a=bounds[axis+'Min'],b=bounds[axis+'Max'],sum=a+b;return ok(sum)?sum/2:a/2+b/2;}),span=['x','y','z'].map(axis=>{const a=bounds[axis+'Min'],b=bounds[axis+'Max'],difference=b-a;return ok(difference)?difference/2:b/2-a/2;});
  // Adjacent world triangles reuse their vertex arrays. Cache only during this
  // projection frame: the next orbit gets its own camera and its own cache.
  const projectedVertices=new WeakMap();
@@ -179,8 +179,10 @@ export function makeCamera(bounds,options,width,height){
   if(!turned.every(p=>p.every(ok)))return [];
   const inside=p=>p[2]<=nearDepth;
   const intersect=(a,b)=>{
-   const t=(nearDepth-a[2])/(b[2]-a[2]);
-   return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,nearDepth];
+   const difference=b[2]-a[2];
+   const t=ok(difference)?(nearDepth-a[2])/difference:(nearDepth/2-a[2]/2)/(b[2]/2-a[2]/2);
+   const blend=(x,y)=>{const d=y-x;return ok(d)?x+d*t:(1-t)*x+t*y;};
+   return [blend(a[0],b[0]),blend(a[1],b[1]),nearDepth];
   };
   let clipped=[];
   if(turned.length===2){

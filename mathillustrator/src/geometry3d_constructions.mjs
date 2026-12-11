@@ -1,16 +1,12 @@
-import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round961';
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round983';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
 }
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const add=(a,b)=>a.map((v,i)=>v+b[i]);
 const scale=(a,s)=>a.map(v=>v*s);
 // Direct division avoids overflow of reciprocal scales for subnormal lengths.
 const divide=(a,s)=>a.map(v=>v/s);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
-const norm=a=>Math.hypot(...a);
 const EPS=1e-10;
 function frame(a,b,c){
  const u=sub(b,a),v=sub(c,a),size=Math.max(norm(u),norm(v));

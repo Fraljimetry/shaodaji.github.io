@@ -1,0 +1,20 @@
+{
+  "checkpoint": 93,
+  "node": {
+    "tests": 77,
+    "passed": 77,
+    "exit": 0
+  },
+  "syntax": {
+    "javascript": 60,
+    "python": 488
+  },
+  "gate_self_tests": 36,
+  "browser": "not run",
+  "package_status": {
+    "complete": 19,
+    "partial": 39,
+    "pending": 2
+  },
+  "remaining": "Planar programmable undefined-state migration; wider precision coverage; final cumulative regression"
+}

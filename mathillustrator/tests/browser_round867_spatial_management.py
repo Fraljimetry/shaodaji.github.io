@@ -69,6 +69,6 @@ def run():
             page.locator('#trash-items button').first.evaluate('e=>e.click()')
             assert len(geom())==1 and page.locator('#trash-count').text_content()=='1'
             assert not errors,errors
-            print('Spatial ordering, naming, label visibility, keyboard deletion and trash restore verified')
+            print('PASS: Spatial ordering, naming, label visibility, keyboard deletion and trash restore verified')
         finally:browser.close()
 if __name__=='__main__':run()

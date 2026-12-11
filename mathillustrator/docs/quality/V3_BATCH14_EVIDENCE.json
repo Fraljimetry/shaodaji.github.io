@@ -1,0 +1,24 @@
+{
+  "checkpoint": 102,
+  "node_targeted": 44,
+  "new_tests": 5,
+  "js_syntax": 60,
+  "python_syntax": 488,
+  "gate_selftests": 36,
+  "browser": {
+    "passed": [
+      "browser_round334_camera_clipping.py",
+      "browser_spatial_clipping_audit.py",
+      "browser_round655_spatial_face_picking.py",
+      "browser_round856_spatial_opacity.py"
+    ],
+    "failed": {
+      "browser_round42_multisurface.py": "exit 1, null Properties selector at line 37"
+    }
+  },
+  "packages": [
+    19,
+    39,
+    2
+  ]
+}

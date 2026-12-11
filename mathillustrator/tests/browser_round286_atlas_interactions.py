@@ -87,7 +87,8 @@ def main():
    # Lock remains effective against edits through Properties.
    find_row('o1').click()
    assert page.locator('#properties .field input').first.input_value()=='A'
-   assert page.locator('#properties .field[data-property-label="Expression"] input').count()==0 or page.locator('#properties .field[data-property-label="Expression"] input').first.is_disabled()
+   locked_expression=page.locator('#properties .field[data-property-label="Expression"] input')
+   assert all(not field.is_editable() for field in locked_expression.all())
    menu('lock').click();assert state()['objects'][0]['locked'] is False
    # Deletion of dependent-free text, undo and restore via Recently Deleted.
    end=next(o for o in state()['objects'] if o['id']=='o132')

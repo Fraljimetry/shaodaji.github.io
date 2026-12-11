@@ -1,5 +1,5 @@
 """Round 187: actual Chromium semantic diagram export with bend and hook."""
-import json, os
+import json, os, sys
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html
 
@@ -23,9 +23,13 @@ with sync_playwright() as pw:
    page.locator('#export-open').click()
    btn=page.locator('#export-options button',has_text='tikz-cd')
    assert btn.count()==1 and btn.is_enabled(),(lang,page.locator('#export-options').inner_text())
+   assert page.locator('#export-options button',has_text='TikZ / PGF').count()==0
    with page.expect_download(timeout=15000) as down:btn.click()
    data=down.value.path().read_text()
    assert 'bend left=37.50000000' in data and 'hook, dashed' in data, data
+   if '--compile' in sys.argv:
+    from tikz_compile import compile_tex
+    print('LATEX_COMPILE_PASS',lang,compile_tex(data,['tikz-cd']),flush=True)
    assert not errors,(lang,errors)
    print('ROUND187_CHROMIUM_PASS',lang,len(data),flush=True)
    page.close()

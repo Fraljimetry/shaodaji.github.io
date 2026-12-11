@@ -31,9 +31,10 @@ with sync_playwright() as pw:
                     page.locator('#export-scale').select_option('2')
                     before=snap();svg=ET.fromstring(export('SVG'))
                     labels=[e for e in svg.iter() if 'data-geometry3d-label' in e.attrib]
-                    assert len(labels)==2,[(e.attrib,e.text) for e in labels]
+                    assert {e.get('data-geometry3d-label') for e in labels}=={'a','b','m'} and len(labels)==3,[(e.attrib,e.text) for e in labels]
                     assert any(e.text=='α  A' and e.get('{http://www.w3.org/XML/1998/namespace}space')=='preserve' for e in labels)
                     assert all(e.get('font-size')=='12' for e in labels)
+                    assert any(e.get('data-geometry3d-measurement')=='m' and e.get('aria-label')=='Distance: 1' for e in labels)
                     assert not any(e.get('data-geometry3d-point')=='d' for e in svg.iter())
                     img=Image.open(io.BytesIO(export('PNG'))).convert('RGBA')
                     assert img.size==(round(float(svg.get('width'))*2),round(float(svg.get('height'))*2)),img.size
@@ -42,4 +43,5 @@ with sync_playwright() as pw:
                     assert snap()==before
                     print('PASS',theme,bg,'transparent' if transparent else 'opaque',img.size,flush=True)
         assert not errors,errors
+        print("PASS: spatial export theme/background/transparency matrix",flush=True)
     finally:browser.close()

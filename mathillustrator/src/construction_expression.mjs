@@ -1,7 +1,7 @@
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round977';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round888';
-import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round325';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round960';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1003';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round1003';
+import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1003';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round982';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does
@@ -88,7 +88,7 @@ function acyclic(doc){
  }
  for(const id of objects.keys())visit(id);
 }
-function validateCandidate(doc){acyclic(doc);validateDoc(doc);}
+function validateCandidate(doc,requireDefined=[]){acyclic(doc);validateDoc(doc,{requireDefined});}
 function commit(doc,id,candidate){
  const sandbox=clone(doc),original=sandbox.objects.find(o=>o.id===id);
  if(!original)throw Error('Object no longer exists.');
@@ -105,7 +105,7 @@ function commit(doc,id,candidate){
    } else edge.refs=[...candidate.refs];
   }
  }
- validateCandidate(sandbox);
+ validateCandidate(sandbox,[id]);
  const target=doc.objects.find(o=>o.id===id);
  for(const key of Object.keys(target))if(!Object.hasOwn(original,key))delete target[key];
  Object.assign(target,original);
@@ -131,7 +131,7 @@ export function applyConstructionExpression(doc,objectId,source){
   // Constant coordinates replace (rather than retain) an old slider formula.
   const sandboxCandidate=clone(doc),point=sandboxCandidate.objects.find(o=>o.id===objectId);
   Object.assign(point,patch);if(created.xyExpr)point.xyExpr=clone(created.xyExpr);else delete point.xyExpr;
-  validateCandidate(sandboxCandidate);
+  validateCandidate(sandboxCandidate,[objectId]);
   const live=doc.objects.find(o=>o.id===objectId);live.xy=point.xy;
   if(point.xyExpr)live.xyExpr=point.xyExpr;else delete live.xyExpr;
   return;
@@ -199,7 +199,7 @@ export function applyConstructionExpression(doc,objectId,source){
    const value=options[measured];
    if(typeof value==='string')bindMeasurement(sandbox,obj,measured,value);
    else {obj[measured]=value;if(obj.measureExpr)delete obj.measureExpr[measured];}
-   validateCandidate(sandbox);
+   validateCandidate(sandbox,[objectId]);
    const semantic=sandbox.objects.find(o=>o.id===objectId);
    const live=doc.objects.find(o=>o.id===objectId);
    live.refs=semantic.refs;if(current.type==='transformCopy')live.transform=semantic.transform;
@@ -242,7 +242,7 @@ export function createSemanticConstruction(doc,source){
   // Reuse the original strict diagram constructor for both named and unnamed
   // submissions. It validates node roles, distinct endpoints, and label syntax.
   const created=command(temp,rhs);if(name)created.name=name;
-  validateCandidate(temp);doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
+  validateCandidate(temp,temp.objects.slice(doc.objects.length).map(o=>o.id));doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
   return doc.objects.find(o=>o.id===created.id);
  }
  if(['Point','Text','Node'].includes(kind)){
@@ -261,7 +261,7 @@ export function createSemanticConstruction(doc,source){
    const sliderNames=Object.keys(sliderValues);
    if(args.slice(0,2).some(expr=>sliderNames.some(slider=>new RegExp('\\b'+slider+'\\b').test(expr))))created.xyExpr=args.slice(0,2).map(expr=>expr.trim());
   }
-  validateCandidate(temp);doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
+  validateCandidate(temp,temp.objects.slice(doc.objects.length).map(o=>o.id));doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
   return doc.objects.find(o=>o.id===created.id);
  }
  const refs=args.map(arg=>{
@@ -275,7 +275,7 @@ export function createSemanticConstruction(doc,source){
   if(!geometricPoint(a,resolver)||!geometricPoint(b,resolver)||refs[0]===refs[1])throw Error('CircleDiameter requires distinct points.');
   const center=append(temp,{type:'midpoint',refs});
   const circle=append(temp,{type:'circle',refs:[center.id,refs[0]],...(name?{name}:{})});
-  validateCandidate(temp);doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
+  validateCandidate(temp,temp.objects.slice(doc.objects.length).map(o=>o.id));doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
   return doc.objects.find(o=>o.id===circle.id);
  }
  const expectedCount=type==='transformCopy'&&kind==='Translate'?3:2;
@@ -321,7 +321,7 @@ export function createSemanticConstruction(doc,source){
  if(type==='transformCopy'&&base.transform==='translate'&&refs.length!==3)throw Error('Translate requires three references.');
  const created=append(temp,{...base,...(name?{name}:{})});
  if(type==='transformCopy'&&typeof options.amount==='string')bindMeasurement(temp,created,'amount',options.amount);
- validateCandidate(temp);
+ validateCandidate(temp,[created.id]);
  // Assignment is atomic: no failed submission can alter the live scene.
  doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
  return doc.objects.find(o=>o.id===created.id);

@@ -1,9 +1,6 @@
+import {sub,norm,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Euclidean measurements in world coordinates, independent of projection.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const norm=a=>Math.hypot(...a);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
 export function spatialDistance(a,b){return safeCoord3D(a)&&safeCoord3D(b)?norm(sub(a,b)):null;}
 export function spatialAngle(a,b,c){
  if(![a,b,c].every(safeCoord3D))return null;

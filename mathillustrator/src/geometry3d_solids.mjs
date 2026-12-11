@@ -1,9 +1,5 @@
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
 // Finite polyhedra, with explicit point-based construction contracts.
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const add=(a,b)=>a.map((v,i)=>v+b[i]);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
-const norm=a=>Math.hypot(...a);
 const EPS=1e-10;
 const roundoff=32*Number.EPSILON;
 const detBound=(u,v,w)=>roundoff*u.reduce((s,x,i)=>s+Math.abs(x)*(Math.abs(v[(i+1)%3]*w[(i+2)%3])+Math.abs(v[(i+2)%3]*w[(i+1)%3])),0);

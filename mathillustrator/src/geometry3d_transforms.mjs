@@ -1,8 +1,6 @@
+import {sub,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Euclidean point transformations in world coordinates.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round961';
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
 const unit=v=>{if(!safeCoord3D(v))return null;const n=Math.hypot(...v);return n?v.map(x=>x/n):null;};
 export function spatialTransformPoint(type,p,parent,parameter){
  if(!safeCoord3D(p)||!parent)return null;
@@ -11,7 +9,9 @@ export function spatialTransformPoint(type,p,parent,parameter){
  let q;
  if(type==='translatedPoint'){
   if(!safeCoord3D(parent.a)||!safeCoord3D(parent.b))return null;
-  q=p.map((v,i)=>v+parent.b[i]-parent.a[i]);
+  // Form the displacement first: adding a distant endpoint to a small
+  // source coordinate before subtraction loses the source component.
+  q=p.map((v,i)=>v+(parent.b[i]-parent.a[i]));
  }else if(type==='reflectedPoint'){
   const n=unit(parent.normal);if(!n||!safeCoord3D(parent.origin))return null;
   const h=dot(sub(p,parent.origin),n);q=p.map((v,i)=>v-2*h*n[i]);

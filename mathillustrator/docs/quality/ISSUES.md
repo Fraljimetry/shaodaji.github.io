@@ -84,3 +84,19 @@
 
 ## CP60 remaining acceptance
 The authoritative 60-package ledger is PROGRESS.md: every PARTIAL/PENDING entry remains actionable. In particular, do not equate scoped fixes in this issue register with closure of their parent packages. Full browser matrix, actual multi-tab and gallery navigation/BFCache, native devices, extended endurance, hosted acceptance, and independent original-baseline replay remain outstanding.
+
+V3-CP75: historical spatial coordinate regression reconciled to shared expression editor with independent resolver checks; dense camera fixture corrected to retain visible labels while preserving workload. Both passed. Remaining other-engine and physical-device limitations unchanged.
+
+CP100–102: finite extreme camera bounds and near-plane interpolation overflow corrected; face picking rejects invalid coordinates and perspective eye-plane vertices. Five new analytic regressions include translucent crossing ordering and non-occlusion; 44 targeted Node tests, 4 Chromium workflows, JS 60/60, Python 488/488, gate self-tests 36/36 passed. Historical browser_round42_multisurface failed on obsolete Properties selector; exact translucent crossing compositing remains unsupported by painter ordering. 19 complete, 39 partial, 2 pending; no closures.
+
+CP105: historical spatial export fixture incorrectly expected only point labels, excluding the distance measurement that is now rendered. Fixed exact expected label identities and measurement semantics; all 8 combinations passed. Retired general TikZ/PGF compilation fixture now compiles supported semantic tikz-cd, explicitly exits 2 if unavailable; actual EN/ZH compilation passed.
+
+CP108: near-parallel circle snapping fixed and regression verified; historical Round27 Settings assertion unresolved.
+
+CP126: historical Round213 raster checksum differs from current renderer at detail 48/yaw -38; visual correctness not established by hash difference; retain as failed pending reconciliation.
+
+CP147: existing rendering-performance/paint and historical raster discrepancy remain unresolved; no new production defect observed in targeted scheduling and cache tests.
+
+CP156: historical R27 obsolete intersection selector and blocked layout assertion superseded for interaction coverage by new current planar browser regression; historical combined test itself not certified. The current planar circle intersection and drag assertions passed.
+
+| V3-CP165 | Retained color picker skipped restoring its original color after palette changes; slider palette used selected geometry lookup instead of slider lookup; shared choice/check rollback baselines did not track idle model synchronization | Fixed accepted-value synchronization and explicit slider scope. Node synchronized-control regression and actual Chromium node/slider picker restoration, rendered colors and pressed state verified. |

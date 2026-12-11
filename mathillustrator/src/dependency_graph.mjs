@@ -1,15 +1,23 @@
-import {curveParameterNames} from './plot_modes.mjs?cut=round960';
+import {curveParameterNames} from './plot_modes.mjs?cut=round982';
 /** Shared structural dependency traversal. Ownership edges are explicitly
  * optional: they affect deletion, clipboard and locks, not geometry resolution. */
 export function objectDependencies(object,{ownership=true}={}){
  return [...(object.refs||[]),...(ownership&&object.edgeOf?[object.edgeOf]:[])];
 }
 export function createDependencyGraph(objects,{ownership=true}={}){
- const byId=new Map(objects.map(o=>[o.id,o])),reverse=new Map();
- const parents=id=>byId.has(id)?objectDependencies(byId.get(id),{ownership}):[];
- for(const o of objects)for(const parent of parents(o.id)){
-  if(!reverse.has(parent))reverse.set(parent,[]);reverse.get(parent).push(o.id);
+ const byId=new Map(),reverse=new Map(),forward=new Map();
+ // Validate and snapshot each reference list once. A graph is a structural
+ // snapshot, not a live view of mutations made after construction.
+ for(const o of objects){
+  if(!o||typeof o.id!=='string'||!o.id||byId.has(o.id))throw Error('Invalid or repeated dependency identity.');
+  const refs=o.refs,owner=ownership?o.edgeOf:undefined;
+  if(refs!==undefined&&(!Array.isArray(refs)||refs.some(id=>typeof id!=='string'||!id)))throw Error('Invalid dependency references.');
+  if(owner!==undefined&&(typeof owner!=='string'||!owner))throw Error('Invalid dependency references.');
+  const deps=[...(refs??[]),...(owner?[owner]:[])];
+  byId.set(o.id,o);forward.set(o.id,deps);
+  for(const parent of deps){if(!reverse.has(parent))reverse.set(parent,[]);reverse.get(parent).push(o.id);}
  }
+ const parents=id=>forward.get(id)??[];
  function descendants(roots){
   const seen=new Set(roots),queue=[...seen];
   for(let i=0;i<queue.length;i++)for(const child of reverse.get(queue[i])||[])if(!seen.has(child)){seen.add(child);queue.push(child);}

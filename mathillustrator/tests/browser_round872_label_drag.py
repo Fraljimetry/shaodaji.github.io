@@ -34,5 +34,5 @@ with sync_playwright() as pw:
         with page.expect_download() as pending:page.locator('#export-options button',has_text='SVG').click()
         svg=ET.fromstring(pending.value.path().read_bytes())
         assert len([e for e in svg.iter() if e.get('data-geometry3d-label') in ('a','b','m')])==3
-        print('Spatial plain and LaTeX label dragging, measurement dragging, undo, redo, export verified')
+        print('Spatial plain and LaTeX label dragging, measurement dragging, undo, redo, export verified: PASS')
     finally:browser.close()

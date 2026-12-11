@@ -29,3 +29,16 @@ test('cache distinguishes signed zero, undefined and nonfinite scalar states',()
  const g=[{id:'a',type:'point',xyzExpr:['k','0','0']}];
  let previous;for(const k of [0,-0,NaN,Infinity,-Infinity,null,undefined,1]){const values={k},actual=cache(g,values);assert.notEqual(actual,previous);assert.deepEqual(actual,resolveGeometry3D(g,values));previous=actual;}
 });
+
+test('checkpoint147 wide dynamic graph matches cold resolution throughout scalar and namespace churn',()=>{
+ const f=[{id:'a',type:'point',xyzExpr:['sqrt(k)','pi','0']},{id:'b',type:'point',xyz:[4,2,0]}];
+ for(let i=0;i<499;i++)f.push({id:`m${i}`,type:'midpoint',refs:['a','b']},{id:`s${i}`,type:'segment',refs:[`m${i}`,'b']});
+ const cache=createSpatialResolutionCache();let prior;
+ for(let i=0;i<24;i++){
+  const v={k:[0,1,4,-1][i%4],u:i,...(i%3===0?{pi:3}:{})};
+  const actual=cache(f,v);assert.equal(actual.size,1000);assert.deepEqual(actual,resolveGeometry3D(f,v));
+  assert.equal(cache(f,{...v,u:i+100}),actual);
+  if(i%4===3){assert.equal(actual.get('a'),null);assert.equal(actual.get('s498'),null);}else assert.ok(actual.get('s498'));
+  if(prior)assert.notEqual(actual,prior);prior=actual;
+ }
+});

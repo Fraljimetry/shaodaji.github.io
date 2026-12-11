@@ -110,10 +110,10 @@ def run():
             p.locator('#redo').click();assert item()['colorMode']=='phase-sectors'
             p.locator('#scene3d-enable').check();p.locator('#plot-mode').select_option('surface3d');p.locator('#command').fill('x+y');p.locator('#command').press('Enter')
             expect(field('Fill')).to_have_count(1)
-            expect(props.locator('.plot-color-options').get_by_text('Color range')).to_have_count(1)
+            expect(props.locator('label[data-property-label="Color range"] input[type=checkbox]')).to_have_count(1)
             p.locator('#plot-mode').select_option('vector3d');p.locator('#command').fill('x');p.locator('#command-y').fill('y');p.locator('#command-z').fill('z');p.locator('#command').press('Enter')
             expect(field('Stroke')).to_have_count(1)
-            expect(props.locator('.plot-color-options').get_by_text('Color range')).to_have_count(1)
+            expect(props.locator('label[data-property-label="Color range"] input[type=checkbox]')).to_have_count(1)
             assert not errors,errors
             print('PASS implicit scalar color range: six region controls, strict masking, ramp pixels, opacity, toggle, undo/redo, JSON, SVG, PNG, bilingual styles, 3D names')
         finally:

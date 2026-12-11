@@ -32,5 +32,5 @@ with sync_playwright() as pw:
         page.wait_for_function("document.body.textContent.includes('Open failed:')")
         assert state()==original
         assert not errors,errors
-        print('Spatial history: drag cancellation, undo/redo, selection reset and rejected import verified')
+        print('PASS: Spatial history: drag cancellation, undo/redo, selection reset and rejected import verified')
     finally: browser.close()

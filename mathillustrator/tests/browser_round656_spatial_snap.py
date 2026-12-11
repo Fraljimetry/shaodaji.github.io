@@ -44,5 +44,5 @@ with sync_playwright() as pw:
         actual=[float(marker.get_attribute(a)) for a in ('cx','cy')]
         assert all(abs(a-b)<1e-7 for a,b in zip(actual,expected)),(expected,actual)
         assert not errors,errors
-        print('Round656: all three construction planes snap free coordinates and preserve exact offset')
+        print('PASS: Round656: all three construction planes snap free coordinates and preserve exact offset')
     finally: browser.close()

@@ -1,9 +1,9 @@
 """Spatial triangle and solid fill/pick agree at the perspective near plane."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html, launch_chromium
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
-    browser=launch_chromium(pw)
+    browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -26,5 +26,5 @@ with sync_playwright() as pw:
         page.locator('line[data-geometry3d-measurement="distance"]').wait_for(state='attached')
         assert page.locator('text[data-geometry3d-measurement="distance"]').count()==0
         assert not errors,errors
-        print('Spatial clipped triangle fill and interior picking verified')
+        print('PASS: Spatial clipped triangle fill and interior picking verified')
     finally: browser.close()

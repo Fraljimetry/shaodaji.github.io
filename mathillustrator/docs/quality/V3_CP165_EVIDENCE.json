@@ -1,0 +1,152 @@
+{
+  "checkpoint": 165,
+  "parent": "checkpoint162_internal.zip",
+  "parent_manifest_verified": 145,
+  "targeted_node": {
+    "passed": 28,
+    "output": "TAP version 13\n# Subtest: all planar types share single and bulk appearance eligibility\nok 1 - all planar types share single and bulk appearance eligibility\n  ---\n  duration_ms: 2.195526\n  type: 'test'\n  ...\n# Subtest: diagram node fill is editable while plain text has no geometric width\nok 2 - diagram node fill is editable while plain text has no geometric width\n  ---\n  duration_ms: 0.798156\n  type: 'test'\n  ...\n# Subtest: numeric property contract accepts arithmetic and rejects invalid limits\nok 3 - numeric property contract accepts arithmetic and rejects invalid limits\n  ---\n  duration_ms: 2.106321\n  type: 'test'\n  ...\n# Subtest: field commits numeric values and restores accepted values after rejection or synchronization\nok 4 - field commits numeric values and restores accepted values after rejection or synchronization\n  ---\n  duration_ms: 1.521318\n  type: 'test'\n  ...\n# Subtest: parameter range edits are atomic and invalid drafts restore all bounds\nok 5 - parameter range edits are atomic and invalid drafts restore all bounds\n  ---\n  duration_ms: 0.746247\n  type: 'test'\n  ...\n# Subtest: dimension-neutral appearance roles preserve point, stroke and raster capabilities\nok 6 - dimension-neutral appearance roles preserve point, stroke and raster capabilities\n  ---\n  duration_ms: 0.160813\n  type: 'test'\n  ...\n# Subtest: shared measurements format finite values without mutating the model\nok 7 - shared measurements format finite values without mutating the model\n  ---\n  duration_ms: 0.3775\n  type: 'test'\n  ...\n# Subtest: initial and live measurement formatting share the finite-value contract\nok 8 - initial and live measurement formatting share the finite-value contract\n  ---\n  duration_ms: 0.215926\n  type: 'test'\n  ...\n# Subtest: precision-aware numeric fields preserve stored precision and accept arithmetic\nok 9 - precision-aware numeric fields preserve stored precision and accept arithmetic\n  ---\n  duration_ms: 0.249246\n  type: 'test'\n  ...\n# Subtest: shared choice and checkbox rollback to latest accepted edit, not initial render state\nok 10 - shared choice and checkbox rollback to latest accepted edit, not initial render state\n  ---\n  duration_ms: 0.256367\n  type: 'test'\n  ...\n# Subtest: synchronized color, choice and checkbox controls use the live rollback baseline\nok 11 - synchronized color, choice and checkbox controls use the live rollback baseline\n  ---\n  duration_ms: 0.395457\n  type: 'test'\n  ...\n# Subtest: all visual 2D geometry families support named and unnamed affine images, persistent dependencies, and exact sampled coordinates\nok 12 - all visual 2D geometry families support named and unnamed affine images, persistent dependencies, and exact sampled coordinates\n  ---\n  duration_ms: 56.636583\n  type: 'test'\n  ...\n# Subtest: reflections and inversions accept non-point sources while retaining analytic point/line/circle roles\nok 13 - reflections and inversions accept non-point sources while retaining analytic point/line/circle roles\n  ---\n  duration_ms: 40.198862\n  type: 'test'\n  ...\n# Subtest: all nine fundamental shapes transform atomically with original type and no auxiliary vertices\nok 14 - all nine fundamental shapes transform atomically with original type and no auxiliary vertices\n  ---\n  duration_ms: 13.013294\n  type: 'test'\n  ...\n# Subtest: shared parameter, chained transformations, constraints and recovery\nok 15 - shared parameter, chained transformations, constraints and recovery\n  ---\n  duration_ms: 1.329528\n  type: 'test'\n  ...\n# Subtest: whole-object references cannot masquerade as points or form cycles\nok 16 - whole-object references cannot masquerade as points or form cycles\n  ---\n  duration_ms: 1.236808\n  type: 'test'\n  ...\n# Subtest: derived infinite lines and section circles transform without auxiliary vertices\nok 17 - derived infinite lines and section circles transform without auxiliary vertices\n  ---\n  duration_ms: 6.52212\n  type: 'test'\n  ...\n# Subtest: chained derived transformations retain constraints and recover\nok 18 - chained derived transformations retain constraints and recover\n  ---\n  duration_ms: 1.488808\n  type: 'test'\n  ...\n# Subtest: 900-object dependency chain remains finite and updates without stale results\nok 19 - 900-object dependency chain remains finite and updates without stale results\n  ---\n  duration_ms: 29.771353\n  type: 'test'\n  ...\n# Subtest: point transformations and measurement constructors roundtrip\nok 20 - point transformations and measurement constructors roundtrip\n  ---\n  duration_ms: 13.616204\n  type: 'test'\n  ...\n# Subtest: whole-object definition edits preserve identity and remove obsolete transform metadata\nok 21 - whole-object definition edits preserve identity and remove obsolete transform metadata\n  ---\n  duration_ms: 1.1853\n  type: 'test'\n  ...\n# Subtest: invalid roles, unknown amounts and cycles are atomic\nok 22 - invalid roles, unknown amounts and cycles are atomic\n  ---\n  duration_ms: 0.961262\n  type: 'test'\n  ...\n# Subtest: parameter formulas drive point and whole shape, including recovery and cache\nok 23 - parameter formulas drive point and whole shape, including recovery and cache\n  ---\n  duration_ms: 8.443462\n  type: 'test'\n  ...\n# Subtest: formula edits preserve identity and remove stale fields\nok 24 - formula edits preserve identity and remove stale fields\n  ---\n  duration_ms: 1.453164\n  type: 'test'\n  ...\n# Subtest: all spatial types distinguish point, line and label-only appearance in single and bulk contexts\nok 25 - all spatial types distinguish point, line and label-only appearance in single and bulk contexts\n  ---\n  duration_ms: 1.59575\n  type: 'test'\n  ...\n# Subtest: mixed spatial selection excludes nonvisual sliders and label-only widths\nok 26 - mixed spatial selection excludes nonvisual sliders and label-only widths\n  ---\n  duration_ms: 0.577051\n  type: 'test'\n  ...\n# Subtest: every spatial family has explicit fill applicability and lock-safe bulk filtering\nok 27 - every spatial family has explicit fill applicability and lock-safe bulk filtering\n  ---\n  duration_ms: 0.539886\n  type: 'test'\n  ...\n# Subtest: whole-shape transformations preserve explicit appearance across construction paths\nok 28 - whole-shape transformations preserve explicit appearance across construction paths\n  ---\n  duration_ms: 11.829606\n  type: 'test'\n  ...\n1..28\n# tests 28\n# suites 0\n# pass 28\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 317.368074\n"
+  },
+  "browser": {
+    "bulk": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_bulk_appearance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS Planar point/closed fill roles and spatial vector bulk limits, atomic undo/redo verified\n"
+    },
+    "parity": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round839_property_parity.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n72 spatial geometry panels: identity trio and six measurement appearances verified\nBoth dimensions: label order and expression precision verified: PASS\n"
+    },
+    "alignment": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round830_shared_properties.py",
+        "tests/fixtures/spatial_properties_audit.json"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\n12 actual alignment checks PASS\n"
+    },
+    "spatial-transform": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_spatial_transform_appearance.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: toolbar and Algebra transforms preserve color, width, opacity and pattern; undo/redo retained appearance\n"
+    },
+    "planar-transform": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round292_transform_object_matrix.py"
+      ],
+      "exit": 0,
+      "output": "ROUND292_TRANSFORM_CHROMIUM_PASS 7 transformed objects\n"
+    },
+    "spatial-slider": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round693_spatial_sliders.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: Round693: slider creation, singularity/recovery, undo/redo, drag protection, rename and playback verified\n"
+    },
+    "locked": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round925_locked_inspector.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nRound 925 locked inspector Chromium PASS\n"
+    },
+    "mixed-selection": {
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "tests/browser_round933_mixed_selection.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nMixed clipboard copy, paste, duplicate and atomic undo verified\nMixed slider lock, atomic deletion, undo, restoration and dependency rejection verified\nPASS: Mixed geometry/plot deletion, undo, redo and trash restoration verified\n"
+    },
+    "shared-plot": {
+      "command": [
+        "python",
+        "tests/browser_round837_shared_plot_appearance.py",
+        "tests/fixtures/spatial_properties_audit.json"
+      ],
+      "exit": 0,
+      "output": "2D vector palette toggle and 30 spatial plot alignment checks verified: PASS\n"
+    },
+    "shared-settings": {
+      "command": [
+        "python",
+        "tests/browser_round882_settings_contract.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nIndividual labels, layer actions, symmetric Show and independent plot presets verified\nPASS\n"
+    },
+    "spatial-list": {
+      "command": [
+        "python",
+        "tests/browser_round884_spatial_list.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nLarge spatial list virtualization, global keyboard navigation and filtered search verified\nSpatial list keyboard navigation, focus restoration, slider order/value search and empty states verified\nPASS\n"
+    },
+    "slider-inspector": {
+      "command": [
+        "python",
+        "tests/browser_round883_slider_inspector.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nSpatial slider applicability, bilingual controls, stored appearance and planar inspector verified\nPASS\n"
+    },
+    "label-format": {
+      "command": [
+        "python",
+        "tests/browser_round904_label_format.py"
+      ],
+      "exit": 0,
+      "output": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: automatic math names, literal names, legacy hidden label recovery and SVG export\n"
+    }
+  },
+  "initial_failures": [
+    "New node render assertion omitted required nodeBorder; enabled border and retained rendered-color assertions; rerun passed.",
+    "New slider test assumed optional color field exists; fixture now uses documented default; rerun passed.",
+    "R837 invocation initially omitted fixture argument; corrected invocation passed."
+  ],
+  "javascript_syntax": {
+    "passed": 60
+  },
+  "python_syntax": {
+    "passed": 493
+  },
+  "gate": {
+    "passed": 36,
+    "output": "[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmpi55yoi21/result.json\n----------------------------------------------------------------------\nRan 36 tests in 2.388s\n\nOK\n"
+  },
+  "scoped_diff_check": {
+    "exit": 0,
+    "scope": [
+      "index.html",
+      "src/app.mjs",
+      "src/property_controls.mjs",
+      "tests/property_controls.test.mjs",
+      "tests/browser_bulk_appearance_capabilities.py"
+    ]
+  },
+  "package_status": {
+    "complete": 35,
+    "partial": 23,
+    "pending": 2
+  },
+  "limitations": [
+    "Cumulative regression on current source not run",
+    "03A/03C/11A remain partial",
+    "Firefox/WebKit/native device not run"
+  ]
+}

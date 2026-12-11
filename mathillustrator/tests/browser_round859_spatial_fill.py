@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         def fill(id):return page.locator(f'[data-geometry3d-fill="{id}"]')
         toggle=page.locator('#new-fill-enabled');props=page.locator('#properties')
         assert page.locator('#default-fill').is_visible()
-        for kind in ['triangle','circle','plane','tetrahedron','cylinder','cone','sphere','circumsphere']:
+        for kind in ['triangle','polygon','circle','plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','tetrahedron','cuboid','prism','pyramid','cylinder','cone','sphere','circumsphere','planeSphereCircle','sphereSphereCircle','crossSection']:
             id=select(kind);assert toggle.is_enabled(),kind
             stroke=obj(id).get('color');picker=props.locator('.style-fill input[type=color]')
             assert picker.is_visible(),kind
@@ -35,7 +35,8 @@ with sync_playwright() as pw:
             fill(id).first.wait_for(state='attached');assert fill(id).first.get_attribute('fill')=='#ef4444'
             toggle.uncheck();fill(id).first.wait_for(state='detached');assert obj(id)['fillEnabled'] is False
             toggle.check();fill(id).first.wait_for(state='attached');assert obj(id)['fillEnabled'] is True
-        select('point');assert toggle.is_disabled();assert props.locator('.style-fill').count()==0
+        for kind in ['point','midpoint','pointOnObject','perpendicularFoot','lineIntersection','linePlaneIntersection','lineSphereIntersection','lineCircleIntersection','translatedPoint','reflectedPoint','rotatedPoint','dilatedPoint','axialReflection','pointReflection','circleCircleIntersection','segment','line','ray','arrow','parallelThrough','perpendicularThrough','normalPlane','planeIntersection','angleBisector','distanceMeasurement','angleMeasurement','surfaceAreaMeasurement','volumeMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement']:
+            id=select(kind);assert toggle.is_disabled(),kind;assert props.locator('.style-fill').count()==0,kind;assert fill(id).count()==0,kind
         assert not errors,errors
-        print('Eight spatial families: independent fill colors, toggle, shared defaults and unsupported point controls verified')
+        print('PASS: Nineteen spatial families: independent fill colors, toggle, shared defaults and unsupported point controls verified')
     finally:browser.close()

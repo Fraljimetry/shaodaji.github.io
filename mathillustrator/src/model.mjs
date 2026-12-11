@@ -1,14 +1,15 @@
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round960';
+import {clone} from './project_snapshot.mjs?cut=round983';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round982';
 import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 export {xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments} from './algebra.mjs?cut=round888';
-import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round964';
-import {compileRegionCondition} from './region_condition.mjs?cut=round960';
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round964';
-import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round325';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round977';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round960';
+import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent} from './algebra.mjs?cut=round1003';
+import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round987';
+import {compileRegionCondition} from './region_condition.mjs?cut=round982';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
+import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1003';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round982';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -190,11 +191,11 @@ export function upgradeRecoveredLegacyPalette(project){
  }
  return project;
 }
-export function clone(x){return JSON.parse(JSON.stringify(x));}
+export {clone} from './project_snapshot.mjs?cut=round983';
 export function newDoc(){return {format:'mathillustrator-project',version:VERSION,meta:{title:'Untitled illustration'},settings:{...PRESETS.General,namingConvention:'pascal',page:'infinite',background:'#ffffff',exportRegion:'viewport',exportGuides:true,exportScale:2,exportTransparent:false,showLabels:true,freehandClose:'near',labelPlacement:'avoid',snapAnchors:true,snapObjects:true,polygonSides:6,plot3dEnabled:false,fillByType:{},modules:{...PRESET_MODULES.General}},scene3d:newScene3D(),objects:[],nextId:1};}
 export function finite(v){return Number.isFinite(v)&&Math.abs(v)<1e9;}
 export function safeCoord(p){return Array.isArray(p)&&p.length===2&&p.every(finite);}
-export function get(doc,id){return AXIS_OBJECTS[id]||doc.objects.find(o=>o.id===id);}
+export function get(doc,id){return Object.hasOwn(AXIS_OBJECTS,id)?AXIS_OBJECTS[id]:doc.objects.find(o=>o.id===id);}
 /** Owned polygon/rectangle sides inherit their owner's canvas visibility.
  * Other dependent constructions remain individually visible when the user
  * hides an anchor or source. No ownership/visibility fields are rewritten. */
@@ -211,7 +212,12 @@ export function nextId(doc){if(!Number.isSafeInteger(doc.nextId)||doc.nextId>Num
 export function automaticName(doc,type){
  return formatAutomaticName(type,doc.nextId,doc.settings?.namingConvention??'camel');
 }
+function requireObjectCapacity(doc,count=1,reservedIds=0){
+ if(doc.objects.length+count>10000)throw Error('Object capacity exceeded.');
+ if(!Number.isSafeInteger(doc.nextId)||doc.nextId<1||doc.nextId>Number.MAX_SAFE_INTEGER-count-reservedIds)throw Error('Object ID capacity exceeded.');
+}
 export function append(doc,obj){
+ requireObjectCapacity(doc);
  if(!SUPPORTED.includes(obj.type))throw Error('Unsupported object type: '+obj.type);
  if(!Number.isSafeInteger(doc.nextId)||doc.nextId<1||doc.nextId>Number.MAX_SAFE_INTEGER-1)throw Error('Object ID capacity exceeded.');
  const id='o'+doc.nextId,name=obj.name||automaticName(doc,obj.type);
@@ -707,6 +713,8 @@ export function command(doc,source){
   const positions=refs.map(id=>position(doc,id));
   if(['segment','arrow','line','ray','perpBisector','circle','circleThrough3','ellipse','rectangle','parallelogram','angle','angleBisector','circularArc','hyperbola'].includes(type))checkNewGeometry(type,positions);
   if((type==='polygon'||type==='spline')&&new Set(refs).size!==refs.length)throw Error('Construction vertices must be distinct.');
+  if(type==='polygon')requireObjectCapacity(doc,1+refs.length,1);
+  if(['rectangle','parallelogram'].includes(type))requireObjectCapacity(doc,5,1);
   const result=append(doc,{type,refs,...(kind==='closedspline'?{closed:true}:{})});
   if(type==='polygon')appendPolygonEdges(doc,result.id);
   if(['rectangle','parallelogram'].includes(type))appendDerivedShapeEdges(doc,result.id);
@@ -735,13 +743,13 @@ export function command(doc,source){
    if(!geometricPoint(first,resolver)||!geometricPoint(second,resolver))throw Error('Choose two geometric points.');
    const points=[resolver.at(first.id),resolver.at(second.id)];
    checkNewGeometry('fixedLength',points);
-   const result=append(doc,{type:kind==='fixedlength'?'fixedLength':'fixedAngle',refs:[first.id,second.id],...(kind==='fixedlength'?{length:1}:{angle:0})});
-   return bindMeasurement(doc,result,kind==='fixedlength'?'length':'angle',m[4].trim());
+   const candidate={type:kind==='fixedlength'?'fixedLength':'fixedAngle',refs:[first.id,second.id],...(kind==='fixedlength'?{length:1}:{angle:0})};
+   return append(doc,bindMeasurement(doc,candidate,kind==='fixedlength'?'length':'angle',m[4].trim()));
   }
   if(!geometricPoint(second,resolver))throw Error('Transformation center must be a geometric point.');
   if(first.id===second.id)throw Error('Source and center must be distinct.');
-  const result=append(doc,{type:'transformCopy',refs:[first.id,second.id],transform:kind==='rotate'?'rotate':'dilate',amount:1});
-  return bindMeasurement(doc,result,'amount',m[4].trim());
+  const candidate={type:'transformCopy',refs:[first.id,second.id],transform:kind==='rotate'?'rotate':'dilate',amount:1};
+  return append(doc,bindMeasurement(doc,candidate,'amount',m[4].trim()));
  }
  m=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*Node\((.*)\)$/i);
  if(m){
@@ -753,15 +761,15 @@ export function command(doc,source){
   return append(doc,{type:'node',name:m[1],xy,text:args[2].slice(1,-1),fontSize:17});
  }
  m=s.match(/^RegularPolygon\(\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*(.+)\)$/i);
- if(m){const sides=evaluateAlgebra(m[3].trim());if(!Number.isInteger(sides)||sides<3||sides>100)throw Error('Regular polygon sides must be 3–100.');const a=pointName(doc,m[1]),b=pointName(doc,m[2]),u=position(doc,a),v=position(doc,b);if(!u||!v||Math.hypot(u[0]-v[0],u[1]-v[1])<1e-9)throw Error('Regular polygon needs distinct center and vertex.');const polygon=append(doc,{type:'regularPolygon',refs:[a,b],sides});appendDerivedShapeEdges(doc,polygon.id);return polygon;}
+ if(m){const sides=evaluateAlgebra(m[3].trim());if(!Number.isInteger(sides)||sides<3||sides>100)throw Error('Regular polygon sides must be 3–100.');const a=pointName(doc,m[1]),b=pointName(doc,m[2]),u=position(doc,a),v=position(doc,b);if(!u||!v||Math.hypot(u[0]-v[0],u[1]-v[1])<1e-9)throw Error('Regular polygon needs distinct center and vertex.');requireObjectCapacity(doc,1+sides,1);const polygon=append(doc,{type:'regularPolygon',refs:[a,b],sides});appendDerivedShapeEdges(doc,polygon.id);return polygon;}
  m=s.match(/^Morphism\(\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*"([^"\\]{0,180})"\s*\)$/i);
  if(m){const refs=m.slice(1,3).map(name=>{const o=byName(doc,name);if(o?.type!=='node')throw Error('Unknown diagram node: '+name);return o.id;});if(refs[0]===refs[1])throw Error('Self-morphism is not yet supported.');return append(doc,{type:'morphism',refs,text:m[3],bend:0});}
  throw Error('Unsupported command. See Tutorial for exact syntax.');
 }
-export function validateDoc(raw){
+export function validateDoc(raw,{requireDefined=[]}={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.format!=='mathillustrator-project'||raw.version!==VERSION||!Array.isArray(raw.objects)||raw.objects.length>10000)throw Error('Not a supported MathIllustrator v1 project.');
  const d=clone(raw);if(d.settings?.plot3dEnabled!==undefined&&typeof d.settings.plot3dEnabled!=='boolean')throw Error('3D toggle must be boolean.');if(d.settings?.plot3dEnabled&&!d.scene3d)throw Error('3D scene is missing.');if(d.scene3d?.options&&Number.isInteger(d.scene3d.options.detail)&&d.scene3d.options.detail>96&&d.scene3d.options.detail<=128)d.scene3d.options.detail=96;if(d.scene3d!==undefined){validate3D(d.scene3d);d.scene3d.options.lighting=true;d.scene3d.options.mesh??=true;}if(!d.settings||typeof d.settings!=='object'||!d.meta||typeof d.meta.title!=='string'||d.meta.title.length>240||!Number.isSafeInteger(d.nextId)||d.nextId<1)throw Error('Project structure is invalid.');
- validateAlgebra(d);
+ const algebraValues=validateAlgebra(d);
  const ids=new Set(),names=new Set(),roleObjects=new Map(d.objects.map(o=>[o?.id,o]));let max=0;
  for(const o of d.objects){
   if(!o||typeof o!=='object'||typeof o.id!=='string'||!/^o[1-9]\d*$/.test(o.id)||ids.has(o.id)||!SUPPORTED.includes(o.type)||typeof o.name!=='string'||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH)throw Error('Invalid or repeated object ID/type/name.');
@@ -780,11 +788,11 @@ export function validateDoc(raw){
    if(o.type==='pointOnObject'&&o.constraintMode!==undefined&&o.constraintMode!=='angleRay')throw Error('Invalid constrained-point mode.');
    if(o.type==='pointOnObject'&&o.constraintMode==='angleRay'&&o.distance!==undefined&&o.distance<0)
     throw Error('Fixed-angle ray distance must be nonnegative.');
-   if(o.type==='transformCopy'&&(!TRANSFORM_MODES.includes(o.transform)||!finite(o.amount??0)||(o.transform==='dilate'&&Math.abs(o.amount)<1e-9)))throw Error('Invalid transformation parameters.');
+   if(o.type==='transformCopy'&&(!TRANSFORM_MODES.includes(o.transform)||(!(o.amount===null&&o.measureExpr?.amount!==undefined)&&(!finite(o.amount??0)||(o.transform==='dilate'&&Math.abs(o.amount)<1e-9)))))throw Error('Invalid transformation parameters.');
    if(o.type==='triangleCenter'&&!CENTER_KINDS.includes(o.centerKind))throw Error('Invalid triangle center kind.');
    if(o.type==='generalIntersection'&&(!Number.isInteger(o.rootIndex)||o.rootIndex<0||o.rootIndex>=MAX_GENERAL_ROOTS))throw Error('Invalid curve intersection branch.');
-   if(o.type==='fixedLength'&&(!finite(o.length)||o.length<=1e-8||o.length>1e6))throw Error('Invalid fixed length.');
-   if(o.type==='fixedAngle'&&(!finite(o.angle)||Math.abs(o.angle)>Math.PI*2))throw Error('Invalid fixed angle.');
+   if(o.type==='fixedLength'&&!(o.length===null&&o.measureExpr?.length!==undefined)&&(!finite(o.length)||o.length<=1e-8||o.length>1e6))throw Error('Invalid fixed length.');
+   if(o.type==='fixedAngle'&&!(o.angle===null&&o.measureExpr?.angle!==undefined)&&(!finite(o.angle)||Math.abs(o.angle)>Math.PI*2))throw Error('Invalid fixed angle.');
    if(o.type==='transformCopy'&&o.transform==='translate'&&o.refs?.length!==3)throw Error('Translation requires source and two points.');
   }
   if(o.style.pointSize!==undefined&&(!pointRole(o,id=>roleObjects.get(id))||!finite(o.style.pointSize)||o.style.pointSize<1||o.style.pointSize>100))throw Error('Object point size must be 1–100 on points or midpoints.');
@@ -796,7 +804,7 @@ export function validateDoc(raw){
   if(len!==undefined){if(!Array.isArray(o.refs)||o.refs.length!==len||o.refs.some(x=>typeof x!=='string'))throw Error('Invalid reference count for '+o.type);}
   else if(o.type==='polygon'||o.type==='polyline'||o.type==='spline'){if(!Array.isArray(o.refs)||o.refs.length<(o.type==='polyline'?2:3)||o.refs.length>2000||o.refs.some(x=>typeof x!=='string'))throw Error('Invalid vertex references.');}
   else if(o.refs!==undefined)throw Error('Unexpected object references.');
-  if(o.type==='point'||o.type==='node'||o.type==='text'){if(!safeCoord(o.xy))throw Error('Invalid object coordinates.');}
+  if(o.type==='point'||o.type==='node'||o.type==='text'){if(!safeCoord(o.xy)&&!(o.type==='point'&&o.xy===null&&o.xyExpr!==undefined))throw Error('Invalid object coordinates.');}
   if(o.type==='freehand'&&(!Array.isArray(o.path)||o.path.length<2||o.path.length>20000||!o.path.every(safeCoord)))throw Error('Invalid freehand path.');
   if(o.path!==undefined&&o.type!=='freehand')throw Error('Unexpected drawing path.');
   if(['text','node'].includes(o.type)){if(!xmlTextSafe(o.text))throw Error('Text contains characters illegal in SVG XML.');if(o.text.length>(o.type==='text'?2000:1000)||!finite(o.fontSize??18)||o.fontSize<5||o.fontSize>200)throw Error('Invalid text label.');}
@@ -936,10 +944,19 @@ export function validateDoc(raw){
   const wantAny=o.type==='pointOnObject'||o.type==='generalIntersection'||o.type==='locus'&&i===0||o.type==='transformCopy'&&i===0;
   const valid=o.type==='morphism'?parent.type==='node':wantLine?lineRole(parent,id=>objects.get(id)):wantCircle?circleRole(parent,id=>objects.get(id)):wantAny?true:pointRole(parent,id=>objects.get(id));
   if(!valid)throw Error('Invalid reference target for '+o.type);}
+ // Reject structural cycles before running the numerical resolver, which
+ // deliberately tolerates undefined geometry in valid acyclic documents.
+ const graph=createDependencyGraph(d.objects,{ownership:false});
+ graph.dependencyOrder(ids,{external:id=>Object.hasOwn(AXIS_OBJECTS,id),missing:'Dangling object reference.'});
+ // Numerical validity can change during slider movement; all identities,
+ // formula caches, reference roles and graph structure above remain strict.
+ const dynamic=graph.descendants(d.objects.filter(o=>(o.xyExpr||o.measureExpr)&&planarScalarDependent(o,algebraValues)).map(o=>o.id));
+ const required=new Set(requireDefined);
  // Iterative graph walk avoids stack exhaustion with deeply nested midpoint chains.
  const constrained=new Set([...R50_TYPES,'rectangle','parallelogram','regularPolygon','ray','perpBisector','circleThrough3','spline','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circleIntersection','circleCircleIntersection']);
  const resolver=d.objects.some(o=>constrained.has(o.type)||o.edgeIndex!==undefined)?createResolver(d):null;
  for(const o of d.objects)if(constrained.has(o.type)||o.edgeIndex!==undefined){
+  if(dynamic.has(o.id)&&!required.has(o.id))continue;
   if(STRAIGHT_TYPES.has(o.type)){if(!resolver.line(o))throw Error('Invalid line dependencies for '+o.type+'.');continue;}
   if(['intersection','circleIntersection','circleCircleIntersection','perpendicularFoot','pointOnObject','generalIntersection','triangleCenter'].includes(o.type)){
    // Old v1 projects could save a numerically false general intersection.
@@ -962,6 +979,6 @@ export function validateDoc(raw){
   // new constructions, not legacy project imports.
   if(o.type!=='regularPolygon'&&o.type!=='hyperbola')checkNewGeometry(o.type,p);
  }
- createDependencyGraph(d.objects,{ownership:false}).dependencyOrder(ids,{external:id=>Boolean(AXIS_OBJECTS[id])});
+
  return d;
 }

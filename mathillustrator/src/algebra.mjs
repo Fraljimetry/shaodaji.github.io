@@ -83,7 +83,7 @@ export function evaluateAlgebra(source,values={},syntax=null){
     if(!Number.isFinite(result)||Math.abs(result)>1e9)throw Error('Expression result out of range.');
     return result;
    }
-   if(Object.hasOwn(values,name)){syntax?.names?.add(name);return values[name];}
+   if(Object.hasOwn(values,name)){syntax?.names?.add(name);const value=values[name];if(!syntax&&(!Number.isFinite(value)||Math.abs(value)>1e9))throw Error('Expression result out of range.');return value;}
    if(Object.hasOwn(CONSTANTS,lower))return CONSTANTS[lower];
    if(syntax?.allowUnknown){syntax.names?.add(name);return 0;}
    throw Error('Undefined parameter: '+name);
@@ -113,9 +113,35 @@ export function bindMeasurement(doc,object,field,expression){
  if(!bounds||typeof expression!=='string')throw Error('Unsupported programmable measurement.');
  const values=Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]));
  const value=evaluateAlgebra(expression,values);
- if(value<bounds[0]||value>bounds[1]||(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
+ if(value<bounds[0]||(object.type==='fixedLength'&&value===bounds[0])||value>bounds[1]||(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
  object.measureExpr={...(object.measureExpr||{}),[field]:expression};object[field]=value;
  return object;
+}
+// A live scalar may leave its mathematical domain temporarily. Only a
+// syntactically valid formula with a declared slider dependency can become
+// undefined; malformed formulas and missing bindings always reject.
+function recoverableScalar(expression,values,allowed,message,recoverUndefined){
+ const names=recoverUndefined?spatialFormulaNames([expression],values):null;
+ try{
+  const value=evaluateAlgebra(expression,values);
+  if(!allowed(value))throw Error(message);
+  return value;
+ }catch(error){
+  if(names?.size&&[message,'Expression result out of range.','Clamp lower bound exceeds upper bound.','Modulo divisor cannot be zero.'].includes(error.message))return null;
+  throw error;
+ }
+}
+function coordinateCache(expressions,values,recoverUndefined){
+ const xy=expressions.map(expression=>recoverableScalar(expression,values,v=>Math.abs(v)<=1e6,'Expression point outside coordinate range.',recoverUndefined));
+ return xy.includes(null)?null:xy;
+}
+function measurementCache(object,field,expression,values,recoverUndefined){
+ const bounds=MEASUREMENT_FIELDS[object.type]?.[field];
+ if(!bounds)throw Error('Unsupported programmable measurement.');
+ return recoverableScalar(expression,values,v=>v>=bounds[0]&&v<=bounds[1]&&!(object.type==='fixedLength'&&v===bounds[0])&&!(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(v)<1e-9),'Measurement is outside its permitted range.',recoverUndefined);
+}
+export function planarScalarDependent(object,values){
+ return spatialFormulaNames([...(object.xyExpr??[]),...Object.values(object.measureExpr??{})],values).size>0;
 }
 export function validateAlgebra(doc){
  if(doc.algebra!==undefined&&(!doc.algebra||typeof doc.algebra!=='object'||Array.isArray(doc.algebra)||!Array.isArray(doc.algebra.sliders)))throw Error('Invalid algebra section.');
@@ -123,7 +149,7 @@ export function validateAlgebra(doc){
  if(!Array.isArray(sliders)||sliders.length>64)throw Error('Too many sliders.');
  const seen=new Set();const values={};
  for(const s of sliders){if(!s||!validSliderName(s.name)||seen.has(s.name)||!Number.isFinite(s.min)||!Number.isFinite(s.max)||!Number.isFinite(s.step)||!Number.isFinite(s.value)||s.min>=s.max||s.step<=0||s.step>1e6||s.min< -1e6||s.max>1e6||s.value<s.min-1e-8||s.value>s.max+1e-8||typeof s.visible!=='boolean'||(s.locked!==undefined&&typeof s.locked!=='boolean')||(s.color!==undefined&&(typeof s.color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(s.color)))||(s.opacity!==undefined&&(!Number.isFinite(s.opacity)||s.opacity<0||s.opacity>1))||(s.border!==undefined&&typeof s.border!=='boolean')||(s.playSpeed!==undefined&&(!Number.isFinite(s.playSpeed)||s.playSpeed<0.05||s.playSpeed>10))||(s.playMode!==undefined&&!SLIDER_PLAY_MODES.includes(s.playMode))||!Array.isArray(s.xy)||s.xy.length!==2||s.xy.some(v=>!Number.isFinite(v)||Math.abs(v)>1e6))throw Error('Invalid slider definition.');
-  if(doc.objects?.some(o=>o.name===s.name))throw Error('Slider and object names must be distinct.');
+  if(doc.objects?.some(o=>o?.name===s.name)||(doc.scene3d?.geometry??[]).some(o=>o?.name===s.name||o?.id===s.name))throw Error('Slider and object names must be distinct.');
   seen.add(s.name);values[s.name]=s.value;
  }
  for(const o of doc.scene3d?.geometry??[]){if(o.xyzExpr)spatialFormulaNames(o.xyzExpr,values);if(o.transformParameterExpr!==undefined)spatialFormulaNames([o.transformParameterExpr],values);}
@@ -133,29 +159,23 @@ export function validateAlgebra(doc){
    if(!fields||!o.measureExpr||typeof o.measureExpr!=='object'||Array.isArray(o.measureExpr)||Object.keys(o.measureExpr).length===0)throw Error('Invalid programmable measurement.');
    for(const [field,expression] of Object.entries(o.measureExpr)){
     if(!Object.hasOwn(fields,field)||typeof expression!=='string')throw Error('Invalid measurement formula.');
-    const value=evaluateAlgebra(expression,values),[min,max]=fields[field];
-    if(value<min||value>max||Math.abs(value-o[field])>1e-7*Math.max(1,Math.abs(value)))throw Error('Invalid or stale measurement value.');
-    if(o.type==='transformCopy'&&o.transform==='dilate'&&Math.abs(value)<1e-9)throw Error('Dilation factor cannot be zero.');
+    const value=measurementCache(o,field,expression,values,true);
+    if(value===null?o[field]!==null:(!Number.isFinite(o[field])||Math.abs(value-o[field])>1e-7*Math.max(1,Math.abs(value))))throw Error('Invalid or stale measurement value.');
    }
   }
   if(o.xyExpr!==undefined){if(o.type!=='point'||!Array.isArray(o.xyExpr)||o.xyExpr.length!==2||o.xyExpr.some(x=>typeof x!=='string'))throw Error('Invalid expression point.');
-  const xy=o.xyExpr.map(x=>evaluateAlgebra(x,values));if(xy.some(x=>Math.abs(x)>1e6))throw Error('Expression point outside coordinate range.');
-  if(!Array.isArray(o.xy)||o.xy.some((n,i)=>Math.abs(n-xy[i])>1e-7))throw Error('Stale expression point coordinates.');
+  const xy=coordinateCache(o.xyExpr,values,true);
+  if(xy===null?o.xy!==null:(!Array.isArray(o.xy)||o.xy.length!==2||o.xy.some((n,i)=>!Number.isFinite(n)||Math.abs(n-xy[i])>1e-7)))throw Error('Stale expression point coordinates.');
  }}return values;
 }
-export function recalculateAlgebra(doc){const values=scalarValues(doc),pending=[];
+export function recalculateAlgebra(doc,{recoverUndefined=false}={}){const values=scalarValues(doc),pending=[];
  // Stage all numeric caches before writing any. A failed evaluation must not
  // leave earlier planar dependents updated and later ones stale.
  for(const o of doc.objects??[]){
   const patch={};
   try{
-  if(o.xyExpr){const xy=o.xyExpr.map(x=>evaluateAlgebra(x,values));if(xy.some(x=>Math.abs(x)>1e6))throw Error('Expression point outside coordinate range.');patch.xy=xy;}
-  if(o.measureExpr)for(const [field,expression] of Object.entries(o.measureExpr)){
-   const bounds=MEASUREMENT_FIELDS[o.type]?.[field];if(!bounds)throw Error('Unsupported programmable measurement.');
-   const value=evaluateAlgebra(expression,values);
-   if(value<bounds[0]||value>bounds[1]||(o.type==='transformCopy'&&o.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
-   patch[field]=value;
-  }
+  if(o.xyExpr)patch.xy=coordinateCache(o.xyExpr,values,recoverUndefined);
+  if(o.measureExpr)for(const [field,expression] of Object.entries(o.measureExpr))patch[field]=measurementCache(o,field,expression,values,recoverUndefined);
   }catch(error){throw Error(`Planar dependency ${JSON.stringify(o.name)}: ${error.message}`,{cause:error});}
   if(o.xyExpr||o.measureExpr)pending.push([o,patch]);
  }
