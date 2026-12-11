@@ -187,7 +187,7 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 });
 // Spatial glyphs are separate from the established 2D palette. Equivalent
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
-const spatialGlyphAliases=Object.freeze({intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
+const spatialGlyphAliases=Object.freeze({intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',axialReflection:'reflection',dilatedPoint:'dilation'});
 // Canonical horizontal plane projection: dx/dy = 3/10.
 const planeGlyphPath=(left,bottom,right,top)=>{
  const dx=(bottom-top)*3/10, fmt=n=>Number(n.toFixed(4));
@@ -200,7 +200,7 @@ const sectionGlyph=()=>{
 };
 const spatialGlyphs=Object.freeze({
  crossSection:sectionGlyph(),
- axialReflection:'<path d="M12 1V23M3 12C3 0 21 0 21 12M17.8 8.8L21 12L24.2 8.8"/>'+glyphDots([[3,19],[21,19]]),
+ reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22"/>`+glyphDots([[12,2],[12,22]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
 
  surfaceAreaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>`,
@@ -220,7 +220,7 @@ const spatialGlyphs=Object.freeze({
  parallelPlane:`<path d="${planeGlyphPath(1,10,23,1)}${planeGlyphPath(1,23,23,14)}"/>`+glyphDot(13,5.5),
  perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}M12 1V16H16V12H12"/>`+glyphDot(8,16),
  tangentPlane:`<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="${planeGlyphPath(0,10,24,0)}"/>`+glyphDot(12,6),
- bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22M9.5 7H14.5M9.5 17H14.5"/>`+glyphDots([[12,2],[12,22]]),
+ bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22M9.5 9.5H14.5M9.5 14.5H14.5"/>`+glyphDots([[12,2],[12,22]]),
  regularSolid:'<path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
  polytope:'<path d="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"/>',
  tetrahedron:'<path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',

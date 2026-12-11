@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         assert buttons.count() == 45, buttons.count()
         assert buttons.locator('svg').count() == 45
         assert not (mismatches := page.evaluate('''() => {
-          const aliases={circle:'circleThrough3',lineIntersection:'intersection',intersectionPoints:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'};
+          const aliases={circle:'circleThrough3',lineIntersection:'intersection',intersectionPoints:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',axialReflection:'reflection',dilatedPoint:'dilation'};
           return ['point','midpoint','pointOnObject','segment','line','ray','arrow','triangle','polygon','parallelThrough','perpendicularThrough','perpendicularFoot','select',...Object.keys(aliases).filter(t=>t!=='lineIntersection')].filter(t=>{
             const a=document.querySelector(`[data-spatial-tool="${t}"] svg`);
             const b=document.querySelector(`[data-tool-choice="${aliases[t]||t}"] svg`);
