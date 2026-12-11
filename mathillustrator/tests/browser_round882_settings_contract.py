@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         assert page.locator('#plot-quality').input_value()=='custom'
         page.locator('#scene3d-enable').check()
         assert page.locator('#show-labels').is_visible()
-        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==2
+        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==4
         page.locator('#scene3d-quality').select_option('detailed')
         assert snap()['scene3d']['options']['detail']==48
         page.locator('#scene3d-detail').fill('35');page.locator('#scene3d-detail').press('Tab')

@@ -34,7 +34,15 @@ with sync_playwright() as pw:
         rects = [page.locator('#'+id).bounding_box() for id in ['grid','axes','show-labels','scene3d-cube']]
         assert all(rects), rects
         a,b,c,d = rects
-        assert abs(a['y']-b['y'])<3 and abs(c['y']-d['y'])<3 and c['y']>a['y'] and abs(a['x']-c['x'])<3 and abs(b['x']-d['x'])<3, rects
+        assert max(r['y'] for r in rects)-min(r['y'] for r in rects)<3 and a['x']<b['x']<c['x']<d['x'], rects
+        def assert_spatial_rows():
+            for ids in [['grid','axes','show-labels','scene3d-cube'], ['scene3d-mesh','fast-3d-orbit','scene3d-fix-region']]:
+                rects = [page.locator('#'+id).bounding_box() for id in ids]
+                assert all(rects), (ids,rects)
+                assert max(r['y'] for r in rects)-min(r['y'] for r in rects)<3, (ids,rects)
+                assert all(a['x']<b['x'] for a,b in zip(rects,rects[1:])), (ids,rects)
+                assert page.locator(','.join('label:has(#'+id+')' for id in ids)).evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)'), ids
+        assert_spatial_rows()
         doc = state()
         doc['scene3d']['geometry'] = [{'id':'a','type':'point','xyz':[0,0,0],'name':'A'}]
         page.locator('#open-file').set_input_files({'name':'show.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
@@ -72,6 +80,23 @@ with sync_playwright() as pw:
         check('show-labels', True)
         page.locator('.point-display-label').wait_for(state='attached')
         assert state()['scene3d']['options']['showLabels'] is True
+        # Real checkbox clicks must pin the tools panel to its new bottom in both modes.
+        for viewport in [{'width':1440,'height':900},{'width':390,'height':844}]:
+            page.set_viewport_size(viewport)
+            if viewport['width'] < 700 and not page.locator('#scene3d-enable').is_visible():
+                page.locator('#right-collapse').click()
+            for expected in [True,False,True,False]:
+                page.locator('#scene3d-enable').click()
+                assert page.locator('#scene3d-enable').is_checked() == expected
+                page.wait_for_function("""()=>{
+                    const p=document.getElementById('panel-sections'),outer=p.closest('.rightpanel');
+                    return [p,outer].every(e=>Math.abs(e.scrollHeight-e.clientHeight-e.scrollTop)<=2);
+                }""")
+                if expected:
+                    for lang in ('en','zh'):
+                        page.locator('#ui-language').select_option(lang)
+                        assert_spatial_rows()
+                    page.locator('#ui-language').select_option('en')
         assert not errors,errors
         print('Show/navigation browser regression completed')
     finally:

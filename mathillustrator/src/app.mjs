@@ -188,29 +188,39 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 // Spatial glyphs are separate from the established 2D palette. Equivalent
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
 const spatialGlyphAliases=Object.freeze({intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',reflectedPoint:'reflection',dilatedPoint:'dilation'});
+// Canonical horizontal plane projection: dx/dy = 3/10.
+const planeGlyphPath=(left,bottom,right,top)=>{
+ const dx=(bottom-top)*3/10, fmt=n=>Number(n.toFixed(4));
+ return `M${left} ${bottom}L${fmt(left+dx)} ${top}H${right}L${fmt(right-dx)} ${bottom}Z`;
+};
+// The section and cube use the same projected depth vector (2.4,-8).
+const sectionGlyph=()=>{
+ const face=y=>planeGlyphPath(4,y,20.4,y-8);
+ return `<path d="${face(10)}M4 10V22H18V10M18 22L20.4 14V2"/><path d="M6.4 2V14H20.4M4 22L6.4 14" stroke-dasharray="1.5 1.5" opacity=".45"/><path d="${face(16)}" fill="currentColor" fill-opacity=".16"/>`;
+};
 const spatialGlyphs=Object.freeze({
- crossSection:'<path d="M3 7H16V22H3ZM3 7L9 2H22V17L16 22M16 7L22 2"/><path d="M0 16L7 9H24L17 16Z"/>',
+ crossSection:sectionGlyph(),
  axialReflection:'<path d="M12 1V23M3 12C3 0 21 0 21 12M17.8 8.8L21 12L24.2 8.8"/>'+glyphDots([[3,19],[21,19]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
 
- surfaceAreaMeasurement:'<path d="M1 21L6 3H23L18 21Z"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>',
+ surfaceAreaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>`,
  volumeMeasurement:'<path d="M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2"/><text x="8.5" y="19" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">V</text>',
  dihedralAngleMeasurement:'<path d="M2 20L12 13L22 20M12 13V2L2 9V20M12 2L22 9V20M6 17Q12 22 18 17"/>',
- linePlaneAngleMeasurement:'<path d="M1 22L6 12H23L18 22ZM7 19L18 2M7 19H19M12 19Q13 15 11 13"/>',
+ linePlaneAngleMeasurement:`<path d="${planeGlyphPath(1,22,23,12)}M7 19L18 2M7 19H19M12 19Q13 15 11 13"/>`,
 
  camera:'<path d="M20 8A9 9 0 1 0 21 14M15 8H20V3"/>',
- plane:'<path d="M0 22L6 2H24L18 22Z"/>'+glyphDots([[8,15],[13,7],[14,17]]),
+ plane:`<path d="${planeGlyphPath(0,22,24,2)}"/>`+glyphDots([[8,15],[13,7],[14,17]]),
  sphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="5.2"/>'+glyphDots([[12,12],[21,12]]),
- normalPlane:'<path d="M1 22L6 10H23L18 22ZM12 3V17M12 13H16V17H12"/>'+glyphDot(12,3),
- linePlaneIntersection:'<path d="M2 18L8 8H22L16 18ZM12 2V22"/>'+glyphDot(12,13),
- planeIntersection:'<path d="M1 17L7 7H23L17 17ZM4 3H20V21H4Z"/><path d="M4 12H20" stroke-width="2.5"/>',
+ normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}M12 3V17M12 13H16V17H12"/>`+glyphDot(12,3),
+ linePlaneIntersection:`<path d="${planeGlyphPath(2,18,22,8)}M12 2V22"/>`+glyphDot(12,13),
+ planeIntersection:`<path d="${planeGlyphPath(1,17,23,7)}M4 3H20V21H4Z"/><path d="M4 12H20" stroke-width="2.5"/>`,
  lineSphereIntersection:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)"/><path d="M2 12H22"/>'+glyphDots([[4,12],[20,12]]),
- planeSphereCircle:'<circle cx="12" cy="12" r="9"/><path d="M0 17L3 7H24L21 17Z"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>',
+ planeSphereCircle:`<circle cx="12" cy="12" r="9"/><path d="${planeGlyphPath(0,17,24,7)}"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>`,
  circumsphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>'+glyphDots([[12,3],[3,12],[21,12],[12,21]]),
- parallelPlane:'<path d="M1 10L6 1H23L18 10ZM1 23L6 14H23L18 23Z"/>'+glyphDot(13,5.5),
- perpendicularPlane:'<path d="M1 20L6 9H23L18 20ZM12 1V16H16V12H12"/>'+glyphDot(8,16),
- tangentPlane:'<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="M0 10L5 0H24L19 10Z"/>'+glyphDot(12,6),
- bisectorPlane:'<path d="M1 15L6 9H23L18 15ZM12 2V22M9.5 7H14.5M9.5 17H14.5"/>'+glyphDots([[12,2],[12,22]]),
+ parallelPlane:`<path d="${planeGlyphPath(1,10,23,1)}${planeGlyphPath(1,23,23,14)}"/>`+glyphDot(13,5.5),
+ perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}M12 1V16H16V12H12"/>`+glyphDot(8,16),
+ tangentPlane:`<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="${planeGlyphPath(0,10,24,0)}"/>`+glyphDot(12,6),
+ bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22M9.5 7H14.5M9.5 17H14.5"/>`+glyphDots([[12,2],[12,22]]),
  tetrahedron:'<path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',
  cuboid:'<path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
  prism:'<path d="M2 4H22L12 10ZM2 4V17L12 23L22 17V4M12 10V23"/>',
@@ -3304,7 +3314,7 @@ function setupSettings(){
   const enabled=$('scene3d-fix-region').checked;
   update(()=>set3DFixRegion(doc.scene3d,enabled));
  };
- $('scene3d-enable').onchange=()=>{setHoverPick(null);const state=$('scene3d-enable').checked;const success=update(()=>{if(state&&!doc.scene3d)doc.scene3d=newScene3D();doc.settings.plot3dEnabled=state;setSelectedPlots([]);spatialSelected=null;selected=null;selectedIds.clear();setSliderSelection(selectedSlider?[selectedSlider]:[]);});if(success)sync3DInterface();};
+ $('scene3d-enable').onchange=()=>{setHoverPick(null);const state=$('scene3d-enable').checked;const success=update(()=>{if(state&&!doc.scene3d)doc.scene3d=newScene3D();doc.settings.plot3dEnabled=state;setSelectedPlots([]);spatialSelected=null;selected=null;selectedIds.clear();setSliderSelection(selectedSlider?[selectedSlider]:[]);});if(success){sync3DInterface();const panel=$('panel-sections');panel.scrollTop=panel.scrollHeight;const outer=panel.closest('.rightpanel');if(outer)outer.scrollTop=outer.scrollHeight;}};
  const theme=$('theme');theme.value=initialSiteTheme();
  document.documentElement.dataset.theme=theme.value;theme.onchange=()=>{document.documentElement.dataset.theme=theme.value;safeStorageSet(SETTINGS,JSON.stringify({theme:theme.value}));};
 }
