@@ -1,6 +1,6 @@
-import {plotState} from './plot_capabilities.mjs?cut=round1050';
-import {POINT_LIKE,pointRole} from './model.mjs?cut=round1059';
-import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1050';
+import {plotState} from './plot_capabilities.mjs?cut=round1063';
+import {POINT_LIKE,pointRole} from './model.mjs?cut=round1063';
+import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1063';
 import {spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1020';
 /** Transient editor selection helpers. Never serialize selection into project JSON. */
 export const FILL_TYPES=new Set(['polygon','regularPolygon','ellipse','rectangle','parallelogram','node']);
@@ -70,5 +70,5 @@ export function spatialAppearanceApplicable(type,property){
  return property==='stroke'||property==='opacity';
 }
 export function spatialCompatibleObjects(objects,property){
- return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(property==='width'&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
+ return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(['width','linePattern'].includes(property)&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
 }

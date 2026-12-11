@@ -110,6 +110,7 @@ def command_specs(profile, cases):
         ('browser-spatial-parametric-curve', [py, 'tests/browser_round1051_curve3d.py'], 150, 'browser'),
         ('browser-spatial-parametric-coordinates', [py, 'tests/browser_round1054_spatial_coordinates.py'], 150, 'browser'),
         ('browser-spatial-palette-export', [py, 'tests/browser_round1058_spatial_palette_export.py'], 150, 'browser'),
+        ('browser-plot-property-order', [py, 'tests/browser_round1061_plot_property_order.py'], 150, 'browser'),
         ('browser-spatial-plot-lifecycle', [py, 'tests/browser_round1060_spatial_plot_lifecycle.py'], 150, 'browser'),
         ('browser-expression-completeness', [py, 'tests/browser_round1048_expression_completeness.py'], 150, 'browser'),
         ('browser-ai-tutorial', [py, 'tests/browser_ai_project_tutorial.py'], 150, 'browser'),

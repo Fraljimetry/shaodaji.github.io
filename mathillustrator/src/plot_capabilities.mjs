@@ -11,8 +11,8 @@ export const PLOT_CAPABILITIES=Object.freeze(Object.fromEntries(Object.entries({
  function:{},parametric:{},implicit:{region:true,conditionalRegion:true,range:true,palette:'scalar',resolution:true},
  vectorField:{region:true,range:true,densityMax:40},domainColoring:{region:true,palette:'complex',resolution:true},
  surface3d:{region:true,range:true,dimension:3},parametric3d:{region:true,range:true,dimension:3,parameters:true},
- parametricCurve3d:{region:true,range:true,dimension:3,widthMax:12},
- implicit3d:{region:true,range:true,dimension:3},vector3d:{region:true,range:true,dimension:3,densityMax:12,widthMax:12},
+ parametricCurve3d:{region:true,range:true,dimension:3,widthMax:100},
+ implicit3d:{region:true,range:true,dimension:3},vector3d:{region:true,range:true,dimension:3,densityMax:12,widthMax:100},
  domain3d:{region:true,range:true,dimension:3,palette:'complex',solid:true}
 }).map(([key,value])=>[key,Object.freeze(value)])));
 const NONE=Object.freeze({});

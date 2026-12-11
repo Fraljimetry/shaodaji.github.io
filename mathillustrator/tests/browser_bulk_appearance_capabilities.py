@@ -95,8 +95,8 @@ with sync_playwright() as pw:
         p=page.locator('#objects-3d [data-plot3d]')
         p.nth(0).click();p.nth(1).click(modifiers=['Control'])
         width=props.locator('.style-width input')
-        assert width.count()==1 and width.get_attribute('max')=='12'
-        width.fill('13');width.press('Tab')
+        assert width.count()==1 and width.get_attribute('max')=='100'
+        width.fill('101');width.press('Tab')
         assert all(o['lineWidth']==1.5 for o in plots())
         width.fill('4');width.press('Tab')
         assert all(o['lineWidth']==4 for o in plots()), (plots(),page.locator('#toast').inner_text(),width.input_value())

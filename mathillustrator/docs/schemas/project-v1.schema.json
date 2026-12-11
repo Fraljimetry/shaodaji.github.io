@@ -2315,7 +2315,7 @@
               "lineWidth": {
                 "type": "number",
                 "minimum": 0.1,
-                "maximum": 12
+                "maximum": 100
               }
             },
             "allOf": [
@@ -2391,11 +2391,11 @@
               {
                 "if": {"properties": {"kind": {"const": "parametricCurve3d"}}},
                 "then": {"required": ["tMin", "tMax"]},
-                "else": {"not": {"anyOf": [{"required": ["tMin"]}, {"required": ["tMax"]}, {"required": ["linePattern"]}]}}
+                "else": {"not": {"anyOf": [{"required": ["tMin"]}, {"required": ["tMax"]}]}}
               },
               {
                 "if": {"properties": {"kind": {"enum": ["vector3d", "parametricCurve3d"]}}},
-                "else": {"not": {"required": ["lineWidth"]}}
+                "else": {"not": {"anyOf": [{"required": ["lineWidth"]}, {"required": ["linePattern"]}]}}
               },
               {
                 "if": {

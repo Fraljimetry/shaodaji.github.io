@@ -30,5 +30,6 @@ test('R48 3D vector width defaults, serializes, validates, and never invalidates
  assert.equal(roundtrip.scene3d.plots[0].lineWidth,5.5);
  delete p.lineWidth;validate3D(scene);
  assert.ok(project3DScene(scene,700,500).lines.every(line=>line.width===1.5),'old JSON default');
- for(const val of [0,-1,12.01,NaN,Infinity,'2']){p.lineWidth=val;assert.throws(()=>validate3D(scene),String(val));}
+ for(const val of [12.01,100]){p.lineWidth=val;validate3D(scene);assert.equal(meshKey(p,20),key);}
+ for(const val of [0,-1,100.01,NaN,Infinity,'2']){p.lineWidth=val;assert.throws(()=>validate3D(scene),String(val));}
 });

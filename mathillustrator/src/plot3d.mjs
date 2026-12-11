@@ -1,15 +1,15 @@
-import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1054';
-import {projectedArrow} from './export_fidelity.mjs?cut=round1059';
+import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1063';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1063';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1050';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1063';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
-import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1050';
+import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1063';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1050';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1063';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1050';
+import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1063';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d','parametricCurve3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};
@@ -105,15 +105,15 @@ export function validate3D(scene,parameters={}){
   for(const key of ['a','b','c'])if(typeof plot[key]!=='string'||(key==='a'||['parametric3d','vector3d','parametricCurve3d'].includes(plot.kind))&&!plot[key].trim()||plot[key].length>400)throw Error('Invalid 3D expression.');
   const r=plot.bounds;if(!r||!['x','y','z'].every(axis=>ok(r[axis+'Min'])&&ok(r[axis+'Max'])&&Math.abs(r[axis+'Min'])<=1e4&&Math.abs(r[axis+'Max'])<=1e4&&r[axis+'Min']<r[axis+'Max']))throw Error('3D bounds must be ascending and within ±10,000.');
   if(plot.kind==='parametric3d'&&(!ok(plot.uMin)||!ok(plot.uMax)||!ok(plot.vMin)||!ok(plot.vMax)||plot.uMin>=plot.uMax||plot.vMin>=plot.vMax||[plot.uMin,plot.uMax,plot.vMin,plot.vMax].some(v=>Math.abs(v)>1e4)))throw Error('Invalid surface parameter ranges.');
-  if(plot.kind==='parametricCurve3d'&&plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>12))throw Error('Invalid curve line width.');
-  if(plot.linePattern!==undefined&&(plot.kind!=='parametricCurve3d'||!['solid','dashed','dotted'].includes(plot.linePattern)))throw Error('Invalid curve line pattern.');
+  if(plot.kind==='parametricCurve3d'&&plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>100))throw Error('Invalid curve line width.');
+  if(plot.linePattern!==undefined&&(!['parametricCurve3d','vector3d'].includes(plot.kind)||!['solid','dashed','dotted'].includes(plot.linePattern)))throw Error('Invalid spatial plot line pattern.');
   if(plot.displayLabel!==undefined&&(typeof plot.displayLabel!=='string'||plot.displayLabel.length>1000||!xmlTextSafe(plot.displayLabel)))throw Error('Invalid object display label.');
   if(plot.displayLabelMode!==undefined&&!['plain','latex'].includes(plot.displayLabelMode))throw Error('Invalid object display label format.');
   if(plot.locked!==undefined&&typeof plot.locked!=='boolean')throw Error('Invalid 3D lock state.');
   if(plot.rangePalette!==undefined&&!IMPLICIT_COLOR_SCHEMES.some(([key])=>key===plot.rangePalette))throw Error('Invalid implicit color scheme.');
   if(plot.colorRange!==undefined&&typeof plot.colorRange!=='boolean')throw Error('Invalid 3D color range flag.');
   if(plot.kind==='domain3d'&&(!['modulus','argument'].includes(plot.heightMode)||!validPlotPalette(plot)))throw Error('Invalid 3D complex coloring options.');
-  if(plot.kind==='vector3d'&&(!validVectorDensity(plot)||typeof plot.normalized!=='boolean'||(plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>12))))throw Error('3D vector density must be 3–12 and line width 0.1–12.');
+  if(plot.kind==='vector3d'&&(!validVectorDensity(plot)||typeof plot.normalized!=='boolean'||(plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>100))))throw Error('3D vector density must be 3–12 and line width 0.1–100.');
   if(plot.coordinateSystem!==undefined){if(!['parametric3d','parametricCurve3d'].includes(plot.kind))throw Error('Unexpected 3D plot properties.');parametricCoordinateSystem(plot);}
   if(unexpectedPlotProperties(plot))throw Error('Unexpected 3D plot properties.');
   compileRegionCondition(plot.regionCondition,3);
@@ -786,6 +786,17 @@ function* project3DSceneSteps(scene,width,height,{interactive=false,parameters={
      if(visible){if(lines.length>=MAX_3D_LINES){limited=true;break;}const start=at(d/len),end=at((d+step)/len);lines.push(Object.defineProperty({...base,start,end,depth:(start[2]+end[2])/2},'plotId',{value:plot.id}));}d+=step;
     }
     curvePhase=(curvePhase+len)%period;previousCurveEnd=p[1];
+   }else if(plot.kind==='vector3d'&&['dashed','dotted'].includes(plot.linePattern)){
+    const arrow=projectedArrow(base);
+    if(arrow){
+     const {a,b,left,right,width}=arrow,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+     const shaftLength=((left[0]+right[0])/2-a[0])*ux+((left[1]+right[1])/2-a[1])*uy;
+     const on=plot.linePattern==='dashed'?7:2,period=on+5;
+     const emit=outline=>{if(lines.length>=MAX_3D_LINES){limited=true;return false;}const t=outline.reduce((sum,q)=>sum+((q[0]-a[0])*ux+(q[1]-a[1])*uy)/len,0)/outline.length;const depth=camera.perspectiveMode?3.5-1/((1-t)/(3.5-p[0][2])+t/(3.5-p[1][2])):p[0][2]+t*(p[1][2]-p[0][2]);lines.push(Object.defineProperty({...base,depth,paintOutline:outline},'plotId',{value:plot.id}));return true;};
+     const at=(d,k)=>[a[0]+ux*d+uy*width*k/2,a[1]+uy*d-ux*width*k/2];
+     for(let d=0;d<shaftLength;d+=period){const end=Math.min(d+on,shaftLength);if(!emit([at(d,1),at(end,1),at(end,-1),at(d,-1)]))break;}
+     emit([b,left,right]);
+    }
    }else lines.push(Object.defineProperty(base,'plotId',{value:plot.id}));
    if((++count&63)===0)yield;
   }
@@ -807,7 +818,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false,parameters={
  let compositing='average-depth';
  if((facePlotCount>1 || (faces.length && lines.length) || lines.length>1) && faces.length+lines.length<=1024){
   const strokes=[],inert=[];
-  for(const line of lines){const arrow=projectedArrow(line);if(arrow)strokes.push({...line,outline:arrow.outline});else inert.push(line);}
+  for(const line of lines){const arrow=projectedArrow(line);if(arrow)strokes.push({...line,outline:line.paintOutline??arrow.outline});else inert.push(line);}
   // A camera-aligned or subpixel arrow has no paint silhouette, but its
   // original projected primitive must remain available to geometry consumers.
   const ordered=faces.length||strokes.length?orderProjectedFaces(faces,{perspective:camera.perspectiveMode,maxFragments:4096,maxDepth:128,strokes}):null;
