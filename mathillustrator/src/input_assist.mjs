@@ -8,7 +8,7 @@ const PLOT_COMPLEX_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','sinh','c
 const COMPLEX_MODES = new Set(['domainColoring','domain3d']);
 const MODE_VARIABLES = Object.freeze({function:['x'],parametric:['t'],implicit:['x','y'],vectorField:['x','y'],domainColoring:['z','i'],surface3d:['x','y'],parametric3d:['u','v'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i']});
 const CONSTRUCTORS = ['Slider','Segment','Vector','Arrow','Line','Ray','Midpoint','PerpBisector','Circle','CircleThrough3','Ellipse','Rectangle','Parallelogram','Triangle','Quadrilateral','Polygon','Polyline','Bezier','Spline','ClosedSpline','Angle','AngleBisector','CircularArc','Hyperbola','Parallel','Perpendicular','Foot','Intersect','RegularPolygon','Rotate','Dilate','FixedLength','FixedAngle','Point','Text','Node','Morphism','CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Reflect','Translate','Invert','Transform'];
-const SPATIAL_CONSTRUCTORS=['Slider','Point','Segment','Line','Ray','Vector','Midpoint','Triangle','Polygon','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
+const SPATIAL_CONSTRUCTORS=['Slider','Point','Segment','Line','Ray','Vector','Midpoint','Triangle','Polygon','Polytope','RegularSolid','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
 const SPATIAL_EXAMPLES=['A = (0, 0, 0)','B = (1, 2, 3)','s = Segment(A, B)','P = Plane(A, B, C)','S = Sphere(A, B)','t = Slider(0, 2*pi, 0.01, 0)','P = (cos(t), sin(t), t)'];
 const CONSTANTS = ['pi','e','phi'];
 const PLOT_TEMPLATES = Object.freeze({
@@ -33,20 +33,22 @@ export function completionCandidates(input,{kind='algebra',dimension='2d',mode='
  const prefix=text.slice(0,pos);
  // A named node label is string data, never a numeric expression.
  if(delimiterScan(text,pos).quote)return [];
- const tail=prefix.match(/[A-Za-z][A-Za-z0-9_]*$/)?.[0]||'';
+ // Consume complete numeric literals before identifiers, including exponents.
+ const tail=prefix.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z][A-Za-z0-9_]*|[^\s]/g)?.at(-1)||'';
+ const token=/^[A-Za-z][A-Za-z0-9_]*$/.test(tail)&&prefix.endsWith(tail)?tail:'';
  const isAlgebra=kind==='algebra';
  const constructors=dimension==='3d'?SPATIAL_CONSTRUCTORS:CONSTRUCTORS;
  const functions=isAlgebra?ALGEBRA_FUNCTIONS:COMPLEX_MODES.has(mode)?PLOT_COMPLEX_FUNCTIONS:PLOT_REAL_FUNCTIONS;
  const names=isAlgebra?[...symbols.slice(0,300),...constructors,...functions,...CONSTANTS]:[...symbols.slice(0,300),...functions,...CONSTANTS,...(MODE_VARIABLES[mode]||[])];
  const options=[];
- if(tail.length>=1){
+ if(token.length>=1){
   for(const name of new Set(names)){
-   if(name.toLowerCase().startsWith(tail.toLowerCase())){
+   if(name.toLowerCase().startsWith(token.toLowerCase())){
     const isFunction=functions.includes(name)||(isAlgebra&&constructors.includes(name));
     // Avoid duplicating an existing call's opening parenthesis.
     const next=text.slice(pos).match(/^[A-Za-z0-9_]*/)?.[0]||'';
     const alreadyOpen=text[pos+next.length]==='(';
-    options.push({label:isFunction?name+'(…)':name,insert:isFunction&&!alreadyOpen?name+'()':name,cursor:isFunction&&!alreadyOpen?-1:0,replace:tail.length,replaceAfter:next.length,kind:isFunction?'function':'symbol'});
+    options.push({label:isFunction?name+'(…)':name,insert:isFunction&&!alreadyOpen?name+'()':name,cursor:isFunction&&!alreadyOpen?-1:0,replace:token.length,replaceAfter:next.length,kind:isFunction?'function':'symbol'});
    }
   }
   return options.slice(0,8);
@@ -147,7 +149,7 @@ export function argumentContext(input,caret=String(input??'').length,{kind='alge
  const {stack,error,quote}=delimiterScan(input,caret);
  if(error!==-1||quote)return null;
  const spatial=kind==='algebra'&&dimension==='3d';
- const signatures=spatial?{...SIGNATURES,Point:['x','y','z'],Plane:['point A','point B','point C'],Circle:['point A','point B','point C'],Sphere:['center','point on sphere'],Intersect:['geometry A','geometry B','branch=0 or 1 (two-branch types)'],Foot:['point','line or plane'],Parallel:['point','line or plane'],Normal:['point','plane'],TangentPlane:['point on sphere','sphere'],Circumsphere:['point A','point B','point C','point D'],Translate:['geometry','vector'],Reflect:['geometry','plane'],Rotate:['geometry','axis','amount=angle (rad)'],Dilate:['geometry','center','amount=factor'],AxialReflection:['geometry','axis'],PointReflection:['geometry','center'],Distance:['point A','point B'],Angle:['point A or geometry A','vertex or geometry B','point C (point angle only)'],Volume:['solid'],SurfaceArea:['solid']}:SIGNATURES;
+ const signatures=spatial?{...SIGNATURES,Point:['x','y','z'],Polytope:['point A','point B','point C','point D','…'],RegularSolid:['center','radius point','orientation point','kind?'],Plane:['point A','point B','point C'],Circle:['point A','point B','point C'],Sphere:['center','point on sphere'],Intersect:['geometry A','geometry B','branch=0 or 1 (two-branch types)'],Foot:['point','line or plane'],Parallel:['point','line or plane'],Normal:['point','plane'],TangentPlane:['point on sphere','sphere'],Circumsphere:['point A','point B','point C','point D'],Translate:['geometry','vector'],Reflect:['geometry','plane'],Rotate:['geometry','axis','amount=angle (rad)'],Dilate:['geometry','center','amount=factor'],AxialReflection:['geometry','axis'],PointReflection:['geometry','center'],Distance:['point A','point B'],Angle:['point A or geometry A','vertex or geometry B','point C (point angle only)'],Volume:['solid'],SurfaceArea:['solid']}:SIGNATURES;
  const active=[...stack].reverse().find(x=>x.ch==='('&&Object.hasOwn(signatures,x.name)&&(!spatial||SPATIAL_CONSTRUCTORS.includes(x.name)||ALGEBRA_FUNCTIONS.includes(x.name)));
  return active?{name:active.name,index:active.index,args:signatures[active.name]}:null;
 }

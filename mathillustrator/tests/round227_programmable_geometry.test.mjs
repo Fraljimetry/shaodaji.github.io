@@ -51,3 +51,25 @@ test('2D constructors share live point references and existing primitive validit
   assert.throws(()=>command(JSON.parse(JSON.stringify(d)),text),text);
  }
 });
+
+test('implicit scalar products stay live across named, unnamed and semantic point creation',async()=>{
+ const {submit2DAlgebra,createSemanticConstruction,applyConstructionExpression}=await import('../src/construction_expression.mjs');
+ const d=newDoc();createSlider(d,'a',{min:1,max:5,step:1,value:2});
+ const points=[command(d,'A=(2a,aπ)'),submit2DAlgebra(d,'(2a,aπ)'),createSemanticConstruction(d,'B=Point(2a,aπ)'),submit2DAlgebra(d,'C=(2a,aπ)')];
+ for(const p of points){assert.deepEqual(p.xyExpr,['2a','aπ']);assert.deepEqual(p.xy,[4,2*Math.PI]);}
+ d.algebra.sliders[0].value=3;recalculateAlgebra(d);
+ for(const p of points)assert.deepEqual(createResolver(d).at(p.id),[6,3*Math.PI]);
+ applyConstructionExpression(d,points[0].id,'(3a,aπ)');
+ assert.deepEqual(points[0].xyExpr,['3a','aπ']);
+ validateDoc(JSON.parse(JSON.stringify(d)));
+});
+test('measurement properties accept unquoted length and angle formulas',async()=>{
+ const {applyConstructionExpression}=await import('../src/construction_expression.mjs');
+ const d=newDoc();createSlider(d,'a',{min:1,max:5,step:1,value:2});command(d,'A=(0,0)');command(d,'B=(1,0)');
+ const length=command(d,'FixedLength(A,B,a)'),angle=command(d,'FixedAngle(A,B,a/2)');
+ applyConstructionExpression(d,length.id,'FixedLength(A,B,length=2a)');
+ applyConstructionExpression(d,angle.id,'FixedAngle(A,B,angle=π/a)');
+ assert.equal(length.length,4);assert.equal(angle.angle,Math.PI/2);
+ d.algebra.sliders[0].value=3;recalculateAlgebra(d);assert.equal(length.length,6);assert.equal(angle.angle,Math.PI/3);
+ validateDoc(d);
+});

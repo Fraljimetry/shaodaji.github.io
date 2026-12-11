@@ -1,7 +1,7 @@
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1017';
-import {compileRegionCondition} from './region_condition.mjs?cut=round1017';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round1020';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1022';
+import {compileRegionCondition} from './region_condition.mjs?cut=round1022';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round1022';
 import {localizeUI,translated} from './i18n.mjs?cut=round1017';
 
 // Capability adapters decide mathematical roles; common controls decide layout.

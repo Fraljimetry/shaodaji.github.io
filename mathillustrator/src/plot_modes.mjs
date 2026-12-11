@@ -26,10 +26,10 @@ function tokenize(source,extraVariables=[]){
  if(typeof source!=='string'||!source.trim()||source.length>400)throw Error('Expression must contain 1–400 characters.');
  const result=[];let i=0;
  while(i<source.length){
-  const c=source[i];if(/\s/.test(c)){i++;continue;}
+  const c=({'−':'-','×':'*','÷':'/'})[source[i]]??source[i];if(/\s/.test(c)){i++;continue;}
   const num=source.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
   if(num){const n=Number(num[0]);if(!valid(n)||Math.abs(n)>=1e9)throw Error('Numeric literal out of range.');result.push({kind:'num',value:n});i+=num[0].length;continue;}
-  if(c==='φ'||c==='ϕ'){result.push({kind:'word',value:'phi',start:i,end:i+1});i++;continue;}
+  if(c==='π'||c==='φ'||c==='ϕ'){result.push({kind:'word',value:c==='π'?'pi':'phi',start:i,end:i+1});i++;continue;}
   if(/[a-z]/i.test(c)){
    const word=[...extraVariables,...TOKENS].sort((a,b)=>b.length-a.length).find(t=>extraVariables.includes(t)?source.slice(i,i+t.length)===t:source.slice(i,i+t.length).toLowerCase()===t);
    if(!word)throw Error('Unknown symbol near: '+source.slice(i,i+16));

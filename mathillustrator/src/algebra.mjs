@@ -53,10 +53,11 @@ function tokenizeAlgebra(source){
  if(typeof source!=='string'||!source.trim()||source.length>400)throw Error('Expression must contain 1–400 characters.');
  const cached=tokenCache.get(source);
  if(cached){tokenCache.delete(source);tokenCache.set(source,cached);return cached;}
- const tokens=[];let s=source.replaceAll('π','pi').replaceAll('φ','phi').replaceAll('ϕ','phi'),i=0;
+ const tokens=[];let s=source.replace(/[−×÷]/g,c=>({'−':'-','×':'*','÷':'/'})[c]),i=0;
  while(i<s.length){if(/\s/.test(s[i])){i++;continue;}
   const chunk=s.slice(i),m=chunk.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+\-]?\d+)?/);
   if(m){const n=Number(m[0]);if(!Number.isFinite(n)||Math.abs(n)>=1e9)throw Error('Numeric literal out of range.');tokens.push({type:'number',value:n});i+=m[0].length;continue;}
+  if('πφϕ'.includes(s[i])){tokens.push({type:'name',value:s[i]==='π'?'pi':'phi'});i++;continue;}
   const w=chunk.match(/^[A-Za-z][A-Za-z0-9_]*/);
   if(w){tokens.push({type:'name',value:w[0]});i+=w[0].length;continue;}
   if('+-*/^(),'.includes(s[i])){tokens.push({type:s[i]});i++;continue;}
@@ -74,7 +75,7 @@ export function evaluateAlgebra(source,values={},syntax=null){
   if(t.type==='number')return t.value;
   if(t.type==='name'){
    const name=t.value,lower=name.toLowerCase();
-   if(peek()==='('){if(!Object.hasOwn(FUNCTIONS,lower))throw Error('Unknown function: '+name);cursor++;const args=[];
+   if(peek()==='('&&(!Object.hasOwn(values,name)&&!Object.hasOwn(CONSTANTS,lower))){if(!Object.hasOwn(FUNCTIONS,lower))throw Error('Unknown function: '+name);cursor++;const args=[];
     if(peek()!==')'){args.push(expression(0));while(peek()===','){cursor++;if(args.length>=16)throw Error('Too many arguments.');args.push(expression(0));}}
     if(tokens[cursor++]?.type!==')')throw Error('Missing function parenthesis.');
     if((['min','max','hypot'].includes(lower)&&args.length<2)||(['atan2','pow','mod'].includes(lower)&&args.length!==2)||(lower==='clamp'&&args.length!==3)||(!['min','max','hypot','atan2','pow','mod','clamp'].includes(lower)&&args.length!==1))throw Error('Incorrect function argument count.');
@@ -91,11 +92,15 @@ export function evaluateAlgebra(source,values={},syntax=null){
   throw Error('Expected number or parameter.');
  }
  const precedence={'+':1,'-':1,'*':2,'/':2,'^':4};
- function expression(min){let x=atom();while(precedence[peek()]>=min){const op=tokens[cursor++].type,p=precedence[op],y=expression(p+(op==='^'?0:1));
+ function expression(min){let x=atom();while(true){const next=peek(),implied=next==='name'||next==='('||(next==='number'&&tokens[cursor-1]?.type===')');const op=implied?'*':next,p=precedence[op];if(p===undefined||p<min)break;if(!implied)cursor++;const y=expression(p+(op==='^'?0:1));
   x=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='/'?x/y:x**y;
   if(!syntax&&(!Number.isFinite(x)||Math.abs(x)>1e9))throw Error('Expression result out of range.');
  }return x;}
  const v=expression(0);if(cursor!==tokens.length)throw Error('Unexpected expression token.');if(!syntax&&(!Number.isFinite(v)||Math.abs(v)>1e9))throw Error('Expression result out of range.');return v;
+}
+/** Rewrite complete scalar names, leaving scientific notation and Unicode constants intact. */
+export function remapScalarNames(source,mapping){
+ return source.replace(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z][A-Za-z0-9_]*/g,token=>mapping.get(token)??token);
 }
 export function spatialFormulaNames(expressions,values={},allowUnknown=false){
  const names=new Set();for(const expression of expressions)evaluateAlgebra(expression,values,{names,allowUnknown});return names;

@@ -1,7 +1,7 @@
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1020';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES} from './algebra.mjs?cut=round1003';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1022';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1003';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1017';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1022';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does
@@ -66,7 +66,7 @@ export function parseConstructor(rhs){
    try{options[match[1]]=JSON.parse(match[2]);}catch{
     // Only quantity formulas backed by the document's measurement dependency
     // engine accept unquoted arithmetic. Structural options remain literals.
-    if(match[1]!=='amount'||!match[2].trim())throw Error('Options must be JSON numbers or strings.');
+    if(!['amount','length','angle'].includes(match[1])||!match[2].trim())throw Error('Options must be JSON numbers or strings.');
     options[match[1]]=match[2].trim();
    }
   }else{if(inOptions)throw Error('Positional references must precede options.');args.push(part.trim());}
@@ -258,8 +258,7 @@ export function createSemanticConstruction(doc,source){
    created=append(temp,{type:kind.toLowerCase(),xy,text:label,...(name?{name}:{})});
   }else {
    created=addPoint(temp,xy,name);
-   const sliderNames=Object.keys(sliderValues);
-   if(args.slice(0,2).some(expr=>sliderNames.some(slider=>new RegExp('\\b'+slider+'\\b').test(expr))))created.xyExpr=args.slice(0,2).map(expr=>expr.trim());
+   if(spatialFormulaNames(args.slice(0,2),sliderValues).size)created.xyExpr=args.slice(0,2).map(expr=>expr.trim());
   }
   validateCandidate(temp,temp.objects.slice(doc.objects.length).map(o=>o.id));doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
   return doc.objects.find(o=>o.id===created.id);

@@ -1,8 +1,8 @@
-import {clone,validateDoc} from './model.mjs?cut=round1020';
-import {validSliderName,recalculateAlgebra,validateAlgebra} from './algebra.mjs?cut=round1003';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1020';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1020';
-import {remapCurveSliders} from './plot_modes.mjs?cut=round1017';
+import {clone,validateDoc} from './model.mjs?cut=round1022';
+import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1022';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1022';
+import {remapCurveSliders} from './plot_modes.mjs?cut=round1022';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.
@@ -14,15 +14,10 @@ export function captureEditorClipboard(doc,dimension,{geometry=[],plots=[],slide
  if(!content&&!selected.length)return null;
  return {version:3,dimension,content,sliders:clone(selected),sourceNames:source.map(s=>s.name)};
 }
-function strictRemap(expression,mapping){
- // Consume numeric literals first, so scientific notation cannot be mistaken
- // for a name. Strict expressions require explicit multiplication.
- return expression.replace(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z][A-Za-z0-9_]*/g,token=>mapping.get(token)??token);
-}
 function expressions(o){return [...(o.xyExpr??[]),...Object.values(o.measureExpr??{}),...(o.xyzExpr??[]),o.transformParameterExpr,o.expr,o.xExpr,o.yExpr,o.rExpr].filter(x=>typeof x==='string');}
 function remapPlanar(o,names,mapping,destinationNames){
- if(o.xyExpr)o.xyExpr=o.xyExpr.map(x=>strictRemap(x,mapping));
- if(o.measureExpr)o.measureExpr=Object.fromEntries(Object.entries(o.measureExpr).map(([k,x])=>[k,strictRemap(x,mapping)]));
+ if(o.xyExpr)o.xyExpr=o.xyExpr.map(x=>remapScalarNames(x,mapping));
+ if(o.measureExpr)o.measureExpr=Object.fromEntries(Object.entries(o.measureExpr).map(([k,x])=>[k,remapScalarNames(x,mapping)]));
  const rewrite=(key,vars)=>{o[key]=remapCurveSliders(o[key],vars,names,mapping,destinationNames);};
  if(o.type==='function')rewrite('expr',['x']);
  if(o.type==='implicit')o.expr=o.expr.split('=').map(x=>remapCurveSliders(x,['x','y'],names,mapping,destinationNames)).join('=');
@@ -54,7 +49,7 @@ export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
  }
  if(mapping.size)for(const o of copied){
   if(clip.dimension===2)remapPlanar(o,clip.sourceNames,mapping,staged.algebra.sliders.map(s=>s.name));
-  else {if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(x=>strictRemap(x,mapping));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=strictRemap(o.transformParameterExpr,mapping);}
+  else {if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(x=>remapScalarNames(x,mapping));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=remapScalarNames(o.transformParameterExpr,mapping);}
  }
  const names=new Set();let geometry=[],plots=[];
  if(content){

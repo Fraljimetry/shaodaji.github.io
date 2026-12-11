@@ -1,15 +1,15 @@
 import {clone} from './project_snapshot.mjs?cut=round983';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round1017';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1022';
 import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 export {xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent} from './algebra.mjs?cut=round1003';
-import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round987';
-import {compileRegionCondition} from './region_condition.mjs?cut=round1017';
+import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1022';
+import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round1022';
+import {compileRegionCondition} from './region_condition.mjs?cut=round1022';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round1020';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1017';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1022';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1022';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -677,8 +677,13 @@ export function command(doc,source){
  if(m){
   const parts=splitAlgebraArguments(m[2]);if(parts.length!==2)throw Error('A point needs exactly two coordinate expressions.');
   const sliderValues=Object.fromEntries((doc.algebra?.sliders??[]).map(item=>[item.name,item.value]));
-  const sliderNames=Object.keys(sliderValues);
-  const dynamic=parts.some(expr=>sliderNames.some(name=>new RegExp('\\b'+name+'\\b').test(expr)));
+  // Legacy constant-only functions retain their existing compatibility path.
+  // Discover dependencies through the scalar parser, including 2a and aπ.
+  let dynamic=false;
+  for(const expr of parts){
+   try{if(spatialFormulaNames([expr],sliderValues).size)dynamic=true;}
+   catch(error){if(!/^Unknown function: /.test(error.message))throw error;}
+  }
   const xy=parts.map(expr=>{
    if(/^[+\-]?(?:Infinity|NaN)$/i.test(expr.trim()))throw Error('Unsupported coordinate literal.');
    try{

@@ -1,6 +1,6 @@
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1017';
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1017';
-import {spatialFormulaNames} from './algebra.mjs?cut=round1003';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1022';
+import {spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1020';
 // Inherited locks prevent direct edits, not mathematical recomputation.
 export function spatialLockedIds(objects,sliders=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects));}

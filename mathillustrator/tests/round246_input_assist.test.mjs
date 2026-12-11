@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {completionCandidates,applyCompletion,autoPair} from '../src/input_assist.mjs';
+import {completionCandidates,applyCompletion,autoPair,argumentContext} from '../src/input_assist.mjs';
 test('contextual 2D/3D modes and typing suggestions',()=>{
  assert(completionCandidates('',{kind:'plot',dimension:'3d',mode:'implicit3d'}).some(x=>x.label.includes('z^2')));
  assert(!completionCandidates('',{kind:'plot',dimension:'2d',mode:'implicit'}).some(x=>x.label.includes('z^2')));
@@ -38,4 +38,19 @@ test('completion replaces selected suffix and respects explicit mid-text cursor'
  assert(c);
  assert.deepEqual(applyCompletion(original,3,3,c),{text:'sqrt() + x',cursor:5});
  assert.deepEqual(autoPair('ab',1,1,'['),{text:'a[]b',cursor:2});
+});
+
+test('completion recognizes coefficients without treating scientific notation as a name',()=>{
+ const options={kind:'algebra',symbols:['a','e3']};
+ assert(completionCandidates('2a',options).some(c=>c.insert==='a'&&c.replace===1));
+ assert.equal(completionCandidates('1e3',options).length,0);
+ assert.equal(completionCandidates('a ',options).length,0);
+ assert(completionCandidates('2sin',options).some(c=>c.insert==='sin()'&&c.replace===3));
+});
+test('spatial solid constructors are discoverable only in spatial algebra',()=>{
+ for(const name of ['Polytope','RegularSolid']){
+  assert(completionCandidates(name.slice(0,4),{dimension:'3d'}).some(c=>c.insert===name+'()'));
+  assert(!completionCandidates(name,{dimension:'2d'}).some(c=>c.insert===name+'()'));
+  assert.equal(argumentContext(name+'(A, ',name.length+4,{dimension:'3d'}).index,1);
+ }
 });

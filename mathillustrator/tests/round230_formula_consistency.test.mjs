@@ -36,3 +36,21 @@ test('formula function matrix and boundary checks remain deterministic',()=>{
   'unknown(1)','a+1','1e999','1;2','1[0]','constructor','2+','1,2'];
  for(const source of invalid)assert.throws(()=>evaluateAlgebra(source),source);
 });
+
+test('Unicode arithmetic operators preserve scalar, plot and exact geometry semantics',async()=>{
+ const {parseCurveExpression,curveParameterNames,remapCurveSliders}=await import('../src/plot_modes.mjs');
+ const {polynomial2}=await import('../src/plot_geometry.mjs');
+ const {compileRegionCondition}=await import('../src/region_condition.mjs');
+ for(const [source,expected] of [['6÷2×3−1',8],['sin(π÷2)',1],['−2^2',-4]]){
+  assert.equal(evaluateAlgebra(source),expected);
+  assert.equal(parseCurveExpression(source,[])({}),expected);
+ }
+ assert.equal(parseCurveExpression('2π×x−1',['x'])({x:2}),4*Math.PI-1);
+ assert.deepEqual(polynomial2('π×x−2'),[-2,Math.PI,0,0,0,0]);
+ assert.equal(compileRegionCondition('x×x+y^2<4',2)(1,1),2);
+ assert.deepEqual([...curveParameterNames('π×a−x',['x'],['a'])],['a']);
+ assert.equal(remapCurveSliders('π×a−x',['x'],['a'],new Map([['a','b']]),['b']),'π×(b)−x');
+ for(const source of ['2××3','2÷','2@3']){
+  assert.throws(()=>evaluateAlgebra(source));assert.throws(()=>parseCurveExpression(source,[]));
+ }
+});

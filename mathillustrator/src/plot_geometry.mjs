@@ -12,7 +12,7 @@ function mult(a,b){
 }
 export function polynomial2(source){
  if(typeof source!=='string'||source.length>240)return null;
- const compact=source.replace(/\s+/g,'').toLowerCase();
+ const compact=source.replace(/\s+/g,'').toLowerCase().replace(/[−×÷π]/g,c=>({'−':'-','×':'*','÷':'/','π':'pi'})[c]);
  // Use the plotting parser's multiplication and constant conventions. Never
  // approximate a sampled curve to manufacture an exact geometric object.
  const raw=compact.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|phi|φ|ϕ|pi|e|[xy()+*/^\-]/g)||[];

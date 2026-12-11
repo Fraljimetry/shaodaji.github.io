@@ -6,8 +6,8 @@ import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_cons
 import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round1020';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1003';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round1017';
+import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1022';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1022';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
