@@ -11,6 +11,7 @@ export const PLOT_CAPABILITIES=Object.freeze(Object.fromEntries(Object.entries({
  function:{},parametric:{},implicit:{region:true,conditionalRegion:true,range:true,palette:'scalar',resolution:true},
  vectorField:{region:true,range:true,densityMax:40},domainColoring:{region:true,palette:'complex',resolution:true},
  surface3d:{region:true,range:true,dimension:3},parametric3d:{region:true,range:true,dimension:3,parameters:true},
+ parametricCurve3d:{region:true,range:true,dimension:3,widthMax:12},
  implicit3d:{region:true,range:true,dimension:3},vector3d:{region:true,range:true,dimension:3,densityMax:12,widthMax:12},
  domain3d:{region:true,range:true,dimension:3,palette:'complex',solid:true}
 }).map(([key,value])=>[key,Object.freeze(value)])));
@@ -23,4 +24,4 @@ export function plotState(o){
 export function validRasterResolution(v){return Number.isInteger(v)&&v>=MIN_RASTER_RESOLUTION&&v<=MAX_DOMAIN_RESOLUTION;}
 export function validVectorDensity(o){const c=plotCapability(o);return !!c.densityMax&&Number.isInteger(o.density)&&o.density>=3&&o.density<=c.densityMax;}
 export function validPlotPalette(o){const c=plotCapability(o);return c.palette==='scalar'?IMPLICIT_COLOR_MODES.includes(o.colorMode===undefined?'range':o.colorMode):c.palette==='complex'?(DOMAIN_COLOR_MODES.includes(o.colorMode??(c.dimension===3?undefined:'phase-modulus'))||c.solid===true&&o.colorMode==='solid'):o.colorMode===undefined;}
-export function unexpectedPlotProperties(o){const c=plotCapability(o);return (!c.range&&o.colorRange!==undefined)||(!c.densityMax&&(o.density!==undefined||o.normalized!==undefined))||(!c.resolution&&o.resolution!==undefined)||(!c.palette&&o.colorMode!==undefined)||(!c.region&&o.region!==undefined)||(c.dimension===3&&((!c.solid&&o.heightMode!==undefined)||(!c.widthMax&&o.lineWidth!==undefined)||(!c.parameters&&['uMin','uMax','vMin','vMax'].some(k=>o[k]!==undefined))));}
+export function unexpectedPlotProperties(o){const c=plotCapability(o);return (!c.range&&o.colorRange!==undefined)||(!c.densityMax&&(o.density!==undefined||o.normalized!==undefined))||(!c.resolution&&o.resolution!==undefined)||(!c.palette&&o.colorMode!==undefined)||(!c.region&&o.region!==undefined)||(c.dimension===3&&((!c.solid&&o.heightMode!==undefined)||(!c.widthMax&&o.lineWidth!==undefined)||(o.kind!=='parametricCurve3d'&&['tMin','tMax'].some(k=>o[k]!==undefined))||(!c.parameters&&['uMin','uMax','vMin','vMax'].some(k=>o[k]!==undefined))));}

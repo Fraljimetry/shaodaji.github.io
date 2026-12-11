@@ -1,8 +1,8 @@
 import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1041';
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1041';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1052';
 import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1003';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1022';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1050';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does

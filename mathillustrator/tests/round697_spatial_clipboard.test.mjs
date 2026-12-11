@@ -33,3 +33,4 @@ test('malformed or duplicate source plot identities reject the entire mixed clip
   assert.equal(JSON.stringify(d),before);
  }
 });
+test('spatial curve clipboard preserves expressions, parameter bounds and line pattern',async()=>{const {newScene3D,add3DPlot}=await import('../src/plot3d.mjs');const {captureSpatialMixedSelection,pasteSpatialMixedSelection}=await import('../src/spatial_clipboard.mjs');const doc={scene3d:newScene3D()},p=add3DPlot(doc.scene3d,'parametricCurve3d',['cos(t)','sin(t)','t/2']);Object.assign(p,{tMin:-2,tMax:7,linePattern:'dotted',lineWidth:3});const clip=captureSpatialMixedSelection(doc,[],[p.id]);const result=pasteSpatialMixedSelection(doc,clip);const copy=doc.scene3d.plots.find(q=>q.id===result.plots[0]);assert.deepEqual({...copy,id:p.id,name:p.name},p);});

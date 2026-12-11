@@ -3,8 +3,8 @@
  * Do not silently flatten geometry after quantization or exceed TeX's bounded
  * dimensions. This check is deliberately conservative; JSON/SVG stay available.
  */
-import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round1041';
-import {regularPolygonVertices} from './geometry.mjs?cut=round1041';
+import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round1052';
+import {regularPolygonVertices} from './geometry.mjs?cut=round1052';
 
 export const TIKZ_DECIMALS = 5;
 export const TIKZ_COORD_LIMIT = 300; // cm; allow 100cm extension for infinite lines
@@ -77,6 +77,11 @@ export function isolatedRenderStatus(getStatus,setStatus,render){
 export function projectedArrow(field){
  // Projected points also carry depth; SVG polygon vertices must be 2D.
  const a=field.start.slice(0,2),b=field.end.slice(0,2),requested=field.width??1.5,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ if(field.curve){
+  if(!Number.isFinite(len)||len<=1e-9||!Number.isFinite(requested)||requested<=0)return null;
+  const ox=dy/len*requested/2,oy=-dx/len*requested/2;
+  return {outline:[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy]]};
+ }
  if(!Number.isFinite(len)||len<.5||!Number.isFinite(requested)||requested<=0)return null;
  const head=Math.min(len*.7,Math.max(requested*1.5,6*Math.max(.7,Math.min(2,Math.sqrt(requested/1.5))))),ux=dx/len,uy=dy/len;
  const half=Math.min(head*.67,Math.max(head*.4,requested*.65)),width=Math.min(requested,half*1.6);

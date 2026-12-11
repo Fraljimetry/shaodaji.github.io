@@ -6,7 +6,7 @@ const ALGEBRA_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','atan2','sinh'
 const PLOT_REAL_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','atan2','sinh','cosh','tanh','asinh','acosh','atanh','sec','csc','cot','sqrt','cbrt','abs','exp','expm1','log1p','ln','log','log10','log2','min','max','pow','hypot','floor','ceil','round','trunc','sign','clamp','mod'];
 const PLOT_COMPLEX_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','sec','csc','cot','sqrt','cbrt','abs','exp','expm1','log1p','ln','log','log10','log2','sign','pow','conj','arg','re','im','norm'];
 const COMPLEX_MODES = new Set(['domainColoring','domain3d']);
-const MODE_VARIABLES = Object.freeze({function:['x'],parametric:['t'],implicit:['x','y'],vectorField:['x','y'],domainColoring:['z','i'],surface3d:['x','y'],parametric3d:['u','v'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i']});
+const MODE_VARIABLES = Object.freeze({function:['x'],parametric:['t'],implicit:['x','y'],vectorField:['x','y'],domainColoring:['z','i'],surface3d:['x','y'],parametric3d:['u','v'],parametricCurve3d:['t'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i']});
 const CONSTRUCTORS = ['Slider','Segment','Vector','Arrow','Line','Ray','Midpoint','PerpBisector','Circle','CircleThrough3','Ellipse','Rectangle','Parallelogram','Triangle','Quadrilateral','Polygon','Polyline','Bezier','Spline','ClosedSpline','Angle','AngleBisector','CircularArc','Hyperbola','Parallel','Perpendicular','Foot','Intersect','RegularPolygon','Rotate','Dilate','FixedLength','FixedAngle','Point','Text','Node','Morphism','CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Reflect','Translate','Invert','Transform'];
 const SPATIAL_CONSTRUCTORS=['Slider','Point','PointOnObject','Segment','Line','Ray','Vector','Midpoint','Triangle','Polygon','Tetrahedron','Cuboid','Prism','Pyramid','Cylinder','Cone','Polytope','RegularSolid','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','Perpendicular','AngleBisector','PerpendicularPlane','BisectorPlane','Section','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
 const SPATIAL_EXAMPLES=['A = (0, 0, 0)','B = (1, 2, 3)','s = Segment(A, B)','P = Plane(A, B, C)','S = Sphere(A, B)','t = Slider(0, 2*pi, 0.01, 0)','P = (cos(t), sin(t), t)'];
@@ -18,6 +18,7 @@ const PLOT_TEMPLATES = Object.freeze({
  '2d:vectorField':['-y','x','sin(x)','cos(y)'],
  '2d:domainColoring':['z^2+1','exp(z)'],
  '3d:surface3d':['sin(x)*cos(y)','x^2+y^2'],
+ '3d:parametricCurve3d':['cos(t)','sin(t)','t/3-pi'],
  '3d:parametric3d':['cos(u)*sin(v)','sin(u)*sin(v)','cos(v)'],
  '3d:implicit3d':['x^2+y^2+z^2=4','cos(x)+cos(y)+cos(z)=1'],
  '3d:vector3d':['-y','x','z'],

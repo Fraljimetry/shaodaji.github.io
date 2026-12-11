@@ -1068,6 +1068,7 @@ const zh=Object.freeze({
  "Mesh": "网格",
  "3D opacity": "三维不透明度",
  "Function surface": "函数曲面",
+ "Parametric curve": "参数曲线",
  "Parametric surface": "参数曲面",
  "Implicit surface": "隐式曲面",
  "Surface": "曲面",
@@ -1583,7 +1584,7 @@ export function translatedGeneratedPlotName(name,kind,language='en'){
  if(language!=='zh'||typeof name!=='string')return name;
  // Only the exact built-in auto-name for its actual plot kind may be translated.
  // User-customized names, even similar strings, remain user-owned text.
- const prefix={surface3d:'Surface',parametric3d:'Parametric surface',implicit3d:'Implicit surface',vector3d:'Vector field',domain3d:'Domain coloring'}[kind];
+ const prefix={surface3d:'Surface',parametric3d:'Parametric surface',parametricCurve3d:'Parametric curve',implicit3d:'Implicit surface',vector3d:'Vector field',domain3d:'Domain coloring'}[kind];
  if(!prefix)return name;
  const match=/^(.*) ([1-9]\d*)$/.exec(name);
  const camel=prefix[0].toLowerCase()+prefix.slice(1).replace(/ ([a-z])/g,(_,c)=>c.toUpperCase());

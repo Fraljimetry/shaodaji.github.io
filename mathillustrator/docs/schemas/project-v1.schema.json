@@ -2163,6 +2163,7 @@
                 "enum": [
                   "surface3d",
                   "parametric3d",
+                  "parametricCurve3d",
                   "implicit3d",
                   "vector3d",
                   "domain3d"
@@ -2265,6 +2266,8 @@
                 "type": "string",
                 "maxLength": 400
               },
+              "tMin": {"type": "number", "minimum": -10000, "maximum": 10000},
+              "tMax": {"type": "number", "minimum": -10000, "maximum": 10000},
               "uMin": {
                 "type": "number",
                 "minimum": -10000,
@@ -2299,6 +2302,7 @@
                 ],
                 "maxLength": 240
               },
+              "linePattern": {"enum": ["solid", "dashed", "dotted"]},
               "lineWidth": {
                 "type": "number",
                 "minimum": 0.1,
@@ -2366,15 +2370,19 @@
                         "required": [
                           "normalized"
                         ]
-                      },
-                      {
-                        "required": [
-                          "lineWidth"
-                        ]
                       }
                     ]
                   }
                 }
+              },
+              {
+                "if": {"properties": {"kind": {"const": "parametricCurve3d"}}},
+                "then": {"required": ["tMin", "tMax"]},
+                "else": {"not": {"anyOf": [{"required": ["tMin"]}, {"required": ["tMax"]}, {"required": ["linePattern"]}]}}
+              },
+              {
+                "if": {"properties": {"kind": {"enum": ["vector3d", "parametricCurve3d"]}}},
+                "else": {"not": {"required": ["lineWidth"]}}
               },
               {
                 "if": {

@@ -1,6 +1,6 @@
-import {plotState} from './plot_capabilities.mjs?cut=round308';
-import {POINT_LIKE,pointRole} from './model.mjs?cut=round1041';
-import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1022';
+import {plotState} from './plot_capabilities.mjs?cut=round1050';
+import {POINT_LIKE,pointRole} from './model.mjs?cut=round1052';
+import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1050';
 import {spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1020';
 /** Transient editor selection helpers. Never serialize selection into project JSON. */
 export const FILL_TYPES=new Set(['polygon','regularPolygon','ellipse','rectangle','parallelogram','node']);

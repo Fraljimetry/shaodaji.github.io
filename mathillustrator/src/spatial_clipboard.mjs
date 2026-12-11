@@ -1,6 +1,6 @@
 import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
-import {validate3D} from './plot3d.mjs?cut=round1041';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1022';
+import {validate3D} from './plot3d.mjs?cut=round1052';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1050';
 import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {clone} from './project_snapshot.mjs?cut=round983';
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
