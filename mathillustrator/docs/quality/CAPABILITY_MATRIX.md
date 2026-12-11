@@ -163,4 +163,4 @@ Classification concerns supported product contracts, not a claim that every rend
 
 
 
-Historical checkpoint evidence: [Historical originals](../history/quality-history-through-cp214.zip) (exact pre-compaction bytes; original paths inside ZIP).
+Historical checkpoint evidence: [Historical originals](../history/quality-history-through-cp214.tar.xz) (exact pre-compaction bytes; original paths inside archive).

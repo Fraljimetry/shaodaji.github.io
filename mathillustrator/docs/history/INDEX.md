@@ -40,3 +40,7 @@ The permanent test runner stages the archived tests into an isolated temporary w
 ## Stable documentation
 
 For current behavior use `../manifest.json`, `../planning/features.json`, `../architecture/OBJECT_MODEL.md`, `../schemas/project-v1.schema.json`, `../quality/REGRESSION_POLICY.md`, `../quality/KNOWN_ISSUES.md`, `../quality/TEST_REPORT_CURRENT.md`, and the live `../../tutorial.html`. The archive is historical evidence and does not supersede these current contracts.
+
+Historical reports and package inventories identical to archived copies (ignoring line endings) are retained only in the archive. Active regression scripts remain in place. Historical inventory checks are not current-release acceptance checks.
+
+The CP214 historical originals use lossless solid XZ compression (`quality-history-through-cp214.tar.xz`); all 59 original member paths and bytes are preserved, together with the later archived V4 evidence and Round 508–515 reports. Inspect with `tar -tf` or extract outside the live project with `tar -xf`. Historical manifests refer to the original ZIP and remain dated evidence, not current inventory.

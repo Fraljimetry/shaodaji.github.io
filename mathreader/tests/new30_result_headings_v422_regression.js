@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..');
 const {readSource} = require('./support/source.cjs');
 const src=readSource('js/41-equations-bibliography.js');
-const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/fixtures/new30_result_headings_v422.json'),'utf8'));
+const fixture=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/fixtures/new30_result_headings_v422.json'));
 const ctx=vm.createContext({console,document:{addEventListener(){}},Map,Set});
 vm.runInContext(src,ctx,{filename:'41-equations-bibliography.js',timeout:15000});
 vm.runInContext('globalThis.detect=detectedStructureResult',ctx);

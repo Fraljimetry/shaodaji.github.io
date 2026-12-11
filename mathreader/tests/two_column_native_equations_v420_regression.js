@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const fixture = JSON.parse(fs.readFileSync(path.join(root, 'regression/fixtures/stoc25_native_equations_v420.json'), 'utf8'));
+const fixture = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/fixtures/stoc25_native_equations_v420.json'));
 const pages = new Map(fixture.nativePdfPages.map(p => [p.page,p]));
 const ctx = {
   console:{log:()=>{},info:()=>{},warn:()=>{},error:console.error}, Map,Set,Promise,Date,setTimeout,

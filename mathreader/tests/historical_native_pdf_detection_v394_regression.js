@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 const src = fs.readFileSync(process.env.OUTLINE_SOURCE_OVERRIDE || path.join(root,'js/40-outline-structure.js'),'utf8');
-const fixture = JSON.parse(fs.readFileSync(path.join(root,'regression/historical_native_pages_v394.json'),'utf8'));
+const fixture = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/historical_native_pages_v394.json'));
 const expected = {
  giusti: [
   [14,'Part 1 Parametric Minimal Surfaces'],

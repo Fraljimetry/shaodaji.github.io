@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..');
-const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/historical_native_pages_v394.json'),'utf8'));
+const fixture=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/historical_native_pages_v394.json'));
 const truth=JSON.parse(fs.readFileSync(path.join(root,'regression/historical_visual_equation_truth_v394.json'),'utf8'));
 const src=fs.readFileSync(process.env.EQUATION_SOURCE_OVERRIDE||path.join(root,'js/41-equations-bibliography.js'),'utf8');
 const {documentContext} = require('./support/vm.cjs');

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """MathReader documentation-only layout and lossless history gate (no network)."""
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +16,10 @@ def sha(b):
 def historical_bytes(path):
     # The manifest hashes the original LF representation; Windows checkout
     # may translate line endings. Preserve every other byte.
-    return path.read_bytes().replace(b'\r\n', b'\n')
+    data = gzip.decompress(path.read_bytes()) if path.suffix == '.gz' else path.read_bytes()
+    if path.suffix == '.gz':
+        assert not path.with_suffix('').exists(), path
+    return data.replace(b'\r\n', b'\n')
 
 
 def verify():

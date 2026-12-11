@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../regression/fixtures/simon_pde_native_pages_v418.json'), 'utf8'));
+const data = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/fixtures/simon_pde_native_pages_v418.json'));
 const expected = data.source_document;
 const total = expected.pages;
 const pages = new Map((data.pages || [])

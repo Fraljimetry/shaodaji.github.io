@@ -4,6 +4,7 @@
 Production PDF-outline resolver, Structure row renderers and click handlers are
 used with deterministic PDF.js destination/text-line stubs. No OCR inference.
 """
+import gzip
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
@@ -205,7 +206,7 @@ with sync_playwright() as p:
             assert physical['page']==pg and abs(physical['offset'])<3,physical
         # Real Calderon-Zygmund PDF: all bookmarks use the 36pt top margin.
         import json
-        real = json.loads((root / 'regression/fixtures/structure_real_cz_v450.json').read_text('utf8'))
+        real = json.loads(gzip.decompress((root / 'regression/fixtures/structure_real_cz_v450.json.gz').read_bytes()).decode('utf8'))
         page.evaluate('(lines) => { linesByPage[3]=lines; }', real['rows']['3'])
         for name in ['What are we trying to prove?', 'Preliminaries and the proof roadmap',
                      'Norms and three basic inequalities', 'Foundational facts we use']:

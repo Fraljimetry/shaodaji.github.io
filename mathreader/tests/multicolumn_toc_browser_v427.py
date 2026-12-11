@@ -4,11 +4,12 @@ line builder and TOC resolver with exported two-column PDF.js geometry.
 No remote PDF, model, or CDN is used; scroll container is controlled.
 """
 import json
+import gzip
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
-fixture=json.loads((root/'regression/fixtures/structure_navigation_native_rows_v426.json').read_text('utf8'))
+fixture=json.loads(gzip.decompress((root / 'regression/fixtures/structure_navigation_native_rows_v426.json.gz').read_bytes()).decode('utf8'))
 assert fixture['document_sha256']=='sha256:c1e71f0441ecb6401b085a653028921b38fa35aca5bd27726f370eb5d8153d20'
 core=(root/'js/00-core.js').read_text('utf8')
 detect=(root/'js/41-equations-bibliography.js').read_text('utf8')

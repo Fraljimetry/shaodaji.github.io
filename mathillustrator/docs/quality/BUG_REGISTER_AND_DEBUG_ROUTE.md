@@ -63,4 +63,4 @@ Current open issues are in [ISSUES.md](ISSUES.md). Historical CLOSED labels reco
 | R86-02 | P2 | CLOSED / R87 | Three collinear rectangle anchors emit a zero-area closed path | [ROUND86_DEGENERATE_SHAPES_AUDIT.md](./ROUND86_DEGENERATE_SHAPES_AUDIT.md) |
 | R86-03 | P2 | CLOSED / R87 | Three collinear parallelogram anchors emit a zero-area closed path | [ROUND86_DEGENERATE_SHAPES_AUDIT.md](./ROUND86_DEGENERATE_SHAPES_AUDIT.md) |
 
-Full risk analysis and debugging route: [Historical originals](../history/quality-history-through-cp214.zip) (exact pre-compaction bytes; original paths inside ZIP).
+Full risk analysis and debugging route: [Historical originals](../history/quality-history-through-cp214.tar.xz) (exact pre-compaction bytes; original paths inside archive).

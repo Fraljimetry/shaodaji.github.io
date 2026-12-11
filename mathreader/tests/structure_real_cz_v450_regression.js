@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {reportFailure} = require('./support/failure.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/fixtures/structure_real_cz_v450.json')));
+const fixture=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/fixtures/structure_real_cz_v450.json'));
 const {readSource} = require('./support/source.cjs');
 const source=readSource('js/40-outline-structure.js');
 const start=source.indexOf('function comparableStructureNavigationText(value) {');

@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
-const fixture = JSON.parse(fs.readFileSync(path.join(root, 'regression/giusti_appendix_results_v395.json'), 'utf8'));
+const fixture = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/giusti_appendix_results_v395.json'));
 const source = fs.readFileSync(process.env.RESULT_SOURCE_OVERRIDE || path.join(root, 'js/41-equations-bibliography.js'), 'utf8');
 const {readSource} = require('./support/source.cjs');
 const outline = readSource('js/40-outline-structure.js');
@@ -142,7 +142,7 @@ const {documentContext} = require('./support/vm.cjs');
   check(referenceRe.test('Theorem C.lO'), 'proof-reference recognizer matches PDF text confusable');
   // Independent historical-paper control: the new appendix parser cannot
   // remove or rewrite Yau's existing 13 numbered/unnumbered Results.
-  const yauFixture = JSON.parse(fs.readFileSync(path.join(root, 'regression/yau_results_control_v395.json'), 'utf8'));
+  const yauFixture = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/yau_results_control_v395.json'));
   const yauLines = new Map(yauFixture.pages.map(p => [p.page, p.detectorInputLines]));
   const yauSandbox = {
     ...sandbox,

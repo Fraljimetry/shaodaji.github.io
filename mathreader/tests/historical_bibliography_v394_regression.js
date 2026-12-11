@@ -5,7 +5,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('ass
 const {reportFailure} = require('./support/failure.cjs');
 const root=path.join(__dirname,'..');
 const src=fs.readFileSync(process.env.BIB_SOURCE_OVERRIDE||path.join(root,'js/41-equations-bibliography.js'),'utf8');
-const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/historical_native_pages_v394.json'),'utf8'));
+const fixture=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/historical_native_pages_v394.json'));
 let checks=0;
 function check(v,msg){assert.ok(v,msg);checks++}
 async function replay(data){

@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const {readSource} = require('./support/source.cjs');
 const read = p => readSource(p).replace(/\r\n/g,'\n');
-const fixture = JSON.parse(read('regression/fixtures/llm_native_equations_v455.json'));
+const fixture = JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/fixtures/llm_native_equations_v455.json'));
 const pages = new Map(fixture.nativePdfPages.map(p=>[p.page,p]));
 assert.equal(pages.size, fixture.document.pages, 'all document pages included in inference');
 const ctx = vm.createContext({

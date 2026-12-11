@@ -5,6 +5,7 @@ The source fixture is a selection of the original fullDocumentText nativePdf.ite
 not hand-authored heading text. Page-only embedded bookmarks must land at the
 measured position after both the text-matcher and actual browser scroll code.
 """
+import gzip
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
@@ -15,7 +16,7 @@ refs = (root / 'js/50-references-search.js').read_text('utf8')
 nav = (root / 'js/30-rendering-navigation.js').read_text('utf8')
 core = (root / 'js/00-core.js').read_text('utf8')
 detector = (root / 'js/41-equations-bibliography.js').read_text('utf8')
-fixture = (root / 'regression/fixtures/structure_navigation_native_rows_v426.json').read_text('utf8')
+fixture = gzip.decompress((root / 'regression/fixtures/structure_navigation_native_rows_v426.json.gz').read_bytes()).decode('utf8')
 
 def chunk(src, start, end):
     a = src.index(start)

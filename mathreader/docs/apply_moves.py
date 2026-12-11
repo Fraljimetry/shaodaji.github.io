@@ -4,6 +4,7 @@
 All source and destination hashes are verified before the first deletion.
 A modified old file triggers a fail-closed error and is never removed.
 """
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -14,7 +15,9 @@ LAYOUT = json.loads((Path(__file__).parent / 'layout.json').read_text(encoding='
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data = path.read_bytes()
+    data = gzip.decompress(data) if path.suffix == '.gz' else data
+    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
 
 
 def main():

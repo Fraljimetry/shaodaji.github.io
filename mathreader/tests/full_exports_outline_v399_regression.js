@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const {reportFailure} = require('./support/failure.cjs');
 const root=path.resolve(__dirname,'..');
 const source=fs.readFileSync(process.env.MATHREADER_OUTLINE_SOURCE||path.join(root,'js/40-outline-structure.js'),'utf8');
-const fixture=JSON.parse(fs.readFileSync(path.join(root,'regression/ahlfors_toc_source_pages_v399.json'),'utf8'));
+const fixture=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/ahlfors_toc_source_pages_v399.json'));
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'regression/v399_seven_full_exports.json'),'utf8'));
 let checks=0;const check=(ok,reason)=>{assert.ok(ok,reason);checks++};
 const equal=(actual,expected,reason)=>{assert.deepEqual(actual,expected,reason);checks++};

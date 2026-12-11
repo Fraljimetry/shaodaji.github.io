@@ -23,7 +23,7 @@ const giusti150=[
 equal(detected(giusti150,2,150),null,'wrapped (see Theorem 14.5) is reference, not declaration');
 // Exact lines from PDF.js fixture prepared from Yau p.39; the printed lemma
 // statement is on p.38, not at this p.39 text continuation.
-const yau=JSON.parse(fs.readFileSync(path.join(root,'regression/yau_results_control_v395.json'),'utf8'));
+const yau=JSON.parse(require('./support/source.cjs').readCompressedFixture('regression/yau_results_control_v395.json'));
 const yau39=yau.pages.find(x=>x.page===39).detectorInputLines;
 const yLemma=yau39.findIndex(x=>/^Lemma 1\.$/.test(x.text));
 check(yLemma>=1,'Yau p39 exact wrapped Lemma 1 line exists');

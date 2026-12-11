@@ -11,4 +11,4 @@
 | Physical devices and BFCache | Unverified; emulation/synthetic events are not equivalent. |
 | Historical source / hosted release | Original R949 unavailable; hosted matching source not certified. |
 
-[PROGRESS.md](PROGRESS.md) records all 60 package dispositions. [FINAL_LOCAL_ACCEPTANCE.md](FINAL_LOCAL_ACCEPTANCE.md) is the remaining execution protocol. Historical issue IDs, reproduction details, failures and dispositions are preserved without modification in [Historical originals](../history/quality-history-through-cp214.zip) (exact pre-compaction bytes; original paths inside ZIP).
+[PROGRESS.md](PROGRESS.md) records all 60 package dispositions. [FINAL_LOCAL_ACCEPTANCE.md](FINAL_LOCAL_ACCEPTANCE.md) is the remaining execution protocol. Historical issue IDs, reproduction details, failures and dispositions are preserved without modification in [Historical originals](../history/quality-history-through-cp214.tar.xz) (exact pre-compaction bytes; original paths inside archive).

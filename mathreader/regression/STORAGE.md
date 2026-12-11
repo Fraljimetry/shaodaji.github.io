@@ -1,0 +1,3 @@
+# Compressed regression evidence
+
+Large fixtures, historical reports and older release notes use `.gz`; no duplicate plain copies are retained. `storage_manifest.json` records original paths, lengths and SHA-256 hashes. Active fixture readers use standard-library gzip/zlib. Historical names refer to exact decompressed bytes. Inspect by decompressing outside the project tree. Run `python tests/storage_integrity_regression.py` to verify every manifest entry and `python tests/docs_layout_regression.py` to verify the separately archived documentation history. Production assets and active corpus manifests remain uncompressed.
