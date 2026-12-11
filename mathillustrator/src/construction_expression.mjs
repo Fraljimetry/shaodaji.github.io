@@ -1,4 +1,5 @@
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1022';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1035';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1035';
 import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1003';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1022';
@@ -241,7 +242,7 @@ export function createSemanticConstruction(doc,source){
  if(kind==='Morphism'){
   // Reuse the original strict diagram constructor for both named and unnamed
   // submissions. It validates node roles, distinct endpoints, and label syntax.
-  const created=command(temp,rhs);if(name)created.name=name;
+  const created=command(temp,rhs);if(name){created.name=name;if(created.pointLabelMode==='latex')created.pointLabel=newPointLabel(temp.objects.filter(o=>o.id!==created.id),name);else if(created.displayLabelMode==='latex'&&created.displayLabel!==undefined)created.displayLabel=newGeometryLabel(temp.objects.filter(o=>o.id!==created.id),created.type,name);}
   validateCandidate(temp,temp.objects.slice(doc.objects.length).map(o=>o.id));doc.objects.push(...temp.objects.slice(doc.objects.length));doc.nextId=temp.nextId;
   return doc.objects.find(o=>o.id===created.id);
  }

@@ -1,4 +1,4 @@
-import {projectedArrow} from './export_fidelity.mjs?cut=round1022';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1035';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1022';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';

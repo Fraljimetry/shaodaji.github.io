@@ -35,6 +35,11 @@ with sync_playwright() as pw:
         page.mouse.click(x+80, y+35)
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry.length===3")
         points = [o['xyz'] for o in geometry() if o['type']=='point']
+        assert [o['pointLabel'] for o in geometry() if o['type']=='point']==['A','B']
+        segment=next(o for o in geometry() if o['type']=='segment')
+        assert segment['displayLabel']=='s_1'
+        for o in geometry():
+            page.locator(f'svg[data-geometry3d-label="{o["id"]}"]').wait_for(state='attached')
         assert points == [first, second], (points, first, second)
         tool.select_option('camera', force=True)
         guide.wait_for(state='detached')

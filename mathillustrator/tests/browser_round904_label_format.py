@@ -18,7 +18,8 @@ with sync_playwright() as pw:
         planar=json.loads(page.evaluate('window.__round36Snapshot()'))
         for obj in planar['objects']:
             if obj.get('name')=='B_2':obj['pointLabelMode']='plain'
-            if obj.get('name')=='C':obj['name']='Point C'
+            if obj.get('name')=='C':
+                obj['name']='Point C';obj.pop('pointLabel',None) # legacy name-derived label
         page.locator('#open-file').set_input_files({'name':'planar.json','mimeType':'application/json','buffer':json.dumps(planar).encode()})
         expect(page.locator('svg.point-display-label[aria-label="A_1"]')).to_have_count(1)
         expect(page.locator('text.point-display-label[aria-label="B_2"]')).to_have_count(1)

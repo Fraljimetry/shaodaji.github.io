@@ -91,3 +91,35 @@ export function automaticMathLabel(name){
 export function pointLabelRenderMode(text,mode,automatic){
  return mode==='latex'&&(!automatic||automaticMathLabel(text)!==null)?'latex':'plain';
 }
+
+/** Allocate a mathematical point label independently of descriptive object names. */
+export function newPointLabel(objects, explicitName){
+ const named=explicitName&&automaticMathLabel(explicitName);
+ if(named)return named;
+ if(explicitName&&/^[A-Za-z][A-Za-z0-9_]*$/.test(explicitName))return '\\mathrm{'+explicitName.replace(/_/g,'\\_')+'}';
+ const used=new Set(objects.flatMap(o=>[o.pointLabel,o.displayLabel,o.name]).filter(Boolean).map(v=>(automaticMathLabel(v)??v).replace(/_\{([A-Za-z0-9])\}/g,'_$1')));
+ for(let i=0;;i++){
+  const base=String.fromCharCode(65+i%26),cycle=Math.floor(i/26);
+  const label=base+(cycle===0?'':cycle<10?'_'+cycle:'_{'+cycle+'}');
+  if(!used.has(label))return label;
+ }
+}
+
+/** Mathematical labels for non-point geometry; unrelated plots/text retain their defaults. */
+const geometryLabelStems=Object.fromEntries(Object.entries({
+ '\\ell':'line ray perpBisector angleBisector parallelThrough perpendicularThrough normalPlane planeIntersection',
+ s:'segment fixedLength',v:'arrow',c:'circle circleThrough3 tangentCircle planeSphereCircle sphereSphereCircle',
+ e:'ellipse',p:'parabola',h:'hyperbola',k:'circularArc polyline bezier spline closedSpline locus',
+ P:'polygon triangle rectangle parallelogram regularPolygon crossSection',
+ '\\Pi':'plane parallelPlane perpendicularPlane tangentPlane bisectorPlane',S:'sphere circumsphere',
+ T:'tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid',
+ d:'distanceMeasurement','\\theta':'angle angleMeasurement fixedAngle dihedralAngleMeasurement linePlaneAngleMeasurement',
+ A:'surfaceAreaMeasurement',V:'volumeMeasurement'
+}).flatMap(([stem,types])=>types.split(' ').map(type=>[type,stem])));
+export function newGeometryLabel(objects,type,explicitName){
+ const stem=geometryLabelStems[type];if(!stem)return undefined;
+ if(explicitName&&/^[A-Za-z][A-Za-z0-9_]*$/.test(explicitName))return automaticMathLabel(explicitName)??'\\mathrm{'+explicitName.replace(/_/g,'\\_')+'}';
+ const normalize=v=>(automaticMathLabel(v)??v).replace(/_\{([A-Za-z0-9])\}/g,'_$1');
+ const used=new Set(objects.flatMap(o=>[o.pointLabel,o.displayLabel,o.name]).filter(Boolean).map(normalize));
+ for(let i=1;;i++){const label=stem+(i<10?'_'+i:'_{'+i+'}');if(!used.has(label))return label;}
+}

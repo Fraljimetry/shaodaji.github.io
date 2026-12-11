@@ -43,3 +43,39 @@ test('automatic mathematical names normalize Greek and multi-character subscript
  assert.equal(pointLabelRenderMode('α_2','plain',true),'plain');
  assert.equal(pointLabelRenderMode('\\frac{1}{2}','latex',false),'latex');
 });
+
+import {newPointLabel} from '../src/math_labels.mjs';
+import {newDoc,addPoint,append,command,validateDoc} from '../src/model.mjs';
+test('new point labels are independent of descriptive names and reserve existing labels',()=>{
+ const d=newDoc();const a=addPoint(d,[0,0]),b=addPoint(d,[2,0]);
+ assert.equal(a.pointLabel,'A');assert.equal(b.pointLabel,'B');assert.notEqual(a.name,a.pointLabel);
+ const c=append(d,{type:'midpoint',refs:[a.id,b.id]});assert.equal(c.pointLabel,'C');
+ a.name='P';b.name='R';assert.equal(a.pointLabel,'A');
+ const q=command(d,'Q=Midpoint(P,R)');assert.equal(q.pointLabel,'Q');
+ assert.equal(addPoint(d,[3,4],'Z12').pointLabel,'Z_{12}');
+ assert.equal(append(d,{type:'point',xy:[4,4],pointLabel:'',pointLabelMode:'latex'}).pointLabel,'');
+ const legacy=JSON.parse(JSON.stringify(d));delete legacy.objects[0].pointLabel;assert.equal(validateDoc(legacy).objects[0].pointLabel,undefined);
+ assert.equal(newPointLabel(Array.from({length:26},(_,i)=>({pointLabel:String.fromCharCode(65+i)}))),'A_1');
+});
+
+import {newGeometryLabel} from '../src/math_labels.mjs';
+import {spatialAutomaticName} from '../src/spatial_naming.mjs';
+test('new geometry receives mathematical labels without rewriting names or explicit labels',()=>{
+ const d=newDoc();const a=addPoint(d,[0,0]),b=addPoint(d,[2,0]);
+ const l=append(d,{type:'line',refs:[a.id,b.id]});
+ assert.equal(l.displayLabel,'\\ell_1');assert.equal(l.name,'Line 3');
+ assert.equal(append(d,{type:'line',refs:[a.id,b.id]}).displayLabel,'\\ell_2');
+ assert.equal(append(d,{type:'segment',refs:[a.id,b.id],displayLabel:''}).displayLabel,'');
+ assert.equal(newGeometryLabel([], 'plane'),'\\Pi_1');
+ assert.equal(newGeometryLabel([], 'volumeMeasurement'),'V_1');
+ assert.equal(newGeometryLabel([], 'sphere','S12'),'S_{12}');
+ assert.equal(newGeometryLabel([], 'function'),undefined);
+ assert.equal(spatialAutomaticName('lineIntersection',7,'pascal'),'Intersection 7');
+ assert.equal(spatialAutomaticName('linePlaneIntersection',7,'snake'),'intersection 7');
+ assert.deepEqual(validateDoc(d),d);
+});
+
+test("automatic labels reserve mathematical names and explicit labels",()=>{
+ assert.equal(newPointLabel([{name:"A",pointLabel:"Z"},{name:"Point 2",displayLabel:"B"}]),"C");
+ assert.equal(newGeometryLabel([{displayLabel:"s_{1}"}],"segment"),"s_2");
+});
