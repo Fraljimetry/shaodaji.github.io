@@ -1,3 +1,0 @@
-# Round 473 — Touch marquee
-
-Move mode previously required keyboard modifiers for marquee. A stationary touch on empty canvas for at least 550 ms followed by movement beyond 4 CSS pixels now starts additive marquee; quick drag remains pan. Existing touch overlap cycling, mouse selection, and default settings retained. No new permanent controls. Combined Chromium CDP test passed marquee, additive selection, cancellation, quick pan; previous touch overlap test passed. JavaScript syntax and Python compilation passed; combined Node selection/snapping tests 23/23. Full regression, pinch interruption specifically during marquee, physical devices, WebKit and Firefox not verified. Gesture discoverability and multi-object property editing remain to be checked. No overlay issued.

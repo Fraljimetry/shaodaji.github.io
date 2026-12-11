@@ -1,4 +1,0 @@
-# Round 485 — Mobile closeout
-Fresh Node regression: `node --test --test-concurrency=8 tests/*.test.mjs`: 985 passed, 0 failed, 0 skipped, exit 0 (47.14 s). JavaScript syntax 42/42; Python source syntax 360/360.
-Fresh Chromium scripts with exit 0: browser_round468_touch_overlap.py, browser_round470_mobile_workflow.py, browser_round472_473_mobile_selection.py, browser_round476_477_mobile_input.py, browser_round478_479_mobile_slider_orientation.py (standalone retry after combined timeout), browser_round481_mobile_import.py.
-No runtime changes. Cleanup limited to verification closeout documentation; no speculative refactoring. Firefox and WebKit blocked by browser download DNS. Physical devices, native keyboard/file picker behavior, long-duration performance, and remaining mobile edge cases from earlier round reports are not certified. Delivered version remains 461. No overlay issued.
