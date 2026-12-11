@@ -102,6 +102,11 @@ def command_specs(profile, cases):
         ('browser-planar-undefined-checkpoint186', [py, 'tests/browser_planar_undefined_checkpoint186.py'], 120, 'browser'),
         ('browser-planar-appearance-checkpoint171', [py, 'tests/browser_planar_appearance_checkpoint171.py'], 240, 'browser'),
         ('browser-polytope', [py, 'tests/browser_polytope.py'], 120, 'browser'),
+        ('browser-ux-placement', [py, 'tests/browser_ux01_spatial_placement.py'], 150, 'browser'),
+        ('browser-ux-selection', [py, 'tests/browser_ux02_spatial_cycle.py'], 150, 'browser'),
+        ('browser-ux-drag', [py, 'tests/browser_ux04_spatial_drag.py'], 150, 'browser'),
+        ('browser-ai-tutorial', [py, 'tests/browser_ai_project_tutorial.py'], 150, 'browser'),
+        ('browser-spatial-preview', [py, 'tests/browser_round527_spatial_preview.py'], 150, 'browser'),
         ('browser-show-navigation', [py, 'tests/browser_show_navigation.py'], 120, 'browser'),
         ('browser-settings-groups', [py, 'tests/browser_round825_settings_groups.py'], 120, 'browser'),
         ('browser-plot-control-matrix', [py, 'tests/browser_plot_control_matrix.py'], 180, 'browser'),
@@ -258,6 +263,7 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-ux-selection', 'browser-ux-drag', 'browser-ai-tutorial',
     'browser-polytope', 'browser-production-depth', 'browser-depth-pixels',
     'browser-localization-properties', 'browser-localization-runtime', 'browser-localization-construction',
     'browser-planar-constraints-checkpoint156',

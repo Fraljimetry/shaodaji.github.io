@@ -96,7 +96,22 @@ def run(inline):
                         if inline:
                             doc = json.loads(page.evaluate('window.__round36Snapshot()'))
                             assert len(doc['objects']) == 9 and len(doc['scene3d']['geometry']) == 7 and len(doc['algebra']['sliders']) == 1
-                        print('Native project imported; 2D and 3D objects and labels displayed', flush=True)
+                        # Exercise the actual Save action and reopen the downloaded bytes.
+                        with page.expect_download(timeout=10000) as pending:
+                            page.locator('#save').click()
+                        saved = pending.value.path().read_bytes()
+                        restored = json.loads(saved)
+                        assert len(restored['objects']) == 9
+                        assert len(restored['scene3d']['geometry']) == 7
+                        assert len(restored['algebra']['sliders']) == 1
+                        page.locator('#open-file').set_input_files({'name':'saved.json','mimeType':'application/json','buffer':saved})
+                        expect(page.locator('#objects-3d [data-spatial-id]')).to_have_count(7)
+                        if inline:
+                            reopened = json.loads(page.evaluate('window.__round36Snapshot()'))
+                            for key in ('objects', 'algebra'):
+                                assert reopened[key] == restored[key], key
+                            assert reopened['scene3d']['geometry'] == restored['scene3d']['geometry']
+                        print('Native project imported, saved and reopened; 2D/3D labels displayed', flush=True)
                         assert not errors, errors
                 finally:
                     context.close()

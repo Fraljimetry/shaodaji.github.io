@@ -41,6 +41,19 @@ with sync_playwright() as pw:
             selected.append(page.locator('#objects-3d .selected').get_attribute('data-spatial-id'))
         assert set(selected[3:5])=={'s1','s2'} and selected[3]==selected[5],selected
         assert state()['scene3d']['geometry']==before
+        # Two coincident translucent faces and a crossing stroke: each identity
+        # must appear once, even when a face contributes multiple edge hits.
+        doc=state();doc['scene3d']['geometry']=[{'id':i,'type':'point','xyz':p,'hidden':True} for i,p in zip('abcd',[[-3,-3,0],[3,-3,0],[0,3,0],[0,-1,0]])]+[{'id':'f1','type':'triangle','refs':list('abc'),'showLabel':False,'fillEnabled':True,'opacity':.4},{'id':'f2','type':'triangle','refs':list('abc'),'showLabel':False,'fillEnabled':True,'opacity':.4},{'id':'s','type':'segment','refs':['c','d'],'showLabel':False}]
+        page.locator('#open-file').set_input_files({'name':'mixed.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
+        line=page.locator('[data-geometry3d-linear="s"]').first;line.wait_for(state='attached')
+        pos=line.evaluate('n=>{const b=n.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}')
+        page.locator('#geometry3d-tool').select_option('select',force=True)
+        before=state()['scene3d']['geometry'];selected=[]
+        for _ in range(4):
+            page.keyboard.down('Control');page.mouse.click(*pos);page.keyboard.up('Control')
+            selected.append(page.locator('#objects-3d .selected').get_attribute('data-spatial-id'))
+        assert set(selected[:3])=={'s','f1','f2'} and selected[0]==selected[3],selected
+        assert state()['scene3d']['geometry']==before
         assert not errors,errors
         print('UX02: overlapping stroke cycle and geometry preservation verified')
     finally: browser.close()

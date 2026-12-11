@@ -107,9 +107,9 @@ export function newPointLabel(objects, explicitName){
 
 /** Mathematical labels for non-point geometry; unrelated plots/text retain their defaults. */
 const geometryLabelStems=Object.fromEntries(Object.entries({
- '\\ell':'line ray perpBisector angleBisector parallelThrough perpendicularThrough normalPlane planeIntersection',
- s:'segment fixedLength',v:'arrow',c:'circle circleThrough3 tangentCircle planeSphereCircle sphereSphereCircle',
- e:'ellipse',p:'parabola',h:'hyperbola',k:'circularArc polyline bezier spline closedSpline locus',
+ '\\ell':'line ray perpBisector angleBisector parallelThrough perpendicularThrough normalPlane planeIntersection tangentCircle',
+ s:'segment fixedLength',v:'arrow',c:'circle circleThrough3 planeSphereCircle sphereSphereCircle',
+ e:'ellipse',p:'parabola',h:'hyperbola',k:'circularArc polyline bezier spline closedSpline locus freehand',
  P:'polygon triangle rectangle parallelogram regularPolygon crossSection',
  '\\Pi':'plane parallelPlane perpendicularPlane tangentPlane bisectorPlane',S:'sphere circumsphere',
  T:'tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid',

@@ -79,3 +79,14 @@ test("automatic labels reserve mathematical names and explicit labels",()=>{
  assert.equal(newPointLabel([{name:"A",pointLabel:"Z"},{name:"Point 2",displayLabel:"B"}]),"C");
  assert.equal(newGeometryLabel([{displayLabel:"s_{1}"}],"segment"),"s_2");
 });
+
+import {GEOMETRY3D_TYPES,spatialPointType} from '../src/geometry3d_model.mjs';
+import {SUPPORTED,POINT_LIKE} from '../src/model.mjs';
+test('registered spatial geometry and planar geometry have mathematical label coverage',()=>{
+ for(const type of GEOMETRY3D_TYPES)if(!spatialPointType(type))assert.ok(newGeometryLabel([],type),type);
+ const exceptions=new Set(['text','node','morphism','function','parametric','implicit','vectorField','domainColoring','transformCopy']);
+ for(const type of SUPPORTED)if(!POINT_LIKE.has(type)&&!exceptions.has(type))assert.ok(newGeometryLabel([],type),type);
+ assert.equal(newGeometryLabel([], 'tangentCircle'),'\\ell_1');
+ assert.equal(newGeometryLabel([], 'normalPlane'),'\\ell_1');
+ assert.equal(newGeometryLabel([], 'freehand'),'k_1');
+});

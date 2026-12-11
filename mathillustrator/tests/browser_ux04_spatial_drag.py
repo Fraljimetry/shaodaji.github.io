@@ -6,7 +6,9 @@ with sync_playwright() as pw:
     browser=launch_portable_browser(pw)
     try:
         page=browser.new_page(viewport={'width':1440,'height':900})
+        page.set_default_timeout(10000)
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('dialog',lambda d:d.accept())
         page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
         page.locator('#scene3d-enable').check()
         def state():return json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['geometry']
@@ -35,6 +37,20 @@ with sync_playwright() as pw:
         page.locator('#undo').click();settled();assert state()==before
         # Escape during a drag restores the committed geometry.
         p=center();page.mouse.move(*p);page.mouse.down();page.mouse.move(p[0]+40,p[1]+20,steps=5);page.keyboard.press('Escape');page.mouse.up();settled();assert state()==before
+        # Compare the identical pointer displacement with grid snap on and Alt held.
+        doc=json.loads(page.evaluate('window.__round36Snapshot()'))
+        doc['settings'].update(snap=True,snapStep=1,snapAnchors=False,snapObjects=False)
+        for obj in doc['scene3d']['geometry']: obj['showLabel']=False
+        page.locator('#open-file').set_input_files({'name':'drag-snap.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
+        page.wait_for_function("JSON.parse(window.__round36Snapshot()).settings.snap===true")
+        page.locator('#geometry3d-tool').select_option('select',force=True)
+        settled();before=state();p=center();drag(p);settled();snapped=state()
+        assert snapped!=before,(before,snapped)
+        assert all(abs(v-round(v))<1e-9 for v in snapped[0]['xyz'][:2]),snapped
+        page.locator('#undo').click();settled();assert state()==before
+        p=center();page.mouse.move(*p);page.mouse.down();page.keyboard.down('Alt');page.mouse.move(p[0]+40,p[1]+24,steps=6);page.mouse.up();page.keyboard.up('Alt');settled();free=state()
+        assert free!=snapped and any(abs(v-round(v))>1e-6 for v in free[0]['xyz'][:2]),free
+        page.locator('#undo').click();settled();assert state()==before
         assert not errors,errors
         print('UX04: axis-constrained rigid drag, undo and cancellation verified')
     finally:browser.close()

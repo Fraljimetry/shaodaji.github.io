@@ -1,6 +1,6 @@
 import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
 import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round1022';
-import {append,clone,validateDoc} from './model.mjs?cut=round1035';
+import {append,clone,validateDoc} from './model.mjs?cut=round1038';
 import {recalculateAlgebra} from './algebra.mjs?cut=round1022';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected

@@ -38,7 +38,7 @@ with sync_playwright() as pw:
             page.mouse.click(*p)
         page.locator('[data-spatial-tool="polytope"]').click()
         for id in ['g1','g2','g3']: click_point(id)
-        assert '3 points selected (minimum 4)' in page.locator('#geometry3d-progress').inner_text()
+        page.wait_for_function("document.querySelector('#geometry3d-progress').textContent.includes('3 points selected (minimum 4)')")
         page.locator('#geometry3d-back').click()
         assert len(objects())==4, objects()
         page.wait_for_function("document.querySelector('#geometry3d-progress').textContent.includes('2 points selected')")
