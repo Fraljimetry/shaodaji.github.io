@@ -1087,7 +1087,7 @@ const zh=Object.freeze({
  "Automatic rotation": "自动旋转",
  "Speed": "速度",
  "Rotation speed": "旋转速度",
- "Fast 3D orbit": "快速三维旋转",
+ "Fast orbit": "快速旋转",
  "Surface parameter ranges": "曲面参数范围",
  "Arrow label positioning": "箭头标签布局",
  "General": "全部",

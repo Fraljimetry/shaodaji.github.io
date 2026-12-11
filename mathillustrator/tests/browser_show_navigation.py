@@ -41,6 +41,10 @@ with sync_playwright() as pw:
                 assert all(rects), (ids,rects)
                 assert max(r['y'] for r in rects)-min(r['y'] for r in rects)<3, (ids,rects)
                 assert all(a['x']<b['x'] for a,b in zip(rects,rects[1:])), (ids,rects)
+                gaps = [b['x']-a['x'] for a,b in zip(rects,rects[1:])]
+                assert max(gaps)-min(gaps)<2, (ids,rects)
+                if ids[0]=='scene3d-mesh':
+                    assert page.locator('label:has(#fast-3d-orbit)').inner_text().strip() in ('Fast orbit','快速旋转')
                 assert page.locator(','.join('label:has(#'+id+')' for id in ids)).evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)'), ids
         assert_spatial_rows()
         doc = state()

@@ -15,7 +15,7 @@ import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round982';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round308';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=show-navigation1';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=plane-glyph2';
 import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=show-navigation1';
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=show-navigation1';
 import {attachInputAssistant} from './input_assist.mjs?cut=round922';
@@ -35,7 +35,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=show-navigation1';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round982';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode} from './math_labels.mjs?cut=round912';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=show-navigation1';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=plane-glyph2';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=show-navigation1';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round975';
@@ -196,7 +196,7 @@ const planeGlyphPath=(left,bottom,right,top)=>{
 // The section and cube use the same projected depth vector (2.4,-8).
 const sectionGlyph=()=>{
  const face=y=>planeGlyphPath(4,y,20.4,y-8);
- return `<path d="${face(10)}M4 10V22H18V10M18 22L20.4 14V2"/><path d="M6.4 2V14H20.4M4 22L6.4 14" stroke-dasharray="1.5 1.5" opacity=".45"/><path d="${face(16)}" fill="currentColor" fill-opacity=".16"/>`;
+ return `<path d="${face(10)}M4 10V22H18V10M18 22L20.4 14V2"/><path d="M6.4 2V14H20.4M4 22L6.4 14" stroke-dasharray="1.5 1.5" opacity=".45"/><path d="${planeGlyphPath(0.5,18,23.9,6)}" fill="currentColor" fill-opacity=".06"/><path d="${face(16)}" fill="currentColor" fill-opacity=".16"/>`;
 };
 const spatialGlyphs=Object.freeze({
  crossSection:sectionGlyph(),

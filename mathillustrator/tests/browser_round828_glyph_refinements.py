@@ -26,12 +26,15 @@ with sync_playwright() as pw:
         for tool, count in [('plane',1), ('normalPlane',1), ('parallelPlane',2),
                             ('perpendicularPlane',1), ('tangentPlane',1), ('bisectorPlane',1),
                             ('linePlaneAngleMeasurement',1), ('surfaceAreaMeasurement',1),
-                            ('intersectionCurve',1), ('crossSection',2)]:
+                            ('intersectionCurve',1), ('crossSection',3)]:
             outlines = faces(tool)
             assert len(outlines) == count, (tool, outlines)
             for x,y,u,v,r,q,b in outlines:
                 assert y == b and math.isclose(u-x, .3*(y-v)) and math.isclose(r-q,u-x), (tool,outlines)
-        top, section = faces('crossSection')
+        top, extended, section = faces('crossSection')
+        assert extended[0] < section[0] and extended[1] > section[1]
+        assert extended[3] < section[3] and extended[4] > section[4]
+        assert extended[2] < section[2] and extended[5] > section[5]
         assert all(math.isclose(section[i], top[i]+(6 if i in (1,3,6) else 0)) for i in range(7))
         assert page.locator('[data-spatial-tool="crossSection"] svg path[stroke-dasharray]').count() == 1
         print('Round 828 glyph refinements and aligned plane projections verified')

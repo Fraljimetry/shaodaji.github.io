@@ -2,7 +2,7 @@ import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round3
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round982';
 import {compileRegionCondition} from './region_condition.mjs?cut=round982';
 import {parse3DRangeExpression} from './plot3d.mjs?cut=show-navigation1';
-import {localizeUI,translated} from './i18n.mjs?cut=show-navigation1';
+import {localizeUI,translated} from './i18n.mjs?cut=plane-glyph2';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){

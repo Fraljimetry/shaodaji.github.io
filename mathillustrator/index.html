@@ -10,7 +10,7 @@
  const value=localStorage.getItem(key)?.replace(/^"|"$/g,'').toLowerCase();if(['light','dark'].includes(value)){own=value;break;}
  }}if(['light','dark'].includes(own))document.documentElement.dataset.theme=own;
  }catch{}})();</script>
-  <link rel="stylesheet" href="./style.css?cut=show-navigation5">
+  <link rel="stylesheet" href="./style.css?cut=plane-glyph2">
 </head>
 <body>
   <header class="appbar">
@@ -76,7 +76,7 @@
           <div class="plotting-setting-layout settings-2d-only"><label class="field plot-detail-row">Plot detail <select id="plot-quality"><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option><option value="custom">Custom</option></select></label>
           <div class="compact-settings-grid"><label class="field">Evaluation budget <select id="plot-budget"><option value="20000">20,000</option><option value="40000">40,000</option><option value="80000">80,000</option><option value="250000">250,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option></select></label><label class="field">Grid spacing (px) <input id="implicit-grid" type="number" min="6" max="24" step="1"></label></div></div>
 
-          <div class="plotting-setting-layout settings-3d"><label class="field plot-detail-row">Plot detail <select id="scene3d-quality"><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option><option value="custom">Custom</option></select></label><div class="compact-settings-grid"><label class="field">Mesh resolution <input id="scene3d-detail" type="number" min="8" max="96" step="1"></label><label class="field">Surface opacity <input id="scene3d-opacity" type="number" min="0" max="1" step="0.05"></label></div><div class="checks-3d"><label class="check"><input id="scene3d-mesh" type="checkbox"> Mesh</label><label class="check settings-3d"><input type="checkbox" id="fast-3d-orbit" checked> Fast 3D orbit</label><label class="check settings-3d"><input type="checkbox" id="scene3d-fix-region"> Fix region</label></div></div>
+          <div class="plotting-setting-layout settings-3d"><label class="field plot-detail-row">Plot detail <select id="scene3d-quality"><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option><option value="custom">Custom</option></select></label><div class="compact-settings-grid"><label class="field">Mesh resolution <input id="scene3d-detail" type="number" min="8" max="96" step="1"></label><label class="field">Surface opacity <input id="scene3d-opacity" type="number" min="0" max="1" step="0.05"></label></div><div class="checks-3d"><label class="check"><input id="scene3d-mesh" type="checkbox"> Mesh</label><label class="check settings-3d"><input type="checkbox" id="fast-3d-orbit" checked> Fast orbit</label><label class="check settings-3d"><input type="checkbox" id="scene3d-fix-region"> Fix region</label></div></div>
         </section>
         <section class="controls geometry-options"><h3>Geometry options</h3><div class="compact-settings-grid settings-2d-only"><label class="field">Free curves <select id="freehand-close"><option value="open">Keep open</option><option value="near">Join & snap</option><option value="always" hidden>Legacy close</option></select></label><label class="field">Smoothing <select id="correction"><option value="off">Off</option><option value="gentle">Gentle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="ultra">Ultra-smooth</option></select></label></div>
 
@@ -148,6 +148,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=plane-glyph1"></script>
+  <script type="module" src="./src/app.mjs?cut=plane-glyph2"></script>
 </body>
 </html>

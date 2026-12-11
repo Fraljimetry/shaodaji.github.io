@@ -646,7 +646,7 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 
 /* These switches now live in Plotting, not the spatial View section. */
 .rightpanel .settings-sections .plotting-setting-layout > .checks-3d {
- display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,1.25fr) minmax(0,1.05fr);
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
  gap:4px;margin:0;min-width:0;align-items:center;
 }
 .rightpanel .settings-sections .plotting-setting-layout > .checks-3d > .check {
