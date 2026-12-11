@@ -733,6 +733,8 @@ const zh=Object.freeze({
  "Polytope": "凸多面体",
  "Finish polytope": "完成凸多面体",
  "Finish polygon": "完成多边形",
+ "Unsupported regular solid option.": "不支持的正多面体选项。",
+ "Invalid regular solid kind.": "无效的正多面体类型。",
  "Polytope point limit reached.": "已达到凸多面体点数上限。",
  "Polyline": "折线",
  "Bézier": "贝塞尔",

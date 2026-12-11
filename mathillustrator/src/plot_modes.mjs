@@ -410,6 +410,9 @@ export function sampleParametricPlot(fn,start,end,project,{quality='balanced',ma
   if(limited)return;
   const mid=(a+b)/2,pm=sample(mid);
   if(!pa||!pb||!pm){
+   // Match explicit sampling: do not exhaust the budget subdividing wholly
+   // undefined intervals. The outer sweep still probes the remaining domain.
+   if(!pa&&!pb&&!pm){flush();breaks++;return;}
    if(level<depth){trace(a,pa,mid,pm,level+1);flush();trace(mid,pm,b,pb,level+1);}else{flush();breaks++;}
    return;
   }

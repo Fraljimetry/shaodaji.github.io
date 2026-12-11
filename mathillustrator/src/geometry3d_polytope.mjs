@@ -19,8 +19,9 @@ export function convexPolytope(points){
   const raw=cross(sub(local[j],local[i]),sub(local[k],local[i])),len=norm(raw);
   if(len<=TOL)continue;
   let normal=raw.map(x=>x/len),positive=false,negative=false;const coplanar=[];
+  const [nx,ny,nz]=normal,[ox,oy,oz]=local[i];
   for(let l=0;l<n;l++){
-   const d=dot(normal,sub(local[l],local[i]));
+   const q=local[l],d=nx*(q[0]-ox)+ny*(q[1]-oy)+nz*(q[2]-oz);
    if(d>TOL)positive=true;else if(d< -TOL)negative=true;else coplanar.push(l);
    if(positive&&negative)break;
   }

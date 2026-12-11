@@ -1,4 +1,4 @@
-import {convexPolytope,regularSolid} from './geometry3d_polytope.mjs?cut=polytope3';
+import {convexPolytope,regularSolid} from './geometry3d_polytope.mjs?cut=round1017';
 import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
 // Finite polyhedra, with explicit point-based construction contracts.
 const EPS=1e-10;

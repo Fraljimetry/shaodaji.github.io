@@ -1,8 +1,8 @@
-import {clone,validateDoc} from './model.mjs?cut=polytope3';
+import {clone,validateDoc} from './model.mjs?cut=round1017';
 import {validSliderName,recalculateAlgebra,validateAlgebra} from './algebra.mjs?cut=round1003';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=polytope3';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=polytope3';
-import {remapCurveSliders} from './plot_modes.mjs?cut=round982';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1017';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1017';
+import {remapCurveSliders} from './plot_modes.mjs?cut=round1017';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.

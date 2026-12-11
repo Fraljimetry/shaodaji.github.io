@@ -1,15 +1,15 @@
 import {clone} from './project_snapshot.mjs?cut=round983';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round982';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1017';
 import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 export {xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent} from './algebra.mjs?cut=round1003';
 import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round987';
-import {compileRegionCondition} from './region_condition.mjs?cut=round982';
+import {compileRegionCondition} from './region_condition.mjs?cut=round1017';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=polytope3';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round982';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1017';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1017';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */

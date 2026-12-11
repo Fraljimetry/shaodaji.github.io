@@ -1,14 +1,14 @@
-import {projectedArrow} from './export_fidelity.mjs?cut=polytope3';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1017';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=polytope3';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1017';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round982';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1017';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round982';
+import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round1017';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};

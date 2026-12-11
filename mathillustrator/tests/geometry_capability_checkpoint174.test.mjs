@@ -11,6 +11,7 @@ const add=(a,b)=>a.map((x,i)=>x+b[i]);
 const scale=a=>a.map((x,i)=>2*x-origin[i]);
 test('every spatial family resolves, and all six transform operations obey the supported role contract',()=>{
  const f=fixture('spatial_properties_audit.json').scene3d.geometry;
+ f.push({id:'auditPolytope',type:'polytope',refs:['g1','g2','g3','g4']},{id:'auditRegularSolid',type:'regularSolid',solidKind:'icosahedron',refs:['g1','g2','g3']});
  const representatives=[...new Map([...f].reverse().map(o=>[o.type,o])).values()];
  assert.deepEqual(representatives.map(o=>o.type).sort(),[...GEOMETRY3D_TYPES].sort());
  f.push({id:'auditO',type:'point',xyz:origin},{id:'auditV',type:'point',xyz:add(origin,delta)},{id:'auditW',type:'point',xyz:[9,10,14]},{id:'auditArrow',type:'arrow',refs:['auditO','auditV']},{id:'auditAxis',type:'line',refs:['auditO','auditV']},{id:'auditPlane',type:'plane',refs:['auditO','auditV','auditW']});
@@ -31,7 +32,7 @@ test('every spatial family resolves, and all six transform operations obey the s
    if(fn)for(const field of ['xyz','center','origin','a','b','top'])if(before[field]&&after[field])vector(after[field],fn(before[field]));
   }
  }
- assert.equal(accepted+rejected,49*6);assert.equal(rejected,42);assert.equal(accepted,252);
+ assert.equal(accepted+rejected,51*6);assert.equal(rejected,42);assert.equal(accepted,264);
 });
 test('planar atlas and supplements cover every persisted type with stable semantic roles after reload',()=>{
  const covered=new Set();
