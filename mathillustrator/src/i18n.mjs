@@ -261,6 +261,7 @@ const zh=Object.freeze({
  "Invalid spatial size.": "无效的空间尺寸。",
  "Invalid spatial point.": "无效的空间点。",
  "Invalid spatial formula point.": "无效的空间公式点。",
+ "Invalid quoted spatial reference.": "无效的带引号空间引用。",
  "Invalid spatial references.": "无效的空间引用。",
  "Invalid spatial intersection branch.": "无效的空间交点分支。",
  "Invalid spatial transformation formula.": "无效的空间变换公式。",
