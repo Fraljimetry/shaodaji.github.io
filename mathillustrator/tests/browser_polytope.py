@@ -22,6 +22,7 @@ with sync_playwright() as pw:
         page.locator('#undo').click();assert len(objects())==4
         page.locator('#redo').click();assert len(objects())==5
         assert page.locator('[data-spatial-tool="polytope"]').count()==1
+        assert page.locator('[data-spatial-tool="polytope"] svg path').get_attribute("d")=="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"
         # Fresh project: exercise the actual palette and pointer construction.
         page.set_default_timeout(8000)
         page.locator('#new').click()

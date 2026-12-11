@@ -222,7 +222,7 @@ const spatialGlyphs=Object.freeze({
  tangentPlane:`<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="${planeGlyphPath(0,10,24,0)}"/>`+glyphDot(12,6),
  bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22M9.5 7H14.5M9.5 17H14.5"/>`+glyphDots([[12,2],[12,22]]),
  regularSolid:'<path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
- polytope:'<path d="M8 1L20 4L24 14L17 23L5 21L1 10ZM8 1L10 12L1 10M20 4L10 12L18 17L24 14M10 12L5 21M18 17L17 23"/>',
+ polytope:'<path d="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"/>',
  tetrahedron:'<path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',
  cuboid:'<path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
  prism:'<path d="M2 4H22L12 10ZM2 4V17L12 23L22 17V4M12 10V23"/>',
