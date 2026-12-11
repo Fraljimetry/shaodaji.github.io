@@ -19,7 +19,8 @@ with sync_playwright() as pw:
                     for target in ('geometry', 'spatial-geometry', 'algebra', 'settings'):
                         page.locator(f'.nav a[href="#{target}"]').click()
                         assert page.locator(f'#{target}').is_visible()
-                    assert page.locator('pre:visible').count() == 8
+                    # The guide contains nine construction example blocks per language.
+                    assert page.locator('pre:visible').count() == 9
                     bounds = page.locator('pre:visible').evaluate_all('ns => ns.map(e => [e.getBoundingClientRect().left,e.getBoundingClientRect().right])')
                     assert all(a >= -1 and b <= width+1 for a,b in bounds), (width,lang,bounds)
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (width,lang)

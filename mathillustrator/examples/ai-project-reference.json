@@ -1,0 +1,377 @@
+{
+  "format": "mathillustrator-project",
+  "version": 1,
+  "meta": {
+    "title": "Editable 2D and 3D reference project"
+  },
+  "settings": {
+    "grid": true,
+    "snap": false,
+    "snapStep": 0.5,
+    "correction": "ultra",
+    "plotQuality": "balanced",
+    "plotBudget": 1000000,
+    "implicitGrid": 12,
+    "showAxes": true,
+    "stroke": "#000000",
+    "fill": "#000000",
+    "opacity": 1,
+    "width": 2,
+    "pointSize": 5,
+    "namingConvention": "pascal",
+    "page": "infinite",
+    "background": "#ffffff",
+    "exportRegion": "viewport",
+    "exportGuides": true,
+    "exportScale": 2,
+    "exportTransparent": false,
+    "showLabels": true,
+    "freehandClose": "near",
+    "labelPlacement": "avoid",
+    "snapAnchors": true,
+    "snapObjects": true,
+    "polygonSides": 6,
+    "plot3dEnabled": false,
+    "fillByType": {},
+    "modules": {
+      "basic": true,
+      "construction": true,
+      "illustration": true,
+      "diagram": true
+    }
+  },
+  "scene3d": {
+    "plots": [
+      {
+        "id": 1,
+        "kind": "surface3d",
+        "name": "Surface 1",
+        "a": "sin(x)*cos(y)",
+        "b": "",
+        "c": "",
+        "bounds": {
+          "xMin": -4,
+          "xMax": 4,
+          "yMin": -4,
+          "yMax": 4,
+          "zMin": -4,
+          "zMax": 4
+        },
+        "color": "#000000",
+        "opacity": 1,
+        "hidden": true,
+        "locked": false,
+        "colorRange": false
+      }
+    ],
+    "nextId": 2,
+    "options": {
+      "yaw": -38,
+      "pitch": 26,
+      "projection": "perspective",
+      "cube": true,
+      "lighting": true,
+      "mesh": false,
+      "opacity": 0.86,
+      "detail": 22,
+      "zoom": 1,
+      "grid": false,
+      "axes": false,
+      "showLabels": true
+    },
+    "geometry": [
+      {
+        "id": "g1",
+        "type": "point",
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "name": "A",
+        "pointLabelMode": "latex",
+        "pointLabel": "A"
+      },
+      {
+        "id": "g2",
+        "type": "point",
+        "xyz": [
+          3,
+          0,
+          0
+        ],
+        "name": "B",
+        "pointLabelMode": "latex",
+        "pointLabel": "B"
+      },
+      {
+        "id": "g3",
+        "type": "point",
+        "xyz": [
+          0,
+          3,
+          0
+        ],
+        "name": "C",
+        "pointLabelMode": "latex",
+        "pointLabel": "C"
+      },
+      {
+        "id": "g4",
+        "type": "point",
+        "xyzExpr": [
+          "0",
+          "0",
+          "a"
+        ],
+        "name": "D",
+        "pointLabelMode": "latex",
+        "pointLabel": "D"
+      },
+      {
+        "id": "g5",
+        "type": "polytope",
+        "refs": [
+          "g1",
+          "g2",
+          "g3",
+          "g4"
+        ],
+        "name": "P",
+        "displayLabelMode": "latex",
+        "displayLabel": "P"
+      },
+      {
+        "id": "g6",
+        "type": "plane",
+        "refs": [
+          "g1",
+          "g2",
+          "g3"
+        ],
+        "name": "L",
+        "displayLabelMode": "latex",
+        "displayLabel": "\\Pi_1"
+      },
+      {
+        "id": "g7",
+        "type": "midpoint",
+        "refs": [
+          "g2",
+          "g4"
+        ],
+        "name": "M",
+        "pointLabelMode": "latex",
+        "pointLabel": "M"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "o1",
+      "hidden": false,
+      "locked": false,
+      "type": "point",
+      "xy": [
+        0,
+        0
+      ],
+      "name": "A",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1,
+        "pointSize": 5
+      },
+      "pointLabelMode": "latex",
+      "pointLabel": "A",
+      "xyExpr": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "id": "o2",
+      "hidden": false,
+      "locked": false,
+      "type": "point",
+      "xy": [
+        3,
+        0
+      ],
+      "name": "B",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1,
+        "pointSize": 5
+      },
+      "pointLabelMode": "latex",
+      "pointLabel": "B",
+      "xyExpr": [
+        "3",
+        "0"
+      ]
+    },
+    {
+      "id": "o3",
+      "hidden": false,
+      "locked": false,
+      "type": "point",
+      "xy": [
+        1.5,
+        2
+      ],
+      "name": "C",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1,
+        "pointSize": 5
+      },
+      "pointLabelMode": "latex",
+      "pointLabel": "C",
+      "xyExpr": [
+        "a",
+        "2"
+      ]
+    },
+    {
+      "id": "o4",
+      "hidden": false,
+      "locked": false,
+      "type": "midpoint",
+      "refs": [
+        "o1",
+        "o2"
+      ],
+      "name": "M",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1,
+        "pointSize": 5
+      },
+      "pointLabelMode": "latex",
+      "pointLabel": "M"
+    },
+    {
+      "id": "o5",
+      "hidden": false,
+      "locked": false,
+      "type": "polygon",
+      "refs": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "name": "T",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1
+      },
+      "displayLabelMode": "latex",
+      "displayLabel": "T"
+    },
+    {
+      "id": "o6",
+      "hidden": false,
+      "locked": false,
+      "type": "segment",
+      "refs": [
+        "o1",
+        "o2"
+      ],
+      "edgeOf": "o5",
+      "name": "Segment 6",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1
+      },
+      "displayLabelMode": "latex",
+      "displayLabel": "s_1"
+    },
+    {
+      "id": "o7",
+      "hidden": false,
+      "locked": false,
+      "type": "segment",
+      "refs": [
+        "o2",
+        "o3"
+      ],
+      "edgeOf": "o5",
+      "name": "Segment 7",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1
+      },
+      "displayLabelMode": "latex",
+      "displayLabel": "s_2"
+    },
+    {
+      "id": "o8",
+      "hidden": false,
+      "locked": false,
+      "type": "segment",
+      "refs": [
+        "o3",
+        "o1"
+      ],
+      "edgeOf": "o5",
+      "name": "Segment 8",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1
+      },
+      "displayLabelMode": "latex",
+      "displayLabel": "s_3"
+    },
+    {
+      "id": "o9",
+      "hidden": true,
+      "locked": false,
+      "type": "function",
+      "expr": "sin(x)",
+      "name": "Function 9",
+      "style": {
+        "stroke": "#000000",
+        "fill": "#000000",
+        "width": 2,
+        "opacity": 1
+      },
+      "displayLabelMode": "latex"
+    }
+  ],
+  "nextId": 10,
+  "algebra": {
+    "sliders": [
+      {
+        "name": "a",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.1,
+        "value": 1.5,
+        "xy": [
+          0,
+          0
+        ],
+        "visible": true,
+        "playSpeed": 1,
+        "playMode": "periodic"
+      }
+    ]
+  }
+}
