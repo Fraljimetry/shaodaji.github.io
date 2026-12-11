@@ -1,5 +1,5 @@
 import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
-import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round983';
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=polytope3';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
@@ -15,9 +15,9 @@ function frame(a,b,c){
  if(!w.some((v,i)=>Math.abs(v)>32*Number.EPSILON*(Math.abs(x[(i+1)%3]*y[(i+2)%3])+Math.abs(x[(i+2)%3]*y[(i+1)%3]))))return null;
  return {origin:[...a],normal:divide(w,h),x,y,w,size};
 }
-export function resolveSpatialConstruction(type,points){
+export function resolveSpatialConstruction(type,points,kind){
  if(!Array.isArray(points)||!points.every(safeCoord3D))return null;
- if(Object.hasOwn(spatialSolidArity,type))return spatialSolid(type,points);
+ if(Object.hasOwn(spatialSolidArity,type))return spatialSolid(type,points,kind);
  const n=points.length;
  if(type==='sphere'){
   if(n!==2)return null;

@@ -1,6 +1,6 @@
 import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round982';
 import {spatialFormulaNames} from './algebra.mjs?cut=round1003';
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round983';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=polytope3';
 // Inherited locks prevent direct edits, not mathematical recomputation.
 export function spatialLockedIds(objects,sliders=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects));}
 function spatialLocks(objects,sliders,graph){
@@ -8,7 +8,7 @@ function spatialLocks(objects,sliders,graph){
  const roots=objects.filter(o=>o.locked||(locked.size&&[...spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true)].some(n=>locked.has(n)))).map(o=>o.id);
  return graph.descendants(roots);
 }
-const rigidTypes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','circumsphere','tetrahedron','cuboid','prism','pyramid','cylinder','cone']);
+const rigidTypes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','circumsphere','tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid']);
 // Only translate independent literal defining points. Never rewrite a formula,
 // constraint or transformation to manufacture a free degree of freedom.
 export function spatialTranslationPlan(objects,id,sliders=[]){

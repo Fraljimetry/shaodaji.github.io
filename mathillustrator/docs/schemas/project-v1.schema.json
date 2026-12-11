@@ -1678,6 +1678,8 @@
             "pyramid",
             "cylinder",
             "cone",
+            "polytope",
+            "regularSolid",
             "crossSection"
           ]
         },
@@ -1728,6 +1730,7 @@
             "type": "number"
           }
         },
+        "solidKind": {"enum": ["tetrahedron", "cube", "octahedron", "dodecahedron", "icosahedron"]},
         "transform": {
           "enum": [
             "translatedPoint",
@@ -1780,6 +1783,9 @@
         }
       },
       "allOf": [
+        {"if": {"required": ["solidKind"]}, "then": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}},
+        {"if": {"properties": {"type": {"const": "polytope"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 4, "maxItems": 64, "uniqueItems": true}}}},
+        {"if": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 3, "maxItems": 3}}}},
         {
           "if": {
             "properties": {

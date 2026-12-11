@@ -22,7 +22,7 @@ test('mixed spatial selection excludes nonvisual sliders and label-only widths',
 });
 
 test('every spatial family has explicit fill applicability and lock-safe bulk filtering',()=>{
- const fill=new Set('triangle polygon plane circle sphere planeSphereCircle sphereSphereCircle circumsphere parallelPlane perpendicularPlane tangentPlane bisectorPlane tetrahedron cuboid prism pyramid cylinder cone crossSection'.split(' '));
+ const fill=new Set('triangle polygon plane circle sphere planeSphereCircle sphereSphereCircle circumsphere parallelPlane perpendicularPlane tangentPlane bisectorPlane tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid crossSection'.split(' '));
  const items=GEOMETRY3D_TYPES.map(type=>({type,family:'geometry'}));
  assert.deepEqual(spatialCompatibleObjects(items,'fill').map(o=>o.type).sort(),[...fill].sort());
  for(const item of items){

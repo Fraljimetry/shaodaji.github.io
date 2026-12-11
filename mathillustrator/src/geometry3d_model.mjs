@@ -1,9 +1,9 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round983';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round1002';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round983';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round990';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round983';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=round983';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=polytope3';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=polytope3';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=polytope3';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=polytope3';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=polytope3';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere} from './geometry3d_constructions.mjs?cut=polytope3';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round303';
 import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1003';
@@ -74,6 +74,7 @@ export function validateGeometry3D(objects,dependencyNames=null,values={}){
  for(const o of objects){
   if(!o||!validId(o.id)||ids.has(o.id)||!GEOMETRY3D_TYPES.includes(o.type))throw Error('Invalid spatial geometry object.');
   ids.add(o.id);
+  if(o.solidKind!==undefined&&(o.type!=='regularSolid'||o.transform!==undefined||!['tetrahedron','cube','octahedron','dodecahedron','icosahedron'].includes(o.solidKind)))throw Error('Invalid regular solid kind.');
   if(o.name!==undefined&&(!xmlTextSafe(o.name)||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH))throw Error('Invalid spatial object name.');
   if(['hidden','showLabel','locked'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid spatial visibility.');
   if(o.pointLabel!==undefined&&(!spatialPointType(o.type)||typeof o.pointLabel!=='string'||o.pointLabel.length>1000||!xmlTextSafe(o.pointLabel)))throw Error('Invalid spatial point label text.');
@@ -97,7 +98,7 @@ export function validateGeometry3D(objects,dependencyNames=null,values={}){
    else if(!safeCoord3D(o.xyz))throw Error('Invalid spatial point.');
   }else if(o.type==='pointOnObject'){
    if(!Array.isArray(o.refs)||o.refs.length!==1||!validId(o.refs[0])||o.xyz!==undefined)throw Error('Invalid constrained spatial point.');
-  }else if(!Array.isArray(o.refs)||(o.type==='polygon'?(o.refs.length<3||o.refs.length>128):o.refs.length!==(spatialSolidArity[o.type]||spatialRelationArity(o.type)||(['triangle','plane','circle'].includes(o.type)?3:2)))||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid spatial references.');
+  }else if(!Array.isArray(o.refs)||(o.type==='polytope'?(o.refs.length<4||o.refs.length>64||new Set(o.refs).size!==o.refs.length):o.type==='polygon'?(o.refs.length<3||o.refs.length>128):o.refs.length!==(spatialSolidArity[o.type]||spatialRelationArity(o.type)||(['triangle','plane','circle'].includes(o.type)?3:2)))||!o.refs.every(validId)||o.xyz!==undefined)throw Error('Invalid spatial references.');
   if(o.type!=='point'&&o.xyzExpr!==undefined)throw Error('Unexpected spatial coordinate formula.');
   if(branchTypes.has(o.type)?![0,1].includes(o.branch):o.branch!==undefined)throw Error('Invalid spatial intersection branch.');
   if(parameterizedTransforms.has(o.transform??o.type)){
@@ -132,6 +133,9 @@ export function resolveGeometry3D(objects,values={},dependencyNames=null){
    let result=null;
    if(shape&&parent&&(lineTypes.has(o.type)&&!['line','ray','segment','arrow'].includes(o.type)||circleTypes.has(o.type)&&o.type!=='circle'||planeTypes.has(o.type)&&o.type!=='plane'||o.type==='circumsphere')){
     result=spatialTransformDerivedShape(o.transform,shape,parent,amount);
+   }else if(shape&&parent&&o.type==='regularSolid'){
+    const vertices=shape.vertices.map(p=>spatialTransformPoint(o.transform,p,parent,amount)?.xyz);
+    if(vertices.every(Boolean))result=resolveSpatialConstruction('polytope',vertices);
    }else if(shape&&parent){
     const points=(shape.definingPoints??source.refs.map(ref=>resolved.get(ref)?.xyz)).map(p=>spatialTransformPoint(o.transform,p,parent,amount)?.xyz);
     if(points.every(Boolean)){
@@ -170,7 +174,7 @@ export function resolveGeometry3D(objects,values={},dependencyNames=null){
   }
   const points=o.refs.map(ref=>resolved.get(ref)?.xyz),[a,b]=points;
   if(points.some(p=>!p)){resolved.set(id,null);continue;}
-  if((Object.hasOwn(spatialSolidArity,o.type)||['triangle','polygon','plane','circle','sphere'].includes(o.type))){resolved.set(id,resolveSpatialConstruction(o.type,points));continue;}
+  if((Object.hasOwn(spatialSolidArity,o.type)||['triangle','polygon','plane','circle','sphere'].includes(o.type))){resolved.set(id,resolveSpatialConstruction(o.type,points,o.solidKind));continue;}
   if(o.type==='distanceMeasurement'||o.type==='angleMeasurement'){
    const value=o.type==='distanceMeasurement'?spatialDistance(a,b):spatialAngle(a,b,points[2]);
    resolved.set(id,value===null?null:{value});continue;

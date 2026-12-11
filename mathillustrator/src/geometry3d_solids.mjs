@@ -1,11 +1,14 @@
+import {convexPolytope,regularSolid} from './geometry3d_polytope.mjs?cut=polytope3';
 import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
 // Finite polyhedra, with explicit point-based construction contracts.
 const EPS=1e-10;
 const roundoff=32*Number.EPSILON;
 const detBound=(u,v,w)=>roundoff*u.reduce((s,x,i)=>s+Math.abs(x)*(Math.abs(v[(i+1)%3]*w[(i+2)%3])+Math.abs(v[(i+2)%3]*w[(i+1)%3])),0);
 const crossNonzero=(u,v,w)=>w.some((x,i)=>Math.abs(x)>roundoff*(Math.abs(u[(i+1)%3]*v[(i+2)%3])+Math.abs(u[(i+2)%3]*v[(i+1)%3])));
-export const spatialSolidArity=Object.freeze({tetrahedron:4,cuboid:4,prism:4,pyramid:5,cylinder:3,cone:3});
-export function spatialSolid(type,points){
+export const spatialSolidArity=Object.freeze({tetrahedron:4,cuboid:4,prism:4,pyramid:5,cylinder:3,cone:3,polytope:0,regularSolid:3});
+export function spatialSolid(type,points,kind){
+ if(type==='regularSolid')return regularSolid(points,kind);
+ if(type==='polytope')return convexPolytope(points);
  if(!Object.hasOwn(spatialSolidArity,type)||!Array.isArray(points)||points.length!==spatialSolidArity[type]||!points.every(p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<1e9)))return null;
  if(type==='cylinder'||type==='cone')return curvedSolid(type,points);
  const [a,b,c,d,e]=points,u=sub(b,a),v=sub(c,a),w=sub(d,a);

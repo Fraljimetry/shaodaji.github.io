@@ -3,8 +3,8 @@
  * Do not silently flatten geometry after quantization or exceed TeX's bounded
  * dimensions. This check is deliberately conservative; JSON/SVG stay available.
  */
-import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=show-navigation1';
-import {regularPolygonVertices} from './geometry.mjs?cut=show-navigation1';
+import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=polytope3';
+import {regularPolygonVertices} from './geometry.mjs?cut=polytope3';
 
 export const TIKZ_DECIMALS = 5;
 export const TIKZ_COORD_LIMIT = 300; // cm; allow 100cm extension for infinite lines
