@@ -1,6 +1,6 @@
 import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
 import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round1050';
-import {append,clone,validateDoc} from './model.mjs?cut=round1052';
+import {append,clone,validateDoc} from './model.mjs?cut=round1059';
 import {remapCurveSliders} from './plot_modes.mjs?cut=round1050';
 import {recalculateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
 

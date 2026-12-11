@@ -94,3 +94,28 @@ export function projectedFaceHit(vertices,x,y,perspective){
  }
  return null;
 }
+
+// Pick projected plot primitives independently of the SVG/raster paint route.
+// Keep one nearest visible candidate per plot; opaque faces hide rear hits.
+export function projectedPlotHits(faces,lines,x,y,perspective,occluded=()=>false){
+ const hits=new Map();
+ const consider=(id,p,distance)=>{
+  if(id==null||!p||occluded(p))return;
+  const previous=hits.get(id),hit={id,depth:p[2],distance,point:p};
+  if(!previous||distance<previous.distance-1||Math.abs(distance-previous.distance)<=1&&p[2]>previous.depth)hits.set(id,hit);
+ };
+ for(const f of faces){
+  if(!(f.opacity>0))continue;
+  const p=projectedFaceHit(f.points,x,y,perspective);if(p)consider(f.plotId,p,0);
+ }
+ for(const l of lines){
+  if(!(l.opacity>0))continue;
+  const {start:a,end:b}=l,dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy;
+  if(!(len>0))continue;
+  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/len));
+  const p=[a[0]+t*dx,a[1]+t*dy,perspective?3.5-1/((1-t)/(3.5-a[2])+t/(3.5-b[2])):a[2]+t*(b[2]-a[2])];
+  const distance=Math.hypot(x-p[0],y-p[1]);
+  if(distance<=Math.max(6,(l.width??1.5)/2+4))consider(l.plotId,p,distance);
+ }
+ return [...hits.values()].sort((a,b)=>b.depth-a.depth||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
+}

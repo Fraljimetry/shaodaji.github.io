@@ -2174,6 +2174,13 @@
                 "minLength": 1,
                 "maxLength": 180
               },
+              "displayLabel": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "displayLabelMode": {
+                "enum": ["plain", "latex"]
+              },
               "color": {
                 "$ref": "#/$defs/color"
               },
@@ -2293,8 +2300,9 @@
               },
               "colorRange": {
                 "type": "boolean",
-                "description": "Optional red-purple-blue height (surfaces) or magnitude (vectors) ramp; omitted preserves old colors."
+                "description": "Optional height (surfaces and curves) or magnitude (vectors) coloring; omitted preserves old colors."
               },
+              "rangePalette": {"enum": ["range", "diverging", "viridis", "inferno", "grayscale", "rainbow", "sign", "bands"]},
               "regionCondition": {
                 "type": [
                   "string",
@@ -2302,6 +2310,7 @@
                 ],
                 "maxLength": 240
               },
+              "coordinateSystem": {"enum": ["cartesian", "cylindrical", "spherical"], "description": "Parametric spatial coordinates; omitted means Cartesian. Angles in radians."},
               "linePattern": {"enum": ["solid", "dashed", "dotted"]},
               "lineWidth": {
                 "type": "number",
@@ -2374,6 +2383,10 @@
                     ]
                   }
                 }
+              },
+              {
+                "if": {"properties": {"kind": {"enum": ["parametric3d", "parametricCurve3d"]}}},
+                "else": {"not": {"required": ["coordinateSystem"]}}
               },
               {
                 "if": {"properties": {"kind": {"const": "parametricCurve3d"}}},

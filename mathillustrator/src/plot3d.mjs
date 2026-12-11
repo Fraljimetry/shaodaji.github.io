@@ -1,22 +1,22 @@
-import {compileParametricCurve3D} from './parametric_curve3d.mjs?cut=round1052';
-import {projectedArrow} from './export_fidelity.mjs?cut=round1052';
+import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1054';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1059';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1050';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
-import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round1050';
+import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1050';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
 import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1050';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round1050';
+import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1050';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d','parametricCurve3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};
 /** One stable warm-to-cool magnitude/height ramp, independent of camera angle.
  * A constant scalar field maps to purple; invalid input never yields malformed SVG. */
-export function rampColor(value,min,max){
- return '#'+rangeColorRGB(value,min,max).map(channel=>channel.toString(16).padStart(2,'0')).join('');
+export function rampColor(value,min,max,mode='range'){
+ return '#'+scalarColorRGB(value,min,max,mode).map(channel=>channel.toString(16).padStart(2,'0')).join('');
 }
 /** Safe, strict math-only bounds: π/e and arithmetic, no eval or variables. */
 export function parse3DRangeExpression(source){
@@ -41,46 +41,53 @@ export function set3DFixRegion(scene,enabled){
 }
 
 const color=/^#[0-9a-fA-F]{6}$/;
-export function parse3D(plot,denominatorSigns=null,zeroSet=false){
+// Shared lexical dependency contract; independent variables shadow sliders.
+export function spatialPlotVariables(plot){return ({surface3d:['x','y'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i'],parametric3d:['u','v'],parametricCurve3d:['t']})[plot.kind]??[];}
+function plotExpressionParts(plot){return ['a',...(['parametric3d','parametricCurve3d','vector3d'].includes(plot.kind)?['b','c']:[])];}
+export function spatialPlotParameterNames(plot,names){const result=new Set();for(const key of plotExpressionParts(plot))for(const part of (typeof plot[key]==='string'?plot[key]:'').split('='))if(part.trim())for(const name of curveParameterNames(part,spatialPlotVariables(plot),names))result.add(name);return result;}
+export function remapSpatialPlot(plot,names,mapping,destinationNames){for(const key of plotExpressionParts(plot))plot[key]=plot[key].split('=').map(part=>remapCurveSliders(part,spatialPlotVariables(plot),names,mapping,destinationNames)).join('=');return plot;}
+function activePlotParameters(plot,parameters){return Object.fromEntries([...spatialPlotParameterNames(plot,Object.keys(parameters))].sort().map(k=>[k,parameters[k]]));}
+export function parse3D(plot,denominatorSigns=null,zeroSet=false,parameters={}){
+ const active=activePlotParameters(plot,parameters),names=Object.keys(active);
  if(plot.kind==='parametricCurve3d') {
-  let signs=null;const fn=compileParametricCurve3D(plot,denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null);
+  let signs=null;const fn=compileParametricCurve3D(plot,denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null,active);
   return t=>{signs=null;const point=fn(t);if(signs)denominatorSigns.set(point,signs);return point;};
  }
  if(plot.kind==='domain3d'){
-  const fn=parseComplexExpression(plot.a);
+  const fn=parseComplexExpression(plot.a,active);
   return (x,y)=>{const [re,im]=fn(x,y);if(!ok(re)||!ok(im))return [x,y,NaN];
    const z=plot.heightMode==='argument'?Math.atan2(im,re):Math.hypot(re,im);
    const result=[x,y,z];result.domainRGB=plot.colorMode==='solid'?null:domainColor(re,im,plot.colorMode);return result;};
  }
  if(plot.kind==='surface3d'){
   let signs=null;
-  const f=parseCurveExpression(plot.a,['x','y'],denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null),vars={x:0,y:0};
+  const f=parseCurveExpression(plot.a,['x','y',...names],denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null),vars={...active,x:0,y:0};
   return (x,y)=>{vars.x=x;vars.y=y;signs=null;const point=[x,y,f(vars)];if(signs)denominatorSigns.set(point,signs);return point;};
  }
  if(plot.kind==='parametric3d'){
   let signs=null;
   const observe=denominatorSigns?value=>{(signs??=[]).push(ok(value)?Math.sign(value):0);}:null;
-  const [fx,fy,fz]=[plot.a,plot.b,plot.c].map(s=>parseCurveExpression(s,['u','v'],observe));
-  const vars={u:0,v:0};
-  return (u,v)=>{vars.u=u;vars.v=v;signs=null;const point=[fx(vars),fy(vars),fz(vars)];if(signs)denominatorSigns.set(point,signs);return point;};
+  const [fx,fy,fz]=[plot.a,plot.b,plot.c].map(s=>parseCurveExpression(s,['u','v',...names],observe));
+  const vars={...active,u:0,v:0},mode=parametricCoordinateSystem(plot);
+  return (u,v)=>{vars.u=u;vars.v=v;signs=null;const point=parametricCartesian(mode,fx(vars),fy(vars),fz(vars));if(signs)denominatorSigns.set(point,signs);return point;};
  }
  if(plot.kind==='implicit3d'){
   const parts=plot.a.split('=');if(parts.length>2)throw Error('3D implicit expression has too many equal signs.');
-  const left=parseCurveExpression(parts[0],['x','y','z'],null,zeroSet&&(parts.length===1||/^\s*0\s*$/.test(parts[1])));const right=parts.length===2?parseCurveExpression(parts[1],['x','y','z']):()=>0;
+  const left=parseCurveExpression(parts[0],['x','y','z',...names],null,zeroSet&&(parts.length===1||/^\s*0\s*$/.test(parts[1])));const right=parts.length===2?parseCurveExpression(parts[1],['x','y','z',...names]):()=>0;
   // The sampler calls this synchronously millions of times. Reuse the
   // variable record instead of allocating two temporary objects per call.
   // Expression closures only read their argument during evaluation.
-  const vars={x:0,y:0,z:0};
+  const vars={...active,x:0,y:0,z:0};
   return (x,y,z)=>{vars.x=x;vars.y=y;vars.z=z;return left(vars)-right(vars);};
  }
  if(plot.kind==='vector3d'){
-  const f=[plot.a,plot.b,plot.c].map(s=>parseCurveExpression(s,['x','y','z']));
-  const vars={x:0,y:0,z:0};
+  const f=[plot.a,plot.b,plot.c].map(s=>parseCurveExpression(s,['x','y','z',...names]));
+  const vars={...active,x:0,y:0,z:0};
   return (x,y,z)=>{vars.x=x;vars.y=y;vars.z=z;return [f[0](vars),f[1](vars),f[2](vars)];};
  }
  throw Error('Unsupported 3D mode.');
 }
-export function validate3D(scene){
+export function validate3D(scene,parameters={}){
  if(!scene||typeof scene!=='object'||Array.isArray(scene)||!Array.isArray(scene.plots)||scene.plots.length>80||!Number.isSafeInteger(scene.nextId)||scene.nextId<1)throw Error('Invalid 3D scene.');
  if(scene.geometry!==undefined){if(!Array.isArray(scene.geometry)||scene.geometry.length>1000)throw Error('Invalid spatial geometry collection.');validateGeometry3D(scene.geometry);}
  const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes','mesh','showLabels'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
@@ -100,18 +107,22 @@ export function validate3D(scene){
   if(plot.kind==='parametric3d'&&(!ok(plot.uMin)||!ok(plot.uMax)||!ok(plot.vMin)||!ok(plot.vMax)||plot.uMin>=plot.uMax||plot.vMin>=plot.vMax||[plot.uMin,plot.uMax,plot.vMin,plot.vMax].some(v=>Math.abs(v)>1e4)))throw Error('Invalid surface parameter ranges.');
   if(plot.kind==='parametricCurve3d'&&plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>12))throw Error('Invalid curve line width.');
   if(plot.linePattern!==undefined&&(plot.kind!=='parametricCurve3d'||!['solid','dashed','dotted'].includes(plot.linePattern)))throw Error('Invalid curve line pattern.');
+  if(plot.displayLabel!==undefined&&(typeof plot.displayLabel!=='string'||plot.displayLabel.length>1000||!xmlTextSafe(plot.displayLabel)))throw Error('Invalid object display label.');
+  if(plot.displayLabelMode!==undefined&&!['plain','latex'].includes(plot.displayLabelMode))throw Error('Invalid object display label format.');
   if(plot.locked!==undefined&&typeof plot.locked!=='boolean')throw Error('Invalid 3D lock state.');
+  if(plot.rangePalette!==undefined&&!IMPLICIT_COLOR_SCHEMES.some(([key])=>key===plot.rangePalette))throw Error('Invalid implicit color scheme.');
   if(plot.colorRange!==undefined&&typeof plot.colorRange!=='boolean')throw Error('Invalid 3D color range flag.');
   if(plot.kind==='domain3d'&&(!['modulus','argument'].includes(plot.heightMode)||!validPlotPalette(plot)))throw Error('Invalid 3D complex coloring options.');
   if(plot.kind==='vector3d'&&(!validVectorDensity(plot)||typeof plot.normalized!=='boolean'||(plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>12))))throw Error('3D vector density must be 3–12 and line width 0.1–12.');
+  if(plot.coordinateSystem!==undefined){if(!['parametric3d','parametricCurve3d'].includes(plot.kind))throw Error('Unexpected 3D plot properties.');parametricCoordinateSystem(plot);}
   if(unexpectedPlotProperties(plot))throw Error('Unexpected 3D plot properties.');
   compileRegionCondition(plot.regionCondition,3);
-  parse3D(plot);
+  parse3D(plot,null,false,parameters);
  }
  if(scene.nextId<=highest)throw Error('Invalid next 3D ID.');
  return scene;
 }
-export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===true?scene.options.fixedBounds:defaultBounds3D(),convention='pascal'){
+export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===true?scene.options.fixedBounds:defaultBounds3D(),convention='pascal',parameters={}){
  if(scene.plots.length>=80)throw Error('3D plot limit (80) reached.');
  const id=scene.nextId,[a='',b='',c='']=inputs;
  const base={surface3d:'surface',parametric3d:'parametricSurface',parametricCurve3d:'parametricCurve',implicit3d:'implicitSurface',vector3d:'vectorField',domain3d:'domainColoring'}[kind];
@@ -120,6 +131,10 @@ export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===tru
  const name=formatAutomaticName(base,id,convention);
  if(scene.plots.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Name already in use: '+name);
  const plot={id,kind,name,a,b,c,bounds:{...bounds},color:'#000000',opacity:1,hidden:false,locked:false,colorRange:false};
+ const stem={surface3d:'f',implicit3d:'F',parametricCurve3d:'\\gamma',parametric3d:'S',vector3d:'\\mathbf{V}',domain3d:'g'}[kind];
+ const used=new Set([...scene.plots,...(scene.geometry??[])].flatMap(o=>[o.displayLabel,o.pointLabel]).filter(Boolean).map(v=>v.replace(/_\{(\d+)\}/g,'_$1')));
+ let n=1;while(used.has(`${stem}_${n}`))n++;
+ plot.displayLabel=`${stem}_${n<10?n:`{${n}}`}`;plot.displayLabelMode='latex';
  if(kind==='parametric3d')Object.assign(plot,{uMin:0,uMax:2*Math.PI,vMin:0,vMax:2*Math.PI});
  if(kind==='parametricCurve3d')Object.assign(plot,{tMin:0,tMax:6*Math.PI,lineWidth:1.5});
  if(kind==='vector3d')Object.assign(plot,{density:5,normalized:true,lineWidth:1.5});
@@ -127,7 +142,7 @@ export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===tru
   Object.assign(plot,{heightMode:'modulus',colorMode:'phase-modulus'});
   // Choose a finite initial z range from the complex function, rather than
   // clipping a typical |z²+1| surface to the old generic [-4,4] cube.
-  const f=parseComplexExpression(a);let maxHeight=0;
+  const f=parseComplexExpression(a,parameters);let maxHeight=0;
   for(let j=0;j<=6;j++)for(let i=0;i<=6;i++){
    const x=bounds.xMin+(bounds.xMax-bounds.xMin)*i/6,y=bounds.yMin+(bounds.yMax-bounds.yMin)*j/6;
    try{const value=f(x,y),height=Math.hypot(...value);if(ok(height)&&height<=1e4)maxHeight=Math.max(maxHeight,height);}catch{}
@@ -137,7 +152,7 @@ export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===tru
  // Validate a prospective scene *before* touching the caller's object.
  // A malformed expression or region must not burn an ID, leave a half-added
  // plot, or hide an older visible surface as a side effect of a rejected edit.
- validate3D({...scene,nextId:id+1,plots:[...scene.plots,plot]});
+ validate3D({...scene,nextId:id+1,plots:[...scene.plots,plot]},parameters);
  scene.nextId=id+1;scene.plots.push(plot);
  return plot;
 }
@@ -289,10 +304,10 @@ function countInteriorSeams(faces,bounds){
 /** Cooperative CPU sampler. Every iteration yields after bounded rows / layers.
  * Consumers may abandon the generator at any point; partial meshes never enter
  * the cache or exports. The synchronous public sampler drains the same work. */
-export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
+export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false,parameters={}){
  const condition=compileRegionCondition(plot.regionCondition,3);
  const denominatorSigns=['surface3d','parametric3d','parametricCurve3d'].includes(plot.kind)?new WeakMap():null;
- const fn=parse3D(plot,denominatorSigns,true),b=plot.kind==='domain3d'&&plot.heightMode==='argument'&&plot.bounds.zMin===0?{...plot.bounds,zMin:-Math.PI,zMax:Math.PI}:plot.bounds,faces=[],lines=[],cap=MAX_MESH_FACES;let evaluations=0,limited=false,allFiniteSamples=false,roundoffVertices=0;
+ const fn=parse3D(plot,denominatorSigns,true,parameters),b=plot.kind==='domain3d'&&plot.heightMode==='argument'&&plot.bounds.zMin===0?{...plot.bounds,zMin:-Math.PI,zMax:Math.PI}:plot.bounds,faces=[],lines=[],cap=MAX_MESH_FACES;let evaluations=0,limited=false,allFiniteSamples=false,roundoffVertices=0;
  const safeEval=(...args)=>{evaluations++;let value;try{value=fn(...args);}catch{return null;}return finitePoint(value)?value:null;};
  const pushTriangle=(a,c,d,reverse=false)=>{
   if(![a,c,d].every(finitePoint))return;
@@ -569,7 +584,7 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false){
  }
  return {faces,lines,evaluations,limited};
 }
-export function sample3DPlot(plot,detail){const generator=sample3DPlotSteps(plot,detail);let next;do{next=generator.next();}while(!next.done);return next.value;}
+export function sample3DPlot(plot,detail,parameters={}){const generator=sample3DPlotSteps(plot,detail,false,parameters);let next;do{next=generator.next();}while(!next.done);return next.value;}
 
 /** World mesh LRU is reusable during orbit and bounded independently of scene size. */
 const meshCache=createWeightedCache({maxEntries:256,maxWeight:MAX_MESH_CACHE_BYTES,weight:meshBytes});
@@ -601,8 +616,9 @@ function meshBytes(mesh){return mesh.faces.length*3*3*8+mesh.lines.length*2*3*8+
 // Cache only the inputs that affect sampled geometry (and phase colors).
 // Name, opacity, visibility, solid color and the edit Lock must NOT trigger
 // an expensive new implicit solve when their controls change.
-export const meshKey=(plot,detail)=>samplingKey([
- plot.kind,plot.a,plot.b,plot.c,plot.bounds,plot.regionCondition||'',
+export const meshKey=(plot,detail,parameters={})=>samplingKey([
+ activePlotParameters(plot,parameters),
+ plot.kind,plot.a,plot.b,plot.c,plot.bounds,plot.regionCondition||'',plot.coordinateSystem??'cartesian',
  plot.kind==='parametric3d'?[plot.uMin,plot.uMax,plot.vMin,plot.vMax]:null,
  plot.kind==='parametricCurve3d'?[plot.tMin,plot.tMax]:null,
  plot.kind==='vector3d'?[plot.density,plot.normalized]:null,
@@ -634,8 +650,8 @@ function estimatedEvaluations(plot,detail,pilot=null){
 /** Synchronous exports and cooperative screen rendering share EXACT geometry,
  * clipping, sorting, and work limits. SVG is not a Z-buffer; crossing translucent
  * surfaces still have painter-order artifacts. */
-function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
- validate3D(scene);
+function* project3DSceneSteps(scene,width,height,{interactive=false,parameters={}}={}){
+ validate3D(scene,parameters);
  if(!ok(width)||!ok(height)||width<100||height<100)return {faces:[],lines:[],primitives:[],cube:[],evaluations:0,limited:false};
  const opt=scene.options,faces=[],lines=[],cube=[],gridLines=[],axesLines=[];
  // A bounded, transient complete mesh during orbit: never spend high-detail
@@ -691,9 +707,9 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
   // The pilot is cached by formula/bounds and done only above its resolution.
   let pilot=null;
   if(plot.kind==='implicit3d'&&implicitGridCells(effectiveDetail)>implicitGridCells(22)){
-   const pilotDetail=22,key=meshKey(plot,pilotDetail);
+   const pilotDetail=22,key=meshKey(plot,pilotDetail,parameters);
    pilot=getCachedMesh(key);
-   if(!pilot){const sampler=sample3DPlotSteps(plot,pilotDetail);let next;
+   if(!pilot){const sampler=sample3DPlotSteps(plot,pilotDetail,false,parameters);let next;
     do{next=sampler.next();if(!next.done)yield;}while(!next.done);
     pilot=next.value;
     // Cached pilot meshes consume no new mathematical evaluations.
@@ -711,7 +727,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    // A complete cached world mesh costs zero evaluations. Check it BEFORE
    // applying the new-work budget, or orbiting a dense cached scene silently
    // lowers quality and can reject valid exports after another plot changes.
-   const key=meshKey(plot,effectiveDetail);
+   const key=meshKey(plot,effectiveDetail,parameters);
    const cached=getCachedMesh(key);
    const predicted=cached?0:estimatedEvaluations(plot,effectiveDetail,pilot);
    const remaining=MAX_3D_EVALUATIONS-evaluations;
@@ -725,7 +741,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    }
    if(predicted>remaining){limited=true;break;}
    mesh=cached;
-   if(!mesh){const sampler=sample3DPlotSteps(plot,effectiveDetail);let next;
+   if(!mesh){const sampler=sample3DPlotSteps(plot,effectiveDetail,false,parameters);let next;
     do{next=sampler.next();if(!next.done)yield;}while(!next.done);
     mesh=next.value;
     // Only freshly sampled geometry counts toward the per-frame work cap.
@@ -748,7 +764,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    for(let i=1;i+1<projected.length;i++){
     const p0=projected[0],p1=projected[i],p2=projected[i+1];
     if(faces.length>=totalFaceBudget||plotFaceCount>=perPlotFaces){limited=true;break;}
-    faces.push({points:[p0,p1,p2],depth:((0+p0[2])+p1[2]+p2[2])/3,shade:worldFaceShade(triangle),color:plot.colorRange?rampColor((triangle[0][2]+triangle[1][2]+triangle[2][2])/3,plot.bounds.zMin,plot.bounds.zMax):(plot.kind==='domain3d'&&plot.colorMode==='solid'?plot.color:(triangle.color||plot.color)),rangeColor:plot.colorRange===true,domainColoring:plot.kind==='domain3d'&&!plot.colorRange&&plot.colorMode!=='solid',opacity:opt.opacity*plot.opacity});
+    faces.push(Object.defineProperty({points:[p0,p1,p2],depth:((0+p0[2])+p1[2]+p2[2])/3,shade:worldFaceShade(triangle),color:plot.colorRange?rampColor((triangle[0][2]+triangle[1][2]+triangle[2][2])/3,plot.bounds.zMin,plot.bounds.zMax,plot.rangePalette):(plot.kind==='domain3d'&&plot.colorMode==='solid'?plot.color:(triangle.color||plot.color)),rangeColor:plot.colorRange===true,domainColoring:plot.kind==='domain3d'&&!plot.colorRange&&plot.colorMode!=='solid',opacity:opt.opacity*plot.opacity},'plotId',{value:plot.id}));
     plotFaceCount++;
    }
    if((++count&63)===0)yield;
@@ -760,17 +776,17 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
    if(lines.length>=MAX_3D_LINES){limited=true;break;}
    const endpoints=segment.endpoints||segment, p=camera.projectPrimitive(endpoints);
    if(p.length!==2)continue;
-   const fieldColor=plot.colorRange?rampColor(segment.magnitude,minimum,maximum):plot.color;
-   const curve=plot.kind==='parametricCurve3d',base={start:p[0],end:p[1],depth:(p[0][2]+p[1][2])/2,color:fieldColor,opacity:opt.opacity*plot.opacity,width:plot.lineWidth??1.5,...(curve?{curve:true,plotId:plot.id}:{})};
+   const fieldColor=plot.colorRange?rampColor(segment.magnitude,minimum,maximum,plot.rangePalette):plot.color;
+   const curve=plot.kind==='parametricCurve3d',base={start:p[0],end:p[1],depth:(p[0][2]+p[1][2])/2,color:fieldColor,opacity:opt.opacity*plot.opacity,width:plot.lineWidth??1.5,...(curve?{curve:true}:{})};
    if(curve&&['dashed','dotted'].includes(plot.linePattern)){
     if(!previousCurveEnd||Math.hypot(...p[0].map((v,i)=>v-previousCurveEnd[i]))>1e-6)curvePhase=0;
     const on=plot.linePattern==='dashed'?7:2,period=on+5,len=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
     const at=t=>p[0].map((v,i)=>i===2&&camera.perspectiveMode?3.5-1/((1-t)/(3.5-v)+t/(3.5-p[1][i])):v+(p[1][i]-v)*t);
     for(let d=0;d<len-1e-8;){const phase=(curvePhase+d)%period,visible=phase<on,step=Math.min(len-d,Math.max(1e-8,(visible?on:period)-phase));
-     if(visible){if(lines.length>=MAX_3D_LINES){limited=true;break;}const start=at(d/len),end=at((d+step)/len);lines.push({...base,start,end,depth:(start[2]+end[2])/2});}d+=step;
+     if(visible){if(lines.length>=MAX_3D_LINES){limited=true;break;}const start=at(d/len),end=at((d+step)/len);lines.push(Object.defineProperty({...base,start,end,depth:(start[2]+end[2])/2},'plotId',{value:plot.id}));}d+=step;
     }
     curvePhase=(curvePhase+len)%period;previousCurveEnd=p[1];
-   }else lines.push(base);
+   }else lines.push(Object.defineProperty(base,'plotId',{value:plot.id}));
    if((++count&63)===0)yield;
   }
   yield;
@@ -855,13 +871,13 @@ export function* stableDepthSortSteps(values,runSize=4096){
  }
  return values;
 }
-export function project3DScene(scene,width,height){
- const generator=project3DSceneSteps(scene,width,height);let next;do{next=generator.next();}while(!next.done);return next.value;
+export function project3DScene(scene,width,height,parameters={}){
+ const generator=project3DSceneSteps(scene,width,height,{parameters});let next;do{next=generator.next();}while(!next.done);return next.value;
 }
 /** Asynchronous caller owns the lifecycle. One step performs at most its frame
  * allowance of small generator units; cancel() discards all partial work. */
-export function create3DProjectionTask(scene,width,height,{interactive=false}={}){
- const generator=project3DSceneSteps(scene,width,height,{interactive});let cancelled=false,done=false,result=null,units=0;
+export function create3DProjectionTask(scene,width,height,{interactive=false,parameters={}}={}){
+ const generator=project3DSceneSteps(scene,width,height,{interactive,parameters});let cancelled=false,done=false,result=null,units=0;
  return {
   get done(){return done;},get cancelled(){return cancelled;},get result(){return result;},
   get units(){return units;},

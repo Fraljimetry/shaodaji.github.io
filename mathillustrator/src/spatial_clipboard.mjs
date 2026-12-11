@@ -1,5 +1,5 @@
 import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
-import {validate3D} from './plot3d.mjs?cut=round1052';
+import {validate3D,remapSpatialPlot,spatialPlotParameterNames} from './plot3d.mjs?cut=round1059';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1050';
 import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round1022';
 import {clone} from './project_snapshot.mjs?cut=round983';
@@ -41,7 +41,7 @@ export function captureSpatialMixedSelection(doc,geometryIds,plotIds){
  if(plots.some(p=>!p))throw Error('Invalid spatial clipboard.');
  const geometry=captureSpatialSelection(doc,geometryIds);
  if(!geometry&&!plots.length)return null;
- return {version:2,geometry,plots:clone(plots)};
+ return {version:2,geometry,plots:clone(plots),sourceNames:Object.keys(scalarValues(doc))};
 }
 export function pasteSpatialMixedSelection(doc,clip,{parameterNames}={}){
  if(!doc.scene3d||!clip||clip.version!==2||!Array.isArray(clip.plots)||(!clip.geometry&&!clip.plots.length))throw Error('Invalid spatial clipboard.');
@@ -52,11 +52,11 @@ export function pasteSpatialMixedSelection(doc,clip,{parameterNames}={}){
  for(const source of clip.plots){
   if(!source||!Number.isSafeInteger(source.id)||source.id<1||sourceIds.has(source.id))throw Error('Invalid spatial clipboard plot identity.');
   sourceIds.add(source.id);
-  const p=clone(source);p.id=scene.nextId++;
+  const p=clone(source);const destination=Object.keys(scalarValues(doc));if(clip.sourceNames)remapSpatialPlot(p,clip.sourceNames,new Map(),destination);for(const name of spatialPlotParameterNames(p,destination))names.add(name);p.id=scene.nextId++;
   let name=`Plot_${p.id}`,suffix=1;while(occupied.has(name.toLowerCase()))name=`Plot_${p.id}_${suffix++}`;
   p.name=name;occupied.add(name.toLowerCase());scene.plots.push(p);plots.push(p.id);
  }
- validate3D(scene);
+ validate3D(scene,scalarValues(doc));
  if(scene.geometry!==undefined)doc.scene3d.geometry=scene.geometry;
  doc.scene3d.plots=scene.plots;doc.scene3d.nextId=scene.nextId;
  if(parameterNames)for(const name of names)parameterNames.add(name);

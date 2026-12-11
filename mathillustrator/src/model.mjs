@@ -9,7 +9,7 @@ import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round1022';
 import {compileRegionCondition} from './region_condition.mjs?cut=round1050';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round1052';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1059';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1050';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
@@ -781,7 +781,7 @@ export function command(doc,source){
 }
 export function validateDoc(raw,{requireDefined=[]}={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.format!=='mathillustrator-project'||raw.version!==VERSION||!Array.isArray(raw.objects)||raw.objects.length>10000)throw Error('Not a supported MathIllustrator v1 project.');
- const d=clone(raw);if(d.settings?.plot3dEnabled!==undefined&&typeof d.settings.plot3dEnabled!=='boolean')throw Error('3D toggle must be boolean.');if(d.settings?.plot3dEnabled&&!d.scene3d)throw Error('3D scene is missing.');if(d.scene3d?.options&&Number.isInteger(d.scene3d.options.detail)&&d.scene3d.options.detail>96&&d.scene3d.options.detail<=128)d.scene3d.options.detail=96;if(d.scene3d!==undefined){validate3D(d.scene3d);d.scene3d.options.lighting=true;d.scene3d.options.mesh??=true;}if(!d.settings||typeof d.settings!=='object'||!d.meta||typeof d.meta.title!=='string'||d.meta.title.length>240||!Number.isSafeInteger(d.nextId)||d.nextId<1)throw Error('Project structure is invalid.');
+ const d=clone(raw);if(d.algebra!==undefined&&(!d.algebra||typeof d.algebra!=='object'||Array.isArray(d.algebra)||!Array.isArray(d.algebra.sliders)))throw Error('Invalid algebra section.');if(d.settings?.plot3dEnabled!==undefined&&typeof d.settings.plot3dEnabled!=='boolean')throw Error('3D toggle must be boolean.');if(d.settings?.plot3dEnabled&&!d.scene3d)throw Error('3D scene is missing.');if(d.scene3d?.options&&Number.isInteger(d.scene3d.options.detail)&&d.scene3d.options.detail>96&&d.scene3d.options.detail<=128)d.scene3d.options.detail=96;if(d.scene3d!==undefined){validate3D(d.scene3d,Object.fromEntries((d.algebra?.sliders??[]).filter(s=>s&&typeof s.name==='string').map(s=>[s.name,s.value])));d.scene3d.options.lighting=true;d.scene3d.options.mesh??=true;}if(!d.settings||typeof d.settings!=='object'||!d.meta||typeof d.meta.title!=='string'||d.meta.title.length>240||!Number.isSafeInteger(d.nextId)||d.nextId<1)throw Error('Project structure is invalid.');
  const algebraValues=validateAlgebra(d);
  const ids=new Set(),names=new Set(),roleObjects=new Map(d.objects.map(o=>[o?.id,o]));let max=0;
  for(const o of d.objects){

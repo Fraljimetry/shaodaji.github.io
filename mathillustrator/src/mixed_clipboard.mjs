@@ -1,7 +1,8 @@
-import {clone,validateDoc} from './model.mjs?cut=round1052';
+import {remapSpatialPlot} from './plot3d.mjs?cut=round1059';
+import {clone,validateDoc} from './model.mjs?cut=round1059';
 import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
-import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round1052';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1052';
+import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round1059';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1059';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.
@@ -40,6 +41,7 @@ export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
  }
  const names=new Set();let geometry=[],plots=[];
  if(content){
+  if(clip.dimension===3){const destination=staged.algebra?.sliders?.map(s=>s.name)??[];for(const p of content.plots??[])remapSpatialPlot(p,clip.sourceNames,mapping,destination);content.sourceNames=destination;}
   if(clip.dimension===2)content.sourceNames=staged.algebra?.sliders?.map(s=>s.name)??[];
   if(clip.dimension===2)geometry=pasteObjectSelection(staged,content,{offset});
   else ({geometry,plots}=pasteSpatialMixedSelection(staged,content,{parameterNames:names}));

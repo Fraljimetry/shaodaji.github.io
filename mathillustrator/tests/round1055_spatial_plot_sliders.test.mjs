@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newScene3D,add3DPlot,parse3D,meshKey,project3DScene,remapSpatialPlot} from '../src/plot3d.mjs';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {createSlider,scalarValues} from '../src/algebra.mjs';
+import {captureEditorClipboard,pasteEditorClipboard} from '../src/mixed_clipboard.mjs';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from '../src/spatial_clipboard.mjs';
+const cases=[['surface3d',['kx'],[2,1],[2,1,6]],['implicit3d',['x+y+z=k'],[1,1,1],0],['vector3d',['kx','ky','kz'],[1,2,3],[3,6,9]],['parametric3d',['ku','v','k'],[2,1],[6,1,3]],['parametricCurve3d',['kt','t','k'],[2],[6,2,3]],['domain3d',['kz'],[1,0],[1,0,3]]];
+for(const [kind,expr,args,expected] of cases)test(kind+' slider evaluation and cache dependency',()=>{const s=newScene3D(),p=add3DPlot(s,kind,expr,undefined,'pascal',{k:3});assert.deepEqual([...([parse3D(p,null,false,{k:3})(...args)].flat())], [expected].flat());assert.notEqual(meshKey(p,12,{k:3}),meshKey(p,12,{k:4}));assert.equal(meshKey(p,12,{k:3,q:4}),meshKey(p,12,{k:3,q:5}));});
+test('document, copy, rename and projection',()=>{const d=newDoc();d.scene3d=newScene3D();createSlider(d,'k',{value:2});const p=add3DPlot(d.scene3d,'parametricCurve3d',['k*cos(t)','sin(t)','t/3'],undefined,'pascal',scalarValues(d));validateDoc(d);const first=project3DScene(d.scene3d,400,400,scalarValues(d));assert.ok(first.lines.length);assert.equal(project3DScene(d.scene3d,400,400,scalarValues(d)).evaluations,0);const copy=pasteEditorClipboard(d,captureEditorClipboard(d,3,{plots:[p.id],sliders:['k']}));assert.equal(copy.sliders[0],'k_copy1');const q=d.scene3d.plots.at(-1);assert.match(q.a,/k_copy1/);d.algebra.sliders.at(-1).value=1;assert.equal(parse3D(q,null,false,scalarValues(d))(0)[0],1);assert.equal(parse3D(p,null,false,scalarValues(d))(0)[0],2);remapSpatialPlot(q,['k','k_copy1'],new Map([['k_copy1','m']]),['k','m']);assert.match(q.a,/m/);const dest=newDoc();dest.scene3d=newScene3D();assert.throws(()=>pasteSpatialMixedSelection(dest,captureSpatialMixedSelection(d,[],[p.id])));assert.equal(dest.scene3d.plots.length,0);});

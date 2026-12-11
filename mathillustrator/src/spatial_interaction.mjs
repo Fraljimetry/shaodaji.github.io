@@ -1,3 +1,4 @@
+import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1059';
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1017';
 import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1050';
 import {spatialFormulaNames} from './algebra.mjs?cut=round1022';
@@ -105,7 +106,7 @@ export function editorSelectionInventory(doc,dimension){
 }
 export function spatialSelectionInventory(doc){return editorSelectionInventory(doc,3);}
 // Pure preflight: no document mutations, no partial result on a blocked edit.
-// Spatial plots accept only their own independent variables, not shared sliders.
+// Shared slider deletion protects dependent plots.
 export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
  const inventory=spatialSelectionInventory(doc),geometry=doc.scene3d?.geometry??[],sliders=doc.algebra?.sliders??[],roots=new Set(),plots=new Set(),parameters=new Set(),planar=new Set();
  if(!keys.length)return null;
@@ -119,6 +120,7 @@ export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
  if([...targets].some(id=>locked.has(id)))return null;
  const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc,externalPlanarLocks);
  for(const name of parameters){
+  if((doc.scene3d?.plots??[]).some(p=>!plots.has(p.id)&&spatialPlotParameterNames(p,sliders.map(s=>s.name)).has(name)))return null;
   if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true).has(name)))return null;
   for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id))return null;planar.add(id);}
  }
