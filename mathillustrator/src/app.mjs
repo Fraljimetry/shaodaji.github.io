@@ -196,7 +196,7 @@ const planeGlyphPath=(left,bottom,right,top)=>{
 // The section and cube use the same projected depth vector (2.4,-8).
 const sectionGlyph=()=>{
  const face=y=>planeGlyphPath(4,y,20.4,y-8);
- return `<path d="${face(10)}M4 10V22H18V10M18 22L20.4 14V2"/><path d="M6.4 2V14H20.4M4 22L6.4 14" stroke-dasharray="1.5 1.5" opacity=".45"/><path d="${planeGlyphPath(0.5,18,23.9,6)}" fill="currentColor" fill-opacity=".06"/><path d="${face(16)}" fill="currentColor" fill-opacity=".16"/>`;
+ return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
 };
 const spatialGlyphs=Object.freeze({
  crossSection:sectionGlyph(),

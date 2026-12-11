@@ -22,7 +22,7 @@ with sync_playwright() as pw:
             paths = page.locator(f'[data-spatial-tool="{tool}"] svg path').evaluate_all(
                 "paths => paths.map(p => p.getAttribute('d'))")
             return [tuple(map(float, m)) for d in paths for m in re.findall(
-                r'M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)H([\d.]+)L([\d.]+) ([\d.]+)Z', d)]
+                r'M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)H(-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)Z', d)]
         for tool, count in [('plane',1), ('normalPlane',1), ('parallelPlane',2),
                             ('perpendicularPlane',1), ('tangentPlane',1), ('bisectorPlane',1),
                             ('linePlaneAngleMeasurement',1), ('surfaceAreaMeasurement',1),
@@ -35,8 +35,14 @@ with sync_playwright() as pw:
         assert extended[0] < section[0] and extended[1] > section[1]
         assert extended[3] < section[3] and extended[4] > section[4]
         assert extended[2] < section[2] and extended[5] > section[5]
-        assert all(math.isclose(section[i], top[i]+(6 if i in (1,3,6) else 0)) for i in range(7))
-        assert page.locator('[data-spatial-tool="crossSection"] svg path[stroke-dasharray]').count() == 1
+        assert all(math.isclose(section[i], top[i]+(7 if i in (1,3,6) else 0)) for i in range(7))
+        assert page.locator('[data-spatial-tool="crossSection"] svg path[stroke-dasharray]').count() == 0
+        section_svg = page.locator('[data-spatial-tool="crossSection"] svg')
+        assert section_svg.locator('path').count() == 3
+        assert float(section_svg.locator('path').last.get_attribute('fill-opacity')) >= .35
+        assert float(section_svg.locator('path').last.get_attribute('stroke-width')) >= 1.6
+        bounds = section_svg.evaluate('(s)=>{const b=s.getBBox();return [b.x,b.y,b.width,b.height]}')
+        assert bounds[0] >= -1 and bounds[1] >= 0 and bounds[2] >= 24 and bounds[0]+bounds[2]<=25 and bounds[1]+bounds[3]<=24, bounds
         print('Round 828 glyph refinements and aligned plane projections verified')
     finally:
         browser.close()
