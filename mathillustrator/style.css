@@ -1428,8 +1428,8 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 
 .properties .shared-appearance-numbers .style-color-range>.check{display:flex;align-items:center;gap:5px;margin:0;min-width:0;font-size:11px;white-space:normal}
 
-/* Two planar Show controls occupy equal tracks; spatial Show retains three. */
-:root:not(.three-d) .geometry-options .settings-subsection[data-settings-group="show"]{grid-template-columns:repeat(2,minmax(0,1fr));}
+/* Planar Show uses three equal tracks; spatial Show uses two. */
+:root:not(.three-d) .geometry-options .settings-subsection[data-settings-group="show"]{grid-template-columns:repeat(3,minmax(0,1fr));}
 
 /* Shared compact Settings inputs retain mobile touch-target sizing. */
 @media(max-width:700px), (pointer:coarse){
@@ -1446,3 +1446,6 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
  #command-form #plot-inputs .input-assist-popup .input-assist-option,
  .object-tools .unified-entry-form .input-assist-popup .input-assist-option{min-height:44px;padding-block:12px}
 }
+
+/* Show controls: row-major Grid, Axes, Label, Cube. */
+html.three-d .geometry-options .settings-subsection[data-settings-group="show"]{grid-template-columns:repeat(2,minmax(0,1fr));}

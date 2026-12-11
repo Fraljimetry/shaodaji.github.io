@@ -950,6 +950,7 @@ const zh=Object.freeze({
  "No matches": "没有匹配对象",
  "No objects": "没有对象",
  "Locked": "已锁定",
+ "Auto Camera / Move": "自动相机／移动",
  "Auto Pan / Move": "自动平移／移动",
  "Export guides": "导出参考线",
  "Join & snap": "连接并吸附",

@@ -1,4 +1,4 @@
-import {projectedArrow} from './export_fidelity.mjs?cut=round1013';
+import {projectedArrow} from './export_fidelity.mjs?cut=show-navigation1';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1003';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
@@ -11,7 +11,7 @@ import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './re
 import {parseCurveExpression,parseComplexExpression,domainColor,rangeColorRGB} from './plot_modes.mjs?cut=round982';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d'];
-export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false};
+export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};
 /** One stable warm-to-cool magnitude/height ramp, independent of camera angle.
  * A constant scalar field maps to purple; invalid input never yields malformed SVG. */
 export function rampColor(value,min,max){
@@ -78,7 +78,7 @@ export function parse3D(plot,denominatorSigns=null,zeroSet=false){
 export function validate3D(scene){
  if(!scene||typeof scene!=='object'||Array.isArray(scene)||!Array.isArray(scene.plots)||scene.plots.length>80||!Number.isSafeInteger(scene.nextId)||scene.nextId<1)throw Error('Invalid 3D scene.');
  if(scene.geometry!==undefined){if(!Array.isArray(scene.geometry)||scene.geometry.length>1000)throw Error('Invalid spatial geometry collection.');validateGeometry3D(scene.geometry);}
- const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes','mesh'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
+ const o=scene.options;if(!o||!ok(o.yaw)||Math.abs(o.yaw)>180||!ok(o.pitch)||Math.abs(o.pitch)>89||!['perspective','orthographic'].includes(o.projection)||typeof o.cube!=='boolean'||typeof o.lighting!=='boolean'||!ok(o.opacity)||o.opacity<0||o.opacity>1||!Number.isInteger(o.detail)||o.detail<8||o.detail>96||!ok(o.zoom)||o.zoom<.25||o.zoom>5||['grid','axes','mesh','showLabels'].some(key=>o[key]!==undefined&&typeof o[key]!=='boolean'))throw Error('Invalid 3D camera or rendering options.');
  if(o.fixRegion!==undefined&&typeof o.fixRegion!=='boolean')throw Error('Invalid 3D fixed-region flag.');
  if(o.fixedBounds!==undefined){
   const r=o.fixedBounds;

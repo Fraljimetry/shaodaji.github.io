@@ -31,3 +31,11 @@ test('manual spatial label offsets are bounded and preserved by clipboard',()=>{
  validateDoc(d);const [id]=pasteSpatialSelection(d,captureSpatialSelection(d,['a']));assert.deepEqual(d.scene3d.geometry.find(o=>o.id===id).labelOffset,[20,-30]);
  for(const labelOffset of [[301,0],[0,Infinity],[0],null,['1',2]])assert.throws(()=>validateGeometry3D([{...point,labelOffset}]));
 });
+
+test('global label visibility is optional for legacy spatial documents and independently validated',()=>{
+ const d=newDoc();assert.equal(d.settings.showLabels,true);assert.equal(d.scene3d.options.showLabels,true);
+ d.settings.showLabels=false;assert.equal(validateDoc(d).scene3d.options.showLabels,true);
+ d.scene3d.options.showLabels=false;assert.equal(validateDoc(JSON.parse(JSON.stringify(d))).scene3d.options.showLabels,false);
+ delete d.scene3d.options.showLabels;assert.notEqual(validateDoc(d).scene3d.options.showLabels,false);
+ d.scene3d.options.showLabels='false';assert.throws(()=>validateDoc(d));
+});

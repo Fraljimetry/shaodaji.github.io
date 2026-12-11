@@ -10,7 +10,7 @@
  const value=localStorage.getItem(key)?.replace(/^"|"$/g,'').toLowerCase();if(['light','dark'].includes(value)){own=value;break;}
  }}if(['light','dark'].includes(own))document.documentElement.dataset.theme=own;
  }catch{}})();</script>
-  <link rel="stylesheet" href="./style.css?cut=round954">
+  <link rel="stylesheet" href="./style.css?cut=show-navigation2">
 </head>
 <body>
   <header class="appbar">
@@ -89,7 +89,7 @@
           <div class="settings-subsection" role="group" data-settings-group="show" aria-label="Show"><h4>Show</h4>
             <label class="field">Label placement <select id="label-placement"><option value="standard">Standard</option><option value="avoid">Avoid overlap</option></select></label>
             <label class="check"><input id="grid" type="checkbox"> Grid</label>
-            <label class="check"><input id="axes" type="checkbox"> Axes</label><label class="check settings-3d"><input id="scene3d-cube" type="checkbox"> Cube</label>
+            <label class="check"><input id="axes" type="checkbox"> Axes</label><label class="check"><input id="show-labels" type="checkbox" checked> Label</label><label class="check settings-3d"><input id="scene3d-cube" type="checkbox"> Cube</label>
           </div>
 
         </section>
@@ -112,7 +112,7 @@
           <div class="compact-numeric-grid"><label class="field">View yaw (°) <input id="scene3d-yaw" type="number" min="-180" max="180" step="1"></label><label class="field">View pitch (°) <input id="scene3d-pitch" type="number" min="-89" max="89" step="1"></label></div></section>
         <section class="controls"><h3>Interface</h3>
           <label class="field">Font <select id="ui-font"><option value="system">System</option><option value="serif">Serif</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option><option value="verdana">Verdana</option><option value="trebuchet">Trebuchet</option><option value="palatino">Palatino</option><option value="times">Times</option></select></label>
-          <div class="interface-check-grid"><label class="check settings-2d-only"><input type="checkbox" id="auto-pan" checked> Auto Pan / Move</label><label class="check settings-2d-only"><input type="checkbox" id="selection-preview" checked> Selection preview</label><label class="check"><input type="checkbox" id="scene3d-enable"> 3D mode</label></div>
+          <div class="interface-check-grid"><label class="check"><input type="checkbox" id="auto-pan" checked><span class="settings-2d-only">Auto Pan / Move</span><span class="settings-3d">Auto Camera / Move</span></label><label class="check"><input type="checkbox" id="selection-preview" checked> Selection preview</label><label class="check"><input type="checkbox" id="scene3d-enable"> 3D mode</label></div>
 
         </section>
         </div></section>
@@ -148,6 +148,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=round1016"></script>
+  <script type="module" src="./src/app.mjs?cut=show-navigation1"></script>
 </body>
 </html>

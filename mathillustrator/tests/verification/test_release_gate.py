@@ -336,7 +336,8 @@ class GateContractTests(unittest.TestCase):
         self.assertEqual(gate.compatibility_specs('quick', 1200), [])
         for profile in ('local', 'release'):
             specs = gate.compatibility_specs(profile, 10000)
-            self.assertEqual(len(specs), 186)
+            self.assertEqual(len(specs), 188)
+            self.assertIn("browser-show-navigation", gate.PORTABLE_BROWSER_CHECKS)
             self.assertTrue({"browser-localization-properties", "browser-localization-runtime", "browser-localization-construction"} <= gate.PORTABLE_BROWSER_CHECKS)
             self.assertIn("browser-spatial-whole-transform", gate.PORTABLE_BROWSER_CHECKS)
             self.assertIn("browser-planar-appearance-checkpoint171", gate.PORTABLE_BROWSER_CHECKS)

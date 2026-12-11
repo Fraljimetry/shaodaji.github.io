@@ -16,8 +16,8 @@ with sync_playwright() as pw:
   page.locator('#scene3d-enable').check()
   assert page.locator('#scene3d-fix-region').is_visible()
   assert page.locator('#fast-3d-orbit').is_visible()
-  assert page.locator('#selection-preview').is_hidden()
-  assert page.locator('#auto-pan').is_hidden()
+  assert page.locator('#selection-preview').is_visible()
+  assert page.locator('#auto-pan').is_visible()
   assert page.locator('.interface-check-grid input:visible').count()==3
   page.locator('#plot-mode').select_option('surface3d')
   page.locator('#command').fill('sin(x)*cos(y)')

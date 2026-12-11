@@ -12,9 +12,9 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_content(inline_html(expose_state=True),wait_until='load')
         snap=lambda:json.loads(page.evaluate('window.__round36Snapshot()'))
-        assert page.locator('#labels').count()==0
+        assert page.locator('#show-labels').is_visible()
         show=page.locator('.settings-subsection[data-settings-group="show"]')
-        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==2
+        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==3
         entry=page.locator('#unified-algebra-input')
         entry.fill('A=(1,2)');entry.press('Enter')
         page.locator('#drawing .point-display-label').wait_for(state='attached')
@@ -32,8 +32,8 @@ with sync_playwright() as pw:
         page.locator('#plot-budget').select_option('250000')
         assert page.locator('#plot-quality').input_value()=='custom'
         page.locator('#scene3d-enable').check()
-        assert page.locator('#labels').count()==0
-        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==3
+        assert page.locator('#show-labels').is_visible()
+        assert show.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==2
         page.locator('#scene3d-quality').select_option('detailed')
         assert snap()['scene3d']['options']['detail']==48
         page.locator('#scene3d-detail').fill('35');page.locator('#scene3d-detail').press('Tab')
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         field.fill(str(old));field.dispatch_event('change')
         assert snap()['settings']['width']==old
         page.locator('#scene3d-enable').uncheck()
-        assert page.locator('#labels').count()==0
+        assert page.locator('#show-labels').is_visible()
         assert page.locator('#plot-quality').input_value()=='custom'
         assert snap()['settings']['plotBudget']==250000
         assert snap()['scene3d']['options']['detail']==35

@@ -2059,6 +2059,9 @@
             "axes": {
               "type": "boolean"
             },
+            "showLabels": {
+              "type": "boolean"
+            },
             "fixRegion": {
               "type": "boolean"
             },

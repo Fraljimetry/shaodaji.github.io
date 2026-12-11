@@ -101,6 +101,7 @@ def command_specs(profile, cases):
         ('browser-planar-inspector-matrix', [py, 'tests/browser_planar_inspector_matrix.py'], 240, 'browser'),
         ('browser-planar-undefined-checkpoint186', [py, 'tests/browser_planar_undefined_checkpoint186.py'], 120, 'browser'),
         ('browser-planar-appearance-checkpoint171', [py, 'tests/browser_planar_appearance_checkpoint171.py'], 240, 'browser'),
+        ('browser-show-navigation', [py, 'tests/browser_show_navigation.py'], 120, 'browser'),
         ('browser-settings-groups', [py, 'tests/browser_round825_settings_groups.py'], 120, 'browser'),
         ('browser-plot-control-matrix', [py, 'tests/browser_plot_control_matrix.py'], 180, 'browser'),
     ]
@@ -265,7 +266,7 @@ PORTABLE_BROWSER_CHECKS = frozenset({
     'browser-mixed-scene-benchmark',
     'browser-capacity-checkpoint144',
     'browser-planar-gesture-history', 'browser-transparent-plot-budget', 'browser-trash-entry-identity', 'browser-plot-control-matrix', 'browser-selection-lock-safety', 'browser-mixed-slider-clipboard', 'browser-bulk-appearance-capabilities', 'browser-spatial-transform-appearance', 'browser-spatial-clipping-audit',
-    'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-planar-inspector-matrix',
+    'browser-shared-ui-typography', 'browser-suggestion-typography', 'browser-toolbar-shell-matrix', 'browser-shared-toolbar-typography', 'browser-plotting-alignment', 'browser-docked-properties', 'browser-settings-groups', 'browser-show-navigation', 'browser-planar-inspector-matrix',
     'browser-r933', 'browser-r925', 'browser-r916', 'browser-r908', 'browser-r905', 'browser-r904', 'browser-r882', 'browser-r883', 'browser-r884', 'browser-r885', 'browser-r886', 'browser-r889', 'browser-r890', 'browser-r891', 'browser-r892', 'browser-r893', 'browser-r895', 'browser-r896', 'browser-r897', 'browser-r898', 'browser-r899',
     'browser-visual-dependency', 'browser-gallery-race',
     'browser-checkpoint44-cache', 'browser-checkpoint37-recovery', 'browser-export-cancellation', 'browser-r573', 'browser-r576', 'browser-r656',

@@ -26,11 +26,11 @@ def run():
     if c is not None:page.locator('#command-z').fill(c)
     page.locator('#command-form button').click();finished()
    interface=page.locator('.interface-check-grid')
-   assert interface.locator('input[type=checkbox]').count()==5
+   assert interface.locator('input[type=checkbox]').count()==3
    assert page.evaluate("() => getComputedStyle(document.querySelector('.interface-check-grid')).gridTemplateColumns.split(' ').length")==2
    assert rect('.interface-check-grid')['y']>rect('#ui-font')['y']
    page.locator('#scene3d-enable').check();finished()
-   assert page.locator('#auto-pan').is_hidden()
+   assert page.locator('#auto-pan').is_visible()
    assert page.locator('#grid').is_visible() and page.locator('#axes').is_visible()
    assert page.locator('.settings-2d-only:visible').count()==0
    add('domain3d','z^2+1')
