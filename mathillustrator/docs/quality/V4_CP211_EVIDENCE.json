@@ -1,0 +1,761 @@
+{
+  "checkpoint": 211,
+  "summary": "CP209\u2013211: all three R205 historical vector hashes match exactly for original projected geometry and reconstructed historical painter stream; independent production split-vector silhouette area, sampled coverage, fragment uniqueness and perspective depth order assertions replace the obsolete paint-order portion without changing goldens. Sharded regression exposed R334 camera-aligned arrows losing their projected primitive entries; fixed preservation of nonpaintable lines and retained sorted legacy stream when all silhouettes are invisible. Final source Node 1457/1457 across 310 modules in 31 shards, 0 skipped/cancelled; targeted rendering 16/16; Chromium depth pixel, production paint, near-plane clipping, and spatial clipping/picking 4/4; JS 62/62, Python 497/497, gate self-tests 36/36. Historical raster checksum, dense fallback, raster seams, general occlusion, other engines, and final release remain open; no package closure (41 complete, 17 partial, 2 pending).",
+  "shards": [
+    {
+      "shard": 0,
+      "modules": [
+        "tests/architecture_legacy_checkpoint90.test.mjs",
+        "tests/camera_ray_checkpoint153.test.mjs",
+        "tests/capacity_checkpoint144.test.mjs",
+        "tests/checkpoint49_language_reference.test.mjs",
+        "tests/clipboard_deep_dependencies.test.mjs",
+        "tests/cut02.test.mjs",
+        "tests/cut03.test.mjs",
+        "tests/cut04.test.mjs",
+        "tests/cut05.test.mjs",
+        "tests/cut06.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 55,
+        "pass": 55,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "a7ff5bcf1e8da0060ba3bdb8b6d739bffb31b96a4f9370df6ad10ff06888da1b"
+    },
+    {
+      "shard": 1,
+      "modules": [
+        "tests/cut07.test.mjs",
+        "tests/cut08.test.mjs",
+        "tests/cut09.test.mjs",
+        "tests/cut10.test.mjs",
+        "tests/cut11.test.mjs",
+        "tests/cut12.test.mjs",
+        "tests/cut13.test.mjs",
+        "tests/cut15.test.mjs",
+        "tests/cut16.test.mjs",
+        "tests/cut17.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 53,
+        "pass": 53,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "49c860e3cc22a941980a8e63fc06d9152eaa2c244e7aeca5404ce8ff4245e6cf"
+    },
+    {
+      "shard": 2,
+      "modules": [
+        "tests/cut18.test.mjs",
+        "tests/cut19.test.mjs",
+        "tests/cut20.test.mjs",
+        "tests/cut21.test.mjs",
+        "tests/cut22.test.mjs",
+        "tests/cut23.test.mjs",
+        "tests/cut24.test.mjs",
+        "tests/cut25.test.mjs",
+        "tests/dependency_graph.test.mjs",
+        "tests/dependency_validation_order.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 48,
+        "pass": 48,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "410d43fea2bd392cce75bd1f86689c3ca0856098d06c6318060e3beaebc794a0"
+    },
+    {
+      "shard": 3,
+      "modules": [
+        "tests/diagram_cache_checkpoint46.test.mjs",
+        "tests/document_history.test.mjs",
+        "tests/ellipse_micro_area.test.mjs",
+        "tests/extended.test.mjs",
+        "tests/floating_panels.test.mjs",
+        "tests/freehand_attachment_round18.test.mjs",
+        "tests/freehand_deep_stroke_debug.test.mjs",
+        "tests/geometry_capability_checkpoint174.test.mjs",
+        "tests/implicit_color_range.test.mjs",
+        "tests/import_adversarial_checkpoint117.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 55,
+        "pass": 55,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "40d94100dfb43f1ff8f734dc904581f88a3446f8aee35d8927d6900b36249908"
+    },
+    {
+      "shard": 4,
+      "modules": [
+        "tests/input_assist_quoted_autopair.test.mjs",
+        "tests/large_scene_checkpoint41.test.mjs",
+        "tests/latex_i18n.test.mjs",
+        "tests/localization_checkpoint129.test.mjs",
+        "tests/math_checkpoint180.test.mjs",
+        "tests/mixed_slider_clipboard.test.mjs",
+        "tests/model.test.mjs",
+        "tests/module_exports_integrity.test.mjs",
+        "tests/naming_current.test.mjs",
+        "tests/panel_sizes.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 70,
+        "pass": 70,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "14130984c71486a3a11d6830c7f8a2c9364b170424e16b3d116f6089ac28401d"
+    },
+    {
+      "shard": 5,
+      "modules": [
+        "tests/planar_appearance_checkpoint159.test.mjs",
+        "tests/planar_atomicity_checkpoint141.test.mjs",
+        "tests/planar_recovery_checkpoint93.test.mjs",
+        "tests/planar_undefined_checkpoint186.test.mjs",
+        "tests/plot_accuracy_checkpoint105.test.mjs",
+        "tests/plot_capabilities.test.mjs",
+        "tests/plot_detail_presets.test.mjs",
+        "tests/polygon_area_large_bounds.test.mjs",
+        "tests/precision_checkpoint183.test.mjs",
+        "tests/precision_checkpoint96.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "45ce72de9c843599e0fb183158dd82a0738bea7b8fa688a2558b8ee4ccf92820"
+    },
+    {
+      "shard": 6,
+      "modules": [
+        "tests/projected_depth_order_checkpoint187.test.mjs",
+        "tests/properties_layout.test.mjs",
+        "tests/property_controls.test.mjs",
+        "tests/recovery385_arithmetic_cache.test.mjs",
+        "tests/render_cache_contract.test.mjs",
+        "tests/render_checkpoint102.test.mjs",
+        "tests/render_visibility_and_label_metrics.test.mjs",
+        "tests/repair_boot_freehand.test.mjs",
+        "tests/round112_verification_gate.test.mjs",
+        "tests/round114_cached_sampling.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 46,
+        "pass": 46,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "5bac625abbab251be761e701049475ae317562bac5d3924fe6f6f923b0c5f747"
+    },
+    {
+      "shard": 7,
+      "modules": [
+        "tests/round115_implicit_pruning.test.mjs",
+        "tests/round116_implicit_fast_reject.test.mjs",
+        "tests/round118_gpu_expression.test.mjs",
+        "tests/round119_gpu_probe.test.mjs",
+        "tests/round120_gpu_numeric_edge.test.mjs",
+        "tests/round121_gpu_numeric_hardening.test.mjs",
+        "tests/round122_gpu_batch.test.mjs",
+        "tests/round123_streamed_3d_mesh.test.mjs",
+        "tests/round124_tangent_circle_glyph_scale.test.mjs",
+        "tests/round125_scheduling_reliability.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 54,
+        "pass": 54,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "6b853e4af1b405563de9869cef4d185c0af564b6f2b32a3528f75ae6e47f8613"
+    },
+    {
+      "shard": 8,
+      "modules": [
+        "tests/round126_high_resolution.test.mjs",
+        "tests/round130_strict_region.test.mjs",
+        "tests/round133_thresholds.test.mjs",
+        "tests/round137_math_functions.test.mjs",
+        "tests/round145_plot_semantics.test.mjs",
+        "tests/round146_freehand_shapes.test.mjs",
+        "tests/round147_shape_interop.test.mjs",
+        "tests/round166_plot_geometry_constants.test.mjs",
+        "tests/round172_geometry_picking.test.mjs",
+        "tests/round173_phi_graphing_audit.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "03960e7cf5ab9c0c8c36d7133d449466126cf353cbd71a036c9ca2b1bdea10f6"
+    },
+    {
+      "shard": 9,
+      "modules": [
+        "tests/round174_runtime_i18n.test.mjs",
+        "tests/round175_ui_options_i18n.test.mjs",
+        "tests/round176_implicit_mesh_holes.test.mjs",
+        "tests/round177_i18n_coverage.test.mjs",
+        "tests/round179_gallery.test.mjs",
+        "tests/round181_tutorial_no_gallery.test.mjs",
+        "tests/round183_tutorial_navigation.test.mjs",
+        "tests/round184_export_scope.test.mjs",
+        "tests/round185_cleanup.test.mjs",
+        "tests/round186_maintenance.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "6d69268c72ff7115ff323dd03f96faa438ffbd33813d7cf906e8a76d20f51dc3"
+    },
+    {
+      "shard": 10,
+      "modules": [
+        "tests/round187_tikzcd_arrow_coverage.test.mjs",
+        "tests/round192_compact_labels.test.mjs",
+        "tests/round193_label_clearance.test.mjs",
+        "tests/round195_fix_region.test.mjs",
+        "tests/round196_layout_aware_tikz.test.mjs",
+        "tests/round198_extreme_plot_geometry.test.mjs",
+        "tests/round199_imo_geometry.test.mjs",
+        "tests/round19_focal_snap.test.mjs",
+        "tests/round200_runtime_translation.test.mjs",
+        "tests/round201_translation_completeness.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "8c48998263d9c697fd3e7050b113a8877e7b0143208c8ddd3a400d44d2a0a8b4"
+    },
+    {
+      "shard": 11,
+      "modules": [
+        "tests/round202_storage_readback.test.mjs",
+        "tests/round204_dynamic_imo.test.mjs",
+        "tests/round205_projection_parity.test.mjs",
+        "tests/round206_implicit_parity.test.mjs",
+        "tests/round207_implicit_assembly.test.mjs",
+        "tests/round208_implicit_refinement.test.mjs",
+        "tests/round209_3d_evaluation_fidelity.test.mjs",
+        "tests/round210_projection_closeout.test.mjs",
+        "tests/round21_selection.test.mjs",
+        "tests/round221_cooperative_depth_sort.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 59,
+        "pass": 59,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "df41c4728179fa2ceacf5df60004df0a097dd1e3e16bc2fb9e00306393047884"
+    },
+    {
+      "shard": 12,
+      "modules": [
+        "tests/round226_algebra.test.mjs",
+        "tests/round227_programmable_geometry.test.mjs",
+        "tests/round22_docked_smoothing.test.mjs",
+        "tests/round230_formula_consistency.test.mjs",
+        "tests/round232_named_constructions.test.mjs",
+        "tests/round234_slider_playback.test.mjs",
+        "tests/round238_algebra_extensibility.test.mjs",
+        "tests/round23_geometry.test.mjs",
+        "tests/round243_algebra_consistency.test.mjs",
+        "tests/round246_input_assist.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "78a08baf94550bd3895770b88dfc41d1559571a15bd15178d25a432433bfb463"
+    },
+    {
+      "shard": 13,
+      "modules": [
+        "tests/round248_editor.test.mjs",
+        "tests/round249_input_parity.test.mjs",
+        "tests/round24_ellipse_ui.test.mjs",
+        "tests/round250_final_stabilization.test.mjs",
+        "tests/round251_construction_expression.test.mjs",
+        "tests/round252_semantic_coverage.test.mjs",
+        "tests/round254_algebra_integration.test.mjs",
+        "tests/round255_name_free_expression.test.mjs",
+        "tests/round258_programmatic_geometry.test.mjs",
+        "tests/round25_dynamic_lines.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 40,
+        "pass": 40,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "8020066f4874d96cc96c11600665de6c3f2cb8397d9e40d829cee49603fedd3e"
+    },
+    {
+      "shard": 14,
+      "modules": [
+        "tests/round263_translation_regression.test.mjs",
+        "tests/round264_slider_construction.test.mjs",
+        "tests/round265_function_slider.test.mjs",
+        "tests/round266_plot_slider_parity.test.mjs",
+        "tests/round267_geometry_appearance.test.mjs",
+        "tests/round268_closed_fill.test.mjs",
+        "tests/round26_freehand_circle_intersections.test.mjs",
+        "tests/round270_fill_defaults.test.mjs",
+        "tests/round271_partial_style.test.mjs",
+        "tests/round275_display_precision.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "f6d00d38fe7205e39094c40ea3e0caab1fe019f156450a71445a693674b6371a"
+    },
+    {
+      "shard": 15,
+      "modules": [
+        "tests/round278_display_precision_parity.test.mjs",
+        "tests/round27_snapping_circle_circle.test.mjs",
+        "tests/round280_implicit_lattice_zero.test.mjs",
+        "tests/round281_complex_implicit_mesh.test.mjs",
+        "tests/round284_scale_aware_implicit_faces.test.mjs",
+        "tests/round287_atlas_mathematical_consistency.test.mjs",
+        "tests/round289_unnamed_2d_constructor.test.mjs",
+        "tests/round28_polygons_snap.test.mjs",
+        "tests/round290_algebra_unnamed_matrix.test.mjs",
+        "tests/round292_transform_object_matrix.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 91,
+        "pass": 91,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "c3c0bc4c9ba235394fd3c121501d75e97aee9c51591b881c1bd368a0bb4a28e7"
+    },
+    {
+      "shard": 16,
+      "modules": [
+        "tests/round293_object_clipboard.test.mjs",
+        "tests/round294_clipboard_polish.test.mjs",
+        "tests/round29_diagram_quality.test.mjs",
+        "tests/round30_ui_diagram.test.mjs",
+        "tests/round32_dynamic_sides.test.mjs",
+        "tests/round334_camera_clipping.test.mjs",
+        "tests/round33_style_dependency.test.mjs",
+        "tests/round34_arrows_shortcuts_stress.test.mjs",
+        "tests/round35_oblique_geometry.test.mjs",
+        "tests/round36_plot_modes.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 51,
+        "pass": 51,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "6257f40d963598a3ac541a56cae797e82586331f054b92054ca8d449ac74cc07"
+    },
+    {
+      "shard": 17,
+      "modules": [
+        "tests/round37_icons_palette.test.mjs",
+        "tests/round386_complex_stability.test.mjs",
+        "tests/round387_recovery.test.mjs",
+        "tests/round38_plot_fields.test.mjs",
+        "tests/round395_sampling_recovery.test.mjs",
+        "tests/round399_surface_contrast.test.mjs",
+        "tests/round39_3d_cpu.test.mjs",
+        "tests/round40_complex_3d.test.mjs",
+        "tests/round410_field_tips.test.mjs",
+        "tests/round411_shape_glyphs.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "14d0eda983ad54bbf554f4c48e999cbd51af4e4b1e3fb728842e15af34b52ceb"
+    },
+    {
+      "shard": 18,
+      "modules": [
+        "tests/round417_mesh.test.mjs",
+        "tests/round41_3d_pipeline.test.mjs",
+        "tests/round421_closed_spline_glyph.test.mjs",
+        "tests/round422_polyline_glyph.test.mjs",
+        "tests/round423_fixed_angle_glyph.test.mjs",
+        "tests/round424_morphism_glyph.test.mjs",
+        "tests/round425_locus_glyph.test.mjs",
+        "tests/round426_slider_glyph.test.mjs",
+        "tests/round42_multisurface.test.mjs",
+        "tests/round431_glyphs.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "5aad29d996141abd079b8a67cc9f1009bda94eeafb7de838a66c1e4ff93a5795"
+    },
+    {
+      "shard": 19,
+      "modules": [
+        "tests/round43_3d_regression.test.mjs",
+        "tests/round447_algebra_tokens.test.mjs",
+        "tests/round44_diagram_styles.test.mjs",
+        "tests/round45_3d_orbit.test.mjs",
+        "tests/round46_color_layout.test.mjs",
+        "tests/round47_implicit_reorder_geometry.test.mjs",
+        "tests/round48_lighting_vector_width.test.mjs",
+        "tests/round49_foot_style.test.mjs",
+        "tests/round50_geometry.test.mjs",
+        "tests/round51_measurements.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 40,
+        "pass": 40,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "b41dabf04f6d6ef007d60e23d9537e4f192182432dcdd900fd79322ddf598568"
+    },
+    {
+      "shard": 20,
+      "modules": [
+        "tests/round51b_circle_inversion.test.mjs",
+        "tests/round51c_geometry_legacy.test.mjs",
+        "tests/round51e_panel_glyphs.test.mjs",
+        "tests/round51f_exports_glyphs.test.mjs",
+        "tests/round51h_geometry_roles.test.mjs",
+        "tests/round51s_axes.test.mjs",
+        "tests/round51t_geometry_consistency.test.mjs",
+        "tests/round522_geometry3d_model.test.mjs",
+        "tests/round523_geometry3d_plane.test.mjs",
+        "tests/round525_spatial_linear.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "e6d3c7b783a587439f995dfba1b23501198da7b4da600da4c185c84a5278f734"
+    },
+    {
+      "shard": 21,
+      "modules": [
+        "tests/round52_diagram.test.mjs",
+        "tests/round53_startup_entry.test.mjs",
+        "tests/round546_spatial_constructions.test.mjs",
+        "tests/round54_module_graph.test.mjs",
+        "tests/round552_spatial_paths.test.mjs",
+        "tests/round55_geometry_contract.test.mjs",
+        "tests/round561_sphere_silhouette.test.mjs",
+        "tests/round562_spatial_depth.test.mjs",
+        "tests/round568_spatial_constraints.test.mjs",
+        "tests/round569_spatial_constraint_model.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 40,
+        "pass": 40,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "578c42e580e6ed7900ab6f9b97bda787508e2ed7925589f6ef2aa2abd836fd81"
+    },
+    {
+      "shard": 22,
+      "modules": [
+        "tests/round56_direct_only.test.mjs",
+        "tests/round572_spatial_pointer_constraints.test.mjs",
+        "tests/round575_spatial_constraint_interiors.test.mjs",
+        "tests/round579_spatial_relations.test.mjs",
+        "tests/round57_inversion_glyph.test.mjs",
+        "tests/round580_spatial_relation_model.test.mjs",
+        "tests/round58_diagram_arrow_styles.test.mjs",
+        "tests/round590_spatial_curved_intersections.test.mjs",
+        "tests/round592_spatial_intersection_model.test.mjs",
+        "tests/round59_geometry_diagram_audit.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "8cabcc5a21b6511dcc27de1ce9d8ce5b69cd6f39368d7432b9abd33b59fb23fd"
+    },
+    {
+      "shard": 23,
+      "modules": [
+        "tests/round601_spatial_measurements.test.mjs",
+        "tests/round60_freehand_heads.test.mjs",
+        "tests/round610_spatial_transforms.test.mjs",
+        "tests/round61_morphism_tikz.test.mjs",
+        "tests/round620_spatial_interactive_candidates.test.mjs",
+        "tests/round62_plotting_audit.test.mjs",
+        "tests/round630_spatial_whole_transforms.test.mjs",
+        "tests/round632_spatial_derived_transforms.test.mjs",
+        "tests/round63_headless_styles.test.mjs",
+        "tests/round642_spatial_new_relations.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "e4f4224bd6e8d8593e90dcaf2f4edaeec4dbb8f06829ffca66da649fadc31823"
+    },
+    {
+      "shard": 24,
+      "modules": [
+        "tests/round644_spatial_extended_model.test.mjs",
+        "tests/round646_spatial_solids.test.mjs",
+        "tests/round647_spatial_solid_model.test.mjs",
+        "tests/round648_curved_solids.test.mjs",
+        "tests/round649_reference_measurements.test.mjs",
+        "tests/round650_spatial_operations.test.mjs",
+        "tests/round651_curved_sections.test.mjs",
+        "tests/round652_spatial_historical.test.mjs",
+        "tests/round655_spatial_face_picking.test.mjs",
+        "tests/round658_spatial_lifecycle.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "216f6794e34ff9138748ba07b81217eca1aec8f0f52c3877b46716ba2088d00c"
+    },
+    {
+      "shard": 25,
+      "modules": [
+        "tests/round66_point_roles.test.mjs",
+        "tests/round68_geometry_diagram_hierarchy.test.mjs",
+        "tests/round691_spatial_input.test.mjs",
+        "tests/round692_spatial_expression_edit.test.mjs",
+        "tests/round693_spatial_sliders.test.mjs",
+        "tests/round694_spatial_derived_input.test.mjs",
+        "tests/round695_spatial_transform_input.test.mjs",
+        "tests/round696_spatial_transform_parameters.test.mjs",
+        "tests/round697_spatial_clipboard.test.mjs",
+        "tests/round698_spatial_assistance.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 45,
+        "pass": 45,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "d4352cc933fc48ac0dc1ba4bb6e7f2a6ff2d6b8ae2f5640199de92af2f1e9837"
+    },
+    {
+      "shard": 26,
+      "modules": [
+        "tests/round69_2d_sweep.test.mjs",
+        "tests/round702_spatial_input_contract.test.mjs",
+        "tests/round705_scalar_atomicity.test.mjs",
+        "tests/round70_3d_sweep.test.mjs",
+        "tests/round714_spatial_stability.test.mjs",
+        "tests/round717_curved_section_precision.test.mjs",
+        "tests/round71_2d_view_selection.test.mjs",
+        "tests/round73_analytic_intersections.test.mjs",
+        "tests/round747_tutorial_spatial.test.mjs",
+        "tests/round74_points_lines_repairs.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "9b0d1bde1a3445383a7b4360b8f4228c815c5d88c8024bfb45fc62756b9ad4e1"
+    },
+    {
+      "shard": 27,
+      "modules": [
+        "tests/round750_tutorial_planar.test.mjs",
+        "tests/round753_elliptical_section.test.mjs",
+        "tests/round75_priority_repairs.test.mjs",
+        "tests/round76_remaining_points_lines.test.mjs",
+        "tests/round78_circle_intersections.test.mjs",
+        "tests/round79_circle_scale_collinearity.test.mjs",
+        "tests/round80_hyperbola_construction.test.mjs",
+        "tests/round82_cross_section_repairs.test.mjs",
+        "tests/round833_spatial_labels.test.mjs",
+        "tests/round83_intersection_repairs.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 55,
+        "pass": 55,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "a2966356941af1ca31c84a7e553533c3b523bc580d25f3f4042568faafec244e"
+    },
+    {
+      "shard": 28,
+      "modules": [
+        "tests/round840_intersection_dispatch.test.mjs",
+        "tests/round84_intersection_boundary.test.mjs",
+        "tests/round859_spatial_fill.test.mjs",
+        "tests/round85_precision_repairs.test.mjs",
+        "tests/round861_spatial_styles.test.mjs",
+        "tests/round863_spatial_interaction.test.mjs",
+        "tests/round86_verification_framework.test.mjs",
+        "tests/round875_spatial_snap.test.mjs",
+        "tests/round87_degenerate_shapes.test.mjs",
+        "tests/round881_spatial_presentation.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 58,
+        "pass": 58,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "a162c55dfc81a946917c5d30297c3314816c167acc9b7933c968ad1e2965f468"
+    },
+    {
+      "shard": 29,
+      "modules": [
+        "tests/round888_cross_dimension_dependencies.test.mjs",
+        "tests/round889_spatial_shortcuts.test.mjs",
+        "tests/round905_label_layout.test.mjs",
+        "tests/seeded_fixture_replay.test.mjs",
+        "tests/spatial_appearance_applicability.test.mjs",
+        "tests/spatial_degeneracy_checkpoint99.test.mjs",
+        "tests/spatial_frame_continuity.test.mjs",
+        "tests/spatial_incidence_reaudit.test.mjs",
+        "tests/spatial_lifecycle_audit.test.mjs",
+        "tests/spatial_math_checkpoint177.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "273a7643dabc89c0aa4c32be2c4bf5d3973883a45089bfca536e5998f049c9ed"
+    },
+    {
+      "shard": 30,
+      "modules": [
+        "tests/spatial_numerical_recovery.test.mjs",
+        "tests/spatial_projected_curve_audit.test.mjs",
+        "tests/spatial_resolution_cache_audit.test.mjs",
+        "tests/spatial_scale_clipping_invariants.test.mjs",
+        "tests/spatial_schema_contract.test.mjs",
+        "tests/spatial_transform_appearance.test.mjs",
+        "tests/stage8_orientation.test.mjs",
+        "tests/trash_restore_transaction.test.mjs",
+        "tests/tutorial_reference_checkpoint132.test.mjs",
+        "tests/ui_drawing.test.mjs"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 46,
+        "pass": 46,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "log_sha256": "c1f8468797dfac0fea8a7e2aa8fc6f3f12de89bdc0e6344e6b3608e832b89103"
+    }
+  ],
+  "logs": {
+    "cp211_browser_depth_pixel_checkpoint192.log": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: Canvas and SVG source-over pixels match independent oracle: [[[127, 63, 191, 255], [191, 63, 127, 255]], [[127, 63, 191, 255], [191, 63, 127, 255]]]\n",
+    "cp211_browser_production_depth_checkpoint194.log": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: production Canvas and SVG, orthographic/perspective, translucent/opaque, 16 independent pixel samples\n",
+    "cp211_browser_round334_camera_clipping.log": "ROUND334_CHROMIUM_PASS: clipped vector and surface SVG, finite triangle coordinates\n",
+    "cp211_gate.log": "......................[quick] baseline-inventory: PASS\n[verify] coverage-catalog: PASS\nRESULT PASS; report: /tmp/tmprcbzrjmw/result.json\n..............\n----------------------------------------------------------------------\nRan 36 tests in 2.655s\n\nOK\n",
+    "cp211_browser_spatial_clipping_audit.log": "BROWSER_ENGINE=chromium VERSION=144.0.7559.96\nPASS: Spatial clipped triangle fill and interior picking verified\n",
+    "cp210_render.log": "TAP version 13\n# Subtest: crossing faces order locally (orthographic)\nok 1 - crossing faces order locally (orthographic)\n  ---\n  duration_ms: 5.014943\n  type: 'test'\n  ...\n# Subtest: crossing faces order locally (perspective)\nok 2 - crossing faces order locally (perspective)\n  ---\n  duration_ms: 0.802272\n  type: 'test'\n  ...\n# Subtest: resource exhaustion is explicit and input remains unchanged\nok 3 - resource exhaustion is explicit and input remains unchanged\n  ---\n  duration_ms: 0.489872\n  type: 'test'\n  ...\n# Subtest: coplanar input order and original appearance survive\nok 4 - coplanar input order and original appearance survive\n  ---\n  duration_ms: 0.350205\n  type: 'test'\n  ...\n# Subtest: three mutually crossing planes agree with independent depth oracle at sampled interiors\nok 5 - three mutually crossing planes agree with independent depth oracle at sampled interiors\n  ---\n  duration_ms: 19.963502\n  type: 'test'\n  ...\n# Subtest: BSP cuts never acquire artificial mesh edges; original perimeter is conserved\nok 6 - BSP cuts never acquire artificial mesh edges; original perimeter is conserved\n  ---\n  duration_ms: 0.602848\n  type: 'test'\n  ...\n# Subtest: a crossing arrow silhouette is partitioned without new arrowheads\nok 7 - a crossing arrow silhouette is partitioned without new arrowheads\n  ---\n  duration_ms: 0.613824\n  type: 'test'\n  ...\n# Subtest: crossing stroke depth planes agree with independent point oracle\nok 8 - crossing stroke depth planes agree with independent point oracle\n  ---\n  duration_ms: 0.394512\n  type: 'test'\n  ...\n# Subtest: R205 exact projection/lighting/render ordering: surface3d\nok 9 - R205 exact projection/lighting/render ordering: surface3d\n  ---\n  duration_ms: 585.983739\n  type: 'test'\n  ...\n# Subtest: R205 exact projection/lighting/render ordering: parametric3d\nok 10 - R205 exact projection/lighting/render ordering: parametric3d\n  ---\n  duration_ms: 127.50508\n  type: 'test'\n  ...\n# Subtest: R205 exact projection/lighting/render ordering: implicit3d\nok 11 - R205 exact projection/lighting/render ordering: implicit3d\n  ---\n  duration_ms: 965.797671\n  type: 'test'\n  ...\n# Subtest: R205 exact projection/lighting/render ordering: domain3d\nok 12 - R205 exact projection/lighting/render ordering: domain3d\n  ---\n  duration_ms: 244.92604\n  type: 'test'\n  ...\n# Subtest: R205 exact projection/lighting/render ordering: vector3d\nok 13 - R205 exact projection/lighting/render ordering: vector3d\n  ---\n  duration_ms: 1716.364904\n  type: 'test'\n  ...\n# Subtest: R205 short-lived tasks do not publish cancelled partial projection or mutate scene\nok 14 - R205 short-lived tasks do not publish cancelled partial projection or mutate scene\n  ---\n  duration_ms: 123.075301\n  type: 'test'\n  ...\n# Subtest: R334 fixed perspective clips vector3d at the near plane\nok 15 - R334 fixed perspective clips vector3d at the near plane\n  ---\n  duration_ms: 32.593109\n  type: 'test'\n  ...\n# Subtest: R334 fixed perspective clips surface3d at the near plane\nok 16 - R334 fixed perspective clips surface3d at the near plane\n  ---\n  duration_ms: 7.025701\n  type: 'test'\n  ...\n1..16\n# tests 16\n# suites 0\n# pass 16\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3938.881494\n"
+  },
+  "historical_r205_hashes_unchanged": true,
+  "node_final_source": true,
+  "browser_mode": "isolated Chromium, not hosted"
+}

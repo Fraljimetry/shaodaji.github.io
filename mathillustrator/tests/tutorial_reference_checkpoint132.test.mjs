@@ -21,3 +21,9 @@ test('real reference multi-argument examples match independent values',()=>{
 test('spatial tutorial and keyboard reference agree on explicit slider copying',()=>{
  const spatial=section('spatial-geometry');assert.match(spatial,/Explicitly selected sliders are copied independently under new names/);assert.match(spatial,/显式选中的滑块以新名称独立复制/);assert.doesNotMatch(spatial,/not copied slider definitions|不复制滑块定义/);
 });
+
+test('both spatial tutorial languages describe shared planar singularity recovery',()=>{
+ const spatial=section('spatial-geometry');assert.match(spatial,/dependent geometry disappears until the formula is valid again/);assert.match(spatial,/其依赖图形会隐藏，待公式重新有效时自动恢复/);assert.doesNotMatch(spatial,/An invalid planar dependent may prevent|若二维依赖对象无定义，共用滑块的更新可能被拒绝/);
+ const examples=[...spatial.matchAll(/<pre data-spatial-example="([^"]+)"><code>(.*?)<\/code><\/pre>/gs)];assert.equal(examples.length,8);
+ for(let i=0;i<4;i++){assert.equal(examples[i][1],examples[i+4][1]);assert.equal(examples[i][2],examples[i+4][2]);}
+});

@@ -1,3 +1,4 @@
+import {readdirSync,readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {translated, translatedInputHint, localizeUI} from '../src/i18n.mjs';
@@ -145,3 +146,80 @@ test('dynamic attributes localize after insertion and are never resurrected afte
  attrs.set('placeholder','Undo');localizeUI(root,'zh');assert.equal(attrs.get('placeholder'),translated('Undo','zh'));
  localizeUI(root,'en');assert.equal(attrs.get('aria-label'),'Redo');assert.equal(attrs.get('placeholder'),'Undo');assert.equal(attrs.has('title'),false);
 });
+
+test('nested user-facing error messages and backup guidance remain localized',()=>{
+ assert.equal(translated('Open failed: Planar dependency "B": Invalid slider definition.','zh'),'打开失败：二维依赖对象 "B"：滑块定义无效。');
+ assert.equal(translated('Autosave unavailable: Invalid slider definition.. Use Save to download a backup.','zh'),'自动保存不可用：滑块定义无效。 请使用保存功能下载备份。');
+ const original='Open failed: external error';assert.equal(translated(original,'en'),original);
+ assert.equal(translated(original,'zh'),'打开失败：external error');
+ assert.doesNotThrow(()=>translated('Open failed: '.repeat(10000)+'external error','zh'));
+});
+
+test('clipboard dependency errors are localized even when nested',()=>{
+ assert.equal(translated('Missing clipboard dependency.','zh'),'缺少剪贴板依赖对象。');
+ assert.equal(translated('Cyclic clipboard dependency.','zh'),'剪贴板依赖存在循环。');
+});
+
+ test('intersection complexity error is localized directly and through rejected move',()=>{
+ const message='More than 10000 intersection roots; reduce the curve complexity.';
+ assert.equal(translated(message,'zh'),'交点数量超过 10000，请降低曲线复杂度。');
+ assert.equal(translated('Move rejected: '+message,'zh'),'移动被拒绝：交点数量超过 10000，请降低曲线复杂度。');
+ assert.equal(translated(message,'en'),message);
+ });
+
+test('dynamic validation prefixes preserve mathematical and user-owned suffixes',()=>{
+ for(const [prefix,expected] of [['Unknown symbol','未知符号'],['Unsupported complex function','不支持的复数函数'],['Name already in use','名称已被使用'],['Undefined parameter','未定义的参数'],['Unknown construction reference','未知的构造引用']]){
+ const message=prefix+': A_1';assert.equal(translated(message,'zh'),expected+'：A_1');assert.equal(translated(message,'en'),message);
+ }
+});
+
+test('dynamic construction, reference, diagram and export errors preserve source tokens',()=>{
+ const pairs=[
+ ['Expression must use line for this object, not segment replacement.','此对象的表达式必须使用 line，不能替换为 segment。'],
+ ['Expression produces circle, not line.','表达式生成 circle，而非 line。'],
+ ['length must be finite.','length 必须为有限数。'],
+ ['label must be a string.','label 必须为字符串。'],
+ ['point needs two coordinates and quoted text.','point 需要两个坐标及带引号的文本。'],
+ ['circle requires 3 references.','circle 需要 3 个引用。'],
+ ['Ambiguous spatial reference: A_1','空间引用不明确：A_1'],
+ ['Duplicate object name: A_1','对象名称重复：A_1'],
+ ['Invalid reference count for circle','circle 的引用数量无效。'],
+ ['Invalid morphism labelT setting.','态射的 labelT 设置无效。'],
+ ['Invalid construction anchors for circle.','circle 的构造锚点无效。'],
+ ['Function sin requires parentheses.','函数 sin 需要括号。'],
+ ['sin expects 1–2 arguments.','sin 需要 1–2 个参数。'],
+ ['SVG export is unsupported by this browser.','此浏览器不支持 SVG 导出。'],
+ ['tikz-cd: export is not round-trip safe: tikz-cd: arrow points to an empty cell.','tikz-cd：导出无法无损往返转换：tikz-cd：箭头指向空单元格。'],
+ ['tikz-cd: arrow points to an empty cell.','tikz-cd：箭头指向空单元格。'],
+ ['tikz-cd: unsupported arrow option: bend right','tikz-cd：不支持的箭头选项：bend right'],
+ ['Move rejected: Moving this anchor would collapse A_1: degenerate source line.','移动被拒绝：移动此锚点会导致 A_1 退化：源直线退化。'],
+ ['Cannot export LaTeX label "A_1": Invalid slider definition.','无法导出 LaTeX 标签 "A_1"：滑块定义无效。'],
+ ];
+ for(const [en,zh] of pairs){assert.equal(translated(en,'zh'),zh,en);assert.equal(translated(en,'en'),en);}
+});
+
+test('Plot validation errors remain localized when surfaced as render failures',()=>{
+ for(const [en,zh] of [['Invalid plot viewport.','绘图视口无效。'],['Unsupported plot quality.','不支持的绘图质量。'],['Invalid plot evaluation budget.','绘图计算预算无效。'],['Invalid subdivision limit.','细分次数上限无效。']]){
+  assert.equal(translated(en,'zh'),zh);assert.equal(translated(en,'en'),en);
+  assert.equal(translated('3D rendering failed: '+en,'zh'),'三维渲染失败：'+zh);
+ }
+});
+
+ test('bulk validation bounds preserve numerical precision and translate the field caption',()=>{
+ for(const [label,zh] of [['Opacity','不透明度'],['Width','线宽'],['Size','大小']]){
+  const original=`${label}: 0.1–100.`;
+  assert.equal(translated(original,'zh'),`${zh}：0.1–100。`);
+  assert.equal(translated(original,'en'),original);
+ }
+ assert.equal(translated('User name: 0.1–100.','zh'),'User name: 0.1–100.');
+ });
+ test('all direct production error literals have translations except isolated GPU probe diagnostics',()=>{
+ const root=new URL('../src/',import.meta.url);
+ for(const name of readdirSync(root).filter(n=>n.endsWith('.mjs')&&!['gpu_expression3d.mjs','gpu_sampling_probe3d.mjs'].includes(n))){
+  const source=readFileSync(new URL(name,root),'utf8');
+  for(const [,quote,message] of source.matchAll(/throw (?:new )?(?:Error|TypeError|RangeError)\((['"])((?:(?!\1)[^\n])*)\1\)/g)){
+   assert.notEqual(translated(message,'zh'),message,`${name}: ${message}`);
+   assert.equal(translated(message,'en'),message);
+  }
+ }
+ });

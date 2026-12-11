@@ -1,3 +1,5 @@
+import {projectedArrow} from './export_fidelity.mjs?cut=round1013';
+import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1003';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
@@ -742,6 +744,21 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
  // comparator. Merge their ordered runs in linear time instead of sorting
  // every primitive again. At equal depths, the old stable sort put faces
  // before lines because the input was [all faces, all lines].
+ // Preserve original triangles for picking and opaque occlusion. Only the
+ // paint stream is split, including projected arrow silhouettes.
+ // Explicitly report the approximation outside the bounded policy.
+ let compositing='average-depth';
+ if((facePlotCount>1 || (faces.length && lines.length) || lines.length>1) && faces.length+lines.length<=1024){
+  const strokes=[],inert=[];
+  for(const line of lines){const arrow=projectedArrow(line);if(arrow)strokes.push({...line,outline:arrow.outline});else inert.push(line);}
+  // A camera-aligned or subpixel arrow has no paint silhouette, but its
+  // original projected primitive must remain available to geometry consumers.
+  const ordered=faces.length||strokes.length?orderProjectedFaces(faces,{perspective:camera.perspectiveMode,maxFragments:4096,maxDepth:128,strokes}):null;
+  if(ordered){
+   compositing='split-depth';
+   return {faces,lines,primitives:[...ordered.map(value=>({kind:value.paintOutline?'line':'face',value,depth:value.depth})),...inert.map(value=>({kind:'line',value,depth:value.depth}))],cube,gridLines,axesLines,evaluations,limited,compositing};
+  }
+ }
  const primitives=new Array(faces.length+lines.length);
  let fi=0,li=0,pi=0;
  while(fi<faces.length&&li<lines.length){
@@ -751,7 +768,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false}={}){
  }
  while(fi<faces.length){const face=faces[fi++];primitives[pi++]={kind:'face',value:face,depth:face.depth};}
  while(li<lines.length){const line=lines[li++];primitives[pi++]={kind:'line',value:line,depth:line.depth};}
- return {faces,lines,primitives,cube,gridLines,axesLines,evaluations,limited};
+ return {faces,lines,primitives,cube,gridLines,axesLines,evaluations,limited,compositing};
 }
 /** Stable, cancellable depth ordering. Sort short runs natively, then merge
  * cooperatively so a dense mesh does not block the UI for one long sort.

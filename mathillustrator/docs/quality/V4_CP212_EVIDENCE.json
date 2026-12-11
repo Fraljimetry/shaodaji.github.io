@@ -1,0 +1,41 @@
+{
+  "checkpoint": 212,
+  "summary": "CP212: 11A and 11D COMPLETE at existing local maintenance scope. Shared property controls, snapshots, arithmetic, plot caching and clipboard graph capture verified; retained dimension adapters are intentional. Reviewed all 19 tutorial chapters, corrected obsolete mixed-slider restriction in both languages, verified four spatial and two planar executable sequences and six navigation configurations. Localized four plot validation errors; reviewed literal notice calls and dynamic error patterns. Historical R200 browser assertions updated to current Pascal naming and object-count contract (initial two failures retained); language roundtrip and localized count pass at both widths. Final targeted Node 80/80, seven distinct Chromium workflows across this batch (two tutorial-only runs before final translation edits, five final-source editor workflows), JS 62/62, Python 497/497, gate 36/36. 11C remains partial for remaining dynamic bound labels and reachability of internal diagnostics. 43 complete, 15 partial, 2 pending. Final cumulative regression and other engines remain release scope.",
+  "node": {
+    "tests": 80,
+    "pass": 80,
+    "exit": 0
+  },
+  "browser": {
+    "cp212_final_browser_round839_property_parity": 0,
+    "cp212_browser_mixed_slider_clipboard": 0,
+    "cp212_browser_round839_property_parity": 0,
+    "cp212_final_browser_round200_runtime_translation": 1,
+    "cp212_browser_round747_tutorial_examples": 0,
+    "cp212_browser_round750_tutorial_navigation": 0,
+    "cp212_final_browser_mixed_slider_clipboard": 0,
+    "cp212_browser_round177_translation_closure": 0,
+    "cp212_final_browser_round177_translation_closure": 0,
+    "cp212_final_browser_round201_translation_completeness": 0
+  },
+  "runtime_retry_final_exit": 0,
+  "gate_tests": 36,
+  "logs_sha256": {
+    "cp212_final_browser_round200_runtime_translation.log": "88e537e0c01a729030107f4e1c8bc77d5aeb33b6a177b6939d5553d4a3eabfc7",
+    "cp212_final_browser_mixed_slider_clipboard.log": "3e5da8030477d185692fbdc97dc13bdd4c064e15cd2525efa16e415c5819fb64",
+    "cp212_gate.log": "7096066d7fe9dbea26468e613f3c9b0813af8b42cc90dd7ecb18eb65f022bb00",
+    "cp212_browser_round750_tutorial_navigation.log": "ff98b557194cd1b6c640940665c9cd49247be9d0ff23fc13899971a3afd95e81",
+    "cp212_browser_round839_property_parity.log": "60cb351f75be267ed83c39a656581235496ff8481776721b7381b4c8e18484ba",
+    "cp212_maintenance.log": "236144b5fa283e0c9c794b38dd5126cc165440d772d7608771b7c53caf6b80cd",
+    "cp212_final_browser_round177_translation_closure.log": "5f682bf59c8f5e0bb2e720893fe64a5a908f9e9da0e7d7ff7f89955ca9a4d7e6",
+    "cp212_localization.log": "facfec96f09b62f87a70ee3a6ffcd00b8bf25e2ff722454de247d9f421e65e2b",
+    "cp212_runtime_retry.log": "432b82769559a3a25abc98958dfeb673422a8367e9425974fe1db7cdb34cea78",
+    "cp212_browser_round747_tutorial_examples.log": "51fad29ae2dd7dd9b4a139f5dd21319c1863fe832942aa1c119319fa081ca1d9",
+    "cp212_runtime_final.log": "9df7a16131e21d2829f9cd6c1a24dc3bf20111b4c4d1fc08dd9f0d6d5d41047f",
+    "cp212_browser_round177_translation_closure.log": "5f682bf59c8f5e0bb2e720893fe64a5a908f9e9da0e7d7ff7f89955ca9a4d7e6",
+    "cp212_final_browser_round201_translation_completeness.log": "171315ab25e5658f8a91551193c8bac9ef4098b56a33a57f2b9943baebc18ceb",
+    "cp212_final_node.log": "bf40e5de3da772ff53cb7919f37fb3132b9a1c6d53255063a5aebc069af39375",
+    "cp212_final_browser_round839_property_parity.log": "60cb351f75be267ed83c39a656581235496ff8481776721b7381b4c8e18484ba",
+    "cp212_browser_mixed_slider_clipboard.log": "3e5da8030477d185692fbdc97dc13bdd4c064e15cd2525efa16e415c5819fb64"
+  }
+}

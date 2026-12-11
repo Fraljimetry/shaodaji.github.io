@@ -22,5 +22,9 @@ for(const [kind,inputs] of [['vector3d',['1','0','0']],['surface3d',['0']]]){
   assert.deepEqual(task.result.primitives,r.primitives);assert.equal(JSON.stringify(s),before);
   s.options.projection='orthographic';const ortho=project3DScene(s,800,600);
   assert.ok(ortho.primitives.some(p=>p.depth>3));assert.ok(ortho.primitives.length>0);
+  if(kind==='vector3d'){
+   assert.equal(ortho.primitives.length,ortho.lines.length,'Camera-aligned vectors must retain projected geometry');
+   assert.deepEqual(ortho.primitives.map(p=>p.value),ortho.lines);
+  }
  });
 }

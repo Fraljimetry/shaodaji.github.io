@@ -76,6 +76,8 @@ def command_specs(profile, cases):
         ('browser-docked-properties', [py, 'tests/browser_properties_layout_current.py'], 120, 'browser'),
         ('browser-bulk-appearance-capabilities', [py, 'tests/browser_bulk_appearance_capabilities.py'], 120, 'browser'),
         ('browser-trash-entry-identity', [py, 'tests/browser_trash_entry_identity.py'], 120, 'browser'),
+        ('browser-production-depth', [py, 'tests/browser_production_depth_checkpoint194.py'], 90, 'browser'),
+        ('browser-depth-pixels', [py, 'tests/browser_depth_pixel_checkpoint192.py'], 90, 'browser'),
         ('browser-transparent-plot-budget', [py, 'tests/browser_transparent_plot_budget.py'], 180, 'browser'),
         ('browser-checkpoint44-cache', [py, 'tests/browser_checkpoint44_cache.py'], 120, 'browser'),
         ('browser-checkpoint37-recovery', [py, 'tests/browser_checkpoint37_recovery.py'], 120, 'browser'),
@@ -171,6 +173,9 @@ def command_specs(profile, cases):
             ('browser-derived-geometry', [py, 'tests/browser_round51h_derived_geometry.py'], 150, 'browser'),
             ('browser-tikzcd-layout', [py, 'tests/browser_round196_layout_aware_tikz.py'], 120, 'browser'),
             ('browser-runtime-localization', [py, 'tests/browser_round174_i18n_runtime.py'], 120, 'browser'),
+            ('browser-localization-properties', [py, 'tests/browser_round177_properties_i18n.py'], 120, 'browser'),
+            ('browser-localization-runtime', [py, 'tests/browser_round200_runtime_translation.py'], 150, 'browser'),
+            ('browser-localization-construction', [py, 'tests/browser_round201_translation_completeness.py'], 150, 'browser'),
             ('browser-tikzcd-export', [py, 'tests/browser_round187_tikzcd_export.py'], 120, 'browser'),
         ]
         # Current spatial programmable input and consolidation workflows.
@@ -251,6 +256,8 @@ def command_specs(profile, cases):
 # These workflows explicitly use launch_portable_browser; historical CDP/GPU
 # checks remain Chromium-only. Missing engines must leave the gate incomplete.
 PORTABLE_BROWSER_CHECKS = frozenset({
+    'browser-production-depth', 'browser-depth-pixels',
+    'browser-localization-properties', 'browser-localization-runtime', 'browser-localization-construction',
     'browser-planar-constraints-checkpoint156',
     'browser-planar-appearance-checkpoint171',
     'browser-planar-undefined-checkpoint186',

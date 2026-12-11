@@ -43,7 +43,8 @@
     "src/property_controls.mjs",
     "src/region_condition.mjs",
     "src/selection.mjs",
-    "src/storage.mjs"
+    "src/storage.mjs",
+    "src/projected_depth_order.mjs"
   ],
   "nodeTestModules": [
     "tests/clipboard_deep_dependencies.test.mjs",
@@ -243,7 +244,8 @@
     "tests/round85_precision_repairs.test.mjs",
     "tests/round86_verification_framework.test.mjs",
     "tests/round87_degenerate_shapes.test.mjs",
-    "tests/ui_drawing.test.mjs"
+    "tests/ui_drawing.test.mjs",
+    "tests/projected_depth_order_checkpoint187.test.mjs"
   ],
   "pythonTestModules": [
     "tests/browser_color_swatches_current.py",

@@ -1,9 +1,9 @@
 """Round 177: populated point and plotting UI have reversible live translations."""
 import os
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+ b=launch_portable_browser(pw)
  try:
   for width in (1440,768):
    p=b.new_page(viewport={'width':width,'height':850})

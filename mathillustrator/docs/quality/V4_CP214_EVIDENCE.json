@@ -1,0 +1,64 @@
+{
+  "checkpoint": 214,
+  "summary": "CP214: precompute opaque triangle depth metrics and avoid copying candidate lists per point. Exact comparison against CP213: 100000 point queries and 2000 segment queries; permanent independent 4000-point oracle; targeted Node 26/26, JS 62/62, three Chromium workflows passed including 16 production paint pixel samples. Microbenchmark only, no frame-time claim. Historical raster discrepancy, dense compositing and broader occlusion remain open. 44 complete, 14 partial, 2 pending.",
+  "benchmark": [
+    {
+      "perspective": false,
+      "pointChecks": 50000,
+      "segmentChecks": 1000,
+      "baselineMs": [
+        128.71793100000002,
+        87.24775999999997,
+        84.33209399999998,
+        87.10517000000004,
+        87.71537899999998,
+        90.97557200000006,
+        79.43945699999995,
+        81.73548899999992
+      ],
+      "currentMs": [
+        85.92398000000003,
+        91.9102089999999,
+        80.17991600000005,
+        81.26599600000009,
+        79.38496499999997,
+        82.44254000000001,
+        78.39764300000002,
+        76.12243099999978
+      ]
+    },
+    {
+      "perspective": true,
+      "pointChecks": 50000,
+      "segmentChecks": 1000,
+      "baselineMs": [
+        91.1564199999998,
+        90.9564360000004,
+        88.86042799999996,
+        88.85103299999992,
+        90.13511500000004,
+        88.74566800000002,
+        89.60824900000034,
+        89.75506499999983
+      ],
+      "currentMs": [
+        118.20558100000017,
+        89.36780499999986,
+        83.70575199999985,
+        83.83382200000005,
+        82.32378699999981,
+        80.36036400000012,
+        82.3489340000001,
+        82.26224600000023
+      ]
+    }
+  ],
+  "logs_sha256": {
+    "cp214_node.log": "c74156f0f7007af3f0b4ab90888180a34284eeacf663a3683b172b319f3db618",
+    "cp214_browser_round655_spatial_face_picking.log": "5c31888d546660b515b13a8a64264a2c94302ce2ff90e8cc8ecfea32a58660b9",
+    "cp214_benchmark.log": "62843a62bbc781c5d77aa3d2d0ed3b116f934c1ad9c895385252bfb48e346a0b",
+    "cp214_js.log": "d4c711f7a587cfa03ae79ff766209af668d8f0f83a4c968264d8e53fafd4fb08",
+    "cp214_browser_spatial_clipping_audit.log": "25ff016e2e6d98027113cbcbd735b7743eb7b78091adcbcfde4d07cc4a1546ef",
+    "cp214_browser_production_depth_checkpoint194.log": "633e255cb18f3218d764984eb186adf9fc8a48c5b9ef623cd0a3f9241a5f6830"
+  }
+}

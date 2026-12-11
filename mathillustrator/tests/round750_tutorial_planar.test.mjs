@@ -16,3 +16,10 @@ for(const start of [0,4])test(`Planar tutorial sequence ${start} executes in ord
   assert.doesNotThrow(()=>{submit2DAlgebra(d,command);validateDoc(d);},command);
  }
 });
+
+test('Workspace clipboard guidance matches supported mixed-slider workflows in both languages',()=>{
+ const workspace=html.match(/<section[^>]*id="workspace"[\s\S]*?<\/section>/)[0];
+ assert.match(workspace,/Copy and Duplicate support mixed geometry, plots and explicitly selected sliders/);
+ assert.match(workspace,/支持同时复制几何对象、图像和明确选中的滑块/);
+ assert.doesNotMatch(workspace,/not a selection containing a slider|包含滑块的组合暂不支持/);
+});

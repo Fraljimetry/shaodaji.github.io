@@ -23,3 +23,15 @@ test('clipboard rejects cyclic dependencies with the intended error',()=>{
  const objects=[{id:'o1',refs:['o2']},{id:'o2',refs:['o1']}];
  assert.throws(()=>captureObjectSelection({objects},['o1']),/Cyclic clipboard dependency/);
 });
+
+import {captureDependencySnapshot} from '../src/clipboard_snapshot.mjs';
+import {createDependencyGraph} from '../src/dependency_graph.mjs';
+test('shared capture filters missing roots, deduplicates and isolates nested snapshots',()=>{
+ const objects=[{id:'g1',xyz:[1,2,3]},{id:'g2',refs:['g1']}];
+ const graph=createDependencyGraph(objects,{ownership:false});
+ assert.equal(captureDependencySnapshot(graph,['unknown']),null);
+ const clip=captureDependencySnapshot(graph,['g2','unknown','g2','g1']);
+ assert.deepEqual(clip.roots,['g2','g1']);
+ assert.deepEqual(clip.objects,objects);
+ clip.objects[0].xyz[0]=99;assert.equal(objects[0].xyz[0],1);
+});

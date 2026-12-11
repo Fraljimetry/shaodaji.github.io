@@ -23,3 +23,16 @@ test('Round 201: status variants and user content remain stable when switching l
  assert.equal(translatedGeneratedPlotName('Surface 5','surface3d','zh'),'曲面 5');
  assert.equal(translatedGeneratedPlotName('Student-created Surface 5','surface3d','zh'),'Student-created Surface 5');
 });
+
+test('Every direct single-quoted model Error literal is localized in both dimensions',()=>{
+ for(const module of ['model','geometry3d_model']){
+  const source=readFileSync(new URL(`../src/${module}.mjs`,import.meta.url),'utf8');
+  const literals=[...new Set([...source.matchAll(/\bError\('([^'\n]+)'\)/g)].map(match=>match[1]))];
+  assert.ok(literals.length>30,module);
+  for(const message of literals){
+   assert.notEqual(translated(message,'zh'),message,`${module}: ${message}`);
+   assert.equal(translated(message,'en'),message);
+   assert.equal(translated('Open failed: '+message,'zh'),'打开失败：'+translated(message,'zh'));
+  }
+ }
+});

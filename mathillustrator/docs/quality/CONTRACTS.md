@@ -49,3 +49,5 @@ Checkpoint 46: locus cache is scoped to committed generation and revision, with 
 CP147: cache hits must preserve result identity for irrelevant scalar edits, while scalar namespace changes and undefined/recovered dynamic inputs match fresh resolution. Canceled projection tasks cannot publish a partial frame; final warm projection must match synchronous output and preserve evaluation/cache budgets.
 
 Planar live slider recovery: formula-backed coordinates and measurements may be null only when the declared formula is numerically undefined at the current slider value. No stale cache is permitted. Malformed formulas, missing references and cycles remain invalid. Dependent drawing is suppressed until recovery. Strict recalculation remains the default model API; live editor and clipboard restoration opt into recovery.
+
+CP212: Mixed spatial geometry/plots/explicit sliders support copy and duplicate, with independent copied slider names and remapped formulas. Shared controls and clipboard capture retain dimension-specific validation and rendering adapters.

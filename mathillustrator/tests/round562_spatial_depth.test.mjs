@@ -46,3 +46,15 @@ test('overlapping occluders merge and coplanar segments survive',()=>{
  assert.deepEqual(o.visibleSegments([25,10,0],[65,10,0]),[]);
  assert.equal(o.visibleSegments([25,10,1],[65,10,1]).length,1);
 });
+test('indexed occlusion agrees with a brute-force triangle oracle',()=>{
+ let seed=214;const r=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ const faces=Array.from({length:200},(_,i)=>{const x=r()*300-30,y=r()*240-30,z=r()*2-1;return {opacity:i%5?1:.5,points:[[x,y,z],[x+30,y,z+.1],[x,y+30,z-.1]]};});
+ for(const perspective of [false,true]){
+  const metric=z=>perspective?1/(3.5-z):z,o=opaquePointOcclusion(faces,300,240,perspective);
+  for(let i=0;i<2000;i++){
+   const p=[r()*300,r()*240,r()*3-1.5];
+   const expected=faces.some(f=>{if(f.opacity!==1)return false;const [a,b,c]=f.points,u=(p[0]-a[0])/30,v=(p[1]-a[1])/30;return Math.min(u,v,1-u-v)>=-1e-9&&((1-u-v)*metric(a[2])+u*metric(b[2])+v*metric(c[2])-metric(p[2]))>1e-7;});
+   assert.equal(o(p),expected);
+  }
+ }
+});

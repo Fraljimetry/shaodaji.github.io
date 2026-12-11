@@ -1,9 +1,9 @@
-"""Actual Chromium translation regression for populated 3D list and status footer."""
+"""Actual browser translation regression for populated 3D list and status footer."""
 import os
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 with sync_playwright() as pw:
- b=pw.chromium.launch(headless=True,executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ b=launch_portable_browser(pw)
  try:
   for width in (1440,768):
    page=b.new_page(viewport={'width':width,'height':830})
@@ -15,13 +15,13 @@ with sync_playwright() as pw:
    page.locator('#command').press('Enter')
    page.wait_for_function("document.querySelector('#objects-3d .object-label strong') && !document.querySelector('#render-info').textContent.includes('rendering')",timeout=85000)
    original=page.locator('#objects-3d .object-label strong').first.inner_text()
-   assert original.startswith('Surface' if width==390 else 'Implicit surface'),(width,original)
+   assert original == ('Surface 1' if width==390 else 'ImplicitSurface 1'),(width,original)
    for lang in ('zh','en','zh','en'):
     page.locator('#ui-language').select_option(lang)
     label=page.locator('#objects-3d .object-label strong').first.inner_text()
     status=page.locator('#render-info').inner_text()
-    if lang=='zh':assert label.startswith('曲面' if width==390 else '隐式曲面') and '个三维图形' in status,(width,label,status)
-    else:assert label==original and '3D plots' in status,(width,label,status)
+    if lang=='zh':assert label.startswith('曲面' if width==390 else '隐式曲面') and '1 个三维对象' in status,(width,label,status)
+    else:assert label==original and '1 3D objects' in status,(width,label,status)
    assert not errors,(width,errors)
    print('ROUND200_TRANSLATION_PASS',width,flush=True)
    page.close()

@@ -1,5 +1,6 @@
+import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
 import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round982';
-import {append,clone,validateDoc} from './model.mjs?cut=round1003';
+import {append,clone,validateDoc} from './model.mjs?cut=round1013';
 import {recalculateAlgebra} from './algebra.mjs?cut=round1003';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected
@@ -7,10 +8,7 @@ import {recalculateAlgebra} from './algebra.mjs?cut=round1003';
  * written to the operating-system clipboard or the project JSON schema. */
 export function captureObjectSelection(doc,selectedIds){
  const graph=createDependencyGraph(doc.objects);
- const roots=[...new Set(selectedIds)].filter(id=>graph.byId.has(id));
- if(!roots.length)return null;
- const ordered=graph.dependencyOrder(roots,{missing:'Missing clipboard dependency.',cyclic:'Cyclic clipboard dependency.'}).map(id=>clone(graph.byId.get(id)));
- return {version:1,roots,objects:ordered};
+ return captureDependencySnapshot(graph,selectedIds,{missing:'Missing clipboard dependency.',cyclic:'Cyclic clipboard dependency.'});
 }
 
 /** Mutates a document only after callers arrange rollback (the editor's

@@ -1,28 +1,9 @@
-# MathIllustrator documentation index
+# Documentation index
 
-Current product scope: reliable general-purpose mathematical illustration. R503–507 reconcile documentation; R508 completes bounded local-profile verification; R509–515 address remaining checks where feasible. Runtime and delivered baseline remain Round 501.
+- [User tutorial](../tutorial.html) — current bilingual guide for ordinary users.
+- [Requirements](planning/USER_REQUIREMENTS.md), [contracts](quality/CONTRACTS.md), [capabilities](quality/CAPABILITY_MATRIX.md) and [feature catalog](planning/features.json) — product scope and behavior.
+- [Architecture](architecture/CURRENT_ARCHITECTURE.md) and [JSON schema](schemas/project-v1.schema.json) — implementation and persistence.
+- [Acceptance ledger](quality/PROGRESS.md), [open issues](quality/ISSUES.md), [verification](quality/VERIFICATION.md) and [local acceptance](quality/FINAL_LOCAL_ACCEPTANCE.md) — single current record for each purpose.
+- [Original historical documentation](history/quality-history-through-cp214.zip) — exact archived pre-compaction documents and evidence. The earlier [release history](history/INDEX.md) remains unchanged.
 
-## Living references
-
-1. [manifest.json](manifest.json): development/delivery versions, source entry points and contracts.
-2. [features.json](planning/features.json): current implementation scope and limits.
-3. [KNOWN_ISSUES.md](quality/KNOWN_ISSUES.md) and [ROADMAP.md](planning/ROADMAP.md): active maintenance and verification work. Historical sections are not current commitments.
-4. [CURRENT_ARCHITECTURE.md](architecture/CURRENT_ARCHITECTURE.md) and [project-v1.schema.json](schemas/project-v1.schema.json): module ownership and saved-project contract.
-5. [Tutorial](../tutorial.html): user-facing instructions. [USER_REQUIREMENTS.md](planning/USER_REQUIREMENTS.md): current disposition and original requirements.
-6. [Round 508 verification](quality/ROUND508_LOCAL_VERIFICATION.md): latest runtime evidence; all local-profile checks passed in bounded batches. [Round 515 closeout](quality/ROUND515_MAINTENANCE_CLOSEOUT.md): maintenance status and outstanding obligations. [Round 501 verification](quality/ROUND501_FINAL_VERIFICATION.md): original delivery evidence. [REGRESSION_POLICY.md](quality/REGRESSION_POLICY.md), [regression-cases.json](quality/regression-cases.json), [performance.json](quality/performance.json) and [TEST_REPORT_CURRENT.md](quality/TEST_REPORT_CURRENT.md) retain prior evidence; their historical results do not establish current acceptance.
-7. [Historical archive](history/INDEX.md) and [extended tutorial](reference/tutorial-extended.html): historical reference, not current truth.
-
-## Verification and file lifecycle
-
-Use `tests/verification/release_gate.py` (Quick, Local, Release) and its protected `baseline_inventory.json` for current verification. Preserve assertions; distinguish blocked/incomplete checks; verify real hosting/browser/device behavior separately. The Round 16 `quality/package-files.json` is historical evidence, not proof of current-tree integrity. `python mathillustrator/tests/manage_history.py archive-verify` verifies the immutable archive only. Legacy live verification, prune/restore and archived-suite staging are blocked for the current release. No archive or historical source was changed.
-
-Keep living files concise and historical evidence intact. Deliver only changed/new website-root-relative paths against the latest delivery. No commitment to feature expansion or speculative refactoring.
-
-## Recent historical milestones
-
-Cut 07 introduced full control/feature inventory and improved document-boundary and import constraints; Cut 11 added label wrapping, world/viewport fitting, high-precision coordinate display, anchor indexing and plot-resolution safety; Cut 25 added opt-in `scene-crossings` routing across at most 48 drawable arrows. Their exact reports and tests are in [history/INDEX.md](history/INDEX.md); archive members remain available for historical inspection; legacy automated restoration is disabled for the current tree.
-
-- Concise bilingual user guide: `../tutorial.html`; old extended guide (historical): `reference/tutorial-extended.html`
-- Local math label renderer and license: `../src/math_labels.mjs`, `../vendor/MATHJAX-LICENSE.txt`; UI localization: `../src/i18n.mjs`
-
-- **[Living user requirements and acceptance gates](planning/USER_REQUIREMENTS.md):** one growing record of every request, implementation status, design gates and small-round policy.
+Production candidate CP214 + local test tooling is not a certified release. Older version metadata, round reports and cut inventories describe historical versions, not the current candidate. Current checksum record: [CHECKPOINT.json](quality/CHECKPOINT.json). Current executable gate: `tests/verification/release_gate.py`. Preserve the user tutorial and tests; never duplicate status or append full test transcripts to living documents.

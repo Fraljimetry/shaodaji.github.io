@@ -52,3 +52,10 @@ test('image export freshness includes projection, region and guide configuration
   const original=target[key];target[key]=value;assert.notEqual(capture(),baseline,key);target[key]=original;assert.equal(capture(),baseline,key);
  }
 });
+
+test('bilingual guide documents visible planar guides in image exports',()=>{
+ const guide=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+ assert.ok(guide.includes('visible Grid and Axes are included in image exports'));
+ assert.ok(guide.includes('二维图像导出会保留已显示的网格和坐标轴'));
+ assert.ok(!guide.includes('The editing grid and axes do not become part of exports.'));
+});

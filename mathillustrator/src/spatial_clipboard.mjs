@@ -1,13 +1,12 @@
-import {validate3D} from './plot3d.mjs?cut=round1003';
+import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
+import {validate3D} from './plot3d.mjs?cut=round1013';
 import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1003';
 import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round1003';
 import {clone} from './project_snapshot.mjs?cut=round983';
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])];
 export function captureSpatialSelection(doc,ids){
  const {graph}=validateGeometry3D(doc.scene3d?.geometry??[]);
- const roots=[...new Set(ids)].filter(id=>graph.byId.has(id));if(!roots.length)return null;
- const objects=graph.dependencyOrder(roots).map(id=>clone(graph.byId.get(id)));
- return {version:1,roots,objects};
+ return captureDependencySnapshot(graph,ids);
 }
 // Spatial copies are in place: a translation is not well-defined for a mixture
 // of absolute formulas, constraints and transformations. Parameters are shared

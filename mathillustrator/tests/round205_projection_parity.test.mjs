@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {projectedArrow} from '../src/export_fidelity.mjs';
 import {newScene3D,add3DPlot,project3DScene,create3DProjectionTask} from '../src/plot3d.mjs';
 // Golden output captured before Round 205 from the cumulative Round 204 source.
 // Full sorted projected geometry + camera guides, not just approximate counts.
@@ -22,6 +23,41 @@ const sphereCanonicalHashes=[
  '851cbf6753f545d258401106581412245609d6d86cc3aa1031c4e5b600ec87eb'
 ];
 const canonicalFaces=result=>createHash('sha256').update(JSON.stringify(result.faces.map(({points,depth,...attrs})=>JSON.stringify({points:points.map(p=>JSON.stringify(p)).sort(),...attrs})).sort())).digest('hex');
+const area=pts=>Math.abs(pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p[0]*q[1]-p[1]*q[0];},0))/2;
+function contains(pts,x,y){
+ let inside=false;
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  const a=pts[i],b=pts[j];
+  if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }
+ return inside;
+}
+function verifyVectorPaint(result){
+ assert.equal(result.compositing,'split-depth');
+ const key=({start,end,depth,color,opacity,width})=>JSON.stringify({start,end,depth,color,opacity,width});
+ const sources=new Map(result.lines.map(line=>[key(line),{line,outline:projectedArrow(line)?.outline,area:0}]));
+ assert.equal(sources.size,result.lines.length);
+ const inert=new Set();
+ const fragments=result.primitives.flatMap(p=>{
+  assert.equal(p.kind,'line');const source=sources.get(key(p.value));assert.ok(source);
+  if(!source.outline){assert.equal(p.value.paintOutline,undefined);assert.ok(!inert.has(source));inert.add(source);return [];}
+  const outline=p.value.paintOutline;assert.ok(outline?.length>=3);source.area+=area(outline);
+  return [{source,outline}];
+ });
+ for(const source of sources.values()){assert.ok(Math.abs(source.area-(source.outline?area(source.outline):0))<1e-7,'Arrow silhouette area changed');assert.equal(inert.has(source),!source.outline);}
+ let crossings=0;
+ for(let x=201.37;x<800;x+=7.13)for(let y=101.71;y<600;y+=7.31){
+  const expected=[...sources.values()].filter(s=>s.outline&&contains(s.outline,x,y));
+  const actual=fragments.filter(f=>contains(f.outline,x,y)).map(f=>f.source);
+  assert.equal(actual.length,expected.length,'Paint coverage differs from original silhouette');
+  assert.equal(new Set(actual).size,actual.length,'Arrow fragment overlap');
+  assert.ok(actual.every(s=>expected.includes(s)));
+  const depth=({line:{start:a,end:b}})=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy);return (1-t)/(3.5-a[2])+t/(3.5-b[2]);};
+  for(let i=1;i<actual.length;i++)assert.ok(depth(actual[i-1])<=depth(actual[i])+1e-9,'Incorrect local vector depth order');
+  if(actual.length>1)crossings++;
+ }
+ assert.ok(crossings>0,`Must exercise overlapping arrows: ${crossings}`);
+}
 for(const [kind,expr,detail,hashes] of cases){
  test(`R205 exact projection/lighting/render ordering: ${kind}`,()=>{
   const scene=newScene3D(),plot=add3DPlot(scene,kind,expr);
@@ -32,8 +68,13 @@ for(const [kind,expr,detail,hashes] of cases){
    scene.options.yaw=yaw;
    const result=project3DScene(scene,1000,700);
    assert.ok(result.faces.length+result.lines.length>0);
-   const hash=createHash('sha256').update(JSON.stringify({faces:result.faces,lines:result.lines,primitives:result.primitives,cube:result.cube})).digest('hex');
+   // CP209: the historical golden includes the old average-depth paint stream.
+   // Preserve that exact geometry/lighting fingerprint, and independently verify
+   // the replacement paint stream against original arrow silhouettes and local depth.
+   const primitives=kind==='vector3d'?result.lines.map(value=>({kind:'line',value,depth:value.depth})):result.primitives;
+   const hash=createHash('sha256').update(JSON.stringify({faces:result.faces,lines:result.lines,primitives,cube:result.cube})).digest('hex');
    assert.equal(hash,hashes[i],`Unexpected geometry/lighting change at yaw=${yaw}`);
+   if(kind==='vector3d')verifyVectorPaint(result);
    if(kind==='implicit3d'){
     assert.equal(result.faces.length,15540);
     assert.equal(canonicalFaces(result),sphereCanonicalHashes[i]);

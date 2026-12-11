@@ -1,8 +1,10 @@
 """True same-origin two-page Chromium storage events and Web Locks availability.
-Uses Playwright-fulfilled HTTPS resources; not a real deployed-site test or a
+Uses a real loopback HTTP origin by default; not a deployed-site test or a
 proof of atomicity in every browser / teardown scenario.
 """
-import os, json
+import os, json, threading
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
@@ -12,7 +14,7 @@ KEY='mathillustrator-project-v1'
 
 def run():
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path=os.environ.get('MATHILLUSTRATOR_CHROMIUM') or ('/usr/bin/chromium' if os.path.isfile('/usr/bin/chromium') else None),headless=True,args=['--no-sandbox'])
   ctx=browser.new_context(viewport={'width':1320,'height':840})
   def serve(route):
    path=urlparse(route.request.url).path
@@ -23,16 +25,18 @@ def run():
     mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.json':'application/json'}.get(full.suffix,'text/plain')
     route.fulfill(status=200,body=full.read_bytes(),content_type=mime)
    else:route.fulfill(status=404,body='Not found')
-  ctx.route(BASE+'/**',serve)
+  if not os.environ.get('MI_MULTITAB_URL'):
+   ctx.route(BASE+'/**',serve)
+  base=os.environ.get('MI_MULTITAB_URL',BASE+'/mathillustrator/')
   a=ctx.new_page();b=ctx.new_page()
   errors=[]
   for page in (a,b):
    page.on('pageerror',lambda e:errors.append(str(e)))
    page.on('dialog',lambda d:d.accept())
-   try:page.goto(BASE+'/mathillustrator/',wait_until='load')
+   try:page.goto(base,wait_until='load')
    except PlaywrightError as exc:
     if 'ERR_BLOCKED_BY_ADMINISTRATOR' in str(exc):
-     print('CUT09_MULTITAB_UNVERIFIED browser policy blocks navigation to a synthetic HTTPS origin')
+     print('CUT09_MULTITAB_UNVERIFIED browser policy blocks navigation to the test origin')
      ctx.close();browser.close();raise SystemExit(2)
     raise
    page.locator('#drawing').wait_for()
@@ -59,4 +63,15 @@ def run():
   print('CUT09_MULTITAB_PASS true two-page origin, Web Locks present, StorageEvent, conflict pause, explicit overwrite, load-newer, history reset')
   ctx.close();browser.close()
 
-if __name__=='__main__':run()
+if __name__=='__main__':
+ if os.environ.get('MI_MULTITAB_URL'):
+  run()
+ else:
+  # Real loopback origin, ephemeral port, no existing service takeover.
+  handler=partial(SimpleHTTPRequestHandler,directory=str(ROOT.parent))
+  with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+   thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+   os.environ['MI_MULTITAB_URL']=f'http://127.0.0.1:{server.server_port}/mathillustrator/'
+   try:run()
+   finally:server.shutdown();thread.join()
+

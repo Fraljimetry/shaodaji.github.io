@@ -38,6 +38,7 @@ with sync_playwright() as pw:
         load(1,.4,.7);ready(True)
         original=export()
         assert original.findall('.//'+ns+'polygon')
+        assert any(n.get('class')=='field-arrow-3d' and n.tag==ns+'polygon' for n in original.iter()), 'Mixed split arrow silhouette missing'
         def cube(root):
             return [n.attrib for n in root.iter(ns+'line') if n.get('stroke')=='#97a2af']
         cube_original=cube(original);assert len(cube_original)==12
@@ -49,6 +50,20 @@ with sync_playwright() as pw:
             assert len(json.loads(page.evaluate('window.__round36Snapshot()'))['scene3d']['plots'])==2
         load(1,.4,.7);ready(True)
         restored=export();assert restored.findall('.//'+ns+'polygon') and cube(restored)==cube_original
+        # Non-grid-aligned crossing forces real split polygons and mesh paths.
+        scene['options'].update(mesh=True, projection='orthographic')
+        scene['plots'][0].update(a='x',opacity=.5)
+        scene['plots'][1]=dict(common,id=2,name='Crossing',kind='surface3d',a='-x+0.37',b='',c='',opacity=.5)
+        page.locator('#open-file').set_input_files({'name':'crossing.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
+        page.wait_for_function("document.querySelector('#drawing g > polygon[stroke=none] + path[stroke-width=\"0.45\"]') !== null")
+        crossed=export()
+        groups=[g for g in crossed.iter(ns+'g') if g.find(ns+'polygon') is not None and g.find(ns+'path') is not None]
+        assert groups, 'Split surface mesh paths missing from SVG export'
+        for g in groups:
+            polygon=g.find(ns+'polygon'); path=g.find(ns+'path')
+            assert polygon.get('stroke')=='none'
+            assert path.get('fill')=='none'
+            assert path.get('stroke-width')=='0.45'
         assert not errors, errors
         print('PASS: local/global zero opacity, retained plot definitions and camera cube, SVG restoration')
     finally:

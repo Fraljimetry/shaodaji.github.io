@@ -31,6 +31,28 @@ test('translucent crossings do not hide geometry and cooperative ordering agrees
   assert.ok(result.faces.length);assert.deepEqual(task.result.primitives,result.primitives);
   const hidden=opaquePointOcclusion(result.faces,800,600,projection==='perspective');
   assert.equal(hidden([400,300,-1]),false);assert.deepEqual(hidden.visibleSegments([300,300,-1],[500,300,-1]),[[[300,300,-1],[500,300,-1]]]);
-  assert.ok(result.primitives.every((v,i,all)=>!i||all[i-1].depth<=v.depth));
+  assert.equal(result.compositing,'split-depth');
+  let checked=0;
+  for(let x=103.17;x<700;x+=13.23)for(let y=83.19;y<520;y+=11.37){
+   const hits=items=>items.map(f=>({color:f.color,shade:f.shade,opacity:f.opacity,p:projectedFaceHit(f.points,x,y,projection==='perspective')})).filter(f=>f.p);
+   const expected=hits(result.faces).sort((a,b)=>a.p[2]-b.p[2]);
+   const actual=hits(result.primitives.map(p=>p.value));
+   if(expected.some((v,i)=>i&&Math.abs(v.p[2]-expected[i-1].p[2])<1e-7))continue;
+   assert.equal(actual.length,expected.length);
+   for(let i=0;i<actual.length;i++){
+    assert.equal(actual[i].opacity,expected[i].opacity);assert.equal(actual[i].color,expected[i].color);
+    assert.ok(Math.abs(actual[i].p[2]-expected[i].p[2])<1e-7);
+   }
+   if(expected.length>1)checked++;
+  }
+  assert.ok(checked>10);
  }
+});
+test('crossing mesh-enabled plots retain depth-split paint stream without synthetic mesh edges',()=>{
+ const s=newScene3D();s.options.detail=8;s.options.mesh=true;
+ add3DPlot(s,'surface3d',['x']).opacity=.5;add3DPlot(s,'surface3d',['-x+0.37']).opacity=.5;
+ const result=project3DScene(s,800,600);
+ assert.equal(result.compositing,'split-depth');
+ assert.ok(result.primitives.some(p=>p.value.meshEdges));
+ assert.ok(result.faces.every(f=>!f.meshEdges&&f.points.length===3));
 });

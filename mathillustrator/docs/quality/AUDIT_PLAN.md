@@ -1,6 +1,4 @@
-# MathIllustrator quality campaign V2
-
-Implementation-first, checkpoint-driven. The original COMPREHENSIVE_AUDIT_PLAN.md and the Round 949 handover retain all product contracts, compatibility scope and release requirements. V2 replaces the execution structure only. Do not count partially implemented packages as complete. Preserve approved glyphs, 2D/3D mathematical differences, and user-facing tutorial orientation.
+# Fixed acceptance scope
 
 ## Work packages (60)
 
@@ -19,8 +17,6 @@ Implementation-first, checkpoint-driven. The original COMPREHENSIVE_AUDIT_PLAN.m
 | 11 Consolidation | Duplication | Obsolete code | Localization | Bilingual tutorial | Mathematical reference |
 | 12 Release | Full Node regression | Browser matrix | Stress suite | Issue reconciliation | Final overlay |
 
-## Acceptance and execution
+## Execution and closure
 
-Work package: actual changes or explicit evidence-backed verification, targeted regression, scoped whitespace check, recoverable source delta. Phase: subsystem regression. Release: complete cumulative regression, browser matrix, stress/performance evidence, exact reconstruction, Windows acceptance commands. Physical device tests remain distinct from emulation. Missing engines are blockers for their packages, not for unrelated development. No silent fallback or weakened assertions. Manual execution only; automation remains paused. Complete as many independently verifiable work packages per user-directed step as practical. Deliver the cumulative overlay and an English new-chat handoff at development checkpoint 60, even if comprehensive work packages or release acceptance remain incomplete. Explicitly distinguish delivery from full acceptance. Every run rechecks baseline and latest checkpoint and preserves actual changes, updating PROGRESS.md, ISSUES.md, CONTRACTS.md, VERIFICATION.md, CHECKPOINT.json. Carry unresolved work forward without counting it complete. No commit, push, deployment, or unrelated source modification. Deliver cumulative minimal Workspace-relative ZIP at release; interim checkpoint only for recovery. Responses: Changed / Verification / Blockers / Progress / Next.
-
-Execution amendment: each manual development round targets three substantive independently verified checkpoints, proceeding directly between them. Checkpoint count and completed work-package count are distinct. Skip already verified work, defer genuinely blocked independent tasks, and do not issue a recovery-only completion report.
+No new audit scope. [PROGRESS.md](PROGRESS.md) is authoritative. Close only with implementation and actual applicable evidence, or an explicitly user-approved product limitation. Keep external blockers open; no silent browser substitution, weakened assertions, automatic commits or deployment. Final cumulative release gate, stress evidence, exact reconstruction and Windows installation/acceptance commands required. Follow [FINAL_LOCAL_ACCEPTANCE.md](FINAL_LOCAL_ACCEPTANCE.md) for the remaining 16 packages.

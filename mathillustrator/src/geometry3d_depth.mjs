@@ -3,13 +3,14 @@
 export function opaquePointOcclusion(faces,width,height,perspective){
  const validPoint=p=>Array.isArray(p)&&p.length>=3&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Number.isFinite(p[2])&&(!perspective||p[2]<3.5);
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid occlusion viewport.');
+ const metric=z=>perspective?1/(3.5-z):z;
  const cell=64,cols=Math.ceil(width/cell),rows=Math.ceil(height/cell),grid=new Map(),wide=[];
  const clamp=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(v/cell)));
  for(const face of faces){
   if(face?.opacity!==1||!Array.isArray(face.points)||face.points.length!==3||!face.points.every(validPoint))continue;
   const [a,b,c]=face.points,dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1],det=dx*ey-dy*ex;
   if(!Number.isFinite(det)||Math.abs(det)<1e-10)continue;
-  const item={a,b,c,dx,dy,ex,ey,det};
+  const item={a,b,c,dx,dy,ex,ey,det,depths:[metric(a[2]),metric(b[2]),metric(c[2])]};
   const x0=clamp(Math.min(a[0],b[0],c[0]),cols),x1=clamp(Math.max(a[0],b[0],c[0]),cols);
   const y0=clamp(Math.min(a[1],b[1],c[1]),rows),y1=clamp(Math.max(a[1],b[1],c[1]),rows);
   if((x1-x0+1)*(y1-y0+1)>64){wide.push(item);continue;}
@@ -17,18 +18,21 @@ export function opaquePointOcclusion(faces,width,height,perspective){
    const k=y*cols+x;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(item);
   }
  }
- const metric=z=>perspective?1/(3.5-z):z;
  const weights=(p,{a,dx,dy,ex,ey,det})=>{
   const x=p[0]-a[0],y=p[1]-a[1],u=(x*ey-y*ex)/det,v=(dx*y-dy*x)/det;
   return [1-u-v,u,v];
  };
- const delta=(p,item,w)=>w.reduce((sum,v,i)=>sum+v*metric([item.a,item.b,item.c][i][2]),0)-metric(p[2]);
+ const delta=(p,item,w)=>(0+w[0]*item.depths[0]+w[1]*item.depths[1]+w[2]*item.depths[2])-metric(p[2]);
  const occluded=p=>{
   if(!validPoint(p)||p[0]<0||p[1]<0||p[0]>=width||p[1]>=height)return false;
-  for(const item of [...(grid.get(clamp(p[1],rows)*cols+clamp(p[0],cols))||[]),...wide]){
+  const local=grid.get(clamp(p[1],rows)*cols+clamp(p[0],cols));
+  for(const bucket of [local,wide]){
+   if(!bucket)continue;
+   for(const item of bucket){
    const w=weights(p,item);
    if(Math.min(...w)<-1e-9)continue;
    if(delta(p,item,w)>1e-7)return true;
+   }
   }
   return false;
  };

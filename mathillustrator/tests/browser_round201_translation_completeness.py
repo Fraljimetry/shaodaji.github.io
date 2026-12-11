@@ -1,10 +1,10 @@
-"""Actual Chromium checks for construction-mode instructions, reversible locale and a11y."""
+"""Actual browser checks for construction-mode instructions, reversible locale and a11y."""
 import os
 from playwright.sync_api import sync_playwright
-from browser_smoke import inline_html
+from browser_smoke import inline_html, launch_portable_browser
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(headless=True,executable_path=os.getenv('MATHILLUSTRATOR_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=launch_portable_browser(pw)
     try:
         for width in (1440,768,390):
             page=browser.new_page(viewport={'width':width,'height':830})
@@ -24,7 +24,7 @@ with sync_playwright() as pw:
                     else:
                         assert ('Click ' in label or 'Drag ' in label or 'Choose ' in label),(width,language,tool,label)
             assert not errors,(width,errors)
-            print('ROUND201_CHROMIUM_TRANSLATION_PASS',width,flush=True)
+            print('ROUND201_BROWSER_TRANSLATION_PASS',width,flush=True)
             page.close()
     finally:
         browser.close()
