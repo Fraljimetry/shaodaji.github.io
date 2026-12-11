@@ -703,6 +703,7 @@ const zh=Object.freeze({
  "Shapes & curves": "图形与曲线",
  "Circles & curves": "圆与曲线",
  "Surfaces & solids": "曲面与立体",
+ "Circles & spheres": "圆与球面",
  "Circles & conics": "圆与圆锥曲线",
  "Polygons": "多边形",
  "Curves": "曲线",

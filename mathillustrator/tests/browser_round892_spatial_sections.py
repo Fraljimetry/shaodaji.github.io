@@ -22,13 +22,16 @@ with sync_playwright() as pw:
         assert font(spatial.first.locator('.section-toggle')) == planar_font
         assert float(planar_font[:-2]) < float(font(page.locator('#spatial-geometry-tools > h3 .section-toggle'))[:-2])
         before = order(spatial)
-        assert [x.removeprefix('▾').strip() for x in spatial.locator('.section-toggle').all_text_contents()] == ['Points','Lines & constructions','Circles & curves','Polygons','Planes','Surfaces & solids','Intersections','Measurements','Transformations']
+        assert [x.removeprefix('▾').strip() for x in spatial.locator('.section-toggle').all_text_contents()] == ['Points','Lines & constructions','Circles & spheres','Polygons','Planes','Solids','Intersections','Measurements','Transformations']
         for tool, label in {'circle':'Circle','parallelThrough':'Parallel line','perpendicularThrough':'Perpendicular line','normalPlane':'Normal line','bisectorPlane':'Bisector plane','translatedPoint':'Translation','rotatedPoint':'Rotation','reflectedPoint':'Plane reflection','axialReflection':'Line reflection','pointReflection':'Point reflection','dilatedPoint':'Dilation','crossSection':'Section'}.items():
             assert page.locator(f'[data-spatial-tool="{tool}"]').get_attribute('aria-label') == label, tool
         assert spatial.nth(1).locator('[data-spatial-tool="perpendicularFoot"]').count() == 1
-        assert spatial.nth(5).locator('[data-spatial-tool="circumsphere"]').count() == 1
+        assert spatial.nth(2).locator('[data-spatial-tool="circumsphere"]').count() == 1
         counts = [group.locator("[data-spatial-tool]").count() for group in spatial.all()]
-        assert counts == [3,8,1,2,6,10,3,6,6], counts
+        planar_counts = [group.locator('[data-tool-choice]').count() for group in planar.all()]
+        assert planar_counts == [3,9,8,6,6,2,3,5], planar_counts
+        assert all(2 <= n <= 9 and n % 3 != 1 for n in counts + planar_counts)
+        assert counts == [3,8,3,2,6,8,3,6,6], counts
         assert spatial.nth(1).locator('[data-spatial-tool="arrow"]').count() == 1
         assert spatial.nth(4).locator('[data-spatial-tool="normalPlane"]').count() == 1
         section = spatial.nth(1)
@@ -50,8 +53,9 @@ with sync_playwright() as pw:
                   'collapsed':{'geometry-curves':True,'spatial-geometry-triangle':True}}
         restored = browser.new_page(viewport={'width':1440,'height':900})
         restored.set_content(html({'mathillustrator-layout-v1':json.dumps(legacy)}),wait_until='load')
-        assert order(restored.locator('#construction-tools > .geometry-subgroup'))[:2] == ['circles-conics','basic-points']
+        assert order(restored.locator('#construction-tools > .geometry-subgroup'))[:3] == ['circles-conics','curves-loci','basic-points']
         assert restored.locator('[data-section-id="geometry-circles-conics"] .section-toggle').get_attribute('aria-expanded') == 'false'
+        assert restored.locator('[data-section-id="geometry-curves-loci"] .section-toggle').get_attribute('aria-expanded') == 'false'
         restored.locator('#scene3d-enable').evaluate("e=>{e.checked=true;e.dispatchEvent(new Event('change'))}")
         assert order(restored.locator('#geometry3d-palette > .geometry-subgroup'))[:3] == ['triangle','segment','point']
         for group in ('triangle','circle'):

@@ -35,7 +35,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds} from './plot3d.mjs?cut=polytope3';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round982';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode} from './math_labels.mjs?cut=round912';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=geometry-registry1';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=geometry-balance1';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=polytope3';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round975';
@@ -236,15 +236,16 @@ const spatialGlyphSvg=type=>{const body=spatialGlyphs[type==='intersectionCurve'
 const geometryRegistry=[
  {id:'basic-points',spatialId:'point',title:'Points',planar:['point','midpoint','pointOnObject'],spatial:['point','midpoint','pointOnObject']},
  {id:'lines-constructions',spatialId:'segment',title:'Lines & constructions',planar:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','angleBisector'],spatial:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','angleBisector']},
- {id:'circles-conics',spatialId:'circle',title:'Circles & curves',planar:['circle','circleDiameter','circleThrough3','circularArc','ellipse','tangentCircle','parabola','hyperbola','polyline','bezier','spline','closedSpline','freehand','locus'],spatial:['circle']},
+ {id:'circles-conics',spatialId:'circle',title:'Circles & conics',spatialTitle:'Circles & spheres',planar:['circle','circleDiameter','circleThrough3','circularArc','ellipse','tangentCircle','parabola','hyperbola'],spatial:['circle','sphere','circumsphere']},
  {id:'polygons-centers',spatialId:'triangle',title:'Polygons',planar:['triangle','rectangle','parallelogram','polygon','regularPolygon','triangleCenter'],spatial:['triangle','polygon']},
+ {id:'curves-loci',title:'Curves & loci',planar:['polyline','bezier','spline','closedSpline','freehand','locus']},
  {id:'planes',spatialId:'plane',title:'Planes',spatial:['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','normalPlane']},
- {id:'solids',spatialId:'tetrahedron',title:'Surfaces & solids',spatial:['sphere','circumsphere','tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid']},
+ {id:'solids',spatialId:'tetrahedron',title:'Solids',spatial:['tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid']},
  {id:'intersections',spatialId:'intersectionPoints',title:'Intersections',planar:['circleIntersection','generalIntersection'],spatial:['intersectionPoints','intersectionCurve','crossSection']},
  {id:'measurements',spatialId:'distanceMeasurement',title:'Measurements',planar:['angle','fixedLength','fixedAngle'],spatial:['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']},
  {id:'transformations',spatialId:'translatedPoint',title:'Transformations',planar:['translation','rotation','reflection','dilation','circleInversion'],spatial:['translatedPoint','rotatedPoint','reflectedPoint','axialReflection','pointReflection','dilatedPoint']}
 ];
-const spatialToolGroups=[['Navigation',['camera','select'],'camera'],...geometryRegistry.filter(g=>g.spatial).map(g=>[g.title,g.spatial,g.spatialId])];
+const spatialToolGroups=[['Navigation',['camera','select'],'camera'],...geometryRegistry.filter(g=>g.spatial).map(g=>[g.spatialTitle??g.title,g.spatial,g.spatialId])];
 const spatialLegacyToolNames=Object.freeze({circle:'Circle through 3 points',parallelThrough:'Parallel through point',perpendicularThrough:'Perpendicular through point',normalPlane:'Normal to plane',bisectorPlane:'Perpendicular bisector plane',translatedPoint:'Translate object',rotatedPoint:'Rotate object',reflectedPoint:'Reflect object',axialReflection:'Axial reflection',dilatedPoint:'Dilate object',crossSection:'Cross-section'});
 function syncSpatialToolButtons(){
  const mode=$('geometry3d-tool').value;
@@ -4598,9 +4599,16 @@ function setupInterface(){
  }
  // The former spatial Shapes & Surfaces group was split. Preserve its
  // disclosure state for the new circle group, without overriding saved state.
- if(uiPrefs.geometryRegistryVersion!==1){
+ if(![1,2].includes(uiPrefs.geometryRegistryVersion)){
   if(!Object.hasOwn(uiPrefs.collapsed,'spatial-geometry-circle')&&Object.hasOwn(uiPrefs.collapsed,'spatial-geometry-triangle'))uiPrefs.collapsed['spatial-geometry-circle']=uiPrefs.collapsed['spatial-geometry-triangle'];
   uiPrefs.geometryRegistryVersion=1;
+ }
+ // Split the former merged circle/curve group, preserving its saved position and disclosure.
+ if(uiPrefs.geometryRegistryVersion!==2){
+  const groups=uiPrefs.geometryGroups;
+  if(Array.isArray(groups)&&groups.includes('circles-conics')&&!groups.includes('curves-loci'))groups.splice(groups.indexOf('circles-conics')+1,0,'curves-loci');
+  if(!Object.hasOwn(uiPrefs.collapsed,'geometry-curves-loci')&&Object.hasOwn(uiPrefs.collapsed,'geometry-circles-conics'))uiPrefs.collapsed['geometry-curves-loci']=uiPrefs.collapsed['geometry-circles-conics'];
+  uiPrefs.geometryRegistryVersion=2;
  }
  // Old and malformed order entries cannot move settings out of the group.
  if(Array.isArray(uiPrefs.sections)){
