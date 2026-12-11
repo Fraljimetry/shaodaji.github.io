@@ -1,8 +1,7 @@
-import {clone,validateDoc} from './model.mjs?cut=round1038';
+import {clone,validateDoc} from './model.mjs?cut=round1041';
 import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1038';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1038';
-import {remapCurveSliders} from './plot_modes.mjs?cut=round1022';
+import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round1043';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1041';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.
@@ -15,18 +14,6 @@ export function captureEditorClipboard(doc,dimension,{geometry=[],plots=[],slide
  return {version:3,dimension,content,sliders:clone(selected),sourceNames:source.map(s=>s.name)};
 }
 function expressions(o){return [...(o.xyExpr??[]),...Object.values(o.measureExpr??{}),...(o.xyzExpr??[]),o.transformParameterExpr,o.expr,o.xExpr,o.yExpr,o.rExpr].filter(x=>typeof x==='string');}
-function remapPlanar(o,names,mapping,destinationNames){
- if(o.xyExpr)o.xyExpr=o.xyExpr.map(x=>remapScalarNames(x,mapping));
- if(o.measureExpr)o.measureExpr=Object.fromEntries(Object.entries(o.measureExpr).map(([k,x])=>[k,remapScalarNames(x,mapping)]));
- const rewrite=(key,vars)=>{o[key]=remapCurveSliders(o[key],vars,names,mapping,destinationNames);};
- if(o.type==='function')rewrite('expr',['x']);
- if(o.type==='implicit')o.expr=o.expr.split('=').map(x=>remapCurveSliders(x,['x','y'],names,mapping,destinationNames)).join('=');
- if(o.type==='domainColoring')rewrite('expr',['z','i']);
- if(o.type==='vectorField'){rewrite('xExpr',['x','y']);rewrite('yExpr',['x','y']);}
- if(o.type==='parametric'){
-  const vars=o.parameter?[o.parameter]:['u','v'];rewrite('xExpr',vars);rewrite('yExpr',vars);if(o.polar)rewrite('rExpr',['t']);
- }
-}
 export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
  if(!clip||clip.version!==3||![2,3].includes(clip.dimension)||!Array.isArray(clip.sliders)||!Array.isArray(clip.sourceNames)||(!clip.content&&!clip.sliders.length))throw Error('Invalid mixed clipboard.');
  if(clip.sourceNames.length>64||new Set(clip.sourceNames).size!==clip.sourceNames.length||!clip.sourceNames.every(validSliderName))throw Error('Invalid clipboard slider identity.');
@@ -47,12 +34,13 @@ export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
   if(clip.dimension===2&&offset!==0)copy.xy=copy.xy.map(v=>v+offset);
   staged.algebra??={sliders:[]};staged.algebra.sliders.push(copy);
  }
- if(mapping.size)for(const o of copied){
+ if(mapping.size||clip.dimension===2)for(const o of copied){
   if(clip.dimension===2)remapPlanar(o,clip.sourceNames,mapping,staged.algebra.sliders.map(s=>s.name));
   else {if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(x=>remapScalarNames(x,mapping));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=remapScalarNames(o.transformParameterExpr,mapping);}
  }
  const names=new Set();let geometry=[],plots=[];
  if(content){
+  if(clip.dimension===2)content.sourceNames=staged.algebra?.sliders?.map(s=>s.name)??[];
   if(clip.dimension===2)geometry=pasteObjectSelection(staged,content,{offset});
   else ({geometry,plots}=pasteSpatialMixedSelection(staged,content,{parameterNames:names}));
  }

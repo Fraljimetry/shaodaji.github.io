@@ -116,8 +116,21 @@ const geometryLabelStems=Object.fromEntries(Object.entries({
  d:'distanceMeasurement','\\theta':'angle angleMeasurement fixedAngle dihedralAngleMeasurement linePlaneAngleMeasurement',
  A:'surfaceAreaMeasurement',V:'volumeMeasurement'
 }).flatMap(([stem,types])=>types.split(' ').map(type=>[type,stem])));
-export function newGeometryLabel(objects,type,explicitName){
- const stem=geometryLabelStems[type];if(!stem)return undefined;
+// Affine copies preserve their mathematical category, including nested copies.
+// Inversion may change the category or introduce a puncture; use a neutral
+// curve label rather than promising a line or circle for every configuration.
+function geometryLabelType(objects,object){
+ const seen=new Set();
+ while(object?.type==='transformCopy'){
+  if(object.transform==='invert')return 'freehand';
+  if(seen.has(object.id))return 'freehand';
+  seen.add(object.id);
+  object=objects.find(item=>item.id===object.refs?.[0]);
+ }
+ return geometryLabelStems[object?.type]?object.type:'freehand';
+}
+export function newGeometryLabel(objects,type,explicitName,object){
+ const stem=geometryLabelStems[type==='transformCopy'&&object?geometryLabelType(objects,object):type];if(!stem)return undefined;
  if(explicitName&&/^[A-Za-z][A-Za-z0-9_]*$/.test(explicitName))return automaticMathLabel(explicitName)??'\\mathrm{'+explicitName.replace(/_/g,'\\_')+'}';
  const normalize=v=>(automaticMathLabel(v)??v).replace(/_\{([A-Za-z0-9])\}/g,'_$1');
  const used=new Set(objects.flatMap(o=>[o.pointLabel,o.displayLabel,o.name]).filter(Boolean).map(normalize));

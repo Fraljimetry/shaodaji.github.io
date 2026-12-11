@@ -1,14 +1,30 @@
 import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1009';
 import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round1022';
-import {append,clone,validateDoc} from './model.mjs?cut=round1038';
-import {recalculateAlgebra} from './algebra.mjs?cut=round1022';
+import {append,clone,validateDoc} from './model.mjs?cut=round1041';
+import {remapCurveSliders} from './plot_modes.mjs?cut=round1022';
+import {recalculateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected
  * object so copies can be moved independently of the originals. Nothing is
  * written to the operating-system clipboard or the project JSON schema. */
 export function captureObjectSelection(doc,selectedIds){
  const graph=createDependencyGraph(doc.objects);
- return captureDependencySnapshot(graph,selectedIds,{missing:'Missing clipboard dependency.',cyclic:'Cyclic clipboard dependency.'});
+ const snapshot=captureDependencySnapshot(graph,selectedIds,{missing:'Missing clipboard dependency.',cyclic:'Cyclic clipboard dependency.'});
+ if(snapshot)snapshot.sourceNames=(doc.algebra?.sliders??[]).map(s=>s.name);
+ return snapshot;
+}
+
+export function remapPlanar(o,names,mapping,destinationNames){
+ if(o.xyExpr)o.xyExpr=o.xyExpr.map(x=>remapScalarNames(x,mapping));
+ if(o.measureExpr)o.measureExpr=Object.fromEntries(Object.entries(o.measureExpr).map(([k,x])=>[k,remapScalarNames(x,mapping)]));
+ const rewrite=(key,vars)=>{o[key]=remapCurveSliders(o[key],vars,names,mapping,destinationNames);};
+ if(o.type==='function')rewrite('expr',['x']);
+ if(o.type==='implicit')o.expr=o.expr.split('=').map(x=>remapCurveSliders(x,['x','y'],names,mapping,destinationNames)).join('=');
+ if(o.type==='domainColoring')rewrite('expr',['z','i']);
+ if(o.type==='vectorField'){rewrite('xExpr',['x','y']);rewrite('yExpr',['x','y']);}
+ if(o.type==='parametric'){
+  const vars=o.parameter?[o.parameter]:['u','v'];rewrite('xExpr',vars);rewrite('yExpr',vars);if(o.polar)rewrite('rExpr',['t']);
+ }
 }
 
 /** Mutates a document only after callers arrange rollback (the editor's
@@ -35,6 +51,7 @@ export function pasteObjectSelection(doc,clip,{offset=0.5}={}){
   for(const original of clip.objects){
    if(mapped.has(original.id))throw Error('Invalid clipboard object identity.');
    const copy=clone(original),oldId=copy.id;
+   if(clip.sourceNames)remapPlanar(copy,clip.sourceNames,new Map(),(doc.algebra?.sliders??[]).map(s=>s.name));
    if(copy.refs){copy.refs=copy.refs.map(id=>{if(!mapped.has(id))throw Error('Unordered clipboard dependency.');return mapped.get(id);});}
    if(copy.edgeOf){if(!mapped.has(copy.edgeOf))throw Error('Unordered clipboard dependency.');copy.edgeOf=mapped.get(copy.edgeOf);}
    delete copy.id;delete copy.name;

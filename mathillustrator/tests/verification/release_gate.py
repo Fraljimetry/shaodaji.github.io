@@ -105,6 +105,8 @@ def command_specs(profile, cases):
         ('browser-ux-placement', [py, 'tests/browser_ux01_spatial_placement.py'], 150, 'browser'),
         ('browser-ux-selection', [py, 'tests/browser_ux02_spatial_cycle.py'], 150, 'browser'),
         ('browser-ux-drag', [py, 'tests/browser_ux04_spatial_drag.py'], 150, 'browser'),
+        ('browser-consistency-tools', [py, 'tests/browser_round1040_consistency.py'], 120, 'browser'),
+        ('browser-consistency-gestures', [py, 'tests/browser_round1042_consistency.py'], 120, 'browser'),
         ('browser-ai-tutorial', [py, 'tests/browser_ai_project_tutorial.py'], 150, 'browser'),
         ('browser-spatial-preview', [py, 'tests/browser_round527_spatial_preview.py'], 150, 'browser'),
         ('browser-show-navigation', [py, 'tests/browser_show_navigation.py'], 120, 'browser'),

@@ -90,3 +90,23 @@ test('registered spatial geometry and planar geometry have mathematical label co
  assert.equal(newGeometryLabel([], 'normalPlane'),'\\ell_1');
  assert.equal(newGeometryLabel([], 'freehand'),'k_1');
 });
+
+test('planar transformation labels follow mathematical categories, not implementation type',()=>{
+ const d=newDoc(),a=addPoint(d,[0,0]),b=addPoint(d,[2,0]);
+ const copy=(source,transform='rotate',extra={})=>append(d,{type:'transformCopy',refs:[source.id,a.id],transform,amount:1,...extra});
+ for(const [type,stem] of [['segment','s'],['arrow','v'],['line','\\ell'],['circle','c'],['ellipse','e']]){
+  const source=append(d,{type,refs:[a.id,b.id]});
+  const first=copy(source),second=copy(first,'dilate');
+  assert.equal(first.displayLabel,stem+'_2');assert.equal(second.displayLabel,stem+'_3');
+  assert.equal(copy(source,'rotate',{name:'Image_'+type}).displayLabel,'\\mathrm{Image\\_'+type+'}');
+  assert.equal(copy(source,'rotate',{displayLabel:''}).displayLabel,'');
+  assert.equal(copy(source,'rotate',{displayLabelMode:'plain'}).displayLabel,undefined);
+  assert.match(copy(source,'invert').displayLabel,/^k_/);
+ }
+ assert.ok(copy(b).pointLabel);assert.equal(copy(b).displayLabel,undefined);
+});
+test('explicit names survive the legacy named transformation command',()=>{
+ const d=newDoc();command(d,'A=(0,0)');command(d,'B=(2,0)');
+ command(d,'s=Segment(A,B)');
+ const result=command(d,'R=Rotate(s,A,1)');assert.equal(result.displayLabel,'R');
+});

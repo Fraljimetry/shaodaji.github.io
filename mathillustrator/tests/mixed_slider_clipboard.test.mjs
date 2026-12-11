@@ -62,3 +62,12 @@ test('cross-project longest-token conflicts reject instead of changing plot mean
  const d=newDoc();createSlider(d,'k',{value:2});createSlider(d,'m',{value:3});const f=command(d,'f(x)=xk+m');const c=capture(d,2,{geometry:[f.id],sliders:['m']});
  const target=newDoc();createSlider(target,'k');createSlider(target,'xk');const before=JSON.stringify(target);assert.throws(()=>paste(target,c),/incompatible destination bindings/);assert.equal(JSON.stringify(target),before);
 });
+
+test('ordinary planar copy rejects ambiguous destination plot tokenization atomically',async()=>{
+ const {captureObjectSelection,pasteObjectSelection}=await import('../src/object_clipboard.mjs');
+ const source=newDoc();createSlider(source,'k',{value:2});const f=command(source,'f(x)=xk');
+ const clip=captureObjectSelection(source,[f.id]);
+ const target=newDoc();createSlider(target,'k',{value:3});createSlider(target,'xk',{value:9});
+ const before=JSON.stringify(target);assert.throws(()=>pasteObjectSelection(target,clip),/incompatible destination bindings/);assert.equal(JSON.stringify(target),before);
+ const compatible=newDoc();createSlider(compatible,'k',{value:4});const [id]=pasteObjectSelection(compatible,clip);assert.equal(parseExpression(compatible.objects.find(o=>o.id===id).expr,scalarValues(compatible))(3),12);
+});

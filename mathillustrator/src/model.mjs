@@ -1,4 +1,4 @@
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1038';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1041';
 import {clone} from './project_snapshot.mjs?cut=round983';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round1022';
 import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round308';
@@ -9,7 +9,7 @@ import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round1022';
 import {compileRegionCondition} from './region_condition.mjs?cut=round1022';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round1038';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1041';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1022';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
@@ -237,7 +237,7 @@ export function append(doc,obj){
   if(o.pointLabel===undefined&&o.pointLabelMode==='latex')o.pointLabel=newPointLabel(doc.objects,obj.name);
  }else if(!['text','node','morphism'].includes(obj.type)){
   if(o.displayLabelMode===undefined)o.displayLabelMode='latex';
-  if(o.displayLabel===undefined&&o.displayLabelMode==='latex'){const label=newGeometryLabel(doc.objects,o.type,obj.name);if(label!==undefined)o.displayLabel=label;}
+  if(o.displayLabel===undefined&&o.displayLabelMode==='latex'){const label=newGeometryLabel(doc.objects,o.type,obj.name,o);if(label!==undefined)o.displayLabel=label;}
  }
  if(['text','node','morphism'].includes(obj.type)&&o.textMode===undefined)o.textMode='latex';
  if(obj.type==='morphism'){if(o.labelAvoid===undefined)o.labelAvoid=true;if(o.routing===undefined)o.routing='direct';if(o.labelDistance===undefined)o.labelDistance=10;}
@@ -677,7 +677,7 @@ export function command(doc,source){
   if(!object||!object.id)throw Error('Construction did not create an object.');
   object.name=name;
   if(pointRole(object,id=>get(doc,id))&&object.pointLabelMode==='latex')object.pointLabel=newPointLabel(doc.objects.filter(o=>o.id!==object.id),name);
-  else if(object.displayLabelMode==='latex'&&object.displayLabel!==undefined)object.displayLabel=newGeometryLabel(doc.objects.filter(o=>o.id!==object.id),object.type,name);
+  else if(object.displayLabelMode==='latex'&&object.displayLabel!==undefined)object.displayLabel=newGeometryLabel(doc.objects.filter(o=>o.id!==object.id),object.type,name,object);
   return object;
  }
 
