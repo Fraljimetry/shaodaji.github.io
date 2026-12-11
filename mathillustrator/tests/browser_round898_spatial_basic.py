@@ -10,10 +10,12 @@ with sync_playwright() as pw:
         page.set_content(inline_html(expose_state=True),wait_until='load')
         basic=page.locator('#spatial-basic-tools');geometry=page.locator('#spatial-geometry-tools')
         expect(basic).to_be_hidden()
+        assert page.locator('#basic-tools [data-tool-choice]').evaluate_all("es=>es.map(e=>e.dataset.toolChoice)") == ['select','pan','slider']
         page.locator('#scene3d-enable').check()
         expect(basic).to_be_visible()
         assert basic.evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('#spatial-geometry-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)")
         expect(basic.locator('.tool')).to_have_count(3)
+        assert basic.locator('.tool').evaluate_all("es=>es.map(e=>e.dataset.spatialTool??e.id)") == ['select','camera','spatial-add-slider']
         expect(geometry.locator('[data-spatial-tool=camera], [data-spatial-tool=select]')).to_have_count(0)
         basic.locator('[data-spatial-tool=select]').click()
         expect(basic.locator('[data-spatial-tool=select]')).to_have_attribute('aria-pressed','true')

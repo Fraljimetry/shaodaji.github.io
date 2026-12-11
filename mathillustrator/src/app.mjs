@@ -245,7 +245,7 @@ const geometryRegistry=[
  {id:'measurements',spatialId:'distanceMeasurement',title:'Measurements',planar:['angle','fixedLength','fixedAngle'],spatial:['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']},
  {id:'transformations',spatialId:'translatedPoint',title:'Transformations',planar:['translation','rotation','reflection','dilation','circleInversion'],spatial:['translatedPoint','rotatedPoint','reflectedPoint','axialReflection','pointReflection','dilatedPoint']}
 ];
-const spatialToolGroups=[['Navigation',['camera','select'],'camera'],...geometryRegistry.filter(g=>g.spatial).map(g=>[g.spatialTitle??g.title,g.spatial,g.spatialId])];
+const spatialToolGroups=[['Navigation',['select','camera'],'camera'],...geometryRegistry.filter(g=>g.spatial).map(g=>[g.spatialTitle??g.title,g.spatial,g.spatialId])];
 const spatialLegacyToolNames=Object.freeze({circle:'Circle through 3 points',parallelThrough:'Parallel through point',perpendicularThrough:'Perpendicular through point',normalPlane:'Normal to plane',bisectorPlane:'Perpendicular bisector plane',translatedPoint:'Translate object',rotatedPoint:'Rotate object',reflectedPoint:'Reflect object',axialReflection:'Axial reflection',dilatedPoint:'Dilate object',crossSection:'Cross-section'});
 function syncSpatialToolButtons(){
  const mode=$('geometry3d-tool').value;
@@ -2581,9 +2581,17 @@ function renderProperties3D(root){
    for(const [i,axis] of ['x','y','z'].entries()){
     const read=()=>{const live=doc.scene3d.geometry.find(o=>o.id===spatial.id);return live?.xyzExpr?.[i]??resolveCommittedSpatial(doc.scene3d.geometry).get(spatial.id)?.xyz?.[i]??'—';};
     const input=coordinateInput(coords,axis,{read,format:displayCoordinate,editable:spatial.type==='point'&&!spatial.transform&&Boolean(xyz||spatial.xyzExpr),expression:Boolean(spatial.xyzExpr)});
-    input.onchange=()=>{const previous=read();const text=input.value.trim();if(text===String(previous))return;
+    if(!input.disabled)input.addEventListener('input',()=>{
+     const expression=root.querySelector('.construction-expression-editor');
+     const live=doc.scene3d.geometry.find(o=>o.id===spatial.id);
+     if(!expression||document.activeElement===expression||!live||live.type!=='point'||live.transform)return;
+     const values=[...(live.xyzExpr??live.xyz)];
+     try{const text=input.value.trim();if(!text)return;values[i]=live.xyzExpr?text:numericExpression(text);expression.value=`(${values.map(displayCoordinate).join(', ')})`;}catch{/* Keep the last valid draft. */}
+    });
+    input.onchange=()=>{const previous=read();const text=input.value.trim();if(text===String(previous)){synchronizeConstructionExpression();return;}
      try{const ok=edit(o=>{if(o.xyzExpr){const next=[...o.xyzExpr];next[i]=text;applySpatialConstructionExpression(doc,o.id,`(${next.join(', ')})`);}else{o.xyz[i]=numericExpression(text);}});if(ok===false)input.value=displayCoordinate(previous);else input.value=displayCoordinate(read());}
      catch(error){notice(error.message);input.value=displayCoordinate(previous);}
+     finally{synchronizeConstructionExpression();}
     };
    }
   }
@@ -5004,7 +5012,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
    const drawingContext=active===document.body||active===$('drawing')||!!active?.classList?.contains('object');
    if(drawingContext){e.preventDefault();if(in3D()){const keys=spatialGeometryPlotKeys();if(keys.length)deleteSpatialSelection(keys);}else deleteSelected();}
   }
-  else if(e.key==='Escape'){if(cancelSpatialInteraction())return;if(drag)cancelDrag();clearDraft();if(in3D())selectSpatial(null);else select(null);selectTool('select');}
+  else if(e.key==='Escape'){if(cancelSpatialInteraction())return;if(drag)cancelDrag();clearDraft();if(in3D()){selectSpatial(null);selectSpatialTool('select');}else{select(null);selectTool('select');}}
   else if(e.key==='Enter'&&in3D()&&['polygon','polytope'].includes(spatialDraft?.mode)){e.preventDefault();commitSpatialShape();}
   else if(e.key==='Enter'&&['polyline','spline'].includes(tool)){finishDraft();}
   else{const next=canvasShortcut(e,document.activeElement,$('drawing'),false,in3D());if(next){e.preventDefault();if(in3D())selectSpatialTool(next);else selectTool(next);}}

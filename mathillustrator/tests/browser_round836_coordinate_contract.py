@@ -22,10 +22,14 @@ with sync_playwright() as pw:
         assert coords.nth(0).input_value()=='1.123457'
         page.locator('[data-spatial-id="g2"]').click()
         assert coords.nth(0).input_value()=='t'
-        coords.nth(0).fill('2*t');coords.nth(0).press('Tab')
+        coords.nth(0).fill('2*t')
+        assert page.locator('#properties .construction-expression-editor').input_value()=='(2*t, 0, 0)'
+        assert '2*t' not in page.evaluate('window.__round36Snapshot()')
+        coords.nth(0).press('Tab')
         assert '2*t' in page.locator('#properties .construction-expression-editor').input_value()
         coords.nth(0).fill('missing');coords.nth(0).press('Tab')
         assert coords.nth(0).input_value()=='2*t'
+        assert page.locator('#properties .construction-expression-editor').input_value()=='(2*t, 0, 0)'
         # Undefined geometry must not disable the formula used to repair it.
         entry.fill('C=(1/(t-1),0,0)');entry.press('Enter')
         page.locator('[data-spatial-id="g3"]').click()
