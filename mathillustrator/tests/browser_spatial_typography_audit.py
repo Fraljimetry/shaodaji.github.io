@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             for lang in ('en','zh'):
                 page.locator('#ui-language').select_option(lang)
                 assert page.evaluate('''()=>{const r=document.querySelector('#properties [data-property-label="Name"]'),i=r.querySelector('input');return i.getBoundingClientRect().width>=r.getBoundingClientRect().width-2}'''),(width,lang,'Name editor not full width')
-                assert page.evaluate('''()=>{const fields=['X','Y','Z'].map(k=>document.querySelector(`#properties [data-property-label="${k}"] input`).getBoundingClientRect());return fields.every(r=>Math.abs(r.left-fields[0].left)<1&&Math.abs(r.width-fields[0].width)<1)}'''),(width,lang,'coordinate alignment')
+                assert page.evaluate('''()=>{const fields=[...document.querySelectorAll("#properties .spatial-coordinate-grid input")].map(e=>e.getBoundingClientRect());return fields.length===3&&fields.every(r=>Math.abs(r.width-fields[0].width)<1&&Math.abs(r.top-fields[0].top)<1)&&fields.every((r,i)=>!i||r.left>=fields[i-1].right)}'''),(width,lang,'coordinate alignment')
         m=page.locator('text[data-geometry3d-measurement="m"]')
         assert m.get_attribute('xml:space')=='preserve','measurement label loses authored spaces'
         assert m.text_content()=='距离  d: 1'

@@ -7,7 +7,6 @@ export function safeCoord3D(p){
 const scale=(a,s)=>a.map(v=>v*s);
 // Direct division avoids overflow of reciprocal scales for subnormal lengths.
 const divide=(a,s)=>a.map(v=>v/s);
-const EPS=1e-10;
 function frame(a,b,c){
  const u=sub(b,a),v=sub(c,a),size=Math.max(norm(u),norm(v));
  if(!size)return null;

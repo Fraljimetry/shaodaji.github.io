@@ -21,7 +21,7 @@ with sync_playwright() as pw:
           const v=s.viewBox.baseVal, clips=[];for(const q of [...dots,...paths]){const bb=q.getBBox(),t=s.getCTM().inverse().multiply(q.getCTM()), sw=parseFloat(getComputedStyle(q).strokeWidth)/2;const pad=getComputedStyle(q).stroke==='none'?0:sw; const corners=[[bb.x,bb.y],[bb.x+bb.width,bb.y],[bb.x,bb.y+bb.height],[bb.x+bb.width,bb.y+bb.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(t));if(corners.some(p=>p.x-pad<v.x-.001||p.y-pad<v.y-.001||p.x+pad>v.x+v.width+.001||p.y+pad>v.y+v.height+.001))clips.push(q.tagName);}
           return {tool:b.dataset.spatialTool, size:[getComputedStyle(s).width,getComputedStyle(s).height],viewBox:s.getAttribute('viewBox'),overlaps,clearance,clips};
         })''')
-        assert len(results)==51
+        assert len(results)==45
         assert all(r['size']==['27px','27px'] and r['viewBox']=='-1.5 -1.5 27 27' for r in results)
         print(json.dumps(results,indent=2))
     finally:browser.close()

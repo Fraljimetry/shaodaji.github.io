@@ -1,7 +1,7 @@
-import {clone,validateDoc} from './model.mjs?cut=round1017';
+import {clone,validateDoc} from './model.mjs?cut=round1020';
 import {validSliderName,recalculateAlgebra,validateAlgebra} from './algebra.mjs?cut=round1003';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1017';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1017';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1020';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1020';
 import {remapCurveSliders} from './plot_modes.mjs?cut=round1017';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
