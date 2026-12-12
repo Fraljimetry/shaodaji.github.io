@@ -21,6 +21,10 @@ export function spatialObjectMeasurements(type,shape){
   return rows;
  }
  if(['triangle','polygon','crossSection'].includes(type)&&Number.isFinite(shape.area))return [[shape.approximateMeasurements?'Approx. perimeter':'Perimeter',shape.perimeter??shape.vertices.reduce((s,p,i)=>s+spatialDistance(p,shape.vertices[(i+1)%shape.vertices.length]),0)],[shape.approximateMeasurements?'Approx. area':'Area',shape.area]];
+ if(type==='circularArc')return [['Radius',shape.radius],['Arc length',shape.radius*Math.abs(shape.sweep)]];
+ if(type==='ellipse')return [['Semimajor axis',Math.max(norm(shape.u),norm(shape.v))],['Semiminor axis',Math.min(norm(shape.u),norm(shape.v))],['Area',Math.PI*norm(shape.u)*norm(shape.v)]];
+ if(type==='parabola')return [['Focal length',shape.p]];
+ if(type==='hyperbola')return [['Transverse semiaxis',norm(shape.u)],['Conjugate semiaxis',norm(shape.v)]];
  if(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle','sphere','circumsphere'].includes(type)&&Number.isFinite(shape.radius)&&shape.radius>0){
   const r=shape.radius;
   return ['sphere','circumsphere'].includes(type)?[['Radius',r],['Diameter',2*r],['Surface area',4*Math.PI*r*r],['Volume',4*Math.PI*r*r*r/3]]:[['Radius',r],['Diameter',2*r],['Circumference',2*Math.PI*r],['Area',Math.PI*r*r]];

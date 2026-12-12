@@ -1,3 +1,4 @@
+import {planarMeasurementTypes,planarMeasurementAccepts} from './planar_measurement_types.mjs';
 import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
 import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1144';
 import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1144';
@@ -12,7 +13,7 @@ import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
 import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1144';
 import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round1144';
 import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit,projectedPlotHits} from './geometry3d_depth.mjs?cut=round1144';
-import {spatialConstructionPaths,resolveSpatialConstruction,spatialRegularPolygon,spatialTriangleCenter,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
+import {spatialConstructionPaths,resolveSpatialConstruction,spatialRegularPolygon,spatialQuadrilateral,spatialOrientedCircle,spatialTriangleCenter,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
 import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialToolAccepts,spatialToolCandidates,spatialPlotIntersectionCandidates,spatialPlotSectionCandidates,spatialRelationAccepts,spatialToolArity,spatialPointType,spatialFillable,spatialFillEnabled,spatialFillColor} from './geometry3d_model.mjs?cut=round1144';
 import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round1144';
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round1144';
@@ -27,7 +28,7 @@ import {compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} 
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1144';
 import {toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1145';
-import {planarPropertyMeasurements} from './geometry_measurements.mjs?cut=round1144';
+import {planarPropertyMeasurements,planarAnnotationMeasurement,planarMeasurementLabel} from './geometry_measurements.mjs?cut=round1144';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round1144';
 import {canvasShortcut,shortcutForTool,spatialShortcutForTool} from './keyboard_shortcuts.mjs?cut=round1144';
 import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round1144';
@@ -202,6 +203,7 @@ const sectionGlyph=()=>{
  return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
 };
 const spatialGlyphs=Object.freeze({
+ invertedPoint:'<circle cx="8" cy="12" r="8"/><ellipse cx="8" cy="12" rx="8" ry="3.5"/><path d="M8 12H21.2"/>'+glyphDots([[8,12],[8+64/13.2,12],[21.2,12]]),
  plotTangent:'<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10),
  plotNormal:'<path d="M2 17Q12 9 22 17M4 20Q12 13 20 20M12 13V2"/>'+glyphDot(12,13),
  plotTangentPlane:`<path d="M2 19Q12 9 22 19M4 22Q12 15 20 22${planeGlyphPath(1,16,23,6)}"/>`+glyphDot(12,14),
@@ -239,19 +241,27 @@ const spatialGlyphs=Object.freeze({
 });
 glyph.plotTangent='<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10);
 glyph.plotNormal='<path d="M3 19Q12 1 21 19M12 2V22"/>'+glyphDot(12,10);
+Object.assign(glyph,{
+ distanceMeasurement:glyph.fixedLength,
+ areaMeasurement:'<path d="M2 18L5 4L16 2L22 13L15 22Z" fill="currentColor" fill-opacity=".23"/>',
+ perimeterMeasurement:'<path d="M2 19L5 4L21 7L19 22Z" stroke-width="2.8"/>',
+ arcLengthMeasurement:'<circle cx="12" cy="13" r="9" opacity=".35"/><path d="M4.206 8.5A9 9 0 0 1 19.794 8.5" stroke-width="2.8"/>'+glyphDots([[4.206,8.5],[19.794,8.5]]),
+ slopeMeasurement:'<path d="M2 21L22 3"/><path d="M2 21H22V3" stroke-dasharray="2.5 2"/><path d="M17 21V16H22"/>' 
+});
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[({intersectionCurve:'planeIntersection'})[type]??type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 // One ordered category registry for both dimensions; tool IDs remain stable.
 const geometryRegistry=[
  {id:'basic-points',spatialId:'point',title:'Points',planar:['point','midpoint','pointOnObject'],spatial:['point','midpoint','pointOnObject']},
- {id:'lines-constructions',spatialId:'segment',title:'Lines & constructions',planar:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','angleBisector','plotTangent','plotNormal'],spatial:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','angleBisector','plotTangent']},
- {id:'circles-conics',spatialId:'circle',title:'Circles & conics',spatialTitle:'Circles & spheres',planar:['circle','circleDiameter','circleThrough3','circularArc','ellipse','tangentCircle','parabola','hyperbola'],spatial:['circle','sphere','circumsphere']},
- {id:'polygons-centers',spatialId:'triangle',title:'Polygons',planar:['triangle','rectangle','parallelogram','polygon','regularPolygon','triangleCenter'],spatial:['triangle','polygon','triangleCenter']},
- {id:'curves-loci',title:'Curves & loci',planar:['polyline','bezier','spline','closedSpline','freehand','locus']},
+ {id:'lines-constructions',spatialId:'segment',title:'Lines & constructions',planar:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','angleBisector','plotTangent','plotNormal','circleIntersection'],spatial:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','angleBisector','plotTangent']},
+ {id:'circles-conics',spatialId:'circle',title:'Circles & conics',spatialTitle:'Circles & conics',planar:['circle','circularArc','ellipse','parabola','hyperbola'],spatial:['circle','circularArc','ellipse','parabola','hyperbola']},
+ {id:'spheres',spatialId:'spheres',title:'Spheres',spatial:['sphere','circumsphere']},
+ {id:'polygons-centers',spatialId:'triangle',title:'Polygons',planar:['triangle','rectangle','parallelogram','polygon','regularPolygon','triangleCenter'],spatial:['triangle','rectangle','parallelogram','polygon','regularPolygon','triangleCenter']},
+ {id:'curves-loci',spatialId:'polyline',spatialTitle:'Curves',title:'Curves & loci',spatial:['polyline','bezier','spline'],planar:['polyline','bezier','spline','closedSpline','freehand','locus']},
  {id:'planes',spatialId:'plane',title:'Planes',spatial:['plane','parallelPlane','perpendicularPlane','normalPlane','tangentPlane','bisectorPlane']},
  {id:'solids',spatialId:'tetrahedron',title:'Solids',spatial:['tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid']},
- {id:'intersections',spatialId:'intersectionPoints',title:'Intersections',planar:['circleIntersection','generalIntersection'],spatial:['intersectionPoints','intersectionCurve','crossSection']},
- {id:'measurements',spatialId:'distanceMeasurement',title:'Measurements',planar:['angle','fixedLength','fixedAngle'],spatial:['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']},
- {id:'transformations',spatialId:'translatedPoint',title:'Transformations',planar:['translation','rotation','reflection','dilation','circleInversion'],spatial:['translatedPoint','rotatedPoint','reflectedPoint','axialReflection','pointReflection','dilatedPoint']}
+ {id:'intersections',spatialId:'intersectionPoints',title:'Intersections',spatial:['intersectionPoints','intersectionCurve','crossSection']},
+ {id:'measurements',spatialId:'distanceMeasurement',title:'Measurements',planar:['distanceMeasurement','angle','areaMeasurement','perimeterMeasurement','arcLengthMeasurement','slopeMeasurement'],spatial:['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']},
+ {id:'transformations',spatialId:'translatedPoint',title:'Transformations',planar:['translation','rotation','reflection','dilation','circleInversion'],spatial:['translatedPoint','rotatedPoint','reflection','dilatedPoint','invertedPoint']}
 ];
 const spatialToolGroups=[['Navigation',['select','camera'],'camera'],...geometryRegistry.filter(g=>g.spatial).map(g=>[g.spatialTitle??g.title,g.spatial,g.spatialId])];
 const spatialLegacyToolNames=Object.freeze({plotSectionSegment:'Intersection line',plotSectionCircle:'Intersection circle',linePlotIntersection:'Intersection',pointOnPlot:'Point on object',plotTangent:'Tangent line',plotNormal:'Surface normal',plotTangentPlane:'Tangent plane',circle:'Circle through 3 points',parallelThrough:'Parallel through point',perpendicularThrough:'Perpendicular through point',normalPlane:'Normal to plane',bisectorPlane:'Perpendicular bisector plane',translatedPoint:'Translate object',rotatedPoint:'Rotate object',reflectedPoint:'Reflect object',axialReflection:'Axial reflection',dilatedPoint:'Dilate object',crossSection:'Cross-section'});
@@ -278,13 +288,13 @@ function populateSpatialTools(){
   for(const type of types){const name=options.get(type);if(!name)throw Error('Missing spatial tool '+type);options.delete(type);const button=document.createElement('button');button.type='button';button.className='tool';button.dataset.spatialTool=type;button.title=(type==='select'?'Move':name)+(spatialShortcutForTool[type]?' ('+spatialShortcutForTool[type]+')':'');if(spatialShortcutForTool[type])button.setAttribute('aria-keyshortcuts',spatialShortcutForTool[type]);button.setAttribute('aria-label',type==='select'?'Move':name);button.innerHTML=spatialGlyphSvg(type);const text=document.createElement('span');text.textContent=type==='select'?'Move':name;button.append(text);button.onclick=()=>selectSpatialTool(type);grid.append(button);}
  }
  const slider=document.createElement('button');slider.type='button';slider.className='tool';slider.id='spatial-add-slider';slider.title='Slider';slider.setAttribute('aria-label','Slider');slider.innerHTML=spatialGlyphSvg('slider')+'<span>Slider</span>';slider.onclick=()=>{if(!in3D())return;update(()=>createSlider(doc,nextSliderName()));};$('spatial-basic-tools').querySelector('.toolgrid').append(slider);
- for(const legacy of ['lineIntersection','linePlaneIntersection','planeIntersection','lineCircleIntersection','lineSphereIntersection','planeSphereCircle','sphereSphereCircle','circleCircleIntersection'])options.delete(legacy);
+ for(const legacy of ['reflectedPoint','axialReflection','pointReflection','lineIntersection','linePlaneIntersection','planeIntersection','lineCircleIntersection','lineSphereIntersection','planeSphereCircle','sphereSphereCircle','circleCircleIntersection'])options.delete(legacy);
  if(options.size)throw Error('Unlisted spatial tools: '+[...options.keys()].join(', '));
  syncSpatialToolButtons();
 }
 const toolGroups={
  'basic-tools':[['select','Move'],['pan','Pan'],['slider','Slider']],
- 'construction-tools':[['point','Point'],['midpoint','Midpoint'],['pointOnObject','Point on object'],['angle','Angle'],['fixedLength','Fixed length'],['fixedAngle','Fixed angle'],['segment','Segment'],['ray','Ray'],['arrow','Vector'],['line','Line'],['perpBisector','Perpendicular bisector'],['parallelThrough','Parallel through point'],['perpendicularThrough','Perpendicular through point'],['perpendicularFoot','Perpendicular foot'],['angleBisector','Angle bisector'],['plotTangent','Tangent line'],['plotNormal','Normal line'],['circle','Circle'],['circleDiameter','Diameter circle'],['circleThrough3','3-point circle'],['circularArc','Circular arc'],['ellipse','Ellipse'],['tangentCircle','Tangents to circle'],['parabola','Parabola'],['hyperbola','Hyperbola'],['triangle','Triangle'],['rectangle','Rectangle'],['parallelogram','Parallelogram'],['polygon','Polygon'],['regularPolygon','Regular polygon'],['triangleCenter','Triangle centers'],['circleIntersection','Line–circle intersections'],['generalIntersection','General intersection'],['translation','Translation'],['reflection','Reflection'],['rotation','Rotation'],['dilation','Dilation'],['circleInversion','Circle inversion'],['polyline','Polyline'],['bezier','Bézier'],['spline','Spline'],['closedSpline','Closed spline'],['freehand','Free curve'],['locus','Locus / trace']],
+ 'construction-tools':[['point','Point'],['midpoint','Midpoint'],['pointOnObject','Point on object'],['angle','Angle'],['distanceMeasurement','Distance'],['areaMeasurement','Area'],['perimeterMeasurement','Perimeter'],['arcLengthMeasurement','Arc length'],['slopeMeasurement','Slope'],['fixedLength','Fixed length'],['fixedAngle','Fixed angle'],['segment','Segment'],['ray','Ray'],['arrow','Vector'],['line','Line'],['perpBisector','Perpendicular bisector'],['parallelThrough','Parallel through point'],['perpendicularThrough','Perpendicular through point'],['perpendicularFoot','Perpendicular foot'],['angleBisector','Angle bisector'],['plotTangent','Tangent line'],['plotNormal','Normal line'],['circle','Circle'],['circleDiameter','Diameter circle'],['circleThrough3','3-point circle'],['circularArc','Circular arc'],['ellipse','Ellipse'],['tangentCircle','Tangents to circle'],['parabola','Parabola'],['hyperbola','Hyperbola'],['triangle','Triangle'],['rectangle','Rectangle'],['parallelogram','Parallelogram'],['polygon','Polygon'],['regularPolygon','Regular polygon'],['triangleCenter','Triangle centers'],['circleIntersection','Intersection'],['generalIntersection','General intersection'],['translation','Translation'],['reflection','Reflection'],['rotation','Rotation'],['dilation','Dilation'],['circleInversion','Circle inversion'],['polyline','Polyline'],['bezier','Bézier'],['spline','Spline'],['closedSpline','Closed spline'],['freehand','Free curve'],['locus','Locus / trace']],
  'transform-tools':[],
  'diagram-tools':[['node','Diagram node'],['morphism','Morphism'],['text','Text']]
 };
@@ -312,7 +322,7 @@ function setSelectedPlots(ids){selectedPlotIds=[...new Set(ids)];selected3d=sele
 function liveSelectedPlots(){const live=new Set((doc.scene3d?.plots??[]).map(p=>p.id));return selectedPlotIds.filter(id=>live.has(id));}
 let spatialGesture=null, spatialSelected=null, spatialDraft=null;
 const spatialLinearTools=new Set(['segment','line','ray','arrow','midpoint']);
-const spatialShapeTools=new Set(['triangle','polygon','triangleCenter','plane','circle','sphere',...Object.keys(spatialSolidArity)]);
+const spatialShapeTools=new Set(['triangle','rectangle','parallelogram','regularPolygon','polygon','triangleCenter','plane','circle','sphere','circularArc','ellipse','parabola','hyperbola','polyline','bezier','spline','closedSpline',...Object.keys(spatialSolidArity)]);
 const spatialRelationTool=mode=>spatialToolArity(mode)>0;
 const spatialParameterizedTool=mode=>mode==='rotatedPoint'||mode==='dilatedPoint';
 const spatialMeasurementTool=mode=>mode==='distanceMeasurement'||mode==='angleMeasurement'||spatialObjectMeasurementTypes.includes(mode);
@@ -457,14 +467,14 @@ function synchronizeSliderExpression(){
 // values into idle controls, never into the focused draft or its undo buffer.
 // Properties use the same displayed units as planar measurements and canvas labels.
 function spatialPropertyMeasurements(type,shape){
- const units={'Distance':'Distance (units)','Length':'Length (units)','Radius':'Radius (units)','Diameter':'Diameter (units)','Circumference':'Circumference (units)','Perimeter':'Perimeter (units)','Approx. perimeter':'Approx. perimeter (units)','Area':'Area (units²)','Approx. area':'Approx. area (units²)','Surface area':'Surface area (units²)','Volume':'Volume (units³)'};
+ const units={'Distance':'Distance (units)','Length':'Length (units)','Radius':'Radius (units)','Diameter':'Diameter (units)','Circumference':'Circumference (units)','Perimeter':'Perimeter (units)','Approx. perimeter':'Approx. perimeter (units)','Arc length':'Arc length (units)','Semimajor axis':'Semimajor axis (units)','Semiminor axis':'Semiminor axis (units)','Focal length':'Focal length (units)','Transverse semiaxis':'Transverse semiaxis (units)','Conjugate semiaxis':'Conjugate semiaxis (units)','Area':'Area (units²)','Approx. area':'Approx. area (units²)','Surface area':'Surface area (units²)','Volume':'Volume (units³)'};
  let rows=spatialObjectMeasurements(type,shape);
  // Keep the inspector stable when a slider temporarily collapses a measured object.
  if(!rows.length){
   const labels=type==='arrow'?['Length','Δx','Δy','Δz']:
    ['sphere','circumsphere'].includes(type)?['Radius','Diameter','Surface area','Volume']:
    ['circle','planeSphereCircle','sphereSphereCircle','plotSectionCircle'].includes(type)?['Radius','Diameter','Circumference','Area']:
-   ['segment','plotSectionSegment'].includes(type)?['Length']:[];
+   ['segment','plotSectionSegment'].includes(type)?['Length']:type==='circularArc'?['Radius','Arc length']:type==='ellipse'?['Semimajor axis','Semiminor axis','Area']:type==='parabola'?['Focal length']:type==='hyperbola'?['Transverse semiaxis','Conjugate semiaxis']:[];
   rows=labels.map(label=>[label,null]);
  }
  return rows.map(([label,value])=>label==='Angle (rad)'?['Angle (degrees)',value*180/Math.PI]:[units[label]??label,value]);
@@ -813,6 +823,8 @@ function curveArtifact(o){
   });
  }
 function geometryLabelAnchor(o,resolver){
+ if(!o)return null;
+ if(planarMeasurementTypes.includes(o.type)&&o.type!=='distanceMeasurement')return geometryLabelAnchor(resolver.object(o.refs[0]),resolver);
  if(['function','parametric'].includes(o.type)||(o.type==='implicit'&&!o.colorRange))return curveArtifact(o).anchor;
  if(geometricLine(o,resolver)){
   const line=resolver.line(o);if(!line)return null;
@@ -983,6 +995,18 @@ function finishRenderedObject(svg,item,o,isSel,opacity){
 }
 function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphismLabels=null,morphismRoutes=null,labelFrame){
  if(!isObjectVisible(doc,o,resolver.object))return;
+ if(planarMeasurementTypes.includes(o.type)){
+  const m=planarAnnotationMeasurement(o,resolver);
+  if(m.value===null||o.style.opacity===0||doc.settings.showLabels===false)return;
+  const p=labelFrame.anchor(o);
+  if(!p||!p.every(Number.isFinite))return;
+  const text=planarMeasurementLabel(o,m.value,formatMeasurement);
+  const placed=labelPositions?.get(o.id),anchor=placed?.anchor||(p[0]>size.w-40?'end':'start');
+  const x=placed?.x??p[0]+(anchor==='end'?-9:9),y=placed?.y??p[1]+(p[1]<24?20:-10);
+  const item=o.displayLabelMode==='latex'?latexDisplay({...o,text,textMode:'latex'},x,y,13,{anchor,exporting}):el('text',{x,y,'text-anchor':anchor,fill:o.style.stroke,opacity:o.style.opacity,'font-size':13,'font-family':'Arial, sans-serif'},text);
+  item.setAttribute('aria-label',text);item.setAttribute('pointer-events','bounding-box');
+  finishRenderedObject(svg,item,o,(selected===o.id||selectedIds.has(o.id))&&!exporting,o.style.opacity);return;
+ }
  const pointObject=pointRole(o,resolver.object);
  const isSel=(selectedIds.has(o.id)||selected===o.id||constructionEmphasis.has(o.id)||draftReference===o.id)&&!exporting;
  if(pointObject){
@@ -1630,10 +1654,11 @@ function drawSpatialPoints(svg,scene,exporting=false,occluded=()=>false,values=s
    if(vertices.some(p=>!p))return;
    for(const v of vertices){const p=camera.project(v);if(p&&!occluded(p))svg.append(el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:ink,'stroke-dasharray':'3 2','data-geometry3d-draft':'true','pointer-events':'none'}));}
    const hover=spatialDraft.hover;
-   const closing=spatialDraft.mode==='polygon'&&vertices.length>=3&&hover&&vertices[0].every((v,i)=>v===hover[i]);
+   const closing=['polygon','spline'].includes(spatialDraft.mode)&&vertices.length>=3&&hover&&vertices[0].every((v,i)=>v===hover[i]);
    const pending=hover&&!closing?[...vertices,hover]:vertices;
-   const previewType=spatialDraft.mode==='triangleCenter'?'triangle':spatialDraft.mode;
-   const shape=spatialDraft.sides!==undefined?spatialRegularPolygon(pending,spatialDraft.sides):resolveSpatialConstruction(previewType,pending);
+   const previewType=closing&&spatialDraft.mode==='spline'?'closedSpline':spatialDraft.mode==='triangleCenter'?'triangle':['rectangle','parallelogram','regularPolygon'].includes(spatialDraft.mode)?'polygon':spatialDraft.mode;
+   let shape=spatialDraft.circleKind?spatialOrientedCircle(pending,spatialDraft.circleKind):['rectangle','parallelogram'].includes(spatialDraft.mode)?spatialQuadrilateral(pending,spatialDraft.mode):spatialDraft.sides!==undefined?spatialRegularPolygon(pending,spatialDraft.sides):resolveSpatialConstruction(previewType,pending);
+   if(shape&&spatialDraft.circleRadius){try{const radius=spatialDraft.circleRadius.radius??evaluateAlgebra(spatialDraft.circleRadius.radiusExpr,spatialScalarValues());shape=Number.isFinite(radius)&&radius>0&&radius<1e9?{...shape,radius}:null;}catch{shape=null;}}
    if(shape&&spatialDraft.mode==='triangleCenter'){
     const center=spatialTriangleCenter(pending,'centroid'),p=center&&camera.project(center.xyz);
     if(p&&!occluded(p))svg.append(el('circle',{cx:p[0],cy:p[1],r:4,fill:ink,'data-geometry3d-center-preview':'true','pointer-events':'none'}));
@@ -1774,13 +1799,13 @@ function commitSpatialShape(radius=null){
  const draft=spatialDraft;if(draft?.document!==doc||!spatialShapeTools.has(draft.mode))return false;
  const objects=doc.scene3d.geometry||[],resolved=resolveCommittedSpatial(objects);
  const points=draft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz);
- if(radius===null?!(draft.sides!==undefined?spatialRegularPolygon(points,draft.sides):resolveSpatialConstruction(draft.mode==='triangleCenter'?'triangle':draft.mode,points)):draft.mode!=='sphere'||points.length!==1||!points[0]){notice('Choose a valid spatial construction.');return false;}
+ if(radius===null?!(draft.circleKind?spatialOrientedCircle(points,draft.circleKind):['rectangle','parallelogram'].includes(draft.mode)?spatialQuadrilateral(points,draft.mode):draft.sides!==undefined?spatialRegularPolygon(points,draft.sides):resolveSpatialConstruction(draft.mode==='triangleCenter'?'triangle':draft.mode,points)):draft.mode!=='sphere'||points.length!==1||!points[0]){notice('Choose a valid spatial construction.');return false;}
  if(objects.length+1+draft.points.filter(p=>!p.id).length>1000){notice('Spatial geometry limit reached.');return false;}
  spatialDraft=null;
  const ok=update(()=>{const items=doc.scene3d.geometry??=[];
   const add=o=>{let n=1;while(items.some(item=>item.id===`g${n}`))n++;const id=`g${n}`;items.push(newSpatialAppearance({id,...o}));return id;};
   const refs=draft.points.map(p=>p.id??add({type:'point',xyz:p.xyz}));
-  const id=add({type:draft.mode,refs,...(draft.sides===undefined?{}:{sides:draft.sides}),...(draft.mode==='triangleCenter'?{centerKind:'centroid'}:{}),...(radius===null?{}:radius)});spatialSelected={document:doc,id};setSelectedPlots([]);setSliderSelection([]);
+  const id=add({type:['rectangle','parallelogram','regularPolygon'].includes(draft.mode)?'polygon':draft.mode,refs,...(['rectangle','parallelogram'].includes(draft.mode)?{polygonKind:draft.mode}:{}),...(draft.sides===undefined?{}:{sides:draft.sides}),...(draft.mode==='triangleCenter'?{centerKind:'centroid'}:{}),...(draft.circleKind?{circleKind:draft.circleKind,...draft.circleRadius}:{}),...(radius===null?{}:radius)});spatialSelected={document:doc,id};setSelectedPlots([]);setSliderSelection([]);
  });
  if(ok)afterOneConstruction();return ok;
 }
@@ -1967,13 +1992,15 @@ function startSpatialGesture(e,x,y){
   const xyz=hit?.xyz||spatialPlanePick(camera,x,y,plane);
   if(!xyz){notice('Construction plane is edge-on or outside the camera.');return true;}
   if(spatialDraft?.document!==doc||spatialDraft.mode!==mode)spatialDraft={document:doc,mode,points:[]};
+  if(mode==='regularPolygon'&&spatialDraft.sides===undefined){const text=localizedPrompt('Number of polygon sides (3–100):','6');if(text===null){spatialDraft=null;return true;}const sides=Number(text);if(!Number.isInteger(sides)||sides<3||sides>100){notice('Regular polygon sides must be 3–100.');spatialDraft=null;return true;}spatialDraft.sides=sides;}
   const points=spatialDraft.points,resolved=resolveCommittedSpatial(objects);
   const same=p=>(p.id&&p.id===hit?.id)||(p.id?resolved.get(p.id)?.xyz:p.xyz)?.every((v,i)=>v===xyz[i]);
+  if(mode==='spline'&&points.length>=3&&same(points[0])){spatialDraft.mode='closedSpline';if(!commitSpatialShape()&&spatialDraft)spatialDraft.mode='spline';return true;}
   if(mode==='polygon'&&points.length>=3&&same(points[0])){commitSpatialShape();return true;}
   if(points.some(same)){notice('Choose a distinct point.');return true;}
   if(points.length>=(mode==='polytope'?64:128)){notice(mode==='polytope'?'Polytope point limit reached.':'Polygon vertex limit reached.');return true;}
   points.push({id:hit?.id,xyz:[...xyz]});spatialDraft.hover=null;
-  if((spatialDraft.sides!==undefined||!['polygon','polytope'].includes(mode))&&points.length===(spatialSolidArity[mode]??(mode==='sphere'?2:3))){
+  if((spatialDraft.sides!==undefined||!['polygon','polytope','polyline','spline','closedSpline'].includes(mode))&&points.length===(spatialSolidArity[mode]??(mode==='sphere'?2:mode==='bezier'?4:3))){
    if(!commitSpatialShape()&&spatialDraft)points.pop();
   }scheduleRender();return true;
  }
@@ -2109,10 +2136,13 @@ function draw(svg,{exporting=false}={}){
    // Geometry display labels join the same collision budget as point labels;
    // new projects avoid text-to-text overlaps without changing author content.
    for(const o of doc.objects){
-    if(!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0||!o.displayLabel||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
+    if(!isObjectVisible(doc,o,resolver.object)||o.style?.opacity===0||(!o.displayLabel&&!planarMeasurementTypes.includes(o.type))||(pointRole(o,id=>resolver.object(id))||['node','morphism','text'].includes(o.type)))continue;
     const anchor=labelFrame.anchor(o);
     if(!anchor||!anchor.every(Number.isFinite)||anchor[0]<-100||anchor[0]>size.w+100||anchor[1]<-100||anchor[1]>size.h+100)continue;
-    entries.push({id:o.id,x:anchor[0],y:anchor[1],text:o.displayLabel,metrics:planarLabelMetrics(o.displayLabel,o.displayLabelMode,13)});
+    const measurement=planarMeasurementTypes.includes(o.type)?planarAnnotationMeasurement(o,resolver):null;
+    if(measurement&&measurement.value===null)continue;
+    const text=measurement?planarMeasurementLabel(o,measurement.value,formatMeasurement):o.displayLabel;
+    entries.push({id:o.id,x:anchor[0],y:anchor[1],text,metrics:planarLabelMetrics(text,o.displayLabelMode,13)});
    }
    return layoutPointLabels(entries,size.w,size.h);
   };
@@ -2241,14 +2271,15 @@ function render(){
  $('geometry3d-parameter-field').hidden=!spatialParameterizedTool(parameterMode);
  $('geometry3d-parameter-label').textContent=parameterMode==='rotatedPoint'?'Angle (rad)':'Scale factor';
  const surfaceDraft=in3D()&&spatialDraft?.document===doc&&['normalPlane','tangentPlane'].includes(spatialDraft.mode)&&spatialDraft.refs?.length===1&&spatialToolCandidates(doc.scene3d.geometry,spatialDraft.mode,spatialDraft.refs,undefined,spatialScalarValues(),doc.scene3d.plots).length>0;
- const spatialFinish=$('geometry3d-finish'),polygonDraft=in3D()&&spatialDraft?.document===doc&&['polygon','polytope'].includes(spatialDraft.mode);
+ const spatialFinish=$('geometry3d-finish'),polygonDraft=in3D()&&spatialDraft?.document===doc&&['polygon','polytope','polyline','spline','closedSpline'].includes(spatialDraft.mode);
  const sphereRadiusDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='sphere'&&spatialDraft.points.length===1;
+ const circleMethodDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='circle'&&spatialDraft.points.length===1;
  const regularDraft=polygonDraft&&spatialDraft.mode==='polygon'&&spatialDraft.points.length===1;
  const lengthDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='segment';
  const spatialDivisionDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='midpoint';
- spatialFinish.textContent=translated(surfaceDraft?'Use plotted surface':lengthDraft?'Set length':regularDraft?'Regular polygon':spatialDivisionDraft?'Set fraction':sphereRadiusDraft?'Set radius':spatialDraft?.mode==='polytope'?'Finish polytope':'Finish polygon',uiPrefs.language);
- spatialFinish.hidden=!surfaceDraft&&!lengthDraft&&!regularDraft&&!spatialDivisionDraft&&!sphereRadiusDraft&&(!polygonDraft||spatialDraft.sides!==undefined||spatialDraft.points.length<(spatialDraft.mode==='polytope'?4:3));
- if(!spatialFinish.hidden&&!surfaceDraft&&!lengthDraft&&!regularDraft&&!sphereRadiusDraft&&!spatialDivisionDraft){
+ spatialFinish.textContent=translated(circleMethodDraft?'Circle method':surfaceDraft?'Use plotted surface':lengthDraft?'Set length':regularDraft?'Regular polygon':spatialDivisionDraft?'Set fraction':sphereRadiusDraft?'Set radius':spatialDraft?.mode==='polytope'?'Finish polytope':['polyline','spline','closedSpline'].includes(spatialDraft?.mode)?'Finish curve':'Finish polygon',uiPrefs.language);
+ spatialFinish.hidden=!circleMethodDraft&&!surfaceDraft&&!lengthDraft&&!regularDraft&&!spatialDivisionDraft&&!sphereRadiusDraft&&(!polygonDraft||spatialDraft.sides!==undefined||spatialDraft.points.length<(spatialDraft.mode==='polytope'?4:spatialDraft.mode==='polyline'?2:3));
+ if(!spatialFinish.hidden&&!circleMethodDraft&&!surfaceDraft&&!lengthDraft&&!regularDraft&&!sphereRadiusDraft&&!spatialDivisionDraft){
   const resolved=resolveCommittedSpatial(doc.scene3d.geometry||[]);
   spatialFinish.disabled=!resolveSpatialConstruction(spatialDraft.mode,spatialDraft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz));
  }else spatialFinish.disabled=false;
@@ -2263,8 +2294,8 @@ function render(){
  const progressText=[message,detail].filter(Boolean).map(t=>translated(t,uiPrefs.language)).join(' · ');
  if(progress.textContent!==progressText)progress.textContent=progressText;
 
- const finish=$("finish-construction"),circleRadiusDraft=tool==='circle'&&!!draftStart,divisionDraft=tool==='midpoint'&&!!draftStart,hideFinish=in3D()||!(divisionDraft||circleRadiusDraft||(tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));if(finish.hidden!==hideFinish)finish.hidden=hideFinish;
- finish.textContent=translated(divisionDraft?'Set fraction':circleRadiusDraft?'Set radius':'Finish construction',uiPrefs.language);
+ const finish=$("finish-construction"),circleRadiusDraft=tool==='circle'&&!!draftStart,divisionDraft=tool==='midpoint'&&!!draftStart,planarLengthDraft=tool==='segment'&&!!draftStart,fixedAngleDraft=tool==='angle'&&draftPoints.length===2,hideFinish=in3D()||!(fixedAngleDraft||planarLengthDraft||divisionDraft||circleRadiusDraft||(tool==='polyline'&&draftPoints.length>=2)||(['spline','polygon','closedSpline'].includes(tool)&&draftPoints.length>=3));if(finish.hidden!==hideFinish)finish.hidden=hideFinish;
+ finish.textContent=translated(fixedAngleDraft?'Set angle':planarLengthDraft?'Set length':divisionDraft?'Set fraction':circleRadiusDraft?'Circle method':'Finish construction',uiPrefs.language);
  if(frame){cancelAnimationFrame(frame);frame=0;}
  cancelSceneRender();
  const start=performance.now(),svg=$('drawing');plotLimitedInScene=false;
@@ -2833,6 +2864,7 @@ function renderProperties3D(root){
    }
    else for(const [i,value] of spatial.parameters.entries())field(root,['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});
   }
+  if(spatial.type==='polygon'&&!spatial.transform&&spatial.sides!==undefined)field(root,'Number of sides',spatial.sides,'number',v=>edit(o=>{if(!Number.isInteger(v)||v<3||v>100)throw Error('Regular polygon sides must be 3–100.');o.sides=v;}),{step:1,min:3,max:100});
   if(spatial.type==='regularSolid'&&!spatial.transform)propertyChoice(root,'Solid type',[['tetrahedron','Tetrahedron'],['cube','Cube'],['octahedron','Octahedron'],['dodecahedron','Dodecahedron'],['icosahedron','Icosahedron']],spatial.solidKind??'icosahedron',v=>edit(o=>{o.solidKind=v;}));
   if(['polytope','regularSolid'].includes(spatial.type)&&shape)for(const [label,value] of [['Vertices',shape.vertices.length],['Edges',shape.edges.length],['Faces',shape.faces.length]])measurementField(root,label,value);
   for(const [label,value] of spatialPropertyMeasurements(spatial.type,shape)){
@@ -3323,7 +3355,7 @@ function renderAll(){renderAlgebra();renderList();renderProperties();render();sy
 function select(id){setSelection(id?[id]:[],id);}
 function clearDraft(){spatialTouchHold=null;clearSpatialPlacement();spatialDraft=null;draftMeasure=null;draftStart=null;draftPoints=[];draftNode=null;draftReference=null;hover=null;pendingTouchTap=null;}
 const toolInstructions={
- plotTangent:'Choose an intrinsic point on a plot.',plotNormal:'Choose an intrinsic point on a plot.',
+ plotTangent:'Choose a plot-constrained point, or a point followed by a circle.',plotNormal:'Choose an intrinsic point on a plot.',
  pointOnObject:'Click an existing line, circle or curve; then click the desired constrained position.',
  tangentCircle:'Click an external point, then a circle. Both tangents are constructed.',
  circularArc:'Click start, a point on the arc, and end.',
@@ -3337,7 +3369,7 @@ const toolInstructions={
  locus:'Click a dependent point, then a point constrained to an object.',
  fixedLength:'Click the start point; enter a length, then choose its direction. Drag the endpoint to rotate.',
  fixedAngle:'Choose a reference ray point and vertex, then enter an angle; drag the point on the resulting ray.',
- triangleCenter:'Click three noncollinear triangle vertices; center kind can be changed in Properties.',perpendicularFoot:'Click a source point, then a straight line, ray or segment; the foot remains dynamically attached.',angleBisector:'Click three points; the second point is the vertex of the angle.',parallelThrough:'Click a point, then a straight line, segment, or ray.',perpendicularThrough:'Click a point, then a straight line, segment, or ray.',intersection:'Click two crossing straight objects.',circleIntersection:'Click two straight objects, two circles, or one of each; all finite intersections are created.',midpoint:'Click two points; the midpoint follows both.',ray:'Click the start, then the direction point.',perpBisector:'Click two points; the bisector stays perpendicular as they move.',circleDiameter:'Click two opposite ends of a diameter.',circleThrough3:'Click three noncollinear points.',triangle:'Click three vertices.',quadrilateral:'Click four vertices.',spline:'Click at least three points; Enter finishes.',closedSpline:'Click at least three points; click the starting point to close smoothly.',select:'Drag objects to move; drag empty canvas to pan. Shift-drag empty canvas selects a rectangle.',pan:'Drag the canvas.',polygon:'Click vertices; click the starting point to close.',polyline:'Click vertices; Enter finishes.',bezier:'Click four control points.',angle:'Click three points (vertex second).',freehand:'Drag to draw a free curve.',morphism:'Click source and target nodes.',regularPolygon:'Click center, then a vertex.',slider:'Click the canvas to place a slider. Drag its handle to update dependent geometry.',node:'Click the canvas to add a node.',ellipse:'Click the first focus, second focus, then a point on the ellipse.',rectangle:'Click an edge start, edge end, then a point indicating perpendicular height.',parallelogram:'Click three consecutive vertices.'};
+ triangleCenter:'Click three noncollinear triangle vertices; center kind can be changed in Properties.',perpendicularFoot:'Click a source point, then a straight line, ray or segment; the foot remains dynamically attached.',angleBisector:'Click three points; the second point is the vertex of the angle.',parallelThrough:'Click a point, then a straight line, segment, or ray.',perpendicularThrough:'Click a point, then a straight line, segment, or ray.',intersection:'Click two crossing straight objects.',circleIntersection:'Choose two geometric objects; all finite intersections are created.',midpoint:'Click two points; the midpoint follows both.',ray:'Click the start, then the direction point.',perpBisector:'Click two points; the bisector stays perpendicular as they move.',circleDiameter:'Click two opposite ends of a diameter.',circleThrough3:'Click three noncollinear points.',triangle:'Click three vertices.',quadrilateral:'Click four vertices.',spline:'Click at least three points; Enter finishes.',closedSpline:'Click at least three points; click the starting point to close smoothly.',select:'Drag objects to move; drag empty canvas to pan. Shift-drag empty canvas selects a rectangle.',pan:'Drag the canvas.',polygon:'Click vertices; click the starting point to close.',polyline:'Click vertices; Enter finishes.',bezier:'Click four control points.',angle:'Click three points (vertex second).',freehand:'Drag to draw a free curve.',morphism:'Click source and target nodes.',regularPolygon:'Click center, then a vertex.',slider:'Click the canvas to place a slider. Drag its handle to update dependent geometry.',node:'Click the canvas to add a node.',ellipse:'Click the first focus, second focus, then a point on the ellipse.',rectangle:'Click an edge start, edge end, then a point indicating perpendicular height.',parallelogram:'Click three consecutive vertices.'};
 function updateModeLabel(t){
  const label=toolGroups['basic-tools'].concat(toolGroups['construction-tools'],toolGroups['diagram-tools']).find(([id])=>id===t)?.[1]||t;
  const localized=translated(label,uiPrefs.language),help=translated(toolInstructions[t]||'Click the canvas.',uiPrefs.language);
@@ -3365,7 +3397,7 @@ function selectTool(t){
  if(!TOOLS.includes(t))return;
  if(drag)cancelDrag();setHoverPick(null);lastMoveCanvasTap=null;tool=t;clearDraft();$('drawing').dataset.tool=t;
  syncDiagramSnapFocus(true);
- document.querySelectorAll('[data-tool-choice]').forEach(b=>{const active=b.dataset.toolChoice===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
+ document.querySelectorAll('[data-tool-choice]').forEach(b=>{const active=b.dataset.toolChoice===(t==='fixedLength'?'segment':t==='fixedAngle'?'angle':['circleDiameter','circleThrough3'].includes(t)?'circle':t);b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
  // A drawing tool needs its creation options, not the previously selected object's editor.
  // Keep the freehand preset across tool switches, but reveal it when entering this tool.
  if(t==='freehand'&&selectedIds.size){select(null);}
@@ -3384,6 +3416,7 @@ function populateTools(){
  }
  for(const [id,group]of Object.entries(toolGroups))for(const [type,label]of group){
   const parent=['construction-tools','transform-tools'].includes(id)?geometryTargets.get(type):$(id);
+  if(!parent&&['fixedLength','fixedAngle','tangentCircle','generalIntersection','circleDiameter','circleThrough3'].includes(type))continue; // Alternative constructions retain legacy IDs.
   if(!parent)throw new Error('Missing Geometry category for '+type);
   const button=document.createElement('button');button.className='tool';button.dataset.toolChoice=type;
   button.title=label+(shortcutForTool[type]?' ('+shortcutForTool[type]+')':'');button.setAttribute('aria-label',label);
@@ -3622,9 +3655,11 @@ function hoverPick(e,sx,sy){
  const anchor=hitTestPoint(sx,sy),resolver=createResolver(doc);
  const point=get(doc,anchor),pointValid=point&&!point.hidden&&point.style?.opacity!==0&&geometricPoint(point,resolver);
  const mode=tool;
+ if(planarMeasurementTypes.includes(mode)&&mode!=='distanceMeasurement')return constructionHit(e,o=>planarMeasurementAccepts(mode,o));
  if(mode==='select')return moveHit(e,sx,sy);
  if(mode==='pan')return geometryHit(e,sx,sy);
- if(['plotTangent','plotNormal'].includes(mode))return geometryHit(e,sx,sy,o=>o.type==='pointOnObject'&&o.constraintMode==='plotParameter'&&!!resolver.at(o.id));
+ if(mode==='plotTangent')return draftReference?constructionHit(e,o=>!!geometricCircle(o,resolver)):geometryHit(e,sx,sy,o=>!!geometricPoint(o,resolver));
+ if(mode==='plotNormal')return geometryHit(e,sx,sy,o=>o.type==='pointOnObject'&&o.constraintMode==='plotParameter'&&!!resolver.at(o.id));
  if(mode==='pointOnObject'&&!draftReference)return geometryHit(e,sx,sy,o=>['function','parametric'].includes(o.type)||r50SourceShape(o,resolver,70).length>=2);
  if(['reflection','rotation','translation','dilation','circleInversion','tangentCircle','parabola','locus','generalIntersection'].includes(mode)){
   if(!draftReference){
@@ -3644,7 +3679,7 @@ function hoverPick(e,sx,sy){
  if(['parallelThrough','perpendicularThrough','perpendicularFoot'].includes(mode)&&!draftReference)return pointValid?point.id:null;
  if(['parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circleIntersection','circleCircleIntersection'].includes(mode)){
   const accept=mode==='circleCircleIntersection'?o=>!!geometricCircle(o,resolver):
-   mode==='circleIntersection'?o=>!!(geometricLine(o,resolver)||geometricCircle(o,resolver)):
+   mode==='circleIntersection'?o=>o.id!==draftReference&&!!(geometricLine(o,resolver)||geometricCircle(o,resolver)||r50SourceShape(o,resolver,80).length):
    o=>!!geometricLine(o,resolver);
   return constructionHit(e,accept);
  }
@@ -4019,7 +4054,7 @@ function r50ObjectTap(e,pt){
  const hit=constructionHit(e,tool==='pointOnObject'&&!draftReference?o=>['function','parametric','implicit'].includes(o.type)||r50SourceShape(o,resolver,70).length>=2:()=>true),obj=get(doc,hit);
  const pointId=geometryHit(e,sx,sy,o=>!!geometricPoint(o,resolver));
  const pointHit=get(doc,pointId);
- const mode=tool;
+ const mode=tool==='plotTangent'?'tangentCircle':tool;
  if(mode==='pointOnObject'){
   if(!draftReference){if(!obj||(!['function','parametric','implicit'].includes(obj.type)&&r50SourceShape(obj,createResolver(doc),70).length<2)){notice('Choose a valid existing geometric object.');return;}draftReference=obj.id;scheduleRender();return;}
   const source=get(doc,draftReference),resolver=createResolver(doc);if(!source){clearDraft();return;}
@@ -4103,8 +4138,34 @@ function r50ObjectTap(e,pt){
   if(update(()=>{selected=append(doc,{type:'transformCopy',refs:[first.id,ref.id],transform,amount}).id;})){clearDraft();afterOneConstruction();}return;
  }
 }
+function appendFixedAngle(a,pt,value){
+ const refs=makeRefs([a,pt]),angle=append(doc,{type:'fixedAngle',refs,angle:value});
+ const radius=Math.hypot(a[0]-pt[0],a[1]-pt[1]);
+ selected=append(doc,{type:'pointOnObject',refs:[angle.id],parameter:Math.min(1,Math.max(.02,radius/30)),constraintMode:'angleRay',distance:radius}).id;
+}
 function performConstructionTap(e,pt){
- if(['plotTangent','plotNormal'].includes(tool)){
+ if(planarMeasurementTypes.includes(tool)){
+  const r=createResolver(doc);
+  if(tool==='distanceMeasurement'){
+   if(!draftStart){draftStart=pt;scheduleRender();return;}
+   const start=draftStart;
+   if(update(()=>{selected=append(doc,{type:tool,refs:makeRefs([start,pt])}).id;})){clearDraft();afterOneConstruction();}
+  }else{
+   const id=constructionHit(e,o=>planarMeasurementAccepts(tool,o));
+   if(!id){notice('Choose a valid existing geometric object.');return;}
+   if(update(()=>{selected=append(doc,{type:tool,refs:[id]}).id;})){clearDraft();afterOneConstruction();}
+  }
+  scheduleRender();return;
+ }
+ if(tool==='plotTangent'){
+  const r=createResolver(doc);
+  if(!draftReference){
+   const id=constructionHit(e,o=>o.type==='pointOnObject'&&o.constraintMode==='plotParameter'&&!!r.at(o.id));
+   if(id){if(update(()=>{selected=append(doc,{type:'plotTangent',refs:[id]}).id;validateDoc(doc,{requireDefined:[selected]});})){clearDraft();afterOneConstruction();}return;}
+  }
+  r50ObjectTap(e,pt);return;
+ }
+ if(tool==='plotNormal'){
   const resolver=createResolver(doc),id=constructionHit(e,o=>o.type==='pointOnObject'&&o.constraintMode==='plotParameter'&&!!resolver.at(o.id));
   if(!id){notice('Choose an intrinsic point on a plot.');return;}
   if(update(()=>{selected=append(doc,{type:tool,refs:[id]}).id;validateDoc(doc,{requireDefined:[selected]});})){clearDraft();afterOneConstruction();}return;
@@ -4119,7 +4180,7 @@ function performConstructionTap(e,pt){
   // are selected from the SVG hit-path, not by their label or object order.
   const resolver=createResolver(doc);
   const hit=constructionHit(e,tool==='circleCircleIntersection'?o=>geometricCircle(o,resolver)
-   :tool==='circleIntersection'?o=>geometricLine(o,resolver)||geometricCircle(o,resolver)
+   :tool==='circleIntersection'?o=>o.id!==draftReference&&(geometricLine(o,resolver)||geometricCircle(o,resolver)||r50SourceShape(o,resolver,80).length)
    :tool==='intersection'||draftReference?o=>geometricLine(o,resolver):()=>true);
   const clicked=get(doc,hit),line=clicked&&resolver.line(clicked);
   if(tool==='circleCircleIntersection'){
@@ -4138,8 +4199,8 @@ function performConstructionTap(e,pt){
    if(ok){clearDraft();afterOneConstruction();}scheduleRender();return;
   }
   if(tool==='circleIntersection'){
-   const candidate=clicked&&(geometricLine(clicked,resolver)||geometricCircle(clicked,resolver))?clicked:null;
-   if(!candidate){notice('Choose a straight object or circle.');return;}
+   const candidate=clicked;
+   if(!candidate){notice('Choose an existing geometric object.');return;}
    if(!draftReference){draftReference=candidate.id;scheduleRender();return;}
    const first=get(doc,draftReference);
    if(!first||first.id===candidate.id){notice('Choose a different source object.');return;}
@@ -4157,13 +4218,17 @@ function performConstructionTap(e,pt){
      if(![roots.minus,roots.plus].some(p=>p&&[first,candidate].every(o=>planarCarrierAdmits(o,p))))throw Error('These circles do not cross on their selected domains.');
      for(const branch of roots.tangent?[-1]:[-1,1])if([first,candidate].every(o=>planarCarrierAdmits(o,branch===-1?roots.minus:roots.plus)))
       selected=append(doc,{type:'circleCircleIntersection',refs:[first.id,candidate.id],branch}).id;
-    }else if(lineObject&&circleObject){
+    }else if(lineObject&&circleObject&&lineObject.id!==circleObject.id){
      const roots=intersectLineCircle(r.line(lineObject),r.circle(circleObject));
      if(!roots.minus&&!roots.plus)throw Error('These objects have no intersection in their selected domains.');
      const branches=(roots.tangent?[roots.minus?-1:1]:[-1,1]).filter(branch=>[lineObject,circleObject].every(o=>planarCarrierAdmits(o,branch===-1?roots.minus:roots.plus)));
      if(!branches.length)throw Error('These objects have no intersection in their selected domains.');
      for(const branch of branches)selected=append(doc,{type:'circleIntersection',refs:[lineObject.id,circleObject.id],branch}).id;
-    }else throw Error('Choose two straight objects or circles.');
+    }else{
+     const roots=generalCrossings(first,candidate,r,160,{preserveBranches:true});
+     if(!roots.some(Boolean))throw Error('No intersection was found.');
+     for(let i=0;i<roots.length;i++)if(roots[i])selected=append(doc,{type:'generalIntersection',refs:[first.id,candidate.id],rootIndex:i}).id;
+    }
    });
    if(ok){constructionEmphasis.clear();constructionEmphasis.add(first.id);constructionEmphasis.add(candidate.id);clearDraft();afterOneConstruction();}scheduleRender();return;
   }
@@ -4232,9 +4297,7 @@ function performConstructionTap(e,pt){
      const line=append(doc,{type:'fixedLength',refs:[start,guide],length:value});
      selected=append(doc,{type:'pointOnObject',refs:[line.id],parameter:1}).id;
     }else{
-     const refs=makeRefs([a,pt]),angle=append(doc,{type:'fixedAngle',refs,angle:value});
-     const radius=Math.hypot(a[0]-pt[0],a[1]-pt[1]);
-     selected=append(doc,{type:'pointOnObject',refs:[angle.id],parameter:Math.min(1,Math.max(.02,radius/30)),constraintMode:'angleRay',distance:radius}).id;
+     appendFixedAngle(a,pt,value);
     }
    }))afterOneConstruction();
   }else if(tool==='circleDiameter')update(()=>{
@@ -5264,7 +5327,7 @@ function setupDockablePanels(mobile,propertiesLayout){
 }
 
 function initialise(){
- $('finish-construction').onclick=()=>{if(in3D())return;if(tool==='midpoint'&&draftStart){const definition=constructionScalar('fraction',false);if(definition!==null)draftMeasure=definition;return;}if(tool==='circle'&&draftStart){const definition=constructionScalar('radius',false);if(definition===null)return;if(update(()=>{selected=append(doc,{type:'circle',refs:makeRefs([draftStart]),...definition}).id;})){clearDraft();afterOneConstruction();scheduleRender();}}else finishDraft();};
+ $('finish-construction').onclick=()=>{if(in3D())return;if(tool==='angle'&&draftPoints.length===2){const [a,b]=draftPoints;const value=r50Number('Angle in degrees',60,Math.PI/180);if(value===null)return;if(update(()=>appendFixedAngle(a,b,value))){clearDraft();afterOneConstruction();scheduleRender();}return;}if(tool==='segment'&&draftStart){const length=r50Number('Fixed length',3);if(length===null)return;if(length<=1e-8||length>1e6){notice('Length must be positive and at most 1000000.');return;}const start=draftStart;selectTool('fixedLength');draftStart=start;draftMeasure=length;scheduleRender();return;}if(tool==='midpoint'&&draftStart){const definition=constructionScalar('fraction',false);if(definition!==null)draftMeasure=definition;return;}if(tool==='circle'&&draftStart){const method=localizedPrompt('Circle method: 1 = center, 2 = diameter, 3 = three points, 4 = center and radius','4');if(method===null)return;const choice=method.trim();if(choice==='1')return;if(choice==='2'||choice==='3'){const start=draftStart;selectTool(choice==='2'?'circleDiameter':'circleThrough3');if(choice==='2')draftStart=start;else draftPoints=[start];scheduleRender();return;}if(choice!=='4')return;const definition=constructionScalar('radius',false);if(definition===null)return;if(update(()=>{selected=append(doc,{type:'circle',refs:makeRefs([draftStart]),...definition}).id;})){clearDraft();afterOneConstruction();scheduleRender();}}else finishDraft();};
  // Convert static numeric fields before wiring change handlers. The original
  // min/max/step attributes still enforce the same semantic constraints.
  for(const input of document.querySelectorAll('label.field input[type="number"]'))numericEditor(input);
@@ -5373,7 +5436,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  for(const id of ['geometry3d-tool','geometry3d-plane','geometry3d-offset'])$(id).addEventListener('change',()=>{clearSpatialPlacement();setHoverPick(null);syncSpatialToolButtons();pendingTouchTap=null;spatialTouchHold=null;if(id==='geometry3d-tool')spatialDraft=null;else if(spatialDraft){spatialDraft.hover=null;spatialDraft.hoverId=null;spatialDraft.hoverPlotId=undefined;}if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});scheduleRender();});
  $('geometry3d-parameter').addEventListener('input',scheduleRender);
  $('geometry3d-back').onclick=removeSpatialOperand;
- $('geometry3d-finish').onclick=()=>{if(['normalPlane','tangentPlane'].includes(spatialDraft?.mode)&&spatialDraft.refs?.length===1){const objects=doc.scene3d.geometry,candidates=spatialToolCandidates(objects,spatialDraft.mode,spatialDraft.refs,undefined,spatialScalarValues(),doc.scene3d.plots);if(!candidates.length||objects.length+candidates.length>1000){notice('No valid spatial construction for these references.');return;}spatialDraft=null;if(update(()=>{for(const candidate of candidates)objects.push(newSpatialAppearance(candidate));spatialSelected={document:doc,id:candidates.at(-1).id};setSelectedPlots([]);setSliderSelection([]);}))afterOneConstruction();return;}if(spatialDraft?.mode==='segment'){const text=localizedPrompt('Length (units)','5');if(text===null)return;try{const length=evaluateAlgebra(text);if(!Number.isFinite(length)||length<=0||length>=1e9)throw Error('Invalid spatial segment length.');spatialDraft.length=length;scheduleRender();}catch(e){notice(e.message);}return;}if(spatialDraft?.mode==='polygon'&&spatialDraft.points.length===1){const text=localizedPrompt('Number of polygon sides (3–100):','6');if(text===null)return;const sides=Number(text);if(!Number.isInteger(sides)||sides<3||sides>100){notice('Regular polygon sides must be 3–100.');return;}spatialDraft.sides=sides;scheduleRender();return;}if(spatialDraft?.mode==='midpoint'){const definition=constructionScalar('fraction',true);if(definition!==null)spatialDraft.division=definition;return;}if(spatialDraft?.mode==='sphere'&&spatialDraft.points.length===1){const definition=constructionScalar('radius',true);if(definition!==null)commitSpatialShape(definition);}else if(['polygon','polytope'].includes(spatialDraft?.mode))commitSpatialShape();};
+ $('geometry3d-finish').onclick=()=>{if(spatialDraft?.mode==='circle'&&spatialDraft.points.length===1){const method=localizedPrompt('Circle method: 1 = three points, 2 = center, 3 = diameter, 4 = center and radius','2');if(method===null)return;if(!['1','2','3','4'].includes(method.trim()))return;const choice=method.trim();let radius;if(choice==='4'){radius=constructionScalar('radius',true);if(radius===null)return;}spatialDraft.circleKind=choice==='1'?undefined:choice==='3'?'diameter':'center';spatialDraft.circleRadius=radius;scheduleRender();return;}if(['normalPlane','tangentPlane'].includes(spatialDraft?.mode)&&spatialDraft.refs?.length===1){const objects=doc.scene3d.geometry,candidates=spatialToolCandidates(objects,spatialDraft.mode,spatialDraft.refs,undefined,spatialScalarValues(),doc.scene3d.plots);if(!candidates.length||objects.length+candidates.length>1000){notice('No valid spatial construction for these references.');return;}spatialDraft=null;if(update(()=>{for(const candidate of candidates)objects.push(newSpatialAppearance(candidate));spatialSelected={document:doc,id:candidates.at(-1).id};setSelectedPlots([]);setSliderSelection([]);}))afterOneConstruction();return;}if(spatialDraft?.mode==='segment'){const text=localizedPrompt('Length (units)','5');if(text===null)return;try{const length=evaluateAlgebra(text);if(!Number.isFinite(length)||length<=0||length>=1e9)throw Error('Invalid spatial segment length.');spatialDraft.length=length;scheduleRender();}catch(e){notice(e.message);}return;}if(spatialDraft?.mode==='polygon'&&spatialDraft.points.length===1){const text=localizedPrompt('Number of polygon sides (3–100):','6');if(text===null)return;const sides=Number(text);if(!Number.isInteger(sides)||sides<3||sides>100){notice('Regular polygon sides must be 3–100.');return;}spatialDraft.sides=sides;scheduleRender();return;}if(spatialDraft?.mode==='midpoint'){const definition=constructionScalar('fraction',true);if(definition!==null)spatialDraft.division=definition;return;}if(spatialDraft?.mode==='sphere'&&spatialDraft.points.length===1){const definition=constructionScalar('radius',true);if(definition!==null)commitSpatialShape(definition);}else if(['polygon','polytope'].includes(spatialDraft?.mode))commitSpatialShape();};
  $('undo').onclick=undo;$('redo').onclick=redo;
  $('retry-autosave').onclick=()=>{if(storageConflict){saveStatus('Autosave paused · resolve conflict first');return;}
   if(!dirty){saveStatus('No unsaved local changes');return;}clearTimeout(saveTimer);persistNow();};

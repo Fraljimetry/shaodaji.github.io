@@ -16,6 +16,12 @@ function frame(a,b,c){
 }
 export function resolveSpatialConstruction(type,points,kind){
  if(!Array.isArray(points)||!points.every(safeCoord3D))return null;
+ if(['circularArc','ellipse','parabola','hyperbola'].includes(type))return spatialConic(type,points);
+ if(['polyline','bezier','spline','closedSpline'].includes(type)){
+  const n=points.length,min=type==='polyline'?2:type==='bezier'?4:3;
+  if(n<min||n>128||type==='bezier'&&n!==4||!points.some(p=>p.some((v,i)=>v!==points[0][i])))return null;
+  return {definingPoints:points.map(p=>[...p])};
+ }
  if(Object.hasOwn(spatialSolidArity,type))return spatialSolid(type,points,kind);
  const n=points.length;
  if(type==='sphere'){
@@ -61,6 +67,53 @@ export function resolveSpatialConstruction(type,points,kind){
  return center.every(Number.isFinite)&&Number.isFinite(radius)?{center,normal:f.normal,radius}:null;
 }
 
+// Three-point arc passes through the middle point; ellipse uses a center,
+// first semiaxis endpoint and the perpendicular component of a third point.
+export function spatialConic(type,points){
+ if(points.length!==3||!points.every(safeCoord3D))return null;
+ const [a,b,c]=points,f=frame(a,b,c);if(!f)return null;
+ if(type==='ellipse'){
+  const u=sub(b,a),e=divide(u,norm(u)),v=scale(cross(f.normal,e),dot(sub(c,a),cross(f.normal,e)));
+  if(!norm(v))return null;
+  return {center:[...a],u,v,normal:f.normal,definingPoints:points};
+ }
+ if(type==='parabola'){
+  const d=sub(c,b),side=divide(d,norm(d)),foot=add(b,scale(side,dot(sub(a,b),side))),delta=sub(a,foot),distance=norm(delta);
+  if(!(distance>0))return null;
+  return {center:add(foot,scale(delta,.5)),u:divide(delta,distance),v:side,p:distance/2,normal:f.normal,definingPoints:points};
+ }
+ if(type==='hyperbola'){
+  const center=a.map((x,i)=>x/2+b[i]/2),c0=norm(sub(b,a))/2,major=Math.abs(norm(sub(c,a))-norm(sub(c,b)))/2;
+  if(!(major>0&&c0-major>64*Number.EPSILON*c0))return null;
+  const axis=divide(sub(b,a),2*c0),minor=c0*Math.sqrt((1-major/c0)*(1+major/c0));
+  return {center,u:scale(axis,major*(dot(sub(c,center),axis)>=0?1:-1)),v:scale(cross(f.normal,axis),minor),normal:f.normal,definingPoints:points};
+ }
+ if(type!=='circularArc')return null;
+ const circle=resolveSpatialConstruction('circle',points);if(!circle||!circle.radius)return null;
+ const u=sub(a,circle.center),v=cross(circle.normal,u),tau=2*Math.PI;
+ const angle=p=>{const d=divide(sub(p,circle.center),circle.radius);return (Math.atan2(dot(d,divide(v,circle.radius)),dot(d,divide(u,circle.radius)))+tau)%tau;};
+ const middle=angle(b),end=angle(c),sweep=middle<end?end:end-tau;
+ return sweep?{...circle,u,v,sweep,definingPoints:points}:null;
+}
+
+// Center/rim/plane point or diameter endpoints/plane point.
+export function spatialOrientedCircle(points,kind){
+ if(!Array.isArray(points)||points.length!==3||!points.every(safeCoord3D)||!['center','diameter'].includes(kind))return null;
+ const [a,b,c]=points,f=frame(a,b,c);if(!f)return null;
+ const center=kind==='center'?[...a]:a.map((v,i)=>v/2+b[i]/2),radius=norm(sub(b,a))/(kind==='center'?1:2);
+ return Number.isFinite(radius)&&radius>0?{center,radius,normal:f.normal}:null;
+}
+
+// Three dependent operands; retain resolved vertices for downstream solids/transforms.
+export function spatialQuadrilateral(points,kind){
+ if(!Array.isArray(points)||points.length!==3||!points.every(safeCoord3D)||!['rectangle','parallelogram'].includes(kind))return null;
+ const [a,b,c]=points,f=frame(a,b,c);if(!f)return null;
+ const u=sub(b,a),e=divide(u,norm(u));
+ const v=kind==='rectangle'?scale(cross(f.normal,e),dot(sub(c,a),cross(f.normal,e))):sub(c,b);
+ const vertices=[a,b,add(b,v),add(a,v)];
+ const shape=resolveSpatialConstruction('polygon',vertices);
+ return shape?{...shape,definingPoints:shape.vertices}:null;
+}
 // Center, first vertex, and a point determining the oriented plane.
 export function spatialRegularPolygon(points,sides){
  if(!Array.isArray(points)||points.length!==3||!points.every(safeCoord3D)||!Number.isInteger(sides)||sides<3||sides>100)return null;
@@ -97,11 +150,8 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
  if(Object.hasOwn(spatialSolidArity,type))return shape.edges.map(edge=>edge.map(i=>shape.vertices[i]));
  if(type==='triangle'||type==='polygon'||type==='crossSection')return [[...shape.vertices,shape.vertices[0]]];
  const basis=n=>{const axis=Math.abs(n[0])<.8?[1,0,0]:[0,1,0],u=cross(n,axis),e=divide(u,norm(u));return [e,cross(n,e)];};
- const ring=(center,radius,n)=>{
-  const [u,v]=basis(n),at=t=>add(center,scale(add(scale(u,Math.cos(t)),scale(v,Math.sin(t))),radius));
-  const first=at(0),path=[first],step=2*Math.PI/64;
-  // Preserve the base ring without a camera. Refine visible projected arcs
-  // by screen-space chord error, with a bounded cost near the clipping plane.
+ const sampled=(at,start,end,segments=64)=>{
+  const path=[at(start)];
   const refine=(t0,a,t1,b,depth)=>{
    if(camera&&depth<3){
     const t=(t0+t1)/2,m=at(t),pa=camera.project(a),pb=camera.project(b),pm=camera.project(m);
@@ -115,9 +165,51 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
    }
    path.push(b);
   };
-  for(let i=0;i<64;i++)refine(i*step,path.at(-1),(i+1)*step,i===63?first:at((i+1)*step),0);
+  for(let i=0;i<segments;i++){const t0=start+(end-start)*i/segments,t1=start+(end-start)*(i+1)/segments;refine(t0,path.at(-1),t1,at(t1),0);}
   return path;
  };
+ const ring=(center,radius,n)=>{
+  const [u,v]=basis(n),at=t=>add(center,scale(add(scale(u,Math.cos(t)),scale(v,Math.sin(t))),radius));
+  const path=sampled(at,0,2*Math.PI);path[path.length-1]=[...path[0]];return path;
+ };
+ if(['polyline','bezier','spline','closedSpline'].includes(type)){
+  const p=shape.definingPoints,n=p.length;
+  if(type==='polyline')return [p.map(v=>[...v])];
+  const cubic=(a,b,c,d,t)=>a.map((v,i)=>{const u=1-t;return u*u*u*v+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i];});
+  if(type==='bezier')return [sampled(t=>cubic(...p,t),0,1,32)];
+  const closed=type==='closedSpline',at=i=>p[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))],path=[];
+  for(let i=0;i<(closed?n:n-1);i++){
+   const a=at(i),d=at(i+1),b=add(a,scale(sub(d,at(i-1)),1/6)),c=sub(d,scale(sub(at(i+2),a),1/6));
+   const part=sampled(t=>cubic(a,b,c,d,t),0,1,12);path.push(...(i?part.slice(1):part));
+  }
+  return [path];
+ }
+ if(type==='parabola'||type==='hyperbola'){
+  // A world-space box bounds the transverse coordinate of any visible point.
+  // Derive the parameter interval from that projection, not a fixed conic span.
+  let start=-(type==='parabola'?10*shape.p:5),end=-start;
+  if(bounds){
+   const lo=['x','y','z'].map(k=>bounds[k+'Min']),hi=['x','y','z'].map(k=>bounds[k+'Max']);
+   const magnitude=norm(shape.v);
+   if(magnitude>0&&lo.concat(hi).every(Number.isFinite)&&lo.every((x,i)=>x<hi[i])){
+    const axis=divide(shape.v,magnitude);
+    const extremes=[0,1].map(side=>dot(sub(axis.map((x,i)=>(x>=0)===Boolean(side)?hi[i]:lo[i]),shape.center),axis)/magnitude);
+    const parameter=x=>type==='parabola'?x:Math.asinh(x);
+    [start,end]=extremes.map(parameter);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)return [];
+   }
+  }
+  const at=t=>type==='parabola'?add(shape.center,add(scale(shape.v,t),scale(shape.u,t*(t/(4*shape.p))))):add(shape.center,add(scale(shape.u,Math.cosh(t)),scale(shape.v,Math.sinh(t))));
+  return [sampled(at,start,end,128)].filter(path=>path.every(p=>p.every(Number.isFinite)));
+ }
+ if(type==='ellipse'||type==='circularArc'){
+  const sweep=type==='ellipse'?2*Math.PI:shape.sweep;
+  const at=t=>add(shape.center,add(scale(shape.u,Math.cos(t)),scale(shape.v,Math.sin(t))));
+  const path=sampled(at,0,sweep,128);
+  path[0]=type==='circularArc'?[...shape.definingPoints[0]]:path[0];
+  path[path.length-1]=type==='circularArc'?[...shape.definingPoints[2]]:[...path[0]];
+  return [path];
+ }
  if(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle'].includes(type))return [ring(shape.center,shape.radius,shape.normal)];
  if(type==='sphere'||type==='circumsphere'){
   // The tangent locus is a great circle for parallel rays, and a small

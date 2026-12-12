@@ -1,3 +1,4 @@
+import {planarMeasurementAccepts,planarMeasurementTypes} from './planar_measurement_types.mjs';
 /** Read-only, document-independent measurements derived from live geometry.
  * Invalid / non-simple outlines intentionally do not advertise a misleading area.
  * No rounded result is ever written back into the project model.
@@ -49,6 +50,7 @@ export function polygonArea(vertices){
 }
 export function measureGeometry(o,resolver){
  if(!o||!resolver)return null;
+ if(planarMeasurementTypes.includes(o.type))return planarAnnotationMeasurement(o,resolver);
  const p=resolver.points(o);
  if(o.type==='transformCopy'&&resolver.line(o)?.domain==='segment'){
   const length=resolver.line(o).length;
@@ -89,7 +91,7 @@ export function measureGeometry(o,resolver){
 // Additional read-only properties; retain the original primary measurement API.
 export function planarPropertyMeasurements(o,resolver){
  const primary=measureGeometry(o,resolver), rows=[];
- if(primary)rows.push([{length:'Length (units)',angle:'Angle (degrees)',area:'Area (units²)'}[primary.kind],primary.value]);
+ if(primary)rows.push([{length:'Length (units)',angle:'Angle (degrees)',area:'Area (units²)',distance:'Distance',perimeter:'Perimeter (units)',arcLength:'Arc length (units)',slope:'Slope'}[primary.kind],primary.value]);
  const finite=v=>Number.isFinite(v)?v:null;
  const p=resolver.points(o);
  if(['circle','circleThrough3'].includes(o.type)){
@@ -116,4 +118,33 @@ export function planarPropertyMeasurements(o,resolver){
   rows.push(['Slope',d&&d[0]!==0?finite(d[1]/d[0]):null]);
  }
  return rows;
+}
+
+// No sampling or stored rounded values: recompute from the current resolver.
+export function planarAnnotationMeasurement(o,resolver){
+ const type=o.type,kind=type.replace('Measurement','');
+ let value=null;
+ if(type==='distanceMeasurement'){
+  const p=resolver.points(o);
+  if(p.length===2&&p.every(valid))value=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
+ }else{
+  const source=resolver.object(o.refs?.[0]);
+  if(planarMeasurementAccepts(type,source)){
+   if(type==='areaMeasurement')value=measureGeometry(source,resolver)?.value;
+   else if(type==='slopeMeasurement'){
+    const d=resolver.line(source)?.d;
+    if(d&&d[0]!==0)value=d[1]/d[0];
+   }else{
+    const rows=planarPropertyMeasurements(source,resolver);
+    value=rows.find(([label])=>type==='arcLengthMeasurement'?label==='Arc length (units)': ['Perimeter (units)','Circumference (units)'].includes(label))?.[1];
+   }
+  }
+ }
+ return {kind,value:Number.isFinite(value)?value:null};
+}
+
+// Shared annotation text for collision layout and rendering.
+export function planarMeasurementLabel(o,value,format=String){
+ const label=o.displayLabel??'',number=format(value);
+ return label?`${label} = ${number}`:number;
 }

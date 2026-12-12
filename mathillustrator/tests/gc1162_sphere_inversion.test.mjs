@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {submit3DAlgebra as add,applySpatialConstructionExpression as edit,spatialConstructionExpression as expr} from '../src/construction_expression3d.mjs';
+import {resolveGeometry3D,spatialRelationCandidates} from '../src/geometry3d_model.mjs';
+const seed=()=>{const d=newDoc();for(const s of ['O=(1,2,3)','A=(5,2,3)','B=(3,2,3)','S=Sphere(O,B)','L=Line(O,A)'])add(d,s);return d;};
+const resolve=d=>resolveGeometry3D(d.scene3d.geometry);
+test('inversion, involution, expression and JSON',()=>{const d=seed(),p=add(d,'P=Invert(A,S)'),q=add(d,'Q=Invert(P,S)');assert.deepEqual(resolve(d).get(p.id).xyz,[2,2,3]);assert.deepEqual(resolve(d).get(q.id).xyz,[5,2,3]);assert.equal(expr(d,p),'Invert(A, S)');edit(d,p.id,expr(d,p));validateDoc(JSON.parse(JSON.stringify(d)));});
+test('singularity and recovery, reject extended objects',()=>{const d=seed(),p=add(d,'P=Invert(A,S)'),a=d.scene3d.geometry.find(o=>o.name==='A');a.xyz=[1,2,3];assert.equal(resolve(d).get(p.id),null);a.xyz=[1,4,3];assert.deepEqual(resolve(d).get(p.id).xyz,[1,4,3]);assert.throws(()=>add(d,'Invert(L,S)'));assert.throws(()=>add(d,'Invert(A,L)'));});
+test('relation candidates are point-only',()=>{const d=seed(),g=d.scene3d.geometry,id=n=>g.find(o=>o.name===n).id;assert.equal(spatialRelationCandidates(g,'invertedPoint',[id('A'),id('S')]).length,1);assert.equal(spatialRelationCandidates(g,'invertedPoint',[id('O'),id('S')]).length,0);assert.equal(spatialRelationCandidates(g,'invertedPoint',[id('L'),id('S')]).length,0);});

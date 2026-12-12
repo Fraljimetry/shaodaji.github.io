@@ -5,6 +5,7 @@ import {GEOMETRY3D_TYPES,resolveGeometry3D,spatialRelationCandidates,spatialTran
 import {extendPlotGeometryAudit} from "./fixtures/spatial_plot_geometry_audit.mjs";
 import {SUPPORTED,validateDoc,createResolver,geometricPoint,geometricLine,geometricCircle,newDoc,append} from '../src/model.mjs';
 const fixture=name=>JSON.parse(readFileSync(new URL('../tests/fixtures/'+name,import.meta.url)));
+import {submit3DAlgebra} from '../src/construction_expression3d.mjs';
 import {submit2DAlgebra} from '../src/construction_expression.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b)),`${a} != ${b}`);
 const vector=(a,b)=>{assert.equal(a.length,b.length);a.forEach((x,i)=>near(x,b[i]));};
@@ -15,6 +16,8 @@ test('every spatial family resolves, and all six transform operations obey the s
  const scene=fixture('spatial_properties_audit.json').scene3d,f=scene.geometry;
  f.push({id:'auditPolytope',type:'polytope',refs:['g1','g2','g3','g4']},{id:'auditRegularSolid',type:'regularSolid',solidKind:'icosahedron',refs:['g1','g2','g3']});
  extendPlotGeometryAudit(scene);
+ const spatial=newDoc();spatial.scene3d=scene;
+ for(const expression of ['GCA=(0,0,0)','GCB=(2,0,0)','GCC=(0,2,1)','GCD=(3,2,2)','GCArc=CircularArc(GCA,GCB,GCC)','GCEllipse=Ellipse(GCA,GCB,GCC)','GCParabola=Parabola(GCA,GCB,GCC)','GCHyperbola=Hyperbola(GCA,GCB,GCC)','GCPolyline=Polyline(GCA,GCB,GCC,GCD)','GCBezier=Bezier(GCA,GCB,GCC,GCD)','GCSpline=Spline(GCA,GCB,GCC,GCD)','GCClosed=ClosedSpline(GCA,GCB,GCC,GCD)','GCSphere=Sphere(GCA,GCB)','GCInvert=Invert(GCC,GCSphere)'])submit3DAlgebra(spatial,expression);
  const plots=scene.plots;
  const representatives=[...new Map([...f].reverse().map(o=>[o.type,o])).values()];
  assert.deepEqual(representatives.map(o=>o.type).sort(),[...GEOMETRY3D_TYPES].sort());
@@ -36,13 +39,14 @@ test('every spatial family resolves, and all six transform operations obey the s
    if(fn)for(const field of ['xyz','center','origin','a','b','top'])if(before[field]&&after[field])vector(after[field],fn(before[field]));
   }
  }
- assert.equal(accepted+rejected,59*6);assert.equal(rejected,42);assert.equal(accepted,312);
+ assert.equal(accepted+rejected,GEOMETRY3D_TYPES.length*6);assert.equal(rejected,42);assert.equal(accepted,(GEOMETRY3D_TYPES.length-7)*6);
 });
 test('planar atlas and supplements cover every persisted type with stable semantic roles after reload',()=>{
  const covered=new Set();
  const differential=newDoc();append(differential,{type:'function',name:'f',expr:'x^2'});
  for(const expression of ['P = PointOnObject(f,parameter=2,constraintMode="plotParameter")','T = Tangent(P)','N = Normal(P)'])submit2DAlgebra(differential,expression);
- for(const raw of [...['mathillustrator_advanced_geometry_atlas.json','planar_inspector_supplement.json','round198_plot2d.json'].map(fixture),differential]){
+ const measurements=newDoc();for(const expression of ['A=(0,0)','B=(4,0)','C=(0,3)','T=Polygon(A,B,C)','S=Segment(B,C)','K=CircularArc(A,B,C)','D=Distance(A,B)','M=Area(T)','Q=Perimeter(T)','U=ArcLength(K)','V=Slope(S)'])submit2DAlgebra(measurements,expression);
+ for(const raw of [...['mathillustrator_advanced_geometry_atlas.json','planar_inspector_supplement.json','round198_plot2d.json'].map(fixture),differential,measurements]){
   const d=validateDoc(raw),r=createResolver(d),reloaded=validateDoc(JSON.parse(JSON.stringify(d))),r2=createResolver(reloaded);
   for(const o of d.objects){
    covered.add(o.type);const p=reloaded.objects.find(x=>x.id===o.id);assert.ok(p);assert.deepEqual(p.refs,o.refs);

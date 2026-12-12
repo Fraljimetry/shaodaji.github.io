@@ -1,3 +1,4 @@
+import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs';
 import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
 import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
 import {clone} from './project_snapshot.mjs?cut=round1144';
@@ -57,7 +58,7 @@ export function derivedSidePoints(edge,owner,at){
  return i<vertices.length?[vertices[i],vertices[(i+1)%vertices.length]]:null;
 }
 export const VERSION = 1;
-export const TOOLS = ['select','pan','slider','point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','reflection','rotation','translation','dilation','circleInversion','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','circleDiameter','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','freehand','text','node','morphism'];
+export const TOOLS = ['select','pan','slider','point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','reflection','rotation','translation','dilation','circleInversion','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','circleDiameter','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle',...planarMeasurementTypes,'regularPolygon','spline','closedSpline','freehand','text','node','morphism'];
 export const PRESETS = {
   General: {grid:true,snap:false,snapStep:0.5,correction:'ultra',plotQuality:'balanced',plotBudget:1000000,implicitGrid:12,showAxes:true,stroke:'#000000',fill:'#000000',opacity:1,width:2,pointSize:5},
   'Olympiad geometry': {grid:false,snap:true,snapStep:0.25,correction:'strong',plotQuality:'balanced',plotBudget:80000,implicitGrid:12,showAxes:false,stroke:'#000000',fill:'#000000',opacity:1,width:2,pointSize:5},
@@ -81,7 +82,7 @@ export const PRESET_MODULES = {
  'Free illustration':{basic:true,construction:true,illustration:true,diagram:false},
  'Commutative diagrams':{basic:true,construction:false,illustration:false,diagram:true},
 };
-export const SUPPORTED = ['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','freehand','text','function','parametric','implicit','vectorField','domainColoring','node','morphism'];
+export const SUPPORTED = ['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle',...planarMeasurementTypes,'regularPolygon','spline','freehand','text','function','parametric','implicit','vectorField','domainColoring','node','morphism'];
 export const AXIS_OBJECTS=Object.freeze({
  'axis-x':Object.freeze({id:'axis-x',type:'axis',name:'x-axis',hidden:false,locked:true}),
  'axis-y':Object.freeze({id:'axis-y',type:'axis',name:'y-axis',hidden:false,locked:true})
@@ -160,7 +161,7 @@ export function circleRole(o,object,visited=new Set()){
 }
 export function geometricLine(o,resolver){return !!o&&!!resolver&&lineRole(o,id=>resolver.object(id))&&!!resolver.line(o);}
 export function geometricCircle(o,resolver){return !!o&&!!resolver&&circleRole(o,id=>resolver.object(id))&&!!resolver.circle(o);}
-const REF_LENGTHS = {midpoint:2,segment:2,arrow:2,line:2,ray:2,perpBisector:2,angleBisector:3,parallelThrough:2,perpendicularThrough:2,perpendicularFoot:2,pointOnObject:1,tangentCircle:2,plotTangent:1,plotNormal:1,circularArc:3,parabola:2,hyperbola:3,generalIntersection:2,transformCopy:2,locus:2,fixedLength:2,fixedAngle:2,triangleCenter:3,intersection:2,circleIntersection:2,circleCircleIntersection:2,circle:2,circleThrough3:3,ellipse:2,rectangle:3,parallelogram:3,bezier:4,angle:3,regularPolygon:2,morphism:2};
+const REF_LENGTHS = {distanceMeasurement:2,areaMeasurement:1,perimeterMeasurement:1,arcLengthMeasurement:1,slopeMeasurement:1,midpoint:2,segment:2,arrow:2,line:2,ray:2,perpBisector:2,angleBisector:3,parallelThrough:2,perpendicularThrough:2,perpendicularFoot:2,pointOnObject:1,tangentCircle:2,plotTangent:1,plotNormal:1,circularArc:3,parabola:2,hyperbola:3,generalIntersection:2,transformCopy:2,locus:2,fixedLength:2,fixedAngle:2,triangleCenter:3,intersection:2,circleIntersection:2,circleCircleIntersection:2,circle:2,circleThrough3:3,ellipse:2,rectangle:3,parallelogram:3,bezier:4,angle:3,regularPolygon:2,morphism:2};
 /** Three-point ellipse: focus, focus, any point on the curve.
  * The old two-reference rectangle-bounds ellipse is intentionally retained.
  * Return null rather than producing NaN/Infinity on collapsed input. */
@@ -678,7 +679,7 @@ export function command(doc,source){
  // An explicit name on any supported construction is an alias for the SAME
  // persisted geometric object produced by its unnamed toolbar constructor.
  // Fail before constructing so name conflicts never leave partial geometry.
- const named=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*((?:Segment|Vector|Arrow|Line|Ray|PerpBisector|PerpendicularBisector|Circle|CircleThrough3|Ellipse|Rectangle|Parallelogram|Polygon|Triangle|Quadrilateral|Polyline|Bezier|Angle|AngleBisector|Midpoint|Divide|Spline|ClosedSpline|CircularArc|Hyperbola|Parallel|Perpendicular|Foot|Intersect|FixedLength|FixedAngle|Rotate|Dilate|RegularPolygon)\s*\(.*\))$/i);
+ const named=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*((?:Segment|Vector|Arrow|Line|Ray|PerpBisector|PerpendicularBisector|Circle|CircleThrough3|Ellipse|Rectangle|Parallelogram|Polygon|Triangle|Quadrilateral|Polyline|Bezier|Angle|AngleBisector|Midpoint|Divide|Spline|ClosedSpline|CircularArc|Hyperbola|Parallel|Perpendicular|Foot|Intersect|FixedLength|FixedAngle|Distance|Area|Perimeter|ArcLength|Slope|Rotate|Dilate|RegularPolygon)\s*\(.*\))$/i);
  if(named){
   const name=named[1];
   if(byName(doc,name)||(doc.algebra?.sliders??[]).some(slider=>slider.name===name))throw Error('Name already in use.');
@@ -690,6 +691,15 @@ export function command(doc,source){
   return object;
  }
 
+ const measurement=s.match(/^(Distance|Area|Perimeter|ArcLength|Slope)\s*\((.*)\)$/i);
+ if(measurement){
+  const type=Object.entries(planarMeasurementCommands).find(([key])=>key.toLowerCase()===measurement[1].toLowerCase())[1];
+  const args=splitAlgebraArguments(measurement[2]);
+  if(args.length!==(type==='distanceMeasurement'?2:1))throw Error('Invalid measurement reference count.');
+  const parents=args.map(name=>byName(doc,name.trim()));
+  if(!parents.every(o=>type==='distanceMeasurement'?pointRole(o,id=>get(doc,id)):planarMeasurementAccepts(type,o)))throw Error('Invalid measurement source.');
+  return append(doc,{type,refs:parents.map(o=>o.id)});
+ }
  let m=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*\((.+)\)$/);
  if(m){
   const parts=splitAlgebraArguments(m[2]);if(parts.length!==2)throw Error('A point needs exactly two coordinate expressions.');
@@ -772,7 +782,7 @@ export function command(doc,source){
  }
  // Programmatic measurement constructions reference the same live geometry IDs
  // as mouse tools. Numeric fields are derived from named 2D sliders.
- m=s.match(/^(FixedLength|FixedAngle|Rotate|Dilate)\s*\(\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*(.+)\)$/i);
+ m=s.match(/^(FixedLength|FixedAngle|Distance|Area|Perimeter|ArcLength|Slope|Rotate|Dilate)\s*\(\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*,\s*(.+)\)$/i);
  if(m){
   const kind=m[1].toLowerCase(),first=byName(doc,m[2]),second=byName(doc,m[3]);
   if(!first||!second)throw Error('Unknown construction reference.');
@@ -991,7 +1001,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   const wantLine=o.type==='parabola'&&i===1||o.type==='transformCopy'&&o.transform==='reflect'&&i===1||o.type==='intersection'||(o.type==='circleIntersection'&&i===0)||(['parallelThrough','perpendicularThrough','perpendicularFoot'].includes(o.type)&&i===1);
   const wantCircle=o.type==='transformCopy'&&o.transform==='invert'&&i===1||o.type==='tangentCircle'&&i===1||o.type==='circleCircleIntersection'||(o.type==='circleIntersection'&&i===1);
   const wantAny=o.type==='pointOnObject'||o.type==='generalIntersection'||o.type==='locus'&&i===0||o.type==='transformCopy'&&i===0;
-  const valid=['plotTangent','plotNormal'].includes(o.type)?parent.type==='pointOnObject'&&parent.constraintMode==='plotParameter':o.type==='morphism'?parent.type==='node':wantLine?lineRole(parent,id=>objects.get(id)):wantCircle?circleRole(parent,id=>objects.get(id)):wantAny?true:pointRole(parent,id=>objects.get(id));
+  const valid=planarMeasurementTypes.includes(o.type)&&o.type!=='distanceMeasurement'?planarMeasurementAccepts(o.type,parent):['plotTangent','plotNormal'].includes(o.type)?parent.type==='pointOnObject'&&parent.constraintMode==='plotParameter':o.type==='morphism'?parent.type==='node':wantLine?lineRole(parent,id=>objects.get(id)):wantCircle?circleRole(parent,id=>objects.get(id)):wantAny?true:pointRole(parent,id=>objects.get(id));
   if(!valid)throw Error('Invalid reference target for '+o.type);}
  // Reject structural cycles before running the numerical resolver, which
  // deliberately tolerates undefined geometry in valid acyclic documents.

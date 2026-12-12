@@ -114,7 +114,7 @@ const geometryLabelStems=Object.fromEntries(Object.entries({
  '\\Pi':'plane parallelPlane perpendicularPlane tangentPlane plotTangentPlane bisectorPlane',S:'sphere circumsphere',
  T:'tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid',
  d:'distanceMeasurement','\\theta':'angle angleMeasurement fixedAngle dihedralAngleMeasurement linePlaneAngleMeasurement',
- A:'surfaceAreaMeasurement',V:'volumeMeasurement'
+ A:'surfaceAreaMeasurement areaMeasurement',L:'perimeterMeasurement arcLengthMeasurement',m:'slopeMeasurement',V:'volumeMeasurement'
 }).flatMap(([stem,types])=>types.split(' ').map(type=>[type,stem])));
 // Affine copies preserve their mathematical category, including nested copies.
 // Inversion may change the category or introduce a puncture; use a neutral
