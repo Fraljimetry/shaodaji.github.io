@@ -2341,7 +2341,8 @@ function render(){
  sceneRenderTask=create3DProjectionTask(snapshot,size.w,size.h,{interactive,parameters:snapshotValues});
  sceneRenderPending=true;
  const snapshotObjectCount=panelObjectCount();
- setRenderInfo(`${snapshotObjectCount} 3D objects · rendering…`);
+ // Auto-orbit retains the completed frame status while building the next frame.
+ if(!autoOrbit)setRenderInfo(`${snapshotObjectCount} 3D objects · rendering…`);
  const paintResult=result=>{
   if(epoch!==sceneRenderEpoch)return;
   sceneRenderTask=null;
