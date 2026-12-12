@@ -14,8 +14,8 @@ with sync_playwright() as pw:
         axial = page.locator('[data-spatial-tool="axialReflection"] svg path').first.get_attribute('d')
         assert axial == 'M12 2V22M4 12H20', axial
 
-        pyramid = page.locator('[data-spatial-tool="pyramid"] svg path').first.get_attribute('d')
-        assert pyramid == 'M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21', pyramid
+        pyramid = page.locator('[data-spatial-tool="pyramid"] svg path').last.get_attribute('d')
+        assert pyramid == 'M4 17L15 21L20 16M12 2L4 17M12 2L20 16M12 2L15 21', pyramid
 
         # All horizontal plane outlines have identical projected inclination.
         def faces(tool):

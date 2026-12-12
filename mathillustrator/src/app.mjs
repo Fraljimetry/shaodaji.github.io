@@ -39,7 +39,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1144';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1169';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1170';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
 import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1144';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1144';
@@ -189,11 +189,8 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
  const scaled=tag.replace(/\br="[^"]+"/,`r="${GLYPH_POINT_RADIUS}"`);
  return /\bstroke="[^"]+"/.test(scaled)?scaled.replace(/\bstroke="[^"]+"/,'stroke="none"'):scaled.replace(/\/>$/,' stroke="none"/>');
 });
-// Inversion-only exception: interior markers need clearance from the outline.
-const inversionInteriorDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.5" fill="currentColor" stroke="none"/>`;
-glyph.circleInversion=glyph.circleInversion.replace(glyphDot(...inversionGlyphNear),inversionInteriorDot(...inversionGlyphNear));
-// Inversion reference geometry and source marker are secondary.
-glyph.circleInversion=glyph.circleInversion.replace('r="8"/>','r="8" opacity=".35"/>').replace(inversionInteriorDot(...inversionGlyphNear),inversionInteriorDot(...inversionGlyphNear).replace('/>',' opacity=".35"/>'));
+// Inversion: canonical markers; the exterior marker is secondary.
+glyph.circleInversion=glyph.circleInversion.replace('r="8"/>','r="8" opacity=".35"/>').replace(glyphDot(...inversionGlyphFar),glyphDot(...inversionGlyphFar).replace('/>',' opacity=".35"/>'));
 // Spatial glyphs are separate from the established 2D palette. Equivalent
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
 const spatialGlyphAliases=Object.freeze({plotSectionSegment:'segment',plotSectionCircle:'circleThrough3',linePlotIntersection:'intersection',pointOnPlot:'pointOnObject',plotTangent:'line',plotNormal:'line',plotTangentPlane:'plane',intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',axialReflection:'reflection',dilatedPoint:'dilation'});
@@ -241,7 +238,7 @@ const spatialGlyphs=Object.freeze({
  prism:'<path d="M2 4H22L12 10ZM2 4V17L12 23L22 17V4M12 10V23"/>',
  cylinder:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/>',
  cone:'<path d="M3 19L12 2L21 19M3 19A9 3 0 0 0 21 19"/>',
- pyramid:'<path d="M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21"/>',
+ pyramid:'<path d="M4 17L9 12L20 16M12 2L9 12" opacity=".35"/><path d="M4 17L15 21L20 16M12 2L4 17M12 2L20 16M12 2L15 21"/>',
  sphereSphereCircle:'<circle cx="8.5" cy="12" r="8" opacity=".35"/><circle cx="15.5" cy="12" r="8" opacity=".35"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
 });
 glyph.plotTangent='<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10);

@@ -10,8 +10,14 @@ test('inversion glyph has two widely spaced mathematically inverse points and no
  const nd=Math.hypot(near[0]-c[0],near[1]-c[1]),fd=Math.sqrt(d2);
  assert.ok(Math.abs(nd*fd-R*R)<1e-9);
  assert.ok(nd<R && fd>R);
- assert.ok(Math.hypot(near[0]-far[0],near[1]-far[1])-1.5-2.8>=3.4);
+ assert.ok(Math.hypot(near[0]-far[0],near[1]-far[1])-2.8-2.8>=2.2-1e-9);
  assert.ok(far.every(v=>v+2.8<=25.5));
  assert.ok(c.every(v=>v-R>=0));
  assert.doesNotMatch(source,/glyph\.circleInversion=[^;]+glyphDots\(\[\[8\.5,12\]/);
+});
+
+test('inversion uses canonical markers with the exterior marker faded',()=>{
+ assert.match(source,/const GLYPH_POINT_RADIUS=2\.8/);
+ assert.match(source,/replace\(glyphDot\(\.\.\.inversionGlyphFar\),glyphDot\(\.\.\.inversionGlyphFar\)\.replace/);
+ assert.doesNotMatch(source,/inversionInteriorDot/);
 });

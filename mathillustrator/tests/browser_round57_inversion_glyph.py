@@ -11,7 +11,7 @@ with sync_playwright() as p:
    const icons=[...document.querySelectorAll('[data-tool-choice="circleInversion"] svg')];
    return icons.map(svg=>({
     rings:[...svg.querySelectorAll('circle:not([fill])')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r')]),
-    dots:[...svg.querySelectorAll('circle[fill="currentColor"]')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r')]),
+    dots:[...svg.querySelectorAll('circle[fill="currentColor"]')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r'),c.getAttribute('opacity')]),
     paths:[...svg.querySelectorAll('path')].map(c=>c.getAttribute('d'))
    }));
   }''')
@@ -19,17 +19,21 @@ with sync_playwright() as p:
   assert all(g==result[0] for g in result),result
   for g in result:
    assert len(g['rings'])==1 and len(g['dots'])==2 and len(g['paths'])==1,g
-   cx,cy,r=g['rings'][0];(x,y,rad),(xx,yy,rad2)=g['dots']
+   cx,cy,r=g['rings'][0];(x,y,rad,op),(xx,yy,rad2,op2)=g['dots']
    near=math.hypot(x-cx,y-cy);far=math.hypot(xx-cx,yy-cy)
    assert near<r<far and abs(near*far-r*r)<1e-8,g
-   assert math.hypot(xx-x,yy-y)-rad-rad2>=3.4,g
-   assert (rad,rad2)==(1.5,2.8),g
+   assert math.hypot(xx-x,yy-y)-rad-rad2>=2.2-1e-9,g
+   assert (rad,rad2)==(2.8,2.8),g
+   assert (op,op2)==(None,".35"),g
    assert all(-1.5+rad2<=v<=25.5-rad2 for v in (xx,yy)),g
    assert g['paths'][0]==f'M{x} {y}L{xx} {yy}',g
   planar=page.locator('[data-tool-choice="circleInversion"] svg').first
   sphere=page.locator('[data-spatial-tool="invertedPoint"] svg').first
   assert sphere.locator('ellipse').count()==1
   assert planar.inner_html()==sphere.evaluate("svg=>{const copy=svg.cloneNode(true);copy.querySelector('ellipse').remove();return copy.innerHTML}" )
+  pyramid=page.locator('[data-spatial-tool="pyramid"] svg').first
+  assert pyramid.locator('path[opacity=".35"]').get_attribute('d')=='M4 17L9 12L20 16M12 2L9 12'
+  assert pyramid.locator('path:not([opacity])').get_attribute('d')=='M4 17L15 21L20 16M12 2L4 17M12 2L20 16M12 2L15 21'
   perimeter=page.locator('[data-tool-choice="perimeterMeasurement"] svg path').first
   assert perimeter.get_attribute('d')=='M1 21L6.4 3H23L17.6 21Z'
   assert perimeter.get_attribute('stroke-width')=='2.8'
