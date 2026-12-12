@@ -18,8 +18,8 @@ with sync_playwright() as pw:
         rx, ry = (float(ellipse.get_attribute(k)) for k in ('rx', 'ry'))
         assert math.isclose(rx / ry, .5)
         assert math.isclose(ry**2 + 7**2 / (4 * (1 - (rx/ry)**2)), 8**2)
-        assert glyph('tetrahedron').locator('path').get_attribute('d').endswith('M12 2V23')
-        assert glyph('prism').locator('path').get_attribute('d').endswith('M12 10V23')
+        assert glyph('tetrahedron').locator('path').last.get_attribute('d').endswith('M12 2V23')
+        assert glyph('prism').locator('path').last.get_attribute('d').endswith('M12 10V23')
         assert glyph('reflection').locator('circle[fill="currentColor"]').count() == 2
         print('Round 826: solid markers, front ridges, angle label and sphere projection verified')
     finally:
