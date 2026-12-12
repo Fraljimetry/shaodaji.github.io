@@ -2574,7 +2574,7 @@ function render3DList({resetScroll=false}={}){
  for(const o of windowed(geometryEntries,plotEntries.length+sliderEntries.length)){
   const row=document.createElement('div');row.className='object';row.dataset.spatialId=o.id;row.dataset.locked=lockedGeometry.has(o.id)?'true':'false';
   if(o.hidden)row.classList.add('hidden');if(spatialSelectionHas(o.id))row.classList.add('selected');
-  const icon=document.createElement('span');icon.className='glyph';icon.innerHTML=spatialGlyphSvg(o.type);
+  const icon=document.createElement('span');icon.className='glyph';icon.innerHTML=spatialGlyphSvg(spatialObjectGlyphAliases[o.type]??o.type);
   const info=document.createElement('div');info.className='object-label';const name=document.createElement('strong');name.textContent=o.name||o.id;name.title=name.textContent;info.append(name);row.append(addObjectOrderGrip(row,o.id,'spatial'),icon,info);
   row.onclick=e=>{if(e.shiftKey||e.ctrlKey||e.metaKey)toggleSpatialSelection(o.id);else selectSpatial(o.id);};
   const blocked=blockedGeometry.has(o.id);
@@ -2649,10 +2649,12 @@ function plotGlyphSvg(type){
  return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${PLOTTING_GLYPHS[source]}</svg>`;
 }
 const TRANSFORM_GLYPH_TOOL=Object.freeze({reflect:'reflection',rotate:'rotation',translate:'translation',dilate:'dilation',invert:'circleInversion'});
+const planarObjectGlyphAliases=Object.freeze({circleThrough3:'circle',intersection:'circleIntersection',fixedLength:'segment',fixedAngle:'angle',circleCircleIntersection:'circleIntersection',generalIntersection:'circleIntersection',circleDiameter:'circle',closedSpline:'spline'});
+const spatialObjectGlyphAliases=Object.freeze({closedSpline:'spline',lineIntersection:'intersectionPoints',linePlaneIntersection:'intersectionPoints',planeIntersection:'intersectionCurve',lineSphereIntersection:'intersectionPoints',lineCircleIntersection:'intersectionPoints',planeSphereCircle:'intersectionCurve',sphereSphereCircle:'intersectionCurve',circleCircleIntersection:'intersectionPoints',plotNormal:'normalPlane',plotTangentPlane:'tangentPlane',circumsphere:'sphere',dihedralAngleMeasurement:'angleMeasurement',linePlaneAngleMeasurement:'angleMeasurement',reflectedPoint:'reflection',axialReflection:'reflection',pointReflection:'reflection',pointOnPlot:'pointOnObject',linePlotIntersection:'intersectionPoints',plotSectionSegment:'intersectionCurve',plotSectionCircle:'intersectionCurve'});
 function objectGlyphTool(o){
  if(o.type==='transformCopy')return TRANSFORM_GLYPH_TOOL[o.transform]||null;
- if(o.type==='spline'&&o.closed===true)return 'closedSpline';
- return Object.hasOwn(glyph,o.type)?o.type:null;
+ const type=planarObjectGlyphAliases[o.type]??o.type;
+ return Object.hasOwn(glyph,type)?type:null;
 }
 function toolGlyphSvg(type){
  if(!Object.hasOwn(glyph,type))throw Error('No SVG icon for tool: '+type);
