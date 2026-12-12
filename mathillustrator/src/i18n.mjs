@@ -1315,7 +1315,7 @@ const zh=Object.freeze({
  "Polar": "极坐标",
  "Resolution": "分辨率",
  "Raster width (px)": "位图宽度（像素）",
- "0–16384 px; 0 = auto": "0–16384 像素；0 为自动",
+ "Range: 0-16384; 0 = auto": "范围：0-16384；0 为自动",
  "Set angle": "设置角度",
  "0 = auto": "0 为自动",
  "Raster width": "位图宽度",
@@ -1637,7 +1637,7 @@ export function translated(s,language='en',depth=0){
  const shortcut=/^(.+) \(([A-Z])\)$/.exec(s);
  if(shortcut&&lookup(shortcut[1])!==shortcut[1])return lookup(shortcut[1])+' ('+shortcut[2]+')';
  const range=/^(Range|Minimum|Maximum): ([^\n]+)$/.exec(s);
- if(range)return lookup(range[1])+'：'+range[2];
+ if(range)return Object.hasOwn(zh,s)?lookup(s):lookup(range[1])+'：'+range[2];
  const bulkBounds=/^(Opacity|Width|Size): (-?[\d.]+)–(-?[\d.]+)\.$/.exec(s);
  if(bulkBounds)return lookup(bulkBounds[1])+'：'+bulkBounds[2]+'–'+bulkBounds[3]+'。';
  const bounds=/^Value must be within ([^\n]+)\.$/.exec(s);

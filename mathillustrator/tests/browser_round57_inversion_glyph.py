@@ -22,9 +22,23 @@ with sync_playwright() as p:
    cx,cy,r=g['rings'][0];(x,y,rad),(xx,yy,rad2)=g['dots']
    near=math.hypot(x-cx,y-cy);far=math.hypot(xx-cx,yy-cy)
    assert near<r<far and abs(near*far-r*r)<1e-8,g
-   assert math.hypot(xx-x,yy-y)>8,g
-   assert all(2.8<=v<=21.2 for v in (xx,yy)),g
+   assert math.hypot(xx-x,yy-y)-rad-rad2>=3.4,g
+   assert (rad,rad2)==(1.5,2.8),g
+   assert all(-1.5+rad2<=v<=25.5-rad2 for v in (xx,yy)),g
    assert g['paths'][0]==f'M{x} {y}L{xx} {yy}',g
+  planar=page.locator('[data-tool-choice="circleInversion"] svg').first
+  sphere=page.locator('[data-spatial-tool="invertedPoint"] svg').first
+  assert sphere.locator('ellipse').count()==1
+  assert planar.inner_html()==sphere.evaluate("svg=>{const copy=svg.cloneNode(true);copy.querySelector('ellipse').remove();return copy.innerHTML}" )
+  perimeter=page.locator('[data-tool-choice="perimeterMeasurement"] svg path').first
+  assert perimeter.get_attribute('d')=='M2 18L5 4L16 2L22 13L15 22Z'
+  assert perimeter.get_attribute('stroke-width')=='2.8'
+  field=page.locator('#export-width').locator('..')
+  assert field.get_attribute('title')=='Range: 0-16384; 0 = auto'
+  page.locator('#ui-language').select_option('zh')
+  assert field.get_attribute('title')=='范围：0-16384；0 为自动'
+  page.locator('#ui-language').select_option('en')
+  assert field.get_attribute('title')=='Range: 0-16384; 0 = auto'
   assert not errors,errors
   print('ROUND57_CHROMIUM_PASS: unmarked inversion center, two distinct correctly inverse points, horizontal segment, no clipping')
  finally:b.close()
