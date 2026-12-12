@@ -1,6 +1,6 @@
-import {clone,get,validateDoc} from './model.mjs?cut=round1063';
+import {clone,get,validateDoc} from './model.mjs?cut=round1078';
 import {recalculateAlgebra} from './algebra.mjs?cut=round1022';
-import {newScene3D} from './plot3d.mjs?cut=round1063';
+import {newScene3D} from './plot3d.mjs?cut=round1078';
 
 /** Stage the complete deleted snapshot before committing. In particular,
  * restoring a slider must not reuse a spatial object's ID or input name. */
@@ -12,11 +12,13 @@ export function restoreDeletedEntry(doc,source){
   if(!Array.isArray(list)||list.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('Invalid deletion snapshot.');
   return list;
  };
- const objects=records('objects'),geometry=records('geometry3d'),plots=records('plots3d'),sliders=records('sliders'),deps=records('spatialDependencies'),params=records('spatialSliders');
+ const objects=records('objects'),geometry=records('geometry3d'),plots=records('plots3d'),sliders=records('sliders'),deps=records('spatialDependencies'),params=records('spatialSliders'),plotDeps=records('spatialPlotDependencies');
  if(!objects.length&&!geometry.length&&!plots.length&&!sliders.length)throw Error('Invalid deletion snapshot.');
  const liveGeometry=doc.scene3d?.geometry??[],livePlots=doc.scene3d?.plots??[],liveSliders=doc.algebra?.sliders??[];
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(geometry.length&&plotDeps.some(p=>!same(p,livePlots.find(x=>x.id===p.id))))throw Error('Restore blocked: defining plots changed.');
  if(geometry.length&&(deps.some(o=>!same(o,liveGeometry.find(x=>x.id===o.id)))||params.some(o=>!same(o,liveSliders.find(x=>x.name===o.name)))))throw Error('Restore blocked: defining objects or sliders changed.');
+ for(const o of geometry)if(o.plotId!==undefined&&!plots.some(p=>p.id===o.plotId)&&!plotDeps.some(p=>p.id===o.plotId))throw Error('Restore blocked: defining plots changed.');
  const spatialNames=new Set(liveGeometry.flatMap(o=>[o.id,o.name??o.id])),sliderNames=new Set(liveSliders.map(s=>s.name));
  const collision=()=>{throw Error('Restore blocked: an object ID or name is already used.');};
  for(const o of geometry){

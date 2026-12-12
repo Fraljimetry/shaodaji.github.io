@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {add3DPlot} from '../src/plot3d.mjs';
+import {submit3DAlgebra as add,spatialConstructionExpression as expr,applySpatialConstructionExpression as edit} from '../src/construction_expression3d.mjs';
+import {createSpatialResolutionCache} from '../src/geometry3d_model.mjs';
+import {scalarValues} from '../src/algebra.mjs';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from '../src/spatial_clipboard.mjs';
+import {spatialDeletionPlan,spatialSelectionKey,spatialLockedIds} from '../src/spatial_interaction.mjs';
+function fixture(){const d=newDoc();d.settings.plot3dEnabled=true;add(d,'k=Slider(1,3,1,1)');const p=add3DPlot(d.scene3d,'implicit3d',['x^2+y^2+z^2=k^2'],undefined,'pascal',scalarValues(d));add(d,'A=(0,0,0)');add(d,'B=(1,0,0)');const l=add(d,'L=Line(A,B)'),q=add(d,`Q=IntersectPlot(L,${p.id},branch=1)`),m=add(d,'M=Midpoint(A,Q)');const cache=createSpatialResolutionCache(),get=()=>cache(d.scene3d.geometry,scalarValues(d),d.scene3d.plots);return {d,p,l,q,m,get};}
+test('persisted intersection follows slider, domain, branch and descendants',()=>{const {d,p,q,m,get}=fixture();assert.deepEqual(get().get(q.id).xyz,[1,0,0]);d.algebra.sliders[0].value=2;assert.deepEqual(get().get(m.id).xyz,[1,0,0]);p.regionCondition='x<0';assert.equal(get().get(q.id),null);assert.equal(get().get(m.id),null);edit(d,q.id,`IntersectPlot(L,${p.id},branch=0)`);assert.deepEqual(get().get(q.id).xyz,[-2,0,0]);assert.equal(expr(d,q),`IntersectPlot(L, ${p.id}, branch=0)`);validateDoc(JSON.parse(JSON.stringify(d)));const before=JSON.stringify(d);assert.throws(()=>edit(d,q.id,'IntersectPlot(L,999,branch=0)'));assert.equal(JSON.stringify(d),before);});
+test('clipboard remaps both parents, deletion cascades and locking propagates',()=>{const {d,p,q,m,get}=fixture();const plan=spatialDeletionPlan(d,[spatialSelectionKey('plot',p.id)]);assert.deepEqual([...plan.geometry].sort(),[q.id,m.id].sort());p.locked=true;assert.ok(spatialLockedIds(d.scene3d.geometry,d.algebra.sliders,d.scene3d.plots).has(m.id));p.locked=false;const clip=captureSpatialMixedSelection(d,[m.id],[]),result=pasteSpatialMixedSelection(d,clip),child=d.scene3d.geometry.find(o=>o.id===result.geometry[0]),copy=d.scene3d.geometry.find(o=>o.id===child.refs[1]);assert.equal(copy.plotId,result.plots[0]);assert.notEqual(copy.refs[0],q.refs[0]);assert.deepEqual(get().get(child.id).xyz,[.5,0,0]);validateDoc(JSON.parse(JSON.stringify(d)));});
+
+import {spatialPlotIntersectionCandidates} from '../src/geometry3d_model.mjs';
+test('graphical candidate creation preserves analytic branches and allocates distinct IDs',()=>{const {d,p,l}=fixture(),get=()=>spatialPlotIntersectionCandidates(d.scene3d.geometry,l.id,p.id,scalarValues(d),d.scene3d.plots);const candidates=get();assert.deepEqual(candidates.map(o=>o.branch),[0,1]);assert.ok(candidates.every(o=>o.plotId===p.id&&o.refs[0]===l.id&&!d.scene3d.geometry.some(g=>g.id===o.id)));p.regionCondition='x<0';assert.deepEqual(get().map(o=>o.branch),[0]);p.regionCondition='x>2';assert.deepEqual(get(),[]);});

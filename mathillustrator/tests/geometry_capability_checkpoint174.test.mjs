@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GEOMETRY3D_TYPES,resolveGeometry3D,spatialRelationCandidates,spatialTransformWholeType,spatialPointType} from '../src/geometry3d_model.mjs';
+import {extendPlotGeometryAudit} from "./fixtures/spatial_plot_geometry_audit.mjs";
 import {SUPPORTED,validateDoc,createResolver,geometricPoint,geometricLine,geometricCircle} from '../src/model.mjs';
 const fixture=name=>JSON.parse(readFileSync(new URL('../tests/fixtures/'+name,import.meta.url)));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b)),`${a} != ${b}`);
@@ -10,29 +11,31 @@ const delta=[1,2,3],origin=[10,11,12];
 const add=(a,b)=>a.map((x,i)=>x+b[i]);
 const scale=a=>a.map((x,i)=>2*x-origin[i]);
 test('every spatial family resolves, and all six transform operations obey the supported role contract',()=>{
- const f=fixture('spatial_properties_audit.json').scene3d.geometry;
+ const scene=fixture('spatial_properties_audit.json').scene3d,f=scene.geometry;
  f.push({id:'auditPolytope',type:'polytope',refs:['g1','g2','g3','g4']},{id:'auditRegularSolid',type:'regularSolid',solidKind:'icosahedron',refs:['g1','g2','g3']});
+ extendPlotGeometryAudit(scene);
+ const plots=scene.plots;
  const representatives=[...new Map([...f].reverse().map(o=>[o.type,o])).values()];
  assert.deepEqual(representatives.map(o=>o.type).sort(),[...GEOMETRY3D_TYPES].sort());
  f.push({id:'auditO',type:'point',xyz:origin},{id:'auditV',type:'point',xyz:add(origin,delta)},{id:'auditW',type:'point',xyz:[9,10,14]},{id:'auditArrow',type:'arrow',refs:['auditO','auditV']},{id:'auditAxis',type:'line',refs:['auditO','auditV']},{id:'auditPlane',type:'plane',refs:['auditO','auditV','auditW']});
- const base=resolveGeometry3D(f);let accepted=0,rejected=0;
+ const base=resolveGeometry3D(f,{},null,plots);let accepted=0,rejected=0;
  for(const o of representatives){
   const before=base.get(o.id);assert.ok(before,o.type);
   const expected=spatialTransformWholeType(o.type)||spatialPointType(o.type);
   for(const [mode,parent,k] of [['translatedPoint','auditArrow'],['rotatedPoint','auditAxis',.6],['reflectedPoint','auditPlane'],['dilatedPoint','auditO',2],['axialReflection','auditAxis'],['pointReflection','auditO']]){
-   const cs=spatialRelationCandidates(f,mode,[o.id,parent],k);
+   const cs=spatialRelationCandidates(f,mode,[o.id,parent],k,{},plots);
    assert.equal(cs.length,Number(expected),`${o.type}: ${mode}`);
    if(!expected){rejected++;continue;}
    accepted++;const c=cs[0];assert.deepEqual(c.refs,[o.id,parent]);
    assert.equal(c.type,spatialPointType(o.type)?mode:o.type);
-   const after=resolveGeometry3D(JSON.parse(JSON.stringify([...f,c]))).get(c.id);assert.ok(after,`${o.type}: ${mode}`);
+   const after=resolveGeometry3D(JSON.parse(JSON.stringify([...f,c])),{},null,plots).get(c.id);assert.ok(after,`${o.type}: ${mode}`);
    const factor=mode==='dilatedPoint'?2:1;
    for(const [field,power] of [['radius',1],['length',1],['height',1],['area',2],['surfaceArea',2],['volume',3]])if(Number.isFinite(before[field]))near(after[field],before[field]*factor**power);
    const fn=mode==='translatedPoint'?p=>add(p,delta):mode==='dilatedPoint'?scale:null;
    if(fn)for(const field of ['xyz','center','origin','a','b','top'])if(before[field]&&after[field])vector(after[field],fn(before[field]));
   }
  }
- assert.equal(accepted+rejected,51*6);assert.equal(rejected,42);assert.equal(accepted,264);
+ assert.equal(accepted+rejected,58*6);assert.equal(rejected,42);assert.equal(accepted,306);
 });
 test('planar atlas and supplements cover every persisted type with stable semantic roles after reload',()=>{
  const covered=new Set();

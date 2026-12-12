@@ -1,6 +1,6 @@
 import {sub,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Euclidean point transformations in world coordinates.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1020';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1072';
 const unit=v=>{if(!safeCoord3D(v))return null;const n=Math.hypot(...v);return n?v.map(x=>x/n):null;};
 export function spatialTransformPoint(type,p,parent,parameter){
  if(!safeCoord3D(p)||!parent)return null;
@@ -37,6 +37,7 @@ export function spatialTransformDerivedShape(type,shape,parent,k){
   const q=type==='translatedPoint'?v:type==='dilatedPoint'?v.map(x=>Math.sign(k)*x):spatialTransformPoint(type,v,type==='rotatedPoint'?{...parent,a:[0,0,0]}:{...parent,origin:[0,0,0]},k)?.xyz;
   return unit(q);
  };
+ if(shape.d&&shape.domain==='segment'){const a=spatialTransformPoint(type,shape.a,parent,k)?.xyz,b=spatialTransformPoint(type,shape.b,parent,k)?.xyz;if(!a||!b)return null;const delta=sub(b,a),length=Math.hypot(...delta);return length>0&&Number.isFinite(length)?{a,b,d:delta.map(v=>v/length),length,domain:'segment'}:null;}
  if(shape.d){
   const a=spatialTransformPoint(type,shape.a,parent,k)?.xyz,d=direction(shape.d);
   return a&&d?{a,d,domain:'infinite'}:null;

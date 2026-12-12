@@ -1,6 +1,6 @@
 import {sub,norm,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Euclidean measurements in world coordinates, independent of projection.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1020';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1072';
 export function spatialDistance(a,b){return safeCoord3D(a)&&safeCoord3D(b)?norm(sub(a,b)):null;}
 export function spatialAngle(a,b,c){
  if(![a,b,c].every(safeCoord3D))return null;
@@ -15,9 +15,9 @@ export function spatialObjectMeasurements(type,shape){
  if(spatialObjectMeasurementTypes.includes(type)&&Number.isFinite(shape.value))return [[({surfaceAreaMeasurement:'Surface area',volumeMeasurement:'Volume',dihedralAngleMeasurement:'Angle (rad)',linePlaneAngleMeasurement:'Angle (rad)'})[type],shape.value]];
  if(type==='distanceMeasurement'&&Number.isFinite(shape.value))return [['Distance',shape.value]];
  if(type==='angleMeasurement'&&Number.isFinite(shape.value))return [['Angle (rad)',shape.value]];
- if(['segment','arrow'].includes(type)&&Number.isFinite(shape.length))return [['Length',shape.length]];
+ if(['segment','arrow','plotSectionSegment'].includes(type)&&Number.isFinite(shape.length))return [['Length',shape.length]];
  if(['triangle','polygon','crossSection'].includes(type)&&Number.isFinite(shape.area))return [[shape.approximateMeasurements?'Approx. perimeter':'Perimeter',shape.perimeter??shape.vertices.reduce((s,p,i)=>s+spatialDistance(p,shape.vertices[(i+1)%shape.vertices.length]),0)],[shape.approximateMeasurements?'Approx. area':'Area',shape.area]];
- if(['circle','planeSphereCircle','sphereSphereCircle','sphere','circumsphere'].includes(type)&&Number.isFinite(shape.radius)&&shape.radius>0){
+ if(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle','sphere','circumsphere'].includes(type)&&Number.isFinite(shape.radius)&&shape.radius>0){
   const r=shape.radius;
   return ['sphere','circumsphere'].includes(type)?[['Radius',r],['Surface area',4*Math.PI*r*r],['Volume',4*Math.PI*r*r*r/3]]:[['Radius',r],['Circumference',2*Math.PI*r],['Area',Math.PI*r*r]];
  }

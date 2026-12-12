@@ -31,3 +31,12 @@ test('Public tutorial does not deny existing spatial Algebra or Properties',()=>
  assert.equal(examples.size,5);
  assert.doesNotMatch(html,/Algebra is limited to the|make the 3D Algebra sidebar programmable|3D does not show a separate Expression|本功能<strong>仅限二维|三维属性不另设|不表示三维对象可以通过侧栏代数定义/);
 });
+test('Public tutorial documents spatial plot dependencies and keeps plot input separate from geometry Expression',()=>{
+ const chapter=id=>html.split(`<section class="chapter" id="${id}">`)[1].split('</section>')[0];
+ const spatial=chapter('spatial-geometry'),properties=chapter('construction-expressions');
+ for(const command of ['PointOnPlot(1,0.5)','PointOnPlot(1,0.5,0.2)','Tangent(P)','TangentPlane(P)','Normal(P)','IntersectPlot(L,1,branch=0)','PlotSectionCircle(Q,1)','PlotSectionSegment(Q,1)'])assert.equal(spatial.split(command).length-1,2,command);
+ assert.match(spatial,/Plots themselves cannot be transformed using geometry tools/);
+ assert.match(spatial,/绘图本身不能使用几何变换工具/);
+ assert.match(properties,/for plots in either dimension, use the dedicated mathematical input fields/);
+ assert.doesNotMatch(properties,/plotted function, or|2D plot definitions|选择二维点、函数|二维绘图定义/);
+});

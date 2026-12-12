@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc} from '../src/model.mjs';
+import {add3DPlot} from '../src/plot3d.mjs';
+import {submit3DAlgebra as add,spatialConstructionExpression as expr} from '../src/construction_expression3d.mjs';
+import {resolveGeometry3D} from '../src/geometry3d_model.mjs';
+import {scalarValues} from '../src/algebra.mjs';
+import {spatialPlotDifferential} from '../src/plot_geometry3d.mjs';
+const near=(a,b)=>assert.ok(Math.hypot(...a.map((x,i)=>x-b[i]))<1e-5,`${a} != ${b}`);
+const resolve=d=>resolveGeometry3D(d.scene3d.geometry,scalarValues(d),null,d.scene3d.plots);
+test('persisted helix tangent follows slider and survives serialization',()=>{const d=newDoc();d.settings.plot3dEnabled=true;add(d,'k=Slider(1,3,1,1)');const p=add3DPlot(d.scene3d,'parametricCurve3d',['k*cos(t)','k*sin(t)','t'],undefined,'pascal',scalarValues(d));const q=add(d,`Q=PointOnPlot(${p.id},1)`),l=add(d,'L=Tangent(Q)');assert.equal(expr(d,l),'Tangent(Q)');const direction=k=>[-k*Math.sin(1),k*Math.cos(1),1].map(x=>x/Math.hypot(k,1));near(resolve(d).get(l.id).d,direction(1));d.algebra.sliders[0].value=2;near(resolve(d).get(l.id).d,direction(2));near(resolve(validateDoc(JSON.parse(JSON.stringify(d)))).get(l.id).d,direction(2));});
+test('function graph tangent plane and normal, downstream line-plane angle',()=>{const d=newDoc();d.settings.plot3dEnabled=true;const p=add3DPlot(d.scene3d,'surface3d',['x^2+y^2']);add(d,`Q=PointOnPlot(${p.id},1,1)`);const plane=add(d,'P=TangentPlane(Q)'),line=add(d,'N=Normal(Q)');const n=[-2/3,-2/3,1/3];near(resolve(d).get(plane.id).normal,n);near(resolve(d).get(line.id).d,n);assert.equal(expr(d,plane),'TangentPlane(Q)');});
+test('cusps and stationary points return undefined',()=>{const d=newDoc();const p=add3DPlot(d.scene3d,'parametricCurve3d',['t','abs(t)','0']);p.tMin=-1;p.tMax=1;assert.equal(spatialPlotDifferential(p,[0]),null);p.a='t^2';p.b='t^3';assert.equal(spatialPlotDifferential(p,[0]),null);});
+test('visible boundary points retain the differential of the underlying graph',()=>{
+ const d=newDoc(),p=add3DPlot(d.scene3d,'surface3d',['x+y']);
+ p.bounds.zMax=1;p.regionCondition='x>0';
+ const normal=[-1,-1,1].map(x=>x/Math.sqrt(3));
+ near(spatialPlotDifferential(p,[.00001,.99999]).normal,normal);
+ assert.equal(spatialPlotDifferential(p,[0,1]),null);
+ assert.equal(spatialPlotDifferential(p,[.1,1]),null);
+ p.a='abs(x-.5)+y';p.bounds.zMax=4;
+ assert.equal(spatialPlotDifferential(p,[.5,.5]),null);
+});
+test('curve derivatives at clipping boundaries retain true parameter endpoints',()=>{
+ const d=newDoc(),p=add3DPlot(d.scene3d,'parametricCurve3d',['t','t','0']);
+ p.tMin=0;p.tMax=2;p.bounds.xMax=1;
+ near(spatialPlotDifferential(p,[1]).tangent,[Math.SQRT1_2,Math.SQRT1_2,0]);
+ near(spatialPlotDifferential(p,[0]).tangent,[Math.SQRT1_2,Math.SQRT1_2,0]);
+ assert.equal(spatialPlotDifferential(p,[1.01]),null);
+ assert.equal(spatialPlotDifferential(p,[-.01]),null);
+});

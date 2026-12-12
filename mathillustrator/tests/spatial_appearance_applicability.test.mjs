@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GEOMETRY3D_TYPES} from '../src/geometry3d_model.mjs';
 import {spatialAppearanceApplicable,spatialCompatibleObjects} from '../src/selection.mjs';
-const points=new Set('point midpoint pointOnObject perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection circleCircleIntersection'.split(' '));
+const points=new Set('point midpoint pointOnObject pointOnPlot linePlotIntersection perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection circleCircleIntersection'.split(' '));
 const labels=new Set('surfaceAreaMeasurement volumeMeasurement dihedralAngleMeasurement linePlaneAngleMeasurement'.split(' '));
 test('all spatial types distinguish point, line and label-only appearance in single and bulk contexts',()=>{
  for(const type of GEOMETRY3D_TYPES){
@@ -22,7 +22,7 @@ test('mixed spatial selection excludes nonvisual sliders and label-only widths',
 });
 
 test('every spatial family has explicit fill applicability and lock-safe bulk filtering',()=>{
- const fill=new Set('triangle polygon plane circle sphere planeSphereCircle sphereSphereCircle circumsphere parallelPlane perpendicularPlane tangentPlane bisectorPlane tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid crossSection'.split(' '));
+ const fill=new Set('triangle polygon plane circle sphere planeSphereCircle sphereSphereCircle circumsphere parallelPlane perpendicularPlane tangentPlane plotTangentPlane plotSectionCircle bisectorPlane tetrahedron cuboid prism pyramid cylinder cone polytope regularSolid crossSection'.split(' '));
  const items=GEOMETRY3D_TYPES.map(type=>({type,family:'geometry'}));
  assert.deepEqual(spatialCompatibleObjects(items,'fill').map(o=>o.type).sort(),[...fill].sort());
  for(const item of items){

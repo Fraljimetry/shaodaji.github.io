@@ -90,7 +90,7 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
   for(let i=0;i<64;i++)refine(i*step,path.at(-1),(i+1)*step,i===63?first:at((i+1)*step),0);
   return path;
  };
- if(['circle','planeSphereCircle','sphereSphereCircle'].includes(type))return [ring(shape.center,shape.radius,shape.normal)];
+ if(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle'].includes(type))return [ring(shape.center,shape.radius,shape.normal)];
  if(type==='sphere'||type==='circumsphere'){
   // The tangent locus is a great circle for parallel rays, and a small
   // circle for a finite eye. Compute in world space before axis scaling.
@@ -102,7 +102,7 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
   const ratio=shape.radius/distance;if(ratio>=1)return [];
   return [ring(add(shape.center,scale(n,shape.radius*ratio)),shape.radius*Math.sqrt((1-ratio)*(1+ratio)),n)];
  }
- if(!['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane'].includes(type)||!bounds)return [];
+ if(!['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','plotTangentPlane'].includes(type)||!bounds)return [];
  const axes=['x','y','z'],lo=axes.map(a=>bounds[a+'Min']),hi=axes.map(a=>bounds[a+'Max']);
  if(!lo.concat(hi).every(Number.isFinite)||lo.some((v,i)=>v>=hi[i]))return [];
  const extent=norm(sub(hi,lo)),tol=extent*1e-10;

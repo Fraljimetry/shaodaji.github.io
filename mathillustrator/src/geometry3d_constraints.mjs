@@ -1,13 +1,13 @@
 import {sub,dot,cross} from './spatial_vector.mjs?cut=round983';
 // Intrinsic coordinates for constrained spatial points. No camera or UI state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1020';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1072';
 const unit=v=>{const n=Math.hypot(...v);return n>0&&Number.isFinite(n)?v.map(x=>x/n):null;};
 const offset=(a,u,t)=>a.map((v,i)=>v+u[i]*t);
-const planes=new Set(['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane']);
+const planes=new Set(['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','plotTangentPlane']);
 const spheres=new Set(['sphere','circumsphere']);
-const infinite=new Set(['angleBisector','line','parallelThrough','perpendicularThrough','normalPlane','planeIntersection']);
-const circles=new Set(['circle','planeSphereCircle','sphereSphereCircle']);
-const linear=new Set([...infinite,'ray','segment','arrow']);
+const infinite=new Set(['angleBisector','line','parallelThrough','perpendicularThrough','normalPlane','plotTangent','plotNormal','planeIntersection']);
+const circles=new Set(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle']);
+const linear=new Set([...infinite,'ray','segment','arrow','plotSectionSegment']);
 const derivedFrame=type=>type!=='circle'&&circles.has(type)||type!=='plane'&&planes.has(type);
 const validFrameNormal=(type,n)=>n===undefined||derivedFrame(type)&&safeCoord3D(n)&&Math.abs(Math.hypot(...n)-1)<1e-10;
 // Legacy constraints omit the anchor. New derived-plane/circle constraints
@@ -92,7 +92,7 @@ export function spatialConstraintFromRay(type,shape,points,ray,previous,strictHi
   if(den<=1e-12)return null;
   let t=(dot(w,shape.d)-b*dot(w,d))/den;
   if(!infinite.has(type))t=Math.max(0,t);
-  if(type==='segment'||type==='arrow')t=Math.min(shape.length,t);
+  if(type==='segment'||type==='arrow'||type==='plotSectionSegment')t=Math.min(shape.length,t);
   xyz=offset(shape.a,shape.d,t);
  }else if(spheres.has(type)){
   const r=shape.radius;if(!Number.isFinite(r)||r<=0)return null;

@@ -1,7 +1,8 @@
 import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1063';
-import {projectedArrow} from './export_fidelity.mjs?cut=round1063';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1078';
 import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1063';
+import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round1078';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1078';
 import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
 import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1063';
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
@@ -115,10 +116,13 @@ export function validate3D(scene,parameters={}){
   if(plot.kind==='domain3d'&&(!['modulus','argument'].includes(plot.heightMode)||!validPlotPalette(plot)))throw Error('Invalid 3D complex coloring options.');
   if(plot.kind==='vector3d'&&(!validVectorDensity(plot)||typeof plot.normalized!=='boolean'||(plot.lineWidth!==undefined&&(!ok(plot.lineWidth)||plot.lineWidth<.1||plot.lineWidth>100))))throw Error('3D vector density must be 3–12 and line width 0.1–100.');
   if(plot.coordinateSystem!==undefined){if(!['parametric3d','parametricCurve3d'].includes(plot.kind))throw Error('Unexpected 3D plot properties.');parametricCoordinateSystem(plot);}
-  if(unexpectedPlotProperties(plot))throw Error('Unexpected 3D plot properties.');
+  if(Object.hasOwn(plot,'plotTransforms')||unexpectedPlotProperties(plot))throw Error('Unexpected 3D plot properties.');
   compileRegionCondition(plot.regionCondition,3);
   parse3D(plot,null,false,parameters);
  }
+ for(const point of scene.geometry??[])if(point.type==='pointOnPlot'){const parent=scene.plots.find(p=>p.id===point.plotId),ranges=spatialPlotPointRanges(parent);if(!ranges||ranges.length!==point.parameters.length)throw Error('Invalid spatial plot constraint parent.');}
+ for(const point of scene.geometry??[])if(point.type==='linePlotIntersection'&&!scene.plots.some(p=>p.id===point.plotId&&['surface3d','implicit3d','parametricCurve3d'].includes(p.kind)))throw Error('Invalid spatial plot constraint parent.');
+ for(const o of scene.geometry??[])if(!o.transform&&['plotSectionSegment','plotSectionCircle'].includes(o.type)&&!scene.plots.some(p=>p.id===o.plotId&&['surface3d','implicit3d'].includes(p.kind)))throw Error('Invalid spatial plot constraint parent.');
  if(scene.nextId<=highest)throw Error('Invalid next 3D ID.');
  return scene;
 }
@@ -573,7 +577,7 @@ export function* sample3DPlotSteps(plot,detail,zeroTieBreak=false,parameters={})
     roundoffVertices>0&&implicitGridCells(detail)<=96){
   const initialSeams=countInteriorSeams(faces,b);
   if(initialSeams>0){
-   const alternative=sample3DPlotSteps(plot,detail,true);
+   const alternative=sample3DPlotSteps(plot,detail,true,parameters);
    let next;
    do{next=alternative.next();if(!next.done)yield;}while(!next.done);
    const result=next.value;

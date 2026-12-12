@@ -40,6 +40,10 @@ function tokenize(source,extraVariables=[]){
  }
  return result;
 }
+// Read-only token stream for analytic plot recognition; identical lexical rules.
+export function curveExpressionTokens(source,variables=[]){
+ return tokenize(source,variables.filter(name=>!TOKENS.includes(name)));
+}
 /** Dependency discovery uses the same longest-token rules as evaluation.
  * Independent plot variables shadow equally named sliders. */
 export function curveParameterNames(source,variables,sliderNames){
