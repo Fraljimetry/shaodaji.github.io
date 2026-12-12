@@ -52,12 +52,12 @@ test('every non-freehand canvas geometry tool has a documented programmatic path
  const {TOOLS}=await import('../src/model.mjs');
  const commandTools=new Set(['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circle','circleThrough3','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','circularArc','hyperbola','fixedLength','fixedAngle','node','morphism','text']);
  const aliasTools=new Set(['quadrilateral','circleDiameter','reflection','rotation','translation','dilation','circleInversion']);
- const semanticTools=new Set(['pointOnObject','tangentCircle','parabola','generalIntersection','locus','triangleCenter','circleIntersection','circleCircleIntersection','transformCopy']);
+ const semanticTools=new Set(['pointOnObject','tangentCircle','parabola','generalIntersection','locus','triangleCenter','circleIntersection','circleCircleIntersection','transformCopy','plotTangent','plotNormal']);
  const controls=new Set(['select','pan','slider','freehand']);
  const missing=TOOLS.filter(type=>![...commandTools,...aliasTools,...semanticTools,...controls].includes(type));
  assert.deepEqual(missing,[],'Unmapped geometric toolbar construction');
  // Enforce that the added command aliases are actually exposed.
- for(const kind of ['CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Point','Text','Node','Rotate','Dilate','Translate','Reflect','Invert'])assert.ok(PROGRAMMATIC_SEMANTIC_CONSTRUCTORS.includes(kind),kind);
+ for(const kind of ['CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Point','Text','Node','Rotate','Dilate','Translate','Reflect','Invert','Tangent','Normal'])assert.ok(PROGRAMMATIC_SEMANTIC_CONSTRUCTORS.includes(kind),kind);
 });
 test('locus can be constructed from a true dependent point and driver',()=>{
  const d=fixture();const driver=createSemanticConstruction(d,'Driver = PointOnObject(L, parameter=0.35)');

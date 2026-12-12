@@ -6,7 +6,7 @@ import {newDoc,append,validateDoc} from '../src/model.mjs';
 import {newScene3D,add3DPlot,validate3D} from '../src/plot3d.mjs';
 const bounds={xMin:-2,xMax:2,yMin:-2,yMax:2};
 test('capability states distinguish stored settings from active controls',()=>{
- for(const [type,off,on] of [['implicit',[false,false,true,true],[true,true,false,false]],['vectorField',[true,false,true,true],[true,false,false,true]],['domainColoring',[true,true,false,false],[true,true,false,false]],['domain3d',[true,true,false,false],[true,false,false,false]],['vector3d',[true,false,true,true],[true,false,false,true]]]){
+ for(const [type,off,on] of [['implicit',[true,false,true,true],[true,true,false,false]],['vectorField',[true,false,true,true],[true,false,false,true]],['domainColoring',[true,true,false,false],[true,true,false,false]],['domain3d',[true,true,false,false],[true,false,false,false]],['vector3d',[true,false,true,true],[true,false,false,true]]]){
   for(const [range,expected] of [[false,off],[true,on]]){const s=plotState({type,colorRange:range});assert.deepEqual([s.regionEnabled,s.paletteEnabled,s.solidEnabled,s.widthEnabled],expected,type);}
  }
  assert.equal(plotState({kind:'domain3d',colorMode:'solid'}).solidEnabled,true);

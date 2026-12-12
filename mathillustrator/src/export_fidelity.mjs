@@ -3,8 +3,8 @@
  * Do not silently flatten geometry after quantization or exceed TeX's bounded
  * dimensions. This check is deliberately conservative; JSON/SVG stay available.
  */
-import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round1078';
-import {regularPolygonVertices} from './geometry.mjs?cut=round1078';
+import {createResolver,focalEllipse,shapeVerticesFromPoints} from './model.mjs?cut=round1139';
+import {regularPolygonVertices} from './geometry.mjs?cut=round1139';
 
 export const TIKZ_DECIMALS = 5;
 export const TIKZ_COORD_LIMIT = 300; // cm; allow 100cm extension for infinite lines
@@ -22,6 +22,7 @@ export function tikzGeometryIssue(doc){
   else if(o.type==='freehand')ps=o.path;
   else if(o.refs)ps=resolver.points(o);
   if(ps.some(p=>!normal(p)))return 'A visible object has coordinates beyond the reliable ±300 cm TikZ export range.';
+  if(o.type==='circle'&&Object.hasOwn(o,'radius')){const c=resolver.circle(o);if(!c||c.radius>100||quant(c.radius)<=0)return 'Circle radius exceeds TikZ export limits or is degenerate.';}
   if(o.type==='ellipse'&&ps.length===3){
    const e=focalEllipse(ps);
    if(!e||!normal([e.cx,e.cy])||e.rx>100||e.ry>100)return 'Focal ellipse exceeds TikZ export limits or is degenerate.';
@@ -64,8 +65,8 @@ export function imageExportState(document,view,size,revision,generation,abortTok
  const camera=document.scene3d?.options;
  return Object.freeze({signature:JSON.stringify([revision,generation,view.cx,view.cy,view.scale,size.w,size.h,abortToken,
   camera?.yaw,camera?.pitch,camera?.zoom,camera?.projection,camera?.fixRegion,camera?.fixedBounds,
-  s.plot3dEnabled,s.background,s.exportScale,s.exportTransparent,s.exportRegion,s.page,s.exportGuides]),
-  background:s.background,factor:s.exportScale,transparent:!!s.exportTransparent});
+  s.plot3dEnabled,s.background,s.exportScale,s.exportWidth,s.exportTransparent,s.exportRegion,s.exportPadding,s.page,s.exportGuides]),
+  background:s.background,factor:s.exportScale,width:s.exportWidth??0,transparent:!!s.exportTransparent});
 }
 /** Rendering an export must not overwrite the editor's last budget status. */
 export function isolatedRenderStatus(getStatus,setStatus,render){
@@ -90,4 +91,36 @@ export function projectedArrow(field){
  // Single silhouette for Canvas, so translucent shaft/head overlap cannot darken.
  const offset=[uy*width/2,-ux*width/2],shift=(p,k)=>[p[0]+k*offset[0],p[1]+k*offset[1]];
  return {a,b,width,left,right,shaftEnd,outline:[shift(a,1),shift(base,1),left,b,right,shift(base,-1),shift(a,-1)]};
+}
+
+/** Export resolved world-space points, never screen coordinates. Quote names
+ * and neutralize spreadsheet formula prefixes in user-controlled text. */
+export function pointCoordinatesCsv(points,dimension){
+ const quote=value=>{let text=String(value??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
+ const rows=[dimension===3?'Name,x,y,z':'Name,x,y'];
+ for(const {name,coordinates} of points){
+  if(!Array.isArray(coordinates)||coordinates.length!==dimension||!coordinates.every(Number.isFinite))continue;
+  rows.push([quote(name),...coordinates].join(','));
+ }
+ return rows.join('\r\n')+'\r\n';
+}
+
+/** Exact raster width (0 = existing scale); preserve source aspect ratio. */
+export function rasterExportDimensions(w,h,factor,requested=0){
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||!Number.isInteger(requested)||requested<0||requested>16384)throw Error('Invalid raster dimensions.');
+ const width=requested||Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*(requested?requested/w:factor)));
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width>16384||height>16384||width*height>36e6)throw Error('Raster output exceeds the 36-megapixel / 16384-pixel limit. Lower export resolution or resize the viewport.');
+ return {width,height};
+}
+
+/** Bounds of painted pixels in a transparent viewport probe. Padding is in
+ * viewport coordinates; never enlarge the original visible viewport. */
+export function paintedCropBounds(data,width,height,w,h,padding=12){
+ let left=width,top=height,right=-1,bottom=-1;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]){
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ if(right<0)return null;
+ const x=Math.max(0,left*w/width-padding),y=Math.max(0,top*h/height-padding);
+ return {x,y,width:Math.min(w,(right+1)*w/width+padding)-x,height:Math.min(h,(bottom+1)*h/height+padding)-y};
 }

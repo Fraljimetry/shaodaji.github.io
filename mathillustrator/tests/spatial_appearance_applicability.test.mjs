@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GEOMETRY3D_TYPES} from '../src/geometry3d_model.mjs';
 import {spatialAppearanceApplicable,spatialCompatibleObjects} from '../src/selection.mjs';
-const points=new Set('point midpoint pointOnObject pointOnPlot linePlotIntersection perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection circleCircleIntersection'.split(' '));
+const points=new Set('point midpoint triangleCenter pointOnObject pointOnPlot linePlotIntersection perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection circleCircleIntersection'.split(' '));
 const labels=new Set('surfaceAreaMeasurement volumeMeasurement dihedralAngleMeasurement linePlaneAngleMeasurement'.split(' '));
 test('all spatial types distinguish point, line and label-only appearance in single and bulk contexts',()=>{
  for(const type of GEOMETRY3D_TYPES){
@@ -29,4 +29,14 @@ test('every spatial family has explicit fill applicability and lock-safe bulk fi
   assert.equal(spatialAppearanceApplicable(item.type,'fill'),fill.has(item.type),item.type);
   assert.deepEqual(spatialCompatibleObjects([{...item,locked:true}],'fill'),[]);
  }
+});
+
+test('appearance transfer filters unsupported and locked targets without copying definitions',async()=>{
+ const {appearanceTransfer}=await import('../src/selection.mjs');
+ const source={stroke:'#123456',opacity:.4,width:7,pointSize:9,fill:'#ffffff',fillEnabled:false};
+ const target={values:{stroke:'#000000',opacity:1,width:1},widthMax:5};
+ assert.deepEqual(appearanceTransfer(source,target),{stroke:'#123456',opacity:.4});
+ assert.deepEqual(appearanceTransfer(source,{...target,locked:true}),{});
+ assert.deepEqual(appearanceTransfer(source,{values:{fill:'red',fillEnabled:true}}),{fill:'#ffffff',fillEnabled:false});
+ assert.equal(source.width,7);
 });

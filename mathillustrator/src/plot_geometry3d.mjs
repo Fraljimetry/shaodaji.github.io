@@ -1,6 +1,6 @@
-import {parse3D,spatialPlotParameterNames} from './plot3d.mjs?cut=round1078';
-import {compileRegionCondition,inRegion} from './region_condition.mjs?cut=round1063';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round1063';
+import {parse3D,spatialPlotParameterNames} from './plot3d.mjs?cut=round1139';
+import {compileRegionCondition,inRegion} from './region_condition.mjs?cut=round1139';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1139';
 
 // Typed scene references distinguish numeric plot IDs from string geometry IDs.
 // Plot-backed points carry a typed parent reference, not a synthetic geometry ID.
@@ -54,7 +54,7 @@ export function spatialPlotPointDependencies(plot,sliderNames){
 
 // Analytic recognition uses the evaluator's lexical and precedence rules.
 // A bounded polynomial in at most three formal variables (degree <= 2).
-import {curveExpressionTokens} from './plot_modes.mjs?cut=round1063';
+import {curveExpressionTokens} from './plot_modes.mjs?cut=round1139';
 const constant=n=>new Map([[0,n]]);
 const coeff=(p,k)=>p.get(k)??0;
 const sum=(a,b,scale=1)=>{const p=new Map(a);for(const [k,v] of b)p.set(k,coeff(p,k)+scale*v);return p;};
@@ -190,7 +190,7 @@ export function spatialPlotDifferential(plot,parameters,values={}){
 // Isolated intersections of a native line/ray/segment with a recognized plot.
 // Preserve analytic branch numbers before applying either operand's clipping.
 // No sampled mesh intersections or infinite intersection loci are fabricated.
-import {spatialLinePlaneIntersection,spatialLineIntersection,spatialCurvedIntersectionPoint,spatialPlaneIntersection,spatialPlaneSphereIntersection} from './geometry3d_relations.mjs?cut=round1072';
+import {spatialLinePlaneIntersection,spatialLineIntersection,spatialCurvedIntersectionPoint,spatialPlaneIntersection,spatialPlaneSphereIntersection} from './geometry3d_relations.mjs?cut=round1139';
 export function spatialLinePlotIntersection(line,plot,branch=0,values={}){
  if(![0,1].includes(branch))return null;
  const carrier=recognizeSpatialPlotCarrier(plot,values);if(!carrier)return null;

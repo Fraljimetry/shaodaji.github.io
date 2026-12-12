@@ -1,14 +1,14 @@
-import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1078';
-import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1017';
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1063';
-import {spatialFormulaNames} from './algebra.mjs?cut=round1022';
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1072';
+import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1139';
+import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1139';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1139';
+import {spatialFormulaNames} from './algebra.mjs?cut=round1139';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1139';
 // Inherited locks prevent direct edits, not mathematical recomputation.
 export function spatialLockedIds(objects,sliders=[],plots=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects),plots);}
 function spatialLocks(objects,sliders,graph,plots=[]){
  const locked=new Set(sliders.filter(s=>s.locked).map(s=>s.name));
  const lockedPlots=new Set(plots.filter(p=>p.locked||locked.size&&[...spatialPlotParameterNames(p,sliders.map(s=>s.name))].some(n=>locked.has(n))).map(p=>p.id));
- const roots=objects.filter(o=>o.locked||o.plotId!==undefined&&lockedPlots.has(o.plotId)||(locked.size&&[...spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true)].some(n=>locked.has(n)))).map(o=>o.id);
+ const roots=objects.filter(o=>o.locked||o.plotId!==undefined&&lockedPlots.has(o.plotId)||(locked.size&&[...spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true)].some(n=>locked.has(n)))).map(o=>o.id);
  return graph.descendants(roots);
 }
 const rigidTypes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','circumsphere',...Object.keys(spatialSolidArity)]);
@@ -106,6 +106,9 @@ export function editorSelectionInventory(doc,dimension){
  return entries;
 }
 export function spatialSelectionInventory(doc){return editorSelectionInventory(doc,3);}
+export function invertedEditorSelection(doc,dimension,keys){
+ const selected=new Set(keys);return [...editorSelectionInventory(doc,dimension)].filter(([key])=>!selected.has(key)).map(([,entry])=>entry);
+}
 // Pure preflight: no document mutations, no partial result on a blocked edit.
 // Shared slider deletion protects dependent plots.
 export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
@@ -124,7 +127,7 @@ export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
  const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc,externalPlanarLocks);
  for(const name of parameters){
   if((doc.scene3d?.plots??[]).some(p=>!plots.has(p.id)&&spatialPlotParameterNames(p,sliders.map(s=>s.name)).has(name)))return null;
-  if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr])],{},true).has(name)))return null;
+  if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true).has(name)))return null;
   for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id))return null;planar.add(id);}
  }
  return {geometry:targets,plots,sliders:parameters,planar};

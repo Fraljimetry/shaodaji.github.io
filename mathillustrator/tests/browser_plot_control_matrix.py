@@ -1,11 +1,11 @@
-"""Current plot Properties matrix: all ten modes, both locales, range, palette, lock and persistence."""
+"""Current plot Properties matrix: all eleven modes, both locales, range, palette, lock and persistence."""
 import json
 import os
 from playwright.sync_api import sync_playwright, expect
 from browser_smoke import inline_html, launch_portable_browser
 
 MODES_2D = [('function', ('x',), ('f(x)',)), ('parametric', ('cos(t)', 'sin(t)'), ('x(t)', 'y(t)')), ('implicit', ('x=1',), ('F(x, y)',)), ('vectorField', ('x', 'y'), ('X(x, y)', 'Y(x, y)')), ('domainColoring', ('z',), ('F(z)',))]
-MODES_3D = [('surface3d', ('x+y',), ('f(x, y)',)), ('parametric3d', ('u', 'v', 'u+v'), ('x(u, v)', 'y(u, v)', 'z(u, v)')), ('implicit3d', ('x*x+y*y+z*z-1',), ('F(x, y, z)',)), ('vector3d', ('x', 'y', 'z'), ('X(x, y, z)', 'Y(x, y, z)', 'Z(x, y, z)')), ('domain3d', ('z',), ('F(z)',))]
+MODES_3D = [('surface3d', ('x+y',), ('f(x, y)',)), ('parametricCurve3d', ('cos(t)', 'sin(t)', 't/3'), ('x(t)', 'y(t)', 'z(t)'),), ('parametric3d', ('u', 'v', 'u+v'), ('x(u, v)', 'y(u, v)', 'z(u, v)')), ('implicit3d', ('x*x+y*y+z*z-1',), ('F(x, y, z)',)), ('vector3d', ('x', 'y', 'z'), ('X(x, y, z)', 'Y(x, y, z)', 'Z(x, y, z)')), ('domain3d', ('z',), ('F(z)',))]
 SCALAR = ['range', 'diverging', 'viridis', 'inferno', 'grayscale', 'rainbow', 'sign', 'bands']
 COMPLEX = ['phase-modulus', 'phase', 'contours', 'phase-contours', 'phase-checker', 'phase-sectors']
 
@@ -75,8 +75,9 @@ def run():
                 assert props.locator('label[data-property-label="Name"]').inner_text().strip()==('名称' if lang=='zh' else 'Name')
                 three=mode.endswith('3d');vector=mode in ('vectorField','vector3d');implicit=mode=='implicit';complex2=mode=='domainColoring';complex3=mode=='domain3d'
                 has_range=three or vector or implicit
-                has_scheme=implicit or complex2 or complex3
-                has_region=three or vector or implicit or complex2
+                curve3=mode=='parametricCurve3d'
+                has_scheme=implicit or complex2 or three
+                has_region=True
                 if has_region:
                     assert props.locator('.plot-region-editor').get_attribute('aria-label')==('绘制区域' if lang=='zh' else 'Drawing region')
                     expect(props.locator('.plot-region-editor :is(h1,h2,h3,h4,h5,h6)')).to_have_count(0)
@@ -91,11 +92,11 @@ def run():
                         field('Color range').set_checked(range_on)
                         assert obj(mode).get('colorRange',False)==range_on
                     else: assert_state('Color range','absent')
-                    color='Fill' if complex2 or (three and not vector) or (implicit and range_on) else 'Stroke'
+                    color='Fill' if complex2 or (three and not vector and not curve3) or (implicit and range_on) else 'Stroke'
                     assert_state('Fill' if color=='Stroke' else 'Stroke','absent')
                     auto=complex2 or range_on or (complex3 and obj(mode)['colorMode']!='solid')
                     assert_state(color,'disabled' if auto else 'enabled'); assert_swatches(auto)
-                    assert_state('Width','enabled' if vector or (not three and not complex2 and not (implicit and range_on)) else 'absent')
+                    assert_state('Width','enabled' if vector or curve3 or (not three and not complex2 and not (implicit and range_on)) else 'absent')
                     if has_range:
                         names=['Opacity']+(['Width'] if field('Width').count() else [])+['Color range']
                         order(names)
@@ -103,13 +104,14 @@ def run():
                         assert all(a['y']+a['height']<=b['y']+1 for a,b in zip(boxes,boxes[1:])), (mode,lang,range_on,boxes)
                     assert_state('Density','enabled' if vector else 'absent')
                     assert_state('Normalize lengths','enabled' if vector else 'absent')
-                    assert_state('Color scheme',('disabled' if (implicit and not range_on) or (complex3 and range_on) else 'enabled') if has_scheme else 'absent')
+                    assert_state('Color scheme',('disabled' if (implicit or (three and not complex3)) and not range_on else 'enabled') if has_scheme else 'absent')
                     assert_state('Resolution',('disabled' if implicit and not range_on else 'enabled') if (implicit or complex2) else 'absent')
                     for bound in ['x min','x max','y min','y max','Centered half-range','Region inequality']:
-                        assert_state(bound,('disabled' if implicit and not range_on else 'enabled') if has_region else 'absent')
+                        assert_state(bound,'enabled' if has_region else 'absent')
                     for bound in ['z min','z max']:assert_state(bound,'enabled' if three else 'absent')
                     if has_scheme: order(['x min','x max','Region inequality','Color scheme']+(['Resolution'] if implicit or complex2 else [])+[color])
                     if has_scheme:
+                        if three and not complex3: assert opts()==SCALAR
                         last=field('Resolution' if implicit or complex2 else 'Color scheme').locator('xpath=..');assert last.evaluate('e=>e.nextElementSibling.matches(".style-controls-grid,.shared-stroke-appearance")')
                     if complex3: assert_state('Height represents','enabled')
                     checks+=1
@@ -160,18 +162,18 @@ def run():
             for scheme in COMPLEX+['solid']:
                 field('Color scheme').select_option(scheme);assert obj('domain3d')['colorMode']==scheme
                 assert_state('Fill','enabled' if scheme=='solid' else 'disabled')
-                field('Color range').check();assert_state('Color scheme','disabled');assert_state('Fill','disabled');assert_swatches(True)
+                field('Color range').check();assert_state('Color scheme','enabled');assert opts()==SCALAR;assert_state('Fill','disabled');assert_swatches(True)
                 field('Color range').uncheck();assert_state('Color scheme','enabled');assert obj('domain3d')['colorMode']==scheme
             set_num('Opacity',0);assert obj('domain3d')['opacity']==0
             set_num('Opacity',-1);assert obj('domain3d')['opacity']==0
             set_num('Opacity',1);assert obj('domain3d')['opacity']==1
             old_name=obj('domain3d')['name'];field('Name').fill(obj('surface3d')['name']);field('Name').press('Tab');assert obj('domain3d')['name']==old_name
-            field('Color range').check();p.locator('#undo').click();select('domain3d');assert_state('Color scheme','enabled');p.locator('#redo').click();select('domain3d');assert_state('Color scheme','disabled')
+            field('Color range').check();p.locator('#undo').click();select('domain3d');assert_state('Color scheme','enabled');assert opts()==COMPLEX+['solid'];p.locator('#redo').click();select('domain3d');assert_state('Color scheme','enabled');assert opts()==SCALAR
             saved=state()
             p.locator('#open-file').set_input_files({'name':'matrix.json','mimeType':'application/json','buffer':json.dumps(saved).encode()})
-            p.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.plots.length===5")
+            p.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.plots.length===6")
             assert state()['scene3d']==saved['scene3d'] and state()['objects']==saved['objects']
-            select('domain3d');assert_state('Color scheme','disabled');field('Color range').uncheck();assert_state('Fill','enabled')
+            select('domain3d');assert_state('Color scheme','enabled');assert opts()==SCALAR;field('Color range').uncheck();assert_state('Fill','enabled')
             p.locator('#scene3d-enable').uncheck();select('implicit');assert_state('Color scheme','disabled');field('Color range').check();assert field('Color scheme').input_value()=='bands'
             assert not errors,errors
             print(f'PASS plot control matrix: {checks} mode/range/locale cases; 8 scalar and 6 complex palettes, solid 3D, locks, bounds, resolution, opacity, names, history and JSON')

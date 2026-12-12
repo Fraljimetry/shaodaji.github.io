@@ -82,6 +82,7 @@ export function recognizedPlotGeometry(o){
   if(!a||!b)return null;const p=add(a,b,-1);
   return circleFromCoefficients(p)||lineFromCoefficients(p);
  }
+ // Recognition describes the carrier; endpoint membership is checked separately.
  if(o.polar){
   const p=polynomial2(clean(o.rExpr).replace(/\bt\b/g,'x'));
   if(!p||p.slice(1).some(v=>!zero(v))||!fullTurn(o))return null;
@@ -105,4 +106,135 @@ export function recognizedPlotGeometry(o){
  if(!px||!py||[px,py].some(p=>[p[2],p[3],p[4],p[5]].some(v=>!zero(v))))return null;
  const dx=px[1],dy=py[1],norm=Math.hypot(dx,dy);if(norm===0)return null;
  return {kind:'line',a:[px[0]+dx*o.tMin,py[0]+dy*o.tMin],d:[dx/norm,dy/norm],domain:'segment',length:norm*(o.tMax-o.tMin)};
+}
+
+// RF03: mathematical differential at an intrinsic parameter (or an implicit
+// curve point). Rendering samples are deliberately not accepted as input.
+import {parseCurveExpression,parseParametric,parseImplicit} from './plot_modes.mjs?cut=round1139';
+import {planarPlotAdmits} from './region_condition.mjs?cut=round1139';
+function differentialSlope(fn,t,lo=-Infinity,hi=Infinity){
+ const p=fn(t),h=Math.min(1e-5*Math.max(1,Math.abs(t)),(hi-lo)/16);
+ if(!p?.every(Number.isFinite)||!(h>0)||t+h===t)return null;
+ const at=d=>t+d>=lo&&t+d<=hi?fn(t+d):null;
+ const slope=(a,b,s)=>a?.every(Number.isFinite)&&b?.every(Number.isFinite)?a.map((v,i)=>(v-b[i])/s):null;
+ const close=(a,b)=>a&&b&&Math.hypot(...a.map((v,i)=>v-b[i]))<=.002*Math.max(1e-8,Math.hypot(...a),Math.hypot(...b));
+ const l=at(-h),r=at(h),l2=at(-h/2),r2=at(h/2);
+ if(l&&r&&l2&&r2){const a=slope(p,l2,h/2),b=slope(r2,p,h/2),d=slope(r2,l2,h);return close(a,b)&&close(d,slope(r,l,2*h))?d:null;}
+ const sign=t-h<lo?1:t+h>hi?-1:0;
+ if(!sign)return null;
+ const a=slope(at(sign*h/2),p,sign*h/2),b=slope(at(sign*h),p,sign*h);
+ return close(a,b)?a.map((v,i)=>2*v-b[i]):null;
+}
+function intrinsicCurve(plot,values){
+ let fn,lo=-Infinity,hi=Infinity;
+ if(plot.type==='function'){
+  const active={...values};delete active.x;
+  const f=parseCurveExpression(plot.expr,['x',...Object.keys(active)]);
+  fn=x=>[x,f({...active,x})];
+ }else if(plot.type==='parametric'){
+  lo=plot.tMin;hi=plot.tMax;if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo>=hi)return null;
+  if(plot.polar){const active={...values};delete active.t;const f=parseCurveExpression(plot.rExpr,['t',...Object.keys(active)]);fn=t=>{const r=f({...active,t});return [r*Math.cos(t),r*Math.sin(t)];};}
+  else fn=parseParametric(plot.xExpr,plot.yExpr,plot.parameter,values);
+ }else return null;
+ return {fn,lo,hi};
+}
+/** Local Newton projection from a persisted world-space seed. No mesh input. */
+function implicitPlotPoint(plot,seed,values){
+ if(!Array.isArray(seed)||seed.length!==2||!seed.every(Number.isFinite))return null;
+ const f=parseImplicit(plot.expr,values);let [x,y]=seed;
+ const limit=Math.max(1,Math.hypot(x,y));
+ for(let i=0;i<24;i++){
+  const v=f(x,y),g=differentialSlope(t=>[f(x+t,y),f(x,y+t)],0);
+  if(!Number.isFinite(v)||!g)return null;
+  const n=Math.hypot(...g);if(!(n>1e-9))return null;
+  const step=v/n;
+  if(Math.abs(step)<=1e-10*Math.max(1,Math.abs(x),Math.abs(y)))return planarPlotAdmits(plot,[x,y])?[x,y]:null;
+  if(Math.abs(step)>limit)return null;
+  x-=step*g[0]/n;y-=step*g[1]/n;
+  if(Math.hypot(x-seed[0],y-seed[1])>limit)return null;
+ }
+ return null;
+}
+/** Endpoint inclusion is a parameter-domain property, not a sampling tolerance.
+ * Missing flags preserve the legacy closed interval. */
+export function planarParameterAdmitted(plot,t,lo,hi){
+ return Number.isFinite(t)&&t>=lo&&t<=hi&&
+  !(plot.type==='parametric'&&((plot.startOpen===true&&t===lo)||(plot.endOpen===true&&t===hi)));
+}
+/** Membership of a computed carrier root. Unlike intrinsic parameter admission,
+ * world-space roots require a roundoff tolerance at excluded endpoints. */
+export function planarCarrierAdmits(plot,point){
+ if(!planarPlotAdmits(plot,point))return false;
+ if(plot?.type!=='parametric'||(!plot.startOpen&&!plot.endOpen))return true;
+ const carrier=recognizedPlotGeometry(plot);if(!carrier)return true;
+ try{
+  const curve=intrinsicCurve(plot,{});if(!curve)return false;
+  const a=curve.fn(curve.lo),b=curve.fn(curve.hi);
+  const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=32*Number.EPSILON*Math.max(Number.MIN_VALUE,...p.map(Math.abs),...q.map(Math.abs),carrier.radius||carrier.length||0);
+  if(carrier.kind==='circle')return !(plot.startOpen&&plot.endOpen&&same(point,a));
+  return !(plot.startOpen&&same(point,a))&&!(plot.endOpen&&same(point,b));
+ }catch{return false;}
+}
+/** Explicit endpoint decorations use mathematical evaluations, not clipped samples.
+ * A legacy plot without either flag retains its original appearance. */
+export function planarEndpointMarkers(plot,values={}){
+ if(plot.type!=='parametric'||(plot.startOpen===undefined&&plot.endOpen===undefined))return [];
+ try{
+  const curve=intrinsicCurve(plot,values);if(!curve)return [];
+  const out=[];
+  for(const [t,open] of [[curve.lo,plot.startOpen===true],[curve.hi,plot.endOpen===true]]){
+   const point=curve.fn(t);if(planarPlotAdmits(plot,point))out.push({point,open});
+  }
+  // A coincident included endpoint takes precedence over an excluded endpoint.
+  if(out.length===2&&Math.hypot(...out[0].point.map((v,i)=>v-out[1].point[i]))<=32*Number.EPSILON*Math.max(1,...out.flatMap(m=>m.point.map(Math.abs))))return [{point:out[0].point,open:out.every(m=>m.open)}];
+  return out;
+ }catch{return [];}
+}
+/** Evaluate a mathematical point even if its derivative vanishes. */
+export function planarPlotPoint(plot,parameter,values={}){
+ try{if(plot.type==='implicit')return implicitPlotPoint(plot,parameter,values);const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(plot,parameter,curve.lo,curve.hi))return null;
+ const p=curve.fn(parameter);return planarPlotAdmits(plot,p)?p:null;}catch{return null;}
+}
+export function planarPlotDifferential(plot,parameter,values={}){
+ try{
+  let origin,d;
+  if(plot.type==='implicit'){
+   if(!Array.isArray(parameter)||parameter.length!==2||!parameter.every(Number.isFinite))return null;
+   origin=parameter.slice();const [x,y]=origin,f=parseImplicit(plot.expr,values);
+   const gradient=differentialSlope(t=>[f(x+t,y),f(x,y+t)],0);
+   if(!gradient)return null;
+   const norm=Math.hypot(...gradient);
+   if(!(norm>0)||Math.abs(f(x,y))/norm>1e-7*Math.max(1,Math.abs(x),Math.abs(y)))return null;
+   d=[-gradient[1],gradient[0]];
+  }else{
+   if(!Number.isFinite(parameter))return null;
+   const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(plot,parameter,curve.lo,curve.hi))return null;
+   const {fn,lo,hi}=curve;
+   origin=fn(parameter);d=differentialSlope(fn,parameter,lo,hi);
+  }
+  if(!d?.every(Number.isFinite)||!planarPlotAdmits(plot,origin))return null;
+  const norm=Math.hypot(...d);if(!(norm>1e-9))return null;
+  const tangent=d.map(v=>v/norm);return {origin,tangent,normal:[-tangent[1],tangent[0]]};
+ }catch{return null;}
+}
+
+/** Bounded world-space parameter picking. Samples locate candidates only;
+ * the selected point is evaluated on the mathematical parameterization. */
+export function pickPlanarPlotParameter(plot,world,values={},preferred=null){
+ try{
+  if(!Array.isArray(world)||world.length!==2||!world.every(Number.isFinite))return null;
+  if(plot.type==='implicit')return implicitPlotPoint(plot,world,values);
+  if(plot.type==='function')return planarPlotPoint(plot,world[0],values)?world[0]:null;
+  const curve=intrinsicCurve(plot,values);if(!curve||!Number.isFinite(curve.lo)||!Number.isFinite(curve.hi))return null;
+  const {fn,lo,hi}=curve,step=(hi-lo)/128;
+  let best=null,error=Infinity;
+  const score=t=>{const p=fn(t);return planarPlotAdmits(plot,p)?Math.hypot(p[0]-world[0],p[1]-world[1]):Infinity;};
+  const consider=t=>{if(!planarParameterAdmitted(plot,t,lo,hi))return;const d=score(t);if(!Number.isFinite(d))return;
+   if(d<error||(d===error&&Number.isFinite(preferred)&&Math.abs(t-preferred)<Math.abs(best-preferred))){best=t;error=d;}};
+  if(Number.isFinite(preferred))consider(preferred);
+  for(let i=0;i<=128;i++)consider(i===128?hi:lo+i*step);
+  if(best===null)return null;
+  let span=step;for(let i=0;i<24;i++){const center=best;consider(Math.max(lo,center-span));consider(Math.min(hi,center+span));span/=2;}
+  return best;
+ }catch{return null;}
 }

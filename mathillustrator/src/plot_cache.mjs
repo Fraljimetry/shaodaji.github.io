@@ -40,6 +40,6 @@ export function plotArtifactKey(plot,parameters,settings,view,size,pixelBudget){
  if(plot.type==='domainColoring'||(plot.type==='implicit'&&plot.colorRange===true))return samplingKey([
   plot.type==='implicit'?'implicit-color-range':'domainColoring',plot.expr,plot.region,plot.resolution??768,
   plot.colorMode??(plot.type==='implicit'?'range':'phase-modulus'),plot.regionCondition||'',parameters,pixelBudget]);
- return samplingKey([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,
+ return samplingKey([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,plot.region,plot.regionCondition||'',
   parameters,settings.plotQuality,settings.plotBudget,settings.implicitGrid,view.cx,view.cy,view.scale,size.w,size.h]);
 }

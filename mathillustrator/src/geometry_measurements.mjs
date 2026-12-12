@@ -2,7 +2,7 @@
  * Invalid / non-simple outlines intentionally do not advertise a misleading area.
  * No rounded result is ever written back into the project model.
  */
-import {derivedShapeVertices, focalEllipse} from './model.mjs?cut=round1078';
+import {derivedShapeVertices, focalEllipse, circumcircle} from './model.mjs?cut=round1139';
 const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 function intersects(a,b,c,d){
@@ -84,4 +84,36 @@ export function measureGeometry(o,resolver){
   return {kind:'area',value:Number.isFinite(area)&&area>0?area:null};
  }
  return null;
+}
+
+// Additional read-only properties; retain the original primary measurement API.
+export function planarPropertyMeasurements(o,resolver){
+ const primary=measureGeometry(o,resolver), rows=[];
+ if(primary)rows.push([{length:'Length (units)',angle:'Angle (degrees)',area:'Area (units²)'}[primary.kind],primary.value]);
+ const finite=v=>Number.isFinite(v)?v:null;
+ const p=resolver.points(o);
+ if(['circle','circleThrough3'].includes(o.type)){
+  const r=resolver.circle(o)?.radius;
+  rows.push(['Radius (units)',finite(r)],['Diameter (units)',finite(2*r)],['Circumference (units)',finite(2*Math.PI*r)]);
+ }
+ if(['polygon','rectangle','parallelogram','regularPolygon'].includes(o.type)){
+  const v=o.type==='polygon'?p:derivedShapeVertices(o,resolver.at);
+  rows.push(['Perimeter (units)',Array.isArray(v)&&v.length>=3&&v.every(valid)?finite(v.reduce((sum,a,i)=>sum+Math.hypot(a[0]-v[(i+1)%v.length][0],a[1]-v[(i+1)%v.length][1]),0)):null]);
+ }
+ if(o.type==='circularArc'){
+  const c=p.length===3&&p.every(valid)?circumcircle(p):null;
+  let length=null;
+  if(c){const a=p.map(q=>Math.atan2(q[1]-c.center[1],q[0]-c.center[0])),tau=2*Math.PI,ccw=t=>(t%tau+tau)%tau;
+   const sweep=ccw(a[2]-a[0]);length=c.radius*(ccw(a[1]-a[0])<=sweep?sweep:tau-sweep);}
+  rows.push(['Arc length (units)',finite(length)]);
+ }
+ if(o.type==='arrow'){
+  const d=p.length===2&&p.every(valid)?[p[1][0]-p[0][0],p[1][1]-p[0][1]]:[];
+  rows.push(['Length (units)',finite(Math.hypot(d[0],d[1]))],['Δx',finite(d[0])],['Δy',finite(d[1])]);
+ }
+ if(['line','ray'].includes(o.type)){
+  const d=resolver.line(o)?.d;
+  rows.push(['Slope',d&&d[0]!==0?finite(d[1]/d[0]):null]);
+ }
+ return rows;
 }

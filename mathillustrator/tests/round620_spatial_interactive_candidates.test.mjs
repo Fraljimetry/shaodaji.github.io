@@ -4,7 +4,9 @@ import {spatialRelationCandidates,resolveGeometry3D} from '../src/geometry3d_mod
 const objects=[{id:'a',type:'point',xyz:[0,0,0]},{id:'b',type:'point',xyz:[2,0,0]},{id:'c',type:'point',xyz:[0,2,0]},{id:'v',type:'arrow',refs:['a','b']},{id:'plane',type:'plane',refs:['a','b','c']}];
 test('interactive measurement candidates require all distinct eligible references',()=>{
  assert.deepEqual(spatialRelationCandidates(objects,'angleMeasurement',['a','b']),[]);
- assert.deepEqual(spatialRelationCandidates(objects,'distanceMeasurement',['a','v']),[]);
+ const [vectorDistance]=spatialRelationCandidates(objects,'distanceMeasurement',['c','v']);
+ assert.ok(vectorDistance);assert.equal(resolveGeometry3D([...objects,vectorDistance]).get(vectorDistance.id).value,2);
+ assert.deepEqual(spatialRelationCandidates(objects,'distanceMeasurement',['v','v']),[]);
  assert.deepEqual(spatialRelationCandidates(objects,'distanceMeasurement',['a','a']),[]);
  for(const [type,refs,value] of [['distanceMeasurement',['a','b'],2],['angleMeasurement',['b','a','c'],Math.PI/2]]){
   const result=spatialRelationCandidates(objects,type,refs);assert.equal(result.length,1);assert.equal(resolveGeometry3D([...objects,...result]).get(result[0].id).value,value);

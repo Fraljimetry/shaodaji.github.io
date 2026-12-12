@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GEOMETRY3D_TYPES,resolveGeometry3D,spatialRelationCandidates,spatialTransformWholeType,spatialPointType} from '../src/geometry3d_model.mjs';
 import {extendPlotGeometryAudit} from "./fixtures/spatial_plot_geometry_audit.mjs";
-import {SUPPORTED,validateDoc,createResolver,geometricPoint,geometricLine,geometricCircle} from '../src/model.mjs';
+import {SUPPORTED,validateDoc,createResolver,geometricPoint,geometricLine,geometricCircle,newDoc,append} from '../src/model.mjs';
 const fixture=name=>JSON.parse(readFileSync(new URL('../tests/fixtures/'+name,import.meta.url)));
+import {submit2DAlgebra} from '../src/construction_expression.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b)),`${a} != ${b}`);
 const vector=(a,b)=>{assert.equal(a.length,b.length);a.forEach((x,i)=>near(x,b[i]));};
 const delta=[1,2,3],origin=[10,11,12];
@@ -35,12 +36,14 @@ test('every spatial family resolves, and all six transform operations obey the s
    if(fn)for(const field of ['xyz','center','origin','a','b','top'])if(before[field]&&after[field])vector(after[field],fn(before[field]));
   }
  }
- assert.equal(accepted+rejected,58*6);assert.equal(rejected,42);assert.equal(accepted,306);
+ assert.equal(accepted+rejected,59*6);assert.equal(rejected,42);assert.equal(accepted,312);
 });
 test('planar atlas and supplements cover every persisted type with stable semantic roles after reload',()=>{
  const covered=new Set();
- for(const name of ['mathillustrator_advanced_geometry_atlas.json','planar_inspector_supplement.json','round198_plot2d.json']){
-  const d=validateDoc(fixture(name)),r=createResolver(d),reloaded=validateDoc(JSON.parse(JSON.stringify(d))),r2=createResolver(reloaded);
+ const differential=newDoc();append(differential,{type:'function',name:'f',expr:'x^2'});
+ for(const expression of ['P = PointOnObject(f,parameter=2,constraintMode="plotParameter")','T = Tangent(P)','N = Normal(P)'])submit2DAlgebra(differential,expression);
+ for(const raw of [...['mathillustrator_advanced_geometry_atlas.json','planar_inspector_supplement.json','round198_plot2d.json'].map(fixture),differential]){
+  const d=validateDoc(raw),r=createResolver(d),reloaded=validateDoc(JSON.parse(JSON.stringify(d))),r2=createResolver(reloaded);
   for(const o of d.objects){
    covered.add(o.type);const p=reloaded.objects.find(x=>x.id===o.id);assert.ok(p);assert.deepEqual(p.refs,o.refs);
    const roles=[geometricPoint,geometricLine,geometricCircle].map(fn=>fn(o,r));

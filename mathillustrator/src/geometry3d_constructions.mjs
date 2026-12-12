@@ -1,5 +1,5 @@
-import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round983';
-import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round1017';
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round1139';
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round1139';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);
@@ -61,6 +61,34 @@ export function resolveSpatialConstruction(type,points,kind){
  return center.every(Number.isFinite)&&Number.isFinite(radius)?{center,normal:f.normal,radius}:null;
 }
 
+// Center, first vertex, and a point determining the oriented plane.
+export function spatialRegularPolygon(points,sides){
+ if(!Array.isArray(points)||points.length!==3||!points.every(safeCoord3D)||!Number.isInteger(sides)||sides<3||sides>100)return null;
+ const [a,b,c]=points,f=frame(a,b,c);if(!f)return null;
+ const u=sub(b,a),v=cross(f.normal,u);
+ const vertices=Array.from({length:sides},(_,i)=>{const t=2*Math.PI*i/sides;return i===0?[...b]:add(a,add(scale(u,Math.cos(t)),scale(v,Math.sin(t))));});
+ if(!vertices.every(safeCoord3D))return null;
+ return {vertices,normal:f.normal,area:sides*norm(u)**2*Math.sin(2*Math.PI/sides)/2,definingPoints:vertices};
+}
+export const SPATIAL_CENTER_KINDS=Object.freeze(['centroid','circumcenter','incenter','orthocenter','excenterA','excenterB','excenterC']);
+export function spatialTriangleCenter(points,kind){
+ if(!Array.isArray(points)||points.length!==3||!points.every(safeCoord3D)||!SPATIAL_CENTER_KINDS.includes(kind))return null;
+ const [a,b,c]=points,u=sub(b,a),v=sub(c,a);
+ let xyz;
+ if(kind==='centroid')xyz=add(a,scale(add(u,v),1/3));
+ else {
+  const circle=resolveSpatialConstruction('circle',points);if(!circle)return null;
+  if(kind==='circumcenter')xyz=circle.center;
+  else if(kind==='orthocenter')xyz=add(a,sub(add(u,v),scale(sub(circle.center,a),2)));
+  else {
+   const weights=[norm(sub(b,c)),norm(v),norm(u)],per=weights.reduce((x,y)=>x+y,0);
+   if(kind!=='incenter')weights[SPATIAL_CENTER_KINDS.indexOf(kind)-4]*=-1;
+   const den=weights.reduce((x,y)=>x+y,0);if(!(Math.abs(den)>1e-12*per))return null;
+   xyz=add(a,add(scale(u,weights[1]/den),scale(v,weights[2]/den)));
+  }
+ }
+ return xyz.every(Number.isFinite)?{xyz}:null;
+}
 // Each returned path is a finite polyline in world space. The plane is
 // represented by its exact intersection with the current bounding box.
 export function spatialConstructionPaths(type,shape,bounds,camera){

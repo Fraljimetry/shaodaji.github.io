@@ -19,7 +19,16 @@ test('finite lengths, polygon perimeter and area, sphere volume update with geom
  objects[1].xyz=[0,0,0];assert.deepEqual(get('v'),{});
 });
 test('circle sections share measurements and infinite geometry has no finite length',()=>{
- const c={radius:2};for(const type of ['circle','planeSphereCircle','sphereSphereCircle'])assert.deepEqual(spatialObjectMeasurements(type,c),[['Radius',2],['Circumference',4*Math.PI],['Area',4*Math.PI]]);
+ const c={radius:2};for(const type of ['circle','planeSphereCircle','sphereSphereCircle'])assert.deepEqual(spatialObjectMeasurements(type,c),[['Radius',2],['Diameter',4],['Circumference',4*Math.PI],['Area',4*Math.PI]]);
  assert.deepEqual(spatialObjectMeasurements('line',{length:3}),[]);
  assert.deepEqual(spatialObjectMeasurements('sphere',null),[]);
+});
+
+test('spatial vector components preserve orientation and sphere diameter',()=>{
+ const objects=[{id:'a',type:'point',xyz:[1,2,3]},{id:'b',type:'point',xyz:[-2,6,3]},{id:'v',type:'arrow',refs:['a','b']},{id:'s',type:'sphere',refs:['a','b']}];
+ const resolved=resolveGeometry3D(objects);
+ assert.deepEqual(Object.fromEntries(spatialObjectMeasurements('arrow',resolved.get('v'))),{Length:5,'Δx':-3,'Δy':4,'Δz':0});
+ assert.equal(Object.fromEntries(spatialObjectMeasurements('sphere',resolved.get('s'))).Diameter,10);
+ objects[1].xyz=[1,2,3];
+ assert.deepEqual(spatialObjectMeasurements('arrow',resolveGeometry3D(objects).get('v')),[]);
 });

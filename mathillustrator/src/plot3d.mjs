@@ -1,16 +1,16 @@
-import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1063';
-import {projectedArrow} from './export_fidelity.mjs?cut=round1078';
-import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1007';
-import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round1078';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1078';
-import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round975';
-import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1063';
-import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1063';
+import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1139';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1139';
+import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1139';
+import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round1139';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1139';
+import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round1139';
+import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1139';
+import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round1139';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1139';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1063';
+import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1139';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d','parametricCurve3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};
@@ -693,7 +693,7 @@ function* project3DSceneSteps(scene,width,height,{interactive=false,parameters={
   const dimensions=['x','y','z'].filter(other=>other!==axis);
   if(!dimensions.every(hasZero))continue;
   const from=[0,0,0],to=[0,0,0],index={x:0,y:1,z:2}[axis];from[index]=bounds[axis+'Min'];to[index]=bounds[axis+'Max'];
-  axesLines.push({from:camera.project(from),to:camera.project(to),color});
+  axesLines.push({axis,from:camera.project(from),to:camera.project(to),color});
  }}
  let count=0;
  for(const [plotIndex,sourcePlot] of plots.entries()){

@@ -5,7 +5,8 @@ import {displayCoordinate} from '../src/construction_expression.mjs';
 
 test('measurement and slider labels use seven significant digits',()=>{
  const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
- assert.match(source,/measurementField\(root,label,measurement\.value\)/);
+ assert.match(source,/for\(const \[label,value\] of spatialPropertyMeasurements\(spatial\.type,shape\)\)\{\s*measurementField\(root,label,value\)/);
+ assert.match(source,/for\(const \[label,value\] of planarPropertyMeasurements\(o,createResolver\(doc\)\)\)measurementField\(root,label,value\)/);
  const controls=readFileSync(new URL('../src/property_controls.mjs',import.meta.url),'utf8');
  assert.match(controls,/value\.toPrecision\(7\)/);
  assert.doesNotMatch(source,/measurement\.value\.toPrecision\(8\)/);

@@ -1,7 +1,7 @@
 /** Model and renderer use precisely the same virtual corners. */
-export {regularPolygonVertices} from './model.mjs?cut=round1078';
-import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round1078';
-import {r50SourceShape} from './geometry_round50.mjs?cut=round1003';
+export {regularPolygonVertices} from './model.mjs?cut=round1139';
+import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round1139';
+import {r50SourceShape} from './geometry_round50.mjs?cut=round1139';
 /** Pure geometry helpers for canvas rendering and regression tests. */
 export function smoothPath(raw,mode,scale=50){
  if(!Array.isArray(raw)||raw.length<3||mode==='off')return raw;
@@ -112,7 +112,7 @@ export function worldBounds(doc,resolver){
    if(o.type==='regularPolygon'&&p.length===2&&p.every(Boolean))for(const vertex of regularPolygonVertices(p[0],p[1],o.sides))put(vertex);
    if(['rectangle','parallelogram'].includes(o.type))for(const vertex of shapeVerticesFromPoints(o.type,p))put(vertex);
    if(o.type==='circleThrough3'&&p.length===3&&p.every(Boolean)){const circle=circumcircle(p);if(circle){const [cx,cy]=circle.center,r=circle.radius;put([cx-r,cy-r]);put([cx+r,cy+r]);}}
-   if(o.type==='circle'&&p.every(Boolean)){const r=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);put([p[0][0]-r,p[0][1]-r]);put([p[0][0]+r,p[0][1]+r]);}
+   if(o.type==='circle')continue; // Resolved circles were handled above; undefined circles have no extent.
    if(o.type==='ellipse'&&p.every(Boolean)){
     if(p.length===3){const e=focalEllipse(p);if(e){const x=Math.hypot(e.rx*Math.cos(e.angle),e.ry*Math.sin(e.angle)),y=Math.hypot(e.rx*Math.sin(e.angle),e.ry*Math.cos(e.angle));put([e.cx-x,e.cy-y]);put([e.cx+x,e.cy+y]);}}
     else{put([p[0][0],p[1][1]]);put([p[1][0],p[0][1]]);}
@@ -219,8 +219,8 @@ export function fitSceneView(doc,resolver,size){
 }
 
 // Do not duplicate font metrics or create a render/geometry import cycle.
-import {focalEllipse,circumcircle} from './model.mjs?cut=round1078';
-import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round975';
+import {focalEllipse,circumcircle} from './model.mjs?cut=round1139';
+import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round1139';
 
 /** Conservative screen-space rejection for bounded SVG primitives.
  * Return false on malformed/nonfinite data: culling must never make an object
@@ -465,8 +465,8 @@ export function nearestFreehandAttachment(point,objects,resolver,scale,maxPixels
    const circ=circumcircle(pts);if(circ){const [a,b]=[circ.center,circ.radius],d=Math.hypot(point[0]-a[0],point[1]-a[1]);if(d>1e-10)offer([a[0]+b*(point[0]-a[0])/d,a[1]+b*(point[1]-a[1])/d],o);}
    continue;
   }
-  if(o.type==='circle'&&pts.length===2){
-   const [a,b]=pts,r=Math.hypot(a[0]-b[0],a[1]-b[1]),d=Math.hypot(point[0]-a[0],point[1]-a[1]);
+  if(o.type==='circle'){
+   const c=resolver.circle(o);if(!c)continue;const a=c.center,r=c.radius,d=Math.hypot(point[0]-a[0],point[1]-a[1]);
    if(r>1e-10&&d>1e-10)offer([a[0]+r*(point[0]-a[0])/d,a[1]+r*(point[1]-a[1])/d],o);
    continue;
   }

@@ -1,6 +1,6 @@
 /** Strict spatial inequality: safe arithmetic only, with bounded input.
  * Empty means no additional restriction. Boundary points are excluded. */
-import {parseCurveExpression} from './plot_modes.mjs?cut=round1063';
+import {parseCurveExpression} from './plot_modes.mjs?cut=round1139';
 export function compileRegionCondition(source,dimension=3){
  if(source===undefined||source===null||source==='')return null;
  if(typeof source!=='string'||source.length>240)throw Error('Region inequality must be at most 240 characters.');
@@ -84,4 +84,26 @@ export function segmentInRegion(condition,start,end){
  if(!condition)return true;
  for(let i=0;i<=16;i++){const t=i/16;if(!inRegion(condition,...start.map((v,j)=>v+(end[j]-v)*t)))return false;}
  return true;
+}
+
+/** Conservative clipping of sampled planar polylines. No bridge across rejected probes. */
+export function restrictPlanarSegments(segments,unproject,bounds,condition){
+ if(!bounds&&!condition)return segments;
+ const inside=p=>{const [x,y]=unproject(...p);return Number.isFinite(x)&&Number.isFinite(y)&&(!bounds||(x>=bounds.xMin&&x<=bounds.xMax&&y>=bounds.yMin&&y<=bounds.yMax))&&inRegion(condition,x,y);};
+ const out=[];for(const segment of segments){let run=[];const flush=()=>{if(run.length>1)out.push(run);run=[];};
+ for(let i=1;i<segment.length;i++){const a=segment[i-1],b=segment[i];
+ // Subdivide only when a restriction is active, retaining the original
+ // sample geometry and avoiding interpolation across discontinuities.
+ let prev=a,valid=inside(a);for(let j=1;j<=16;j++){const t=j/16,next=a.map((v,k)=>v+(b[k]-v)*t),ok=inside(next);
+ if(valid&&ok){if(!run.length)run.push(prev);run.push(next);}else flush();prev=next;valid=ok;}
+ }flush();}return out;
+}
+
+/** Domain of a planar plot, independent of its recognized analytic carrier. */
+export function planarPlotAdmits(plot,point){
+ if(!point||!point.every(Number.isFinite))return false;
+ if(!['function','parametric','implicit'].includes(plot?.type))return true;
+ const [x,y]=point,b=plot.region;
+ if(b&&(x<b.xMin||x>b.xMax||y<b.yMin||y>b.yMax))return false;
+ return inRegion(compileRegionCondition(plot.regionCondition,2),x,y);
 }

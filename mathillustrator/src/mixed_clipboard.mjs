@@ -1,8 +1,8 @@
-import {remapSpatialPlot} from './plot3d.mjs?cut=round1078';
-import {clone,validateDoc} from './model.mjs?cut=round1078';
-import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1022';
-import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round1078';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1078';
+import {remapSpatialPlot} from './plot3d.mjs?cut=round1139';
+import {clone,validateDoc} from './model.mjs?cut=round1139';
+import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1139';
+import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round1139';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1139';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.
@@ -14,7 +14,7 @@ export function captureEditorClipboard(doc,dimension,{geometry=[],plots=[],slide
  if(!content&&!selected.length)return null;
  return {version:3,dimension,content,sliders:clone(selected),sourceNames:source.map(s=>s.name)};
 }
-function expressions(o){return [...(o.xyExpr??[]),...Object.values(o.measureExpr??{}),...(o.xyzExpr??[]),o.transformParameterExpr,o.expr,o.xExpr,o.yExpr,o.rExpr].filter(x=>typeof x==='string');}
+function expressions(o){return [...(o.xyExpr??[]),...Object.values(o.measureExpr??{}),...(o.xyzExpr??[]),o.transformParameterExpr,o.radiusExpr,o.fractionExpr,o.expr,o.xExpr,o.yExpr,o.rExpr].filter(x=>typeof x==='string');}
 export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
  if(!clip||clip.version!==3||![2,3].includes(clip.dimension)||!Array.isArray(clip.sliders)||!Array.isArray(clip.sourceNames)||(!clip.content&&!clip.sliders.length))throw Error('Invalid mixed clipboard.');
  if(clip.sourceNames.length>64||new Set(clip.sourceNames).size!==clip.sourceNames.length||!clip.sourceNames.every(validSliderName))throw Error('Invalid clipboard slider identity.');
@@ -36,8 +36,8 @@ export function pasteEditorClipboard(doc,clip,{offset=0.5,parameterNames}={}){
   staged.algebra??={sliders:[]};staged.algebra.sliders.push(copy);
  }
  if(mapping.size||clip.dimension===2)for(const o of copied){
-  if(clip.dimension===2)remapPlanar(o,clip.sourceNames,mapping,staged.algebra.sliders.map(s=>s.name));
-  else {if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(x=>remapScalarNames(x,mapping));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=remapScalarNames(o.transformParameterExpr,mapping);}
+  if(clip.dimension===2)remapPlanar(o,clip.sourceNames,mapping,(staged.algebra?.sliders??[]).map(s=>s.name));
+  else {if(o.xyzExpr)o.xyzExpr=o.xyzExpr.map(x=>remapScalarNames(x,mapping));if(o.transformParameterExpr!==undefined)o.transformParameterExpr=remapScalarNames(o.transformParameterExpr,mapping);if(o.radiusExpr!==undefined)o.radiusExpr=remapScalarNames(o.radiusExpr,mapping);if(o.fractionExpr!==undefined)o.fractionExpr=remapScalarNames(o.fractionExpr,mapping);}
  }
  const names=new Set();let geometry=[],plots=[];
  if(content){

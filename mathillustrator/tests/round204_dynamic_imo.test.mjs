@@ -49,5 +49,6 @@ test('R204 deletion closure and undo-style snapshot restoration',()=>{
  assert.equal(remove(doc,'o1'),affectedA.size);
  for(const o of doc.objects)for(const id of o.refs||[])assert.ok(doc.objects.some(candidate=>candidate.id===id),`${o.id} has dangling parent ${id}`);
  const expected=clone(source);expected.scene3d.options.mesh=true;
+ Object.assign(expected.settings,{exportPadding:12,exportWidth:0,showAxisLabels:false});
  assert.deepEqual(validateDoc(JSON.parse(before)),expected);
 });

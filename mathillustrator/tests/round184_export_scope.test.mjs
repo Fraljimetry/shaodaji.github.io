@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
-test('export menu offers exactly the six maintained formats, no legacy placeholders',()=>{
+test('export menu offers maintained formats, coordinate CSV and a clipboard action, no legacy placeholders',()=>{
  const block=app.match(/function setupExport\(\)\{[\s\S]*?const opts=(\[[^;]+);/);
  assert.ok(block,'export options are defined inside setupExport');
  const formats=[...block[1].matchAll(/\['([^']+)','([^']+)',/g)].map(m=>m[2]);
- assert.deepEqual(formats,['svg','png','jpeg','webp','tikzcd','json']);
+ assert.deepEqual(formats,['svg','png','jpeg','webp','tikzcd','json','pointsCsv','copyImage']);
  for(const old of ['TikZ / PGF','PDF','Asymptote','GIF / video']) assert.ok(!block[1].includes(`['${old}'`),old);
 });
 
@@ -55,7 +55,43 @@ test('image export freshness includes projection, region and guide configuration
 
 test('bilingual guide documents visible planar guides in image exports',()=>{
  const guide=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
- assert.ok(guide.includes('visible Grid and Axes are included in image exports'));
- assert.ok(guide.includes('二维图像导出会保留已显示的网格和坐标轴'));
+ assert.ok(guide.includes('Visible 2D guides are exported'));
+ assert.ok(guide.includes('二维可见辅助线会导出'));
  assert.ok(!guide.includes('The editing grid and axes do not become part of exports.'));
+});
+
+test('clipboard rejection waits for raster cleanup; rendering failures remain visible',async()=>{
+ const source=app.slice(app.indexOf('async function copyIllustration(){'),app.indexOf('let exportBusy=false;'));
+ const run=(write,exportImage,notice)=>new Function('navigator','ClipboardItem','exportImage','notice',`${source};return copyIllustration();`)({clipboard:{write}},class{constructor(data){this.data=data;}},exportImage,notice);
+ let release,finished=false;
+ const denied=run(()=>Promise.reject(Error('Permission denied')),()=>new Promise(resolve=>{release=resolve;}),()=>assert.fail('unexpected success'));
+ const observed=assert.rejects(denied,/Permission denied/).then(()=>{finished=true;});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(finished,false);
+ release(new Blob(['png'],{type:'image/png'}));await observed;
+ await assert.rejects(run(()=>Promise.resolve(),()=>Promise.reject(Error('Raster failed')),()=>assert.fail('unexpected success')),/Raster failed/);
+ let message;await run(items=>items[0].data['image/png'],()=>Promise.resolve(new Blob(['png'],{type:'image/png'})),v=>{message=v;});assert.equal(message,'Copied to clipboard.');
+});
+
+import {pointCoordinatesCsv} from '../src/export_fidelity.mjs';
+test('coordinate CSV preserves precision and dimensionality, excludes undefined points and escapes names',()=>{
+ assert.equal(pointCoordinatesCsv([{name:'A,"B"',coordinates:[-1,2.123456789]},{name:'bad',coordinates:[NaN,0]},{name:'=1+1',coordinates:[0,0]}],2),'Name,x,y\r\n"A,""B""",-1,2.123456789\r\n"\'=1+1",0,0\r\n');
+ assert.equal(pointCoordinatesCsv([{name:'P',coordinates:[1,2,3]},{name:'Q',coordinates:[1,2]}],3),'Name,x,y,z\r\n"P",1,2,3\r\n');
+});
+
+import {rasterExportDimensions} from '../src/export_fidelity.mjs';
+test('custom raster width preserves aspect ratio and enforces existing resource limits',()=>{
+ assert.deepEqual(rasterExportDimensions(800,600,2),{width:1600,height:1200});
+ assert.deepEqual(rasterExportDimensions(800,600,4,1000),{width:1000,height:750});
+ assert.deepEqual(rasterExportDimensions(600,800,2,300),{width:300,height:400});
+ assert.throws(()=>rasterExportDimensions(800,600,2,10000),/limit/);
+ assert.throws(()=>rasterExportDimensions(800,600,2,-1),/Invalid/);
+});
+
+import {paintedCropBounds} from '../src/export_fidelity.mjs';
+test('painted crop uses alpha, scales probe coordinates, clamps padding and rejects empty content',()=>{
+ const data=new Uint8ClampedArray(10*8*4);
+ assert.equal(paintedCropBounds(data,10,8,20,16),null);
+ data[(3*10+4)*4+3]=1;data[(4*10+5)*4+3]=255;
+ assert.deepEqual(paintedCropBounds(data,10,8,20,16,2),{x:6,y:4,width:8,height:8});
+ assert.deepEqual(paintedCropBounds(data,10,8,20,16,100),{x:0,y:0,width:20,height:16});
 });

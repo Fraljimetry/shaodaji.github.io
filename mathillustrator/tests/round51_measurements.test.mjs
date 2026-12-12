@@ -49,3 +49,21 @@ test('angle measurement is scale invariant and retains small nonzero angles',()=
   c.xy=[0,0];assert.equal(measureGeometry(angle,createResolver(d)).value,null);
  }
 });
+
+test('additional read-only planar measurements follow live geometry',async()=>{
+ const {planarPropertyMeasurements}=await import('../src/geometry_measurements.mjs');
+ const {d,a,b,c}=scene();
+ const circle=append(d,{type:'circle',refs:[a.id,b.id]});
+ const polygon=append(d,{type:'polygon',refs:[a.id,b.id,c.id]});
+ const arrow=append(d,{type:'arrow',refs:[b.id,c.id]});
+ const line=append(d,{type:'line',refs:[a.id,b.id]});
+ const vertical=append(d,{type:'line',refs:[a.id,c.id]});
+ const arc=append(d,{type:'circularArc',refs:[b.id,c.id,a.id]});
+ const rows=o=>Object.fromEntries(planarPropertyMeasurements(o,createResolver(d)));
+ near(rows(circle)['Radius (units)'],4);near(rows(circle)['Diameter (units)'],8);near(rows(circle)['Circumference (units)'],8*Math.PI);
+ near(rows(polygon)['Perimeter (units)'],12);
+ assert.deepEqual(rows(arrow),{'Length (units)':5,'Δx':-4,'Δy':3});
+ assert.equal(rows(line).Slope,0);assert.equal(rows(vertical).Slope,null);
+ assert.ok(rows(arc)['Arc length (units)']>Math.PI*2.5);
+ b.xy=[0,0];assert.equal(rows(circle)['Radius (units)'],null);assert.equal(rows(arc)['Arc length (units)'],null);
+});

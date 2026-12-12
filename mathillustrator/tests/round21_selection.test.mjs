@@ -45,3 +45,16 @@ test('inherited lock IDs are excluded from every planar bulk appearance operatio
  assert.deepEqual(compatibleObjects(objects,'pointShape',lookup).map(o=>o.id),['p','q']);
  assert.deepEqual(compatibleObjects(objects,'linePattern',lookup).map(o=>o.id),['l','r','v']);
  });
+
+import {invertedEditorSelection,spatialSelectionKey} from '../src/spatial_interaction.mjs';
+test('invert selection respects dimension and typed identities without changing the document',()=>{
+ const doc={objects:[{id:1},{id:2,locked:true}],scene3d:{geometry:[{id:1}],plots:[{id:1},{id:2}]},algebra:{sliders:[{name:'1'}]}};
+ const before=JSON.stringify(doc),key=spatialSelectionKey;
+ const select=[key('geometry',1),key('slider','1'),key('geometry',99)];
+ const identities=entries=>entries.map(e=>key(e.kind,e.id));
+ assert.deepEqual(identities(invertedEditorSelection(doc,2,select)),[key('geometry',2)]);
+ assert.deepEqual(identities(invertedEditorSelection(doc,3,select)),[key('plot',1),key('plot',2)]);
+ const all=identities(invertedEditorSelection(doc,3,[]));
+ assert.equal(all.length,4);assert.deepEqual(invertedEditorSelection(doc,3,all),[]);
+ assert.equal(JSON.stringify(doc),before);
+});

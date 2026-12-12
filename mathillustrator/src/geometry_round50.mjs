@@ -1,4 +1,6 @@
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1139';
+
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1139';
 /** Round 55 deployment contract: generalCrossings is a required named export.
  * Round 50 geometry primitives. Pure world-coordinate mathematics; no canvas/DOM.
  * Finite and singularity guards are deliberate: undefined geometry must never
@@ -241,7 +243,11 @@ export function circlePolylineCrossings(circle,path){
 }
 /** Exact analytic intersections where possible; sampled curves otherwise.
  * Shared by construction and dependency resolution so saved branches agree. */
-export function generalCrossings(first,second,resolver,count=160){
+export function generalCrossings(first,second,resolver,count=160,{preserveBranches=false}={}){
+ const roots=unrestrictedCrossings(first,second,resolver,count).map(p=>planarCarrierAdmits(first,p)&&planarCarrierAdmits(second,p)?p:null);
+ return preserveBranches?roots:roots.filter(Boolean);
+}
+function unrestrictedCrossings(first,second,resolver,count){
  if(!first||!second||first.id===second.id)return [];
  const la=resolver.line(first),lb=resolver.line(second);
  const ca=resolver.circle(first),cb=resolver.circle(second);

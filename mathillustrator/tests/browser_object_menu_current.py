@@ -59,7 +59,7 @@ def run():
     page.keyboard.press('Escape')
     assert page.locator('#object-action-menu').is_hidden() and toggle.evaluate('(el)=>document.activeElement===el')
     menu(page,'o1')
-    page.keyboard.press('Tab');page.keyboard.press('Tab');page.keyboard.press('Tab')
+    page.keyboard.press('End');page.keyboard.press('Tab')
     assert page.locator('#object-action-menu').is_hidden()  # focus left the menu
     menu(page,'o1')
     page.locator('#command').click()

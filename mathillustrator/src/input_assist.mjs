@@ -7,8 +7,8 @@ const PLOT_REAL_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','atan2','sin
 const PLOT_COMPLEX_FUNCTIONS = ['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','sec','csc','cot','sqrt','cbrt','abs','exp','expm1','log1p','ln','log','log10','log2','sign','pow','conj','arg','re','im','norm'];
 const COMPLEX_MODES = new Set(['domainColoring','domain3d']);
 const MODE_VARIABLES = Object.freeze({function:['x'],parametric:['t'],implicit:['x','y'],vectorField:['x','y'],domainColoring:['z','i'],surface3d:['x','y'],parametric3d:['u','v'],parametricCurve3d:['t'],implicit3d:['x','y','z'],vector3d:['x','y','z'],domain3d:['z','i']});
-const CONSTRUCTORS = ['Slider','Segment','Vector','Arrow','Line','Ray','Midpoint','PerpBisector','Circle','CircleThrough3','Ellipse','Rectangle','Parallelogram','Triangle','Quadrilateral','Polygon','Polyline','Bezier','Spline','ClosedSpline','Angle','AngleBisector','CircularArc','Hyperbola','Parallel','Perpendicular','Foot','Intersect','RegularPolygon','Rotate','Dilate','FixedLength','FixedAngle','Point','Text','Node','Morphism','CircleDiameter','PointOnObject','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Reflect','Translate','Invert','Transform'];
-const SPATIAL_CONSTRUCTORS=['Slider','Point','PointOnObject','PointOnPlot','IntersectPlot','PlotSectionSegment','PlotSectionCircle','Segment','Line','Ray','Vector','Midpoint','Triangle','Polygon','Tetrahedron','Cuboid','Prism','Pyramid','Cylinder','Cone','Polytope','RegularSolid','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','Tangent','Perpendicular','AngleBisector','PerpendicularPlane','BisectorPlane','Section','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
+const CONSTRUCTORS = ['Slider','Segment','Vector','Arrow','Line','Ray','Midpoint','Divide','PerpBisector','Circle','CircleThrough3','Ellipse','Rectangle','Parallelogram','Triangle','Quadrilateral','Polygon','Polyline','Bezier','Spline','ClosedSpline','Angle','AngleBisector','CircularArc','Hyperbola','Parallel','Perpendicular','Foot','Intersect','RegularPolygon','Rotate','Dilate','FixedLength','FixedAngle','Point','Text','Node','Morphism','CircleDiameter','PointOnObject','Tangent','Normal','TangentCircle','Parabola','GeneralIntersection','Locus','TriangleCenter','CircleIntersection','CircleCircleIntersection','Reflect','Translate','Invert','Transform'];
+const SPATIAL_CONSTRUCTORS=['FixedLength','RegularPolygon','TriangleCenter','Slider','Point','PointOnObject','PointOnPlot','IntersectPlot','PlotSectionSegment','PlotSectionCircle','Segment','Line','Ray','Vector','Midpoint','Divide','Triangle','Polygon','Tetrahedron','Cuboid','Prism','Pyramid','Cylinder','Cone','Polytope','RegularSolid','Plane','Circle','Sphere','Intersect','Foot','Parallel','Normal','Tangent','Perpendicular','AngleBisector','PerpendicularPlane','BisectorPlane','Section','TangentPlane','Circumsphere','Translate','Reflect','Rotate','Dilate','AxialReflection','PointReflection','Distance','Angle','Volume','SurfaceArea'];
 const SPATIAL_EXAMPLES=['A = (0, 0, 0)','B = (1, 2, 3)','s = Segment(A, B)','P = Plane(A, B, C)','S = Sphere(A, B)','t = Slider(0, 2*pi, 0.01, 0)','P = (cos(t), sin(t), t)'];
 const CONSTANTS = ['pi','e','phi'];
 const PLOT_TEMPLATES = Object.freeze({
@@ -102,7 +102,7 @@ export function deleteBracketPair(text,caret){
 const SIGNATURES=Object.freeze({
  Slider:['minimum','maximum','step?','value?','speed?','mode?'],
  Segment:['point A','point B'],Vector:['point A','point B'],Arrow:['point A','point B'],
- Line:['point A','point B'],Ray:['point A','point B'],Midpoint:['point A','point B'],
+ Line:['point A','point B'],Ray:['point A','point B'],Midpoint:['point A','point B'],Divide:['point A','point B','fraction=0…1'],
  Circle:['center','point on circle'],
  CircleThrough3:['point A','point B','point C'],Ellipse:['focus A','focus B','point on ellipse'],
  Rectangle:['point A','point B','point C'],Parallelogram:['point A','point B','point C'],
@@ -116,7 +116,7 @@ const SIGNATURES=Object.freeze({
  Rotate:['point','center','angle (radians)'],Dilate:['point','center','factor'],
  FixedLength:['point A','point B','length'],FixedAngle:['point A','point B','angle (radians)'],
  Point:['x','y'],Text:['x','y','quoted text'],Node:['x','y','label?'],Morphism:['node A','node B','quoted label'],
- CircleDiameter:['endpoint A','endpoint B'],PointOnObject:['geometry','parameter?'],TangentCircle:['point','circle','branch?'],
+ CircleDiameter:['endpoint A','endpoint B'],PointOnObject:['geometry','parameter?'],Tangent:['intrinsic plot point'],Normal:['intrinsic plot point'],TangentCircle:['point','circle','branch?'],
  Parabola:['focus','directrix'],GeneralIntersection:['curve A','curve B','rootIndex?'],Locus:['dependent point','constrained driver'],
  TriangleCenter:['point A','point B','point C','centerKind?'],CircleIntersection:['line','circle','branch?'],
  CircleCircleIntersection:['circle A','circle B','branch?'],Reflect:['source','mirror line'],

@@ -75,7 +75,7 @@ def main():
    fresh.set_content(inline_html(expose_state=True,legacy_search_expanded=False),wait_until='load')
    for label,extension in [('SVG','svg'),('PNG','png'),('JPEG','jpg'),('WebP','webp'),('JSON project','json')]:
     fresh.locator('#export-open').click()
-    assert set(fresh.locator('#export-options button').all_text_contents())=={'SVG','PNG','JPEG','WebP','JSON project','tikz-cd (semantic)'}
+    assert set(fresh.locator('#export-options button').all_text_contents())=={'SVG','PNG','JPEG','WebP','JSON project','tikz-cd (semantic)','Copy image'}
     btn=fresh.locator('#export-options button').get_by_text(label,exact=True)
     assert btn.count()==1 and btn.is_enabled(),(label,'unexpectedly disabled')
     with fresh.expect_download(timeout=30000) as ev:btn.click()

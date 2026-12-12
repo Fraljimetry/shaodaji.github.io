@@ -8,7 +8,7 @@ export const DOMAIN_COLOR_MODES=Object.freeze(DOMAIN_COLOR_SCHEMES.map(([key])=>
 
 export const MIN_RASTER_RESOLUTION=32;
 export const PLOT_CAPABILITIES=Object.freeze(Object.fromEntries(Object.entries({
- function:{},parametric:{},implicit:{region:true,conditionalRegion:true,range:true,palette:'scalar',resolution:true},
+ function:{region:true},parametric:{region:true},implicit:{region:true,conditionalRegion:true,range:true,palette:'scalar',resolution:true},
  vectorField:{region:true,range:true,densityMax:40},domainColoring:{region:true,palette:'complex',resolution:true},
  surface3d:{region:true,range:true,dimension:3},parametric3d:{region:true,range:true,dimension:3,parameters:true},
  parametricCurve3d:{region:true,range:true,dimension:3,widthMax:100},
@@ -19,7 +19,7 @@ const NONE=Object.freeze({});
 export function plotCapability(o){const key=o?.kind??o?.type;return Object.hasOwn(PLOT_CAPABILITIES,key)?PLOT_CAPABILITIES[key]:NONE;}
 export function plotState(o){
  const c=plotCapability(o),range=o?.colorRange===true,raster=!!c.resolution&&(!c.conditionalRegion||range);
- return {raster,regionEnabled:!!c.region&&(!c.conditionalRegion||range),paletteEnabled:!!c.palette&&(c.dimension===3?!range:!c.conditionalRegion||range),solidEnabled:!raster&&!(c.range&&range)&&(!c.solid||o.colorMode==='solid'),widthEnabled:c.dimension===3?!!c.widthMax:!raster};
+ return {raster,regionEnabled:!!c.region,paletteEnabled:!!c.palette&&(c.dimension===3?!range:!c.conditionalRegion||range),solidEnabled:!raster&&!(c.range&&range)&&(!c.solid||o.colorMode==='solid'),widthEnabled:c.dimension===3?!!c.widthMax:!raster};
 }
 export function validRasterResolution(v){return Number.isInteger(v)&&v>=MIN_RASTER_RESOLUTION&&v<=MAX_DOMAIN_RESOLUTION;}
 export function validVectorDensity(o){const c=plotCapability(o);return !!c.densityMax&&Number.isInteger(o.density)&&o.density>=3&&o.density<=c.densityMax;}

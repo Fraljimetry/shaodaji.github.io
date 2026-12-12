@@ -187,8 +187,13 @@
         "exportRegion": {
           "enum": [
             "viewport",
-            "page"
+            "page",
+            "content"
           ]
+        },
+        "exportPadding": {"type":"integer","minimum":0,"maximum":200},
+        "showAxisLabels": {
+          "type": "boolean"
         },
         "showLabels": {
           "type": "boolean"
@@ -241,6 +246,12 @@
           "minimum": 1,
           "maximum": 4,
           "description": "Optional v1; defaults to 2. PNG/JPEG/WebP pixel-resolution multiplier (not calibrated DPI)."
+        },
+        "exportWidth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384,
+          "description": "Optional raster width in pixels; 0 uses exportScale. Aspect ratio is preserved."
         },
         "plotBudget": {
           "enum": [
@@ -373,6 +384,8 @@
             "perpendicularFoot",
             "pointOnObject",
             "tangentCircle",
+            "plotTangent",
+            "plotNormal",
             "circularArc",
             "parabola",
             "hyperbola",
@@ -459,6 +472,7 @@
         },
         "parameter": {
           "anyOf": [
+            {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},
             {
               "enum": [
                 "t",
@@ -467,12 +481,11 @@
               ]
             },
             {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
+              "type": "number"
             }
           ]
         },
+        "constraintMode": {"enum": ["angleRay", "plotParameter"]},
         "region": {
           "type": "object",
           "required": [
@@ -537,6 +550,8 @@
             "bands"
           ]
         },
+        "startOpen": {"type": "boolean"},
+        "endOpen": {"type": "boolean"},
         "tMin": {
           "type": "number",
           "minimum": -1000000,
@@ -828,6 +843,7 @@
               "refs"
             ],
             "properties": {
+              "fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
               "refs": {
                 "type": "array",
                 "minItems": 2,
@@ -928,16 +944,10 @@
             }
           },
           "then": {
-            "required": [
-              "refs"
-            ],
-            "properties": {
-              "refs": {
-                "type": "array",
-                "minItems": 2,
-                "maxItems": 2
-              }
-            }
+            "required": ["refs"],
+            "if": {"required": ["radius"]},
+            "then": {"properties": {"refs": {"minItems": 1, "maxItems": 1}, "radius": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000000}}},
+            "else": {"properties": {"refs": {"minItems": 2, "maxItems": 2}}}
           }
         },
         {
@@ -1111,7 +1121,8 @@
               "tMin",
               "tMax"
             ]
-          }
+          },
+          "else": {"not": {"anyOf": [{"required": ["startOpen"]}, {"required": ["endOpen"]}]}}
         },
         {
           "if": {
@@ -1280,16 +1291,16 @@
               "refs"
             ],
             "properties": {
-              "parameter": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
+              "parameter": {"anyOf":[{"type":"number"},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}]},
               "refs": {
                 "minItems": 1,
                 "maxItems": 1
               }
-            }
+            },
+            "allOf": [{
+              "if": {"required": ["constraintMode"], "properties": {"constraintMode": {"const": "plotParameter"}}},
+              "else": {"properties": {"parameter": {"type":"number","minimum": 0, "maximum": 1}}}
+            }]
           }
         },
         {
@@ -1632,6 +1643,7 @@
           "enum": [
             "point",
             "midpoint",
+            "triangleCenter",
             "pointOnObject",
             "pointOnPlot",
             "linePlotIntersection",
@@ -1738,6 +1750,13 @@
             "type": "number"
           }
         },
+        "radius": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1000000000},
+        "fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "fractionExpr": {"type": "string", "minLength": 1},
+        "length": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1000000000},
+        "sides": {"type": "integer", "minimum": 3, "maximum": 100},
+        "radiusExpr": {"type": "string", "minLength": 1},
+        "centerKind": {"enum": ["centroid", "circumcenter", "incenter", "orthocenter", "excenterA", "excenterB", "excenterC"]},
         "solidKind": {"enum": ["tetrahedron", "cube", "octahedron", "dodecahedron", "icosahedron"]},
         "transform": {
           "enum": [
@@ -1795,6 +1814,13 @@
         {"if": {"required": ["plotId"]}, "then": {"properties": {"type": {"enum": ["pointOnPlot", "linePlotIntersection", "plotSectionSegment", "plotSectionCircle"]}}}},
         {"if": {"properties": {"type": {"enum": ["plotSectionSegment", "plotSectionCircle"]}}, "not": {"required": ["transform"]}}, "then": {"required": ["plotId", "refs"], "properties": {"refs": {"minItems": 1, "maxItems": 1}}}},
         {"if": {"required": ["transform"]}, "then": {"not": {"required": ["plotId"]}}},
+        {"if": {"properties": {"type": {"const": "triangleCenter"}}}, "then": {"required": ["centerKind"], "properties": {"refs": {"minItems": 3, "maxItems": 3}}, "not": {"required": ["transform"]}}, "else": {"not": {"required": ["centerKind"]}}},
+        {"if": {"required": ["length"]}, "then": {"properties": {"type": {"const": "segment"}, "refs": {"minItems": 2, "maxItems": 2}}, "not": {"required": ["transform"]}}},
+        {"if": {"required": ["sides"]}, "then": {"properties": {"type": {"const": "polygon"}, "refs": {"minItems": 3, "maxItems": 3}}, "not": {"required": ["transform"]}}},
+        {"if": {"required": ["fraction"]}, "then": {"properties": {"type": {"const": "midpoint"}}, "not": {"required": ["transform"]}}},
+        {"if": {"required": ["fractionExpr"]}, "then": {"properties": {"type": {"const": "midpoint"}}, "not": {"anyOf": [{"required": ["transform"]}, {"required": ["fraction"]}]}}},
+        {"if": {"required": ["radiusExpr"]}, "then": {"properties": {"type": {"const": "sphere"}, "refs": {"minItems": 1, "maxItems": 1}}, "not": {"anyOf": [{"required": ["transform"]}, {"required": ["radius"]}]}}},
+        {"if": {"required": ["radius"]}, "then": {"properties": {"type": {"const": "sphere"}, "refs": {"minItems": 1, "maxItems": 1}}, "not": {"required": ["transform"]}}},
         {"if": {"required": ["solidKind"]}, "then": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}},
         {"if": {"properties": {"type": {"const": "polytope"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 4, "maxItems": 64, "uniqueItems": true}}}},
         {"if": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 3, "maxItems": 3}}}},

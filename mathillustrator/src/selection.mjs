@@ -1,7 +1,7 @@
-import {plotState} from './plot_capabilities.mjs?cut=round1063';
-import {POINT_LIKE,pointRole} from './model.mjs?cut=round1078';
-import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1078';
-import {spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1072';
+import {plotState} from './plot_capabilities.mjs?cut=round1139';
+import {POINT_LIKE,pointRole} from './model.mjs?cut=round1139';
+import {spatialPointType,spatialFillable} from './geometry3d_model.mjs?cut=round1139';
+import {spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1139';
 /** Transient editor selection helpers. Never serialize selection into project JSON. */
 export const FILL_TYPES=new Set(['polygon','regularPolygon','ellipse','rectangle','parallelogram','node']);
 export const POINT_TYPES=new Set(POINT_LIKE);
@@ -71,4 +71,10 @@ export function spatialAppearanceApplicable(type,property){
 }
 export function spatialCompatibleObjects(objects,property){
  return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(['width','linePattern'].includes(property)&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
+}
+
+// Copy only explicit, compatible visual values. Never copy construction data.
+export function appearanceTransfer(source,target){
+ if(!source||!target||target.locked)return {};
+ return Object.fromEntries(Object.entries(source).filter(([key,value])=>Object.hasOwn(target.values,key)&&value!==undefined&&(key!=='width'||value<=(target.widthMax??100))));
 }

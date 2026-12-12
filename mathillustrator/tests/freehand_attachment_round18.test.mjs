@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nearestFreehandAttachment,closeFreehandStroke} from '../src/geometry.mjs';
+import {circleGeometry} from '../src/model.mjs';
 const resolver={
  at:id=>({a:[0,0],b:[2,0],p:[1,1]})[id],
- points:o=>o.refs?.map(id=>resolver.at(id))??[]
+ points:o=>o.refs?.map(id=>resolver.at(id))??[],
+ circle:o=>circleGeometry(o,resolver.at)
 };
 const style={opacity:1};
 const segment={id:'s',type:'segment',refs:['a','b'],style};

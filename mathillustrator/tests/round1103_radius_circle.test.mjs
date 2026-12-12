@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDoc,validateDoc,createResolver,guardAnchorMove,clone} from '../src/model.mjs';
+import {submit2DAlgebra as add,constructionExpression as expr,applyConstructionExpression as edit} from '../src/construction_expression.mjs';
+import {recalculateAlgebra} from '../src/algebra.mjs';
+test('native radius circle with slider, edit, invalid rollback and recovery',()=>{
+ const d=newDoc(),a=add(d,'A=(1,2)'),b=add(d,'B=(4,2)'),r=add(d,'r=Slider(-1,5,0.1,2)'),c=add(d,'c=Circle(A,radius=r)');
+ const shape=()=>createResolver(d).circle(c);
+ assert.deepEqual(shape(),{center:[1,2],radius:2});assert.equal(expr(d,c),'Circle(A, radius="r")');
+ assert.equal(validateDoc(JSON.parse(JSON.stringify(d))).objects.find(o=>o.id===c.id).radius,2);
+ r.value=0;recalculateAlgebra(d,{recoverUndefined:true});assert.equal(shape(),null);validateDoc(d);
+ r.value=3;recalculateAlgebra(d,{recoverUndefined:true});assert.equal(shape().radius,3);
+ const before=clone(d);edit(d,a.id,'(2,2)');guardAnchorMove(before,d,a.id);assert.deepEqual(shape().center,[2,2]);
+ edit(d,c.id,'Circle(A,B)');assert.equal(c.radius,undefined);assert.equal(shape().radius,2);
+ edit(d,c.id,'Circle(A,radius=2*pi)');assert.equal(shape().radius,2*Math.PI);
+ const saved=JSON.stringify(d);assert.throws(()=>edit(d,c.id,'Circle(A,radius=-1)'));assert.equal(JSON.stringify(d),saved);
+ assert.throws(()=>add(d,'bad=Circle(A,radius=0)'));assert.equal(JSON.stringify(d),saved);
+});
+import {worldBounds,nearestFreehandAttachment} from '../src/geometry.mjs';
+import {tikzGeometryIssue} from '../src/export_fidelity.mjs';
+import {captureEditorClipboard,pasteEditorClipboard} from '../src/mixed_clipboard.mjs';
+test('radius circles support fit, attachment, export preflight and mixed clipboard',()=>{
+ const d=newDoc();add(d,'A=(0,0)');const r=add(d,'r=Slider(-1,5,0.1,2)'),c=add(d,'c=Circle(A,radius=r)');
+ assert.deepEqual(worldBounds(d,createResolver(d)),{minX:-2,minY:-2,maxX:2,maxY:2});
+ assert.ok(nearestFreehandAttachment([2,0],[c],createResolver(d),50));
+ assert.equal(tikzGeometryIssue(d),null);
+ const clip=captureEditorClipboard(d,2,{geometry:[c.id],sliders:['r']});const dest=newDoc();pasteEditorClipboard(dest,clip);assert.equal(createResolver(dest).circle(dest.objects.find(o=>o.type==='circle')).radius,2);
+ r.value=0;recalculateAlgebra(d,{recoverUndefined:true});assert.doesNotThrow(()=>worldBounds(d,createResolver(d)));
+ assert.equal(nearestFreehandAttachment([2,0],[c],createResolver(d),50),null);
+});

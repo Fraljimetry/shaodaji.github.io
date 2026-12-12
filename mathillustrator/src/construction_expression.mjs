@@ -1,23 +1,24 @@
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1072';
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1078';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1022';
-import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1003';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1063';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1139';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1139';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1139';
+import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1139';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1139';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does
 // not create an independent geometric object or change the project's format.
-const CONSTRUCTORS={segment:'Segment',arrow:'Vector',line:'Line',ray:'Ray',perpBisector:'PerpBisector',circle:'Circle',circleThrough3:'CircleThrough3',ellipse:'Ellipse',rectangle:'Rectangle',parallelogram:'Parallelogram',polygon:'Polygon',polyline:'Polyline',bezier:'Bezier',angle:'Angle',angleBisector:'AngleBisector',midpoint:'Midpoint',spline:'Spline',circularArc:'CircularArc',hyperbola:'Hyperbola',parallelThrough:'Parallel',perpendicularThrough:'Perpendicular',perpendicularFoot:'Foot',intersection:'Intersect',regularPolygon:'RegularPolygon',fixedLength:'FixedLength',fixedAngle:'FixedAngle',circleIntersection:'CircleIntersection',circleCircleIntersection:'CircleCircleIntersection',pointOnObject:'PointOnObject',tangentCircle:'TangentCircle',parabola:'Parabola',generalIntersection:'GeneralIntersection',locus:'Locus',triangleCenter:'TriangleCenter',transformCopy:'Transform',node:'Node',morphism:'Morphism',text:'Text'};
+const CONSTRUCTORS={segment:'Segment',arrow:'Vector',line:'Line',ray:'Ray',perpBisector:'PerpBisector',circle:'Circle',circleThrough3:'CircleThrough3',ellipse:'Ellipse',rectangle:'Rectangle',parallelogram:'Parallelogram',polygon:'Polygon',polyline:'Polyline',bezier:'Bezier',angle:'Angle',angleBisector:'AngleBisector',midpoint:'Midpoint',spline:'Spline',circularArc:'CircularArc',hyperbola:'Hyperbola',parallelThrough:'Parallel',perpendicularThrough:'Perpendicular',perpendicularFoot:'Foot',intersection:'Intersect',regularPolygon:'RegularPolygon',fixedLength:'FixedLength',fixedAngle:'FixedAngle',circleIntersection:'CircleIntersection',circleCircleIntersection:'CircleCircleIntersection',pointOnObject:'PointOnObject',tangentCircle:'TangentCircle',plotTangent:'Tangent',plotNormal:'Normal',parabola:'Parabola',generalIntersection:'GeneralIntersection',locus:'Locus',triangleCenter:'TriangleCenter',transformCopy:'Transform',node:'Node',morphism:'Morphism',text:'Text'};
 const REFERENCE_OPTIONS={
+ circle:['radius'],midpoint:['fraction'],
  circleIntersection:['branch'],circleCircleIntersection:['branch'],tangentCircle:['branch'],
  generalIntersection:['rootIndex'],pointOnObject:['parameter','distance','constraintMode'],
  triangleCenter:['centerKind'],transformCopy:['transform','amount'],
  fixedLength:['length'],fixedAngle:['angle'],regularPolygon:['sides'],
  node:['text'],morphism:['text'],text:['text']
 };
-const NON_COMMAND=new Set(['circleIntersection','circleCircleIntersection','pointOnObject','tangentCircle','parabola','generalIntersection','locus','triangleCenter','transformCopy','morphism']);
+const NON_COMMAND=new Set(['circleIntersection','circleCircleIntersection','pointOnObject','tangentCircle','plotTangent','plotNormal','parabola','generalIntersection','locus','triangleCenter','transformCopy','morphism']);
 const NUMERIC=new Set(['branch','rootIndex','parameter','distance','amount','length','angle','sides']);
-const ENUMS={branch:[-1,1],centerKind:['centroid','circumcenter','incenter','orthocenter','excenterA','excenterB','excenterC'],transform:['reflect','rotate','translate','dilate','invert'],constraintMode:['angleRay']};
+const ENUMS={branch:[-1,1],centerKind:['centroid','circumcenter','incenter','orthocenter','excenterA','excenterB','excenterC'],transform:['reflect','rotate','translate','dilate','invert'],constraintMode:['angleRay','plotParameter']};
 const quote=value=>JSON.stringify(value);
 function namesFor(doc,o){return (o.refs||[]).map(id=>doc.objects.find(item=>item.id===id)?.name);}
 function optionTokens(o){
@@ -49,7 +50,7 @@ export function constructionExpression(doc,o,{fullPrecision=false}={}){
  if(o.type==='vectorField')return `VectorField(${quote(o.xExpr)}, ${quote(o.yExpr)})`;
  if(o.type==='text'||o.type==='node')return `${CONSTRUCTORS[o.type]}(${(o.xy||[]).map(show).join(', ')}, ${quote(o.text)})`;
  const names=namesFor(doc,o);if(!names.every(Boolean))return null;
- const kind=o.type==='transformCopy'?({rotate:'Rotate',dilate:'Dilate',translate:'Translate',reflect:'Reflect',invert:'Invert'}[o.transform]||'Transform'):o.type==='spline'&&o.closed?'ClosedSpline':CONSTRUCTORS[o.type];
+ const kind=o.type==='midpoint'&&o.fraction!==undefined?'Divide':o.type==='transformCopy'?({rotate:'Rotate',dilate:'Dilate',translate:'Translate',reflect:'Reflect',invert:'Invert'}[o.transform]||'Transform'):o.type==='spline'&&o.closed?'ClosedSpline':CONSTRUCTORS[o.type];
  if(!kind)return null;
  let options=optionTokens(o);
  if(o.type==='transformCopy')options=options.filter(x=>!x.startsWith('transform='));
@@ -67,7 +68,7 @@ export function parseConstructor(rhs){
    try{options[match[1]]=JSON.parse(match[2]);}catch{
     // Only quantity formulas backed by the document's measurement dependency
     // engine accept unquoted arithmetic. Structural options remain literals.
-    if(!['amount','length','angle'].includes(match[1])||!match[2].trim())throw Error('Options must be JSON numbers or strings.');
+    if(!['amount','length','angle','radius','fraction'].includes(match[1])||!match[2].trim())throw Error('Options must be JSON numbers or strings.');
     options[match[1]]=match[2].trim();
    }
   }else{if(inOptions)throw Error('Positional references must precede options.');args.push(part.trim());}
@@ -164,7 +165,34 @@ export function applyConstructionExpression(doc,objectId,source){
  const expected=constructionExpression(doc,current);
  if(!expected)throw Error('This construction has no supported semantic expression.');
  const expectedKind=parseConstructor(parseNamed(expected,current.name)).kind;
- if(kind!==expectedKind)throw Error(`Expression must use ${expectedKind} for this object, not ${current.type} replacement.`);
+ if(kind!==expectedKind&&!(current.type==='midpoint'&&['Midpoint','Divide'].includes(kind)))throw Error(`Expression must use ${expectedKind} for this object, not ${current.type} replacement.`);
+ if(current.type==='midpoint'){
+  const sandbox=clone(doc),created=command(sandbox,rhs);
+  if(created.type!=='midpoint')throw Error('Expected Midpoint.');
+  const candidate=clone(doc),target=candidate.objects.find(o=>o.id===objectId);
+  target.refs=created.refs;delete target.fraction;delete target.measureExpr;
+  if(created.measureExpr)target.measureExpr=created.measureExpr;
+  if(Object.hasOwn(created,'fraction'))target.fraction=created.fraction;
+  validateCandidate(candidate,[objectId]);
+  current.refs=target.refs;delete current.fraction;delete current.measureExpr;
+  if(target.measureExpr)current.measureExpr=target.measureExpr;
+  if(Object.hasOwn(target,'fraction'))current.fraction=target.fraction;
+  return;
+ }
+ if(current.type==='circle'){
+  const sandbox=clone(doc),created=command(sandbox,rhs);
+  if(created.type!=='circle')throw Error('Expected Circle.');
+  const candidate=clone(doc),target=candidate.objects.find(o=>o.id===objectId);
+  target.refs=created.refs;delete target.radius;delete target.measureExpr;
+  if(Object.hasOwn(created,'radius'))target.radius=created.radius;
+  if(created.measureExpr)target.measureExpr=created.measureExpr;
+  validateCandidate(candidate,[objectId]);
+  if(!createResolver(candidate).circle(target))throw Error('Undefined circle.');
+  current.refs=target.refs;delete current.radius;delete current.measureExpr;
+  if(Object.hasOwn(target,'radius'))current.radius=target.radius;
+  if(target.measureExpr)current.measureExpr=target.measureExpr;
+  return;
+ }
  // Plain constructors use the authoritative command implementation, including
  // its geometric existence and argument-count checks.
  if(!NON_COMMAND.has(current.type)&&!Object.keys(options).length&&current.type!=='regularPolygon'&&current.type!=='fixedLength'&&current.type!=='fixedAngle'){
@@ -182,6 +210,7 @@ export function applyConstructionExpression(doc,objectId,source){
  if(refs.some(id=>!id))throw Error('Unknown construction reference.');
  const patch={refs};
  for(const [k,v] of Object.entries(options)){
+  if(k==='parameter'&&options.constraintMode==='plotParameter'&&Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)){patch[k]=v;continue;}
   if(NUMERIC.has(k)){if(typeof v!=='number'||!Number.isFinite(v)){if(!['length','angle','amount'].includes(k)||typeof v!=='string')throw Error(`${k} must be finite.`);}}
   else if(typeof v!=='string')throw Error(`${k} must be a string.`);
   if(ENUMS[k]&&!ENUMS[k].includes(v))throw Error(`Unsupported ${k}.`);
@@ -217,7 +246,7 @@ export function applyConstructionExpression(doc,objectId,source){
 // tools. Work on a copy and publish only after every reference/geometry check.
 // This keeps failed Algebra submissions from leaving orphan objects or IDs.
 const CREATE_SEMANTIC={
- PointOnObject:'pointOnObject',TangentCircle:'tangentCircle',Parabola:'parabola',
+ PointOnObject:'pointOnObject',TangentCircle:'tangentCircle',Tangent:'plotTangent',Normal:'plotNormal',Parabola:'parabola',
  GeneralIntersection:'generalIntersection',Locus:'locus',TriangleCenter:'triangleCenter',
  CircleIntersection:'circleIntersection',CircleCircleIntersection:'circleCircleIntersection',
  Reflect:'transformCopy',Rotate:'transformCopy',Translate:'transformCopy',
@@ -279,7 +308,7 @@ export function createSemanticConstruction(doc,source){
   return doc.objects.find(o=>o.id===circle.id);
  }
  const expectedCount=type==='transformCopy'&&kind==='Translate'?3:2;
- const count=({pointOnObject:1,triangleCenter:3,locus:2,parabola:2}[type]??expectedCount);
+ const count=({pointOnObject:1,plotTangent:1,plotNormal:1,triangleCenter:3,locus:2,parabola:2}[type]??expectedCount);
  if(refs.length!==count)throw Error(`${kind} requires ${count} references.`);
  const objects=refs.map(id=>temp.objects.find(o=>o.id===id));
  const point=i=>geometricPoint(objects[i],resolver);
@@ -299,12 +328,12 @@ export function createSemanticConstruction(doc,source){
   if(actual==='translate'?!(point(1)&&point(2)):actual==='reflect'?!line(1):actual==='invert'?!circle(1):!point(1))throw Error('Invalid transformation reference roles.');
   if(actual!=='translate'&&refs[0]===refs[1])throw Error('Source and transformation reference must differ.');
  }
- if(type==='pointOnObject'&&r50SourceShape(objects[0],resolver,70).length<2)throw Error('Invalid constrained-point source.');
+ if(type==='pointOnObject'&&options.constraintMode!=='plotParameter'&&r50SourceShape(objects[0],resolver,70).length<2)throw Error('Invalid constrained-point source.');
  if(type==='generalIntersection'){
   if(refs[0]===refs[1])throw Error('Intersection objects must differ.');
-  const roots=generalCrossings(objects[0],objects[1],resolver,160);
-  if(!roots.length)throw Error('No intersection found for these objects.');
-  if((options.rootIndex??0)>=roots.length)throw Error('Intersection branch does not exist.');
+  const roots=generalCrossings(objects[0],objects[1],resolver,160,{preserveBranches:true});
+  if(!roots.some(Boolean))throw Error('No intersection found for these objects.');
+  if(!roots[options.rootIndex??0])throw Error('Intersection branch does not exist.');
  }
  if(type==='tangentCircle'&&!circleTangents(resolver.at(refs[0]),resolver.circle(objects[1])).length)throw Error('No tangent exists.');
  const validKeys=REFERENCE_OPTIONS[type]||[];
@@ -313,6 +342,7 @@ export function createSemanticConstruction(doc,source){
  if(type==='transformCopy')base.transform=CREATE_TRANSFORM[kind]||options.transform||'rotate';
  Object.assign(base,options);
  for(const [key,val] of Object.entries(options)){
+  if(key==='parameter'&&options.constraintMode==='plotParameter'&&Array.isArray(val)&&val.length===2&&val.every(Number.isFinite))continue;
   if(NUMERIC.has(key)&&(!Number.isFinite(val)||typeof val!=='number')){
    if(!['amount','length','angle'].includes(key)||typeof val!=='string')throw Error(`Invalid ${key}.`);
   }

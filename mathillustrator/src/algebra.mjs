@@ -28,7 +28,7 @@ export function validSliderName(name){return typeof name==='string'&&NAME.test(n
  * Reject unmatched parentheses here rather than accidentally creating a partial object. */
 export function splitAlgebraArguments(source){
  if(typeof source!=='string'||source.length>1200)throw Error('Invalid argument list.');
- const result=[];let depth=0,start=0,quoted=false,escaped=false;
+ const result=[];let stack=[],start=0,quoted=false,escaped=false;
  for(let i=0;i<source.length;i++){
   const c=source[i];
   if(quoted){
@@ -38,12 +38,12 @@ export function splitAlgebraArguments(source){
    continue;
   }
   if(c==='"'){quoted=true;continue;}
-  if(c==='('){depth++;if(depth>32)throw Error('Expression nesting is too deep.');}
-  else if(c===')'){if(--depth<0)throw Error('Unmatched closing parenthesis.');}
-  else if(c===','&&depth===0){result.push(source.slice(start,i).trim());start=i+1;}
+  if(c==='('||c==='['){stack.push(c);if(stack.length>32)throw Error('Expression nesting is too deep.');}
+  else if(c===')'||c===']'){if(stack.pop()!==(c===')'?'(':'['))throw Error('Unmatched closing delimiter.');}
+  else if(c===','&&stack.length===0){result.push(source.slice(start,i).trim());start=i+1;}
  }
  if(quoted)throw Error('Unclosed quoted argument.');
- if(depth!==0)throw Error('Unclosed expression parenthesis.');
+ if(stack.length!==0)throw Error('Unclosed expression delimiter.');
  result.push(source.slice(start).trim());return result;
 }
 
@@ -109,6 +109,8 @@ export const scalarValues=doc=>Object.fromEntries((doc.algebra?.sliders??[]).map
 // Parameterized measurement properties are stored beside their numeric cache.
 // The renderer sees only ordinary numeric fields; the document retains formulas.
 export const MEASUREMENT_FIELDS=Object.freeze({
+ circle:Object.freeze({radius:[0,1e6]}),
+ midpoint:Object.freeze({fraction:[0,1]}),
  fixedLength:Object.freeze({length:[1e-8,1e6]}),
  fixedAngle:Object.freeze({angle:[-2*Math.PI,2*Math.PI]}),
  transformCopy:Object.freeze({amount:[-1e6,1e6]})
@@ -118,7 +120,7 @@ export function bindMeasurement(doc,object,field,expression){
  if(!bounds||typeof expression!=='string')throw Error('Unsupported programmable measurement.');
  const values=Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]));
  const value=evaluateAlgebra(expression,values);
- if(value<bounds[0]||(object.type==='fixedLength'&&value===bounds[0])||value>bounds[1]||(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
+ if(value<bounds[0]||(['fixedLength','circle'].includes(object.type)&&value===bounds[0])||value>bounds[1]||(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(value)<1e-9))throw Error('Measurement is outside its permitted range.');
  object.measureExpr={...(object.measureExpr||{}),[field]:expression};object[field]=value;
  return object;
 }
@@ -143,7 +145,7 @@ function coordinateCache(expressions,values,recoverUndefined){
 function measurementCache(object,field,expression,values,recoverUndefined){
  const bounds=MEASUREMENT_FIELDS[object.type]?.[field];
  if(!bounds)throw Error('Unsupported programmable measurement.');
- return recoverableScalar(expression,values,v=>v>=bounds[0]&&v<=bounds[1]&&!(object.type==='fixedLength'&&v===bounds[0])&&!(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(v)<1e-9),'Measurement is outside its permitted range.',recoverUndefined);
+ return recoverableScalar(expression,values,v=>v>=bounds[0]&&v<=bounds[1]&&!(['fixedLength','circle'].includes(object.type)&&v===bounds[0])&&!(object.type==='transformCopy'&&object.transform==='dilate'&&Math.abs(v)<1e-9),'Measurement is outside its permitted range.',recoverUndefined);
 }
 export function planarScalarDependent(object,values){
  return spatialFormulaNames([...(object.xyExpr??[]),...Object.values(object.measureExpr??{})],values).size>0;
@@ -157,7 +159,7 @@ export function validateAlgebra(doc){
   if(doc.objects?.some(o=>o?.name===s.name)||(doc.scene3d?.geometry??[]).some(o=>o?.name===s.name||o?.id===s.name))throw Error('Slider and object names must be distinct.');
   seen.add(s.name);values[s.name]=s.value;
  }
- for(const o of doc.scene3d?.geometry??[]){if(o.xyzExpr)spatialFormulaNames(o.xyzExpr,values);if(o.transformParameterExpr!==undefined)spatialFormulaNames([o.transformParameterExpr],values);}
+ for(const o of doc.scene3d?.geometry??[]){if(o.xyzExpr)spatialFormulaNames(o.xyzExpr,values);if(o.transformParameterExpr!==undefined)spatialFormulaNames([o.transformParameterExpr],values);if(o.radiusExpr!==undefined)spatialFormulaNames([o.radiusExpr],values);if(o.fractionExpr!==undefined)spatialFormulaNames([o.fractionExpr],values);}
  for(const o of doc.objects??[]){
   if(o.measureExpr!==undefined){
    const fields=MEASUREMENT_FIELDS[o.type];

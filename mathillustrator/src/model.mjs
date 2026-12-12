@@ -1,16 +1,17 @@
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1072';
-import {clone} from './project_snapshot.mjs?cut=round983';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round1063';
-import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round1063';
-import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round303';
-export {xmlTextSafe} from './object_naming.mjs?cut=round303';
-import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1022';
-import {recognizedPlotGeometry} from './plot_geometry.mjs?cut=round1022';
-import {compileRegionCondition} from './region_condition.mjs?cut=round1063';
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round987';
-import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1003';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round1078';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1063';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1139';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1139';
+import {clone} from './project_snapshot.mjs?cut=round1139';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1139';
+import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round1139';
+import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round1139';
+export {xmlTextSafe} from './object_naming.mjs?cut=round1139';
+import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1139';
+import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round1139';
+import {compileRegionCondition} from './region_condition.mjs?cut=round1139';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1139';
+import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1139';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1139';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1139';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -56,7 +57,7 @@ export function derivedSidePoints(edge,owner,at){
  return i<vertices.length?[vertices[i],vertices[(i+1)%vertices.length]]:null;
 }
 export const VERSION = 1;
-export const TOOLS = ['select','pan','slider','point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'reflection','rotation','translation','dilation','circleInversion','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','circleDiameter','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','freehand','text','node','morphism'];
+export const TOOLS = ['select','pan','slider','point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','reflection','rotation','translation','dilation','circleInversion','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','circleDiameter','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','freehand','text','node','morphism'];
 export const PRESETS = {
   General: {grid:true,snap:false,snapStep:0.5,correction:'ultra',plotQuality:'balanced',plotBudget:1000000,implicitGrid:12,showAxes:true,stroke:'#000000',fill:'#000000',opacity:1,width:2,pointSize:5},
   'Olympiad geometry': {grid:false,snap:true,snapStep:0.25,correction:'strong',plotQuality:'balanced',plotBudget:80000,implicitGrid:12,showAxes:false,stroke:'#000000',fill:'#000000',opacity:1,width:2,pointSize:5},
@@ -80,7 +81,7 @@ export const PRESET_MODULES = {
  'Free illustration':{basic:true,construction:true,illustration:true,diagram:false},
  'Commutative diagrams':{basic:true,construction:false,illustration:false,diagram:true},
 };
-export const SUPPORTED = ['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','freehand','text','function','parametric','implicit','vectorField','domainColoring','node','morphism'];
+export const SUPPORTED = ['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot',...R50_TYPES,'plotTangent','plotNormal','intersection','circleIntersection','circleCircleIntersection','circle','circleThrough3','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','freehand','text','function','parametric','implicit','vectorField','domainColoring','node','morphism'];
 export const AXIS_OBJECTS=Object.freeze({
  'axis-x':Object.freeze({id:'axis-x',type:'axis',name:'x-axis',hidden:false,locked:true}),
  'axis-y':Object.freeze({id:'axis-y',type:'axis',name:'y-axis',hidden:false,locked:true})
@@ -90,7 +91,7 @@ export const AXIS_LINES=Object.freeze({
  'axis-y':Object.freeze({a:[0,0],d:[0,1],domain:'infinite',length:1})
 });
 export const POINT_LIKE = new Set(['point','midpoint','intersection','circleIntersection','circleCircleIntersection','perpendicularFoot',...R50_POINT_TYPES]);
-export const STRAIGHT_TYPES = new Set(['segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','tangentCircle','fixedLength','axis']);
+export const STRAIGHT_TYPES = new Set(['segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','tangentCircle','plotTangent','plotNormal','fixedLength','axis']);
 /** Shared geometry roles: derived intersections and centers are ordinary points,
  * and every computable straight construction can serve as a supporting line.
  * Reject unresolved/degenerate geometry rather than relying on a short UI list. */
@@ -159,7 +160,7 @@ export function circleRole(o,object,visited=new Set()){
 }
 export function geometricLine(o,resolver){return !!o&&!!resolver&&lineRole(o,id=>resolver.object(id))&&!!resolver.line(o);}
 export function geometricCircle(o,resolver){return !!o&&!!resolver&&circleRole(o,id=>resolver.object(id))&&!!resolver.circle(o);}
-const REF_LENGTHS = {midpoint:2,segment:2,arrow:2,line:2,ray:2,perpBisector:2,angleBisector:3,parallelThrough:2,perpendicularThrough:2,perpendicularFoot:2,pointOnObject:1,tangentCircle:2,circularArc:3,parabola:2,hyperbola:3,generalIntersection:2,transformCopy:2,locus:2,fixedLength:2,fixedAngle:2,triangleCenter:3,intersection:2,circleIntersection:2,circleCircleIntersection:2,circle:2,circleThrough3:3,ellipse:2,rectangle:3,parallelogram:3,bezier:4,angle:3,regularPolygon:2,morphism:2};
+const REF_LENGTHS = {midpoint:2,segment:2,arrow:2,line:2,ray:2,perpBisector:2,angleBisector:3,parallelThrough:2,perpendicularThrough:2,perpendicularFoot:2,pointOnObject:1,tangentCircle:2,plotTangent:1,plotNormal:1,circularArc:3,parabola:2,hyperbola:3,generalIntersection:2,transformCopy:2,locus:2,fixedLength:2,fixedAngle:2,triangleCenter:3,intersection:2,circleIntersection:2,circleCircleIntersection:2,circle:2,circleThrough3:3,ellipse:2,rectangle:3,parallelogram:3,bezier:4,angle:3,regularPolygon:2,morphism:2};
 /** Three-point ellipse: focus, focus, any point on the curve.
  * The old two-reference rectangle-bounds ellipse is intentionally retained.
  * Return null rather than producing NaN/Infinity on collapsed input. */
@@ -192,8 +193,8 @@ export function upgradeRecoveredLegacyPalette(project){
  }
  return project;
 }
-export {clone} from './project_snapshot.mjs?cut=round983';
-export function newDoc(){return {format:'mathillustrator-project',version:VERSION,meta:{title:'Untitled illustration'},settings:{...PRESETS.General,namingConvention:'pascal',page:'infinite',background:'#ffffff',exportRegion:'viewport',exportGuides:true,exportScale:2,exportTransparent:false,showLabels:true,freehandClose:'near',labelPlacement:'avoid',snapAnchors:true,snapObjects:true,polygonSides:6,plot3dEnabled:false,fillByType:{},modules:{...PRESET_MODULES.General}},scene3d:newScene3D(),objects:[],nextId:1};}
+export {clone} from './project_snapshot.mjs?cut=round1139';
+export function newDoc(){return {format:'mathillustrator-project',version:VERSION,meta:{title:'Untitled illustration'},settings:{...PRESETS.General,namingConvention:'pascal',page:'infinite',background:'#ffffff',exportRegion:'viewport',exportPadding:12,exportGuides:true,exportScale:2,exportWidth:0,exportTransparent:false,showAxisLabels:false,showLabels:true,freehandClose:'near',labelPlacement:'avoid',snapAnchors:true,snapObjects:true,polygonSides:6,plot3dEnabled:false,fillByType:{},modules:{...PRESET_MODULES.General}},scene3d:newScene3D(),objects:[],nextId:1};}
 export function finite(v){return Number.isFinite(v)&&Math.abs(v)<1e9;}
 export function safeCoord(p){return Array.isArray(p)&&p.length===2&&p.every(finite);}
 export function get(doc,id){return Object.hasOwn(AXIS_OBJECTS,id)?AXIS_OBJECTS[id]:doc.objects.find(o=>o.id===id);}
@@ -388,6 +389,7 @@ export function circleGeometry(o,at){
  const pts=o.refs.map(at);
  if(!pts.every(safeCoord))return null;
  if(o.type==='circleThrough3')return circumcircle(pts);
+ if(pts.length===1)return finite(o.radius)&&o.radius>0?{center:pts[0],radius:o.radius}:null;
  if(pts.length!==2)return null;
  const radius=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
  return radius>0&&finite(radius)?{center:pts[0],radius}:null;
@@ -502,18 +504,18 @@ export function createResolver(doc){
     }
     if(obj.type==='midpoint'&&obj.refs?.length===2){
      const a=cache.get(obj.refs[0]),b=cache.get(obj.refs[1]);
-     if(a&&b)p=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+     if(a&&b&&obj.fraction!==null){const t=obj.fraction??0.5;p=a.map((v,i)=>(1-t)*v+t*b[i]);}
     }
     if(obj.type==='triangleCenter')p=triangleCenter(obj.refs.map(r=>cache.get(r)),obj.centerKind||'centroid');
     if(obj.type==='pointOnObject'&&obj.refs?.length===1){
      const ref=objects.get(obj.refs[0]),r={line:o=>lines.get(typeof o==='string'?o:o?.id),circle:o=>circles.get(typeof o==='string'?o:o?.id)||null,points:o=>(o.refs||[]).map(id=>cache.get(id)),at:id=>cache.get(id),object:id=>objects.get(id)};
-     p=pointOnObject(ref,obj.parameter,r,r50SourceShape,obj.constraintMode,
+     p=obj.constraintMode==='plotParameter'?planarPlotPoint(ref,obj.parameter,functionSliderParameters(doc)):pointOnObject(ref,obj.parameter,r,r50SourceShape,obj.constraintMode,
       obj.constraintMode==='angleRay'&&obj.distance===undefined?30*obj.parameter:obj.distance);
     }
     if(obj.type==='generalIntersection'&&obj.refs?.length===2){
      const r={line:o=>lines.get(typeof o==='string'?o:o?.id),circle:o=>circles.get(typeof o==='string'?o:o?.id)||null,points:o=>(o.refs||[]).map(id=>cache.get(id)),at:id=>cache.get(id),object:id=>objects.get(id)};
      // A legacy overloaded curve must not crash project import/render.
-     try{const roots=generalCrossings(objects.get(obj.refs[0]),objects.get(obj.refs[1]),r,160);
+     try{const roots=generalCrossings(objects.get(obj.refs[0]),objects.get(obj.refs[1]),r,160,{preserveBranches:true});
       p=roots[obj.rootIndex||0]||null;}catch(e){if(!(e instanceof RangeError))throw e;p=null;}
     }
     if(obj.type==='perpendicularFoot'&&obj.refs?.length===2){
@@ -534,15 +536,21 @@ export function createResolver(doc){
      const roots=intersectLineCircle(lines.get(obj.refs[0]),circle);
      p=obj.branch===-1?roots.minus:obj.branch===1?roots.plus:null;
     }
+    if(p&&!(obj.type==='pointOnObject'&&obj.constraintMode==='plotParameter')&&['pointOnObject','intersection','circleIntersection','circleCircleIntersection','generalIntersection','perpendicularFoot'].includes(obj.type)&&obj.refs.some(id=>!planarCarrierAdmits(objects.get(id),p)))p=null;
     const recognized=recognizedPlotGeometry(obj);
     if(recognized?.kind==='line'){const len=Math.hypot(...recognized.d);lines.set(current,{...recognized,d:recognized.d.map(v=>v/len),length:recognized.length*len});}
     if(recognized?.kind==='circle')circles.set(current,{center:recognized.center,radius:recognized.radius});
     const drawn=drawnCircle(obj);if(drawn)circles.set(current,drawn);
     if(STRAIGHT_TYPES.has(obj.type)){
      if(obj.type==='axis'){/* fixed world-coordinate line */}
-     else if(obj.type==='tangentCircle'){
+     else if(['plotTangent','plotNormal'].includes(obj.type)){
+      const point=objects.get(obj.refs[0]),plot=objects.get(point?.refs?.[0]);
+      const data=point?.constraintMode==='plotParameter'&&cache.get(point.id)&&plot?planarPlotDifferential(plot,plot.type==='implicit'?cache.get(point.id):point.parameter,functionSliderParameters(doc)):null;
+      lines.set(current,data?{a:data.origin,d:obj.type==='plotTangent'?data.tangent:data.normal,domain:'infinite',length:1}:null);
+     }else if(obj.type==='tangentCircle'){
       const point=cache.get(obj.refs?.[0]),circle=circles.get(obj.refs?.[1]),tangents=circleTangents(point,circle);
-      const target=tangents[tangents.length===1?0:obj.branch===1?1:0];
+      const candidate=tangents[tangents.length===1?0:obj.branch===1?1:0];
+      const target=planarCarrierAdmits(objects.get(obj.refs?.[1]),candidate)?candidate:null;
       let d=target&&point?[target[0]-point[0],target[1]-point[1]]:null;
       // At on-circle tangency the contact foot equals the source point.
       // The tangent is the perpendicular of the radius, never a zero line.
@@ -614,6 +622,7 @@ export function guardAnchorMove(before,after,anchorId){
   if(STRAIGHT_TYPES.has(o.type))return resolver.line(o)?null:'degenerate source line';
   if(['intersection','circleIntersection','circleCircleIntersection','perpendicularFoot'].includes(o.type))return resolver.at(o.id)?null:'intersection no longer lies on both source objects';
   const p=resolver.points(o);if(!p.every(Boolean))return null;
+  if(o.type==='circle'&&Object.hasOwn(o,'radius'))return resolver.circle(o)?null:'undefined radius';
   if(o.type==='morphism')return Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])<1e-9?'coincident diagram nodes':null;
   try{checkNewGeometry(o.type,p);}catch(e){return e.message;}
   if(['polygon','polyline','spline'].includes(o.type)){
@@ -669,7 +678,7 @@ export function command(doc,source){
  // An explicit name on any supported construction is an alias for the SAME
  // persisted geometric object produced by its unnamed toolbar constructor.
  // Fail before constructing so name conflicts never leave partial geometry.
- const named=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*((?:Segment|Vector|Arrow|Line|Ray|PerpBisector|PerpendicularBisector|Circle|CircleThrough3|Ellipse|Rectangle|Parallelogram|Polygon|Triangle|Quadrilateral|Polyline|Bezier|Angle|AngleBisector|Midpoint|Spline|ClosedSpline|CircularArc|Hyperbola|Parallel|Perpendicular|Foot|Intersect|FixedLength|FixedAngle|Rotate|Dilate|RegularPolygon)\s*\(.*\))$/i);
+ const named=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*((?:Segment|Vector|Arrow|Line|Ray|PerpBisector|PerpendicularBisector|Circle|CircleThrough3|Ellipse|Rectangle|Parallelogram|Polygon|Triangle|Quadrilateral|Polyline|Bezier|Angle|AngleBisector|Midpoint|Divide|Spline|ClosedSpline|CircularArc|Hyperbola|Parallel|Perpendicular|Foot|Intersect|FixedLength|FixedAngle|Rotate|Dilate|RegularPolygon)\s*\(.*\))$/i);
  if(named){
   const name=named[1];
   if(byName(doc,name)||(doc.algebra?.sliders??[]).some(slider=>slider.name===name))throw Error('Name already in use.');
@@ -713,6 +722,22 @@ export function command(doc,source){
  }
  m=s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(x\)\s*=\s*(.+)$/);
  if(m){if(byName(doc,m[1]))throw Error('Name already in use.');parseExpression(m[2],functionSliderParameters(doc));return append(doc,{type:'function',name:m[1],expr:m[2]});}
+ m=s.match(/^Divide\s*\(\s*([^,]+),\s*([^,]+),\s*fraction\s*=\s*([\s\S]+)\)$/i);
+ if(m){const refs=[pointName(doc,m[1]),pointName(doc,m[2])];let expression=m[3].trim();
+  if(expression.startsWith('"'))expression=JSON.parse(expression);
+  if(refs[0]===refs[1])throw Error('Invalid segment division references.');
+  const candidate=bindMeasurement(doc,{type:'midpoint',refs},'fraction',expression);
+  if(!spatialFormulaNames([expression],Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]))).size)delete candidate.measureExpr;
+  return append(doc,candidate);}
+ // Center-radius circles reuse the native scalar dependency engine.
+ m=s.match(/^Circle\s*\(\s*([^,]+),\s*radius\s*=\s*([\s\S]+)\)$/i);
+ if(m){
+  const refs=[pointName(doc,m[1])];let expression=m[2].trim();
+  if(expression.startsWith('"'))expression=JSON.parse(expression);
+  const candidate=bindMeasurement(doc,{type:'circle',refs},'radius',expression);
+  if(!spatialFormulaNames([expression],Object.fromEntries((doc.algebra?.sliders??[]).map(s=>[s.name,s.value]))).size)delete candidate.measureExpr;
+  return append(doc,candidate);
+ }
  // A single named-point constructor path is shared by GUI and Algebra.
  // Tool aliases are explicitly mapped to persisted model types.
  m=s.match(/^(Segment|Vector|Arrow|Line|Ray|PerpBisector|PerpendicularBisector|Circle|CircleThrough3|Ellipse|Rectangle|Parallelogram|Polygon|Triangle|Quadrilateral|Polyline|Bezier|Angle|AngleBisector|Midpoint|Spline|ClosedSpline|CircularArc|Hyperbola)\s*\(([^()]*)\)$/i);
@@ -741,7 +766,7 @@ export function command(doc,source){
   const refs=[first.id,second.id];
   const resolver=createResolver(doc);
   if(type==='intersection'){
-   if(!geometricLine(first,resolver)||!geometricLine(second,resolver)||!intersectStraightLines(resolver.line(first),resolver.line(second)))throw Error('Choose two crossing straight objects.');
+   if(!geometricLine(first,resolver)||!geometricLine(second,resolver)||!intersectStraightLines(resolver.line(first),resolver.line(second))||!([first,second].every(o=>planarCarrierAdmits(o,intersectStraightLines(resolver.line(first),resolver.line(second))))))throw Error('Choose two crossing straight objects.');
   }else if(!geometricPoint(first,resolver)||!geometricLine(second,resolver))throw Error('Choose a point and a valid straight object.');
   return append(doc,{type,refs});
  }
@@ -793,12 +818,13 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   ids.add(o.id);names.add(o.name);max=Math.max(max,numericId);
   if(!o.style||(typeof o.style.stroke!=='string'||!HEX.test(o.style.stroke))||(typeof o.style.fill!=='string'||!HEX.test(o.style.fill))||!finite(o.style.width)||o.style.width<0.1||o.style.width>100||!finite(o.style.opacity)||o.style.opacity<0||o.style.opacity>1)throw Error('Invalid object style or color.');
   if(R50_TYPES.includes(o.type)){
-   if(o.type==='pointOnObject'&&(!finite(o.parameter)||o.parameter<0||o.parameter>1))throw Error('Invalid constrained point parameter.');
+   if(o.type==='pointOnObject'&&(!(o.constraintMode==='plotParameter'&&Array.isArray(o.parameter)&&o.parameter.length===2&&o.parameter.every(finite))&&!finite(o.parameter)||(o.constraintMode!=='plotParameter'&&(o.parameter<0||o.parameter>1))))throw Error('Invalid constrained point parameter.');
    if(o.type==='pointOnObject'&&o.distance!==undefined&&(!finite(o.distance)||
       !['line','ray','parallelThrough','perpendicularThrough','perpBisector','angleBisector','tangentCircle','axis','transformCopy'].includes(roleObjects.get(o.refs?.[0])?.type)&&
       !lineRole(roleObjects.get(o.refs?.[0]),id=>roleObjects.get(id))&&
       !(o.constraintMode==='angleRay'&&roleObjects.get(o.refs?.[0])?.type==='fixedAngle')))throw Error('Invalid signed distance for constrained point.');
-   if(o.type==='pointOnObject'&&o.constraintMode!==undefined&&o.constraintMode!=='angleRay')throw Error('Invalid constrained-point mode.');
+   if(o.type==='pointOnObject'&&o.constraintMode!==undefined&&!['angleRay','plotParameter'].includes(o.constraintMode))throw Error('Invalid constrained-point mode.');
+   if(o.type==='pointOnObject'&&o.constraintMode==='plotParameter'&&(!['function','parametric','implicit'].includes(roleObjects.get(o.refs?.[0])?.type)||o.distance!==undefined||(roleObjects.get(o.refs?.[0])?.type==='implicit')!==Array.isArray(o.parameter)))throw Error('Invalid intrinsic plot point.');
    if(o.type==='pointOnObject'&&o.constraintMode==='angleRay'&&o.distance!==undefined&&o.distance<0)
     throw Error('Fixed-angle ray distance must be nonnegative.');
    if(o.type==='transformCopy'&&(!TRANSFORM_MODES.includes(o.transform)||(!(o.amount===null&&o.measureExpr?.amount!==undefined)&&(!finite(o.amount??0)||(o.transform==='dilate'&&Math.abs(o.amount)<1e-9)))))throw Error('Invalid transformation parameters.');
@@ -813,7 +839,9 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   if(o.style.linePattern!==undefined&&(pointRole(o,id=>roleObjects.get(id))||!['solid','dashed','dotted'].includes(o.style.linePattern)))throw Error('Invalid line style.');
   if(o.style.fillEnabled!==undefined&&typeof o.style.fillEnabled!=='boolean')throw Error('Invalid fill enabled flag.');
   if(o.closed!==undefined&&o.type==='bezier'&&typeof o.closed!=='boolean')throw Error('Invalid Bézier closure flag.');
-  const len=o.type==='transformCopy'&&o.transform==='translate'?3:o.type==='segment'&&o.edgeIndex!==undefined&&o.refs?.length===3?3:(o.type==='ellipse'||o.type==='rectangle')&&o.refs?.length===2?2:o.type==='ellipse'&&o.refs?.length===3?3:REF_LENGTHS[o.type];
+  if(Object.hasOwn(o,'fraction')&&(o.type!=='midpoint'||!(o.fraction===null&&o.measureExpr?.fraction!==undefined)&&(!finite(o.fraction)||o.fraction<0||o.fraction>1)))throw Error('Invalid segment division fraction.');
+  if(Object.hasOwn(o,'radius')&&(o.type!=='circle'||!(o.radius===null&&o.measureExpr?.radius!==undefined)&&(!finite(o.radius)||o.radius<=0||o.radius>1e6)))throw Error('Invalid circle radius.');
+  const len=o.type==='circle'&&Object.hasOwn(o,'radius')?1:o.type==='transformCopy'&&o.transform==='translate'?3:o.type==='segment'&&o.edgeIndex!==undefined&&o.refs?.length===3?3:(o.type==='ellipse'||o.type==='rectangle')&&o.refs?.length===2?2:o.type==='ellipse'&&o.refs?.length===3?3:REF_LENGTHS[o.type];
   if(len!==undefined){if(!Array.isArray(o.refs)||o.refs.length!==len||o.refs.some(x=>typeof x!=='string'))throw Error('Invalid reference count for '+o.type);}
   else if(o.type==='polygon'||o.type==='polyline'||o.type==='spline'){if(!Array.isArray(o.refs)||o.refs.length<(o.type==='polyline'?2:3)||o.refs.length>2000||o.refs.some(x=>typeof x!=='string'))throw Error('Invalid vertex references.');}
   else if(o.refs!==undefined)throw Error('Unexpected object references.');
@@ -832,7 +860,9 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   if(o.edgeOf!==undefined&&(o.type!=='segment'||typeof o.edgeOf!=='string'||!/^o[1-9]\d*$/.test(o.edgeOf)))throw Error('Invalid polygon edge owner.');
   if(o.edgeIndex!==undefined&&(o.type!=='segment'||!o.edgeOf||!Number.isInteger(o.edgeIndex)||o.edgeIndex<0||o.edgeIndex>99))throw Error('Invalid derived edge index.');
   if(o.type==='regularPolygon'&&(!Number.isInteger(o.sides)||o.sides<3||o.sides>100))throw Error('Regular polygon sides must be 3–100.');
+  if(['function','parametric'].includes(o.type)){if(o.region!==undefined)validatePlotRegion(o.region);compileRegionCondition(o.regionCondition,2);}
   if(o.type==='function'){if(typeof o.expr!=='string')throw Error('Invalid function expression.');parseExpression(o.expr,functionSliderParameters(d));}
+ for(const key of ['startOpen','endOpen'])if(o[key]!==undefined&&(o.type!=='parametric'||typeof o[key]!=='boolean'))throw Error('Invalid curve endpoint flag.');
  if(o.type==='parametric'){
   if(typeof o.xExpr!=='string'||typeof o.yExpr!=='string')throw Error('Parametric curve requires x(u) and y(v).');
   parseParametric(o.xExpr,o.yExpr,o.parameter,functionSliderParameters(d));
@@ -915,11 +945,17 @@ export function validateDoc(raw,{requireDefined=[]}={}){
  if(d.settings.polygonSides===undefined)d.settings.polygonSides=6;
  if(!Number.isInteger(d.settings.polygonSides)||d.settings.polygonSides<3||d.settings.polygonSides>100)throw Error('Default regular polygon sides must be 3–100.');
  if(d.settings.exportRegion===undefined)d.settings.exportRegion='viewport';
+ if(d.settings.exportPadding===undefined)d.settings.exportPadding=12;
+ if(!Number.isInteger(d.settings.exportPadding)||d.settings.exportPadding<0||d.settings.exportPadding>200)throw Error('Crop padding must be 0–200 pixels.');
  if(d.settings.exportGuides===undefined)d.settings.exportGuides=false;
  if(d.settings.exportScale===undefined)d.settings.exportScale=2;
+ if(d.settings.exportWidth===undefined)d.settings.exportWidth=0;
+ if(!Number.isInteger(d.settings.exportWidth)||d.settings.exportWidth<0||d.settings.exportWidth>16384)throw Error('Raster width must be 0–16384 pixels.');
  if(d.settings.exportTransparent===undefined)d.settings.exportTransparent=false;
  if(typeof d.settings.exportTransparent!=='boolean')throw Error('Export transparency must be on or off.');
  if(typeof d.settings.exportGuides!=='boolean'||!Number.isInteger(d.settings.exportScale)||d.settings.exportScale<1||d.settings.exportScale>4)throw Error('Invalid export guides or raster scale.');
+ if(d.settings.showAxisLabels===undefined)d.settings.showAxisLabels=false;
+ if(typeof d.settings.showAxisLabels!=='boolean')throw Error('Invalid axis label setting.');
  if(d.settings.showLabels===undefined)d.settings.showLabels=true;
  if(d.settings.labelPlacement===undefined)d.settings.labelPlacement='standard';
  if(!['standard','avoid'].includes(d.settings.labelPlacement))throw Error('Invalid point label placement setting.');
@@ -930,7 +966,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
  if(!d.settings.modules||typeof d.settings.modules!=='object'||Object.keys(PRESET_MODULES.General).some(k=>typeof d.settings.modules[k]!=='boolean'))throw Error('Invalid tool visibility settings.');
  if(d.settings.page==='infinite'&&d.settings.exportRegion==='page')throw Error('Page-only export requires a finite page frame.');
  if(d.settings.fillByType!==undefined&&(!d.settings.fillByType||typeof d.settings.fillByType!=='object'||Array.isArray(d.settings.fillByType)||Object.keys(d.settings.fillByType).some(k=>!FILLABLE_DEFAULT_TYPES.includes(k)||typeof d.settings.fillByType[k]!=='boolean')))throw Error('Invalid new-object fill types.');
- if(!['viewport','page'].includes(d.settings.exportRegion)||typeof d.settings.showLabels!=='boolean'||typeof d.settings.snapAnchors!=='boolean')throw Error('Invalid extended settings.');
+ if(!['viewport','page','content'].includes(d.settings.exportRegion)||typeof d.settings.showLabels!=='boolean'||typeof d.settings.snapAnchors!=='boolean')throw Error('Invalid extended settings.');
  const objects=new Map([...Object.values(AXIS_OBJECTS).map(o=>[o.id,o]),...d.objects.map(o=>[o.id,o])]);
  for(const o of d.objects)if(o.edgeOf!==undefined){
   const owner=objects.get(o.edgeOf);
@@ -955,7 +991,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   const wantLine=o.type==='parabola'&&i===1||o.type==='transformCopy'&&o.transform==='reflect'&&i===1||o.type==='intersection'||(o.type==='circleIntersection'&&i===0)||(['parallelThrough','perpendicularThrough','perpendicularFoot'].includes(o.type)&&i===1);
   const wantCircle=o.type==='transformCopy'&&o.transform==='invert'&&i===1||o.type==='tangentCircle'&&i===1||o.type==='circleCircleIntersection'||(o.type==='circleIntersection'&&i===1);
   const wantAny=o.type==='pointOnObject'||o.type==='generalIntersection'||o.type==='locus'&&i===0||o.type==='transformCopy'&&i===0;
-  const valid=o.type==='morphism'?parent.type==='node':wantLine?lineRole(parent,id=>objects.get(id)):wantCircle?circleRole(parent,id=>objects.get(id)):wantAny?true:pointRole(parent,id=>objects.get(id));
+  const valid=['plotTangent','plotNormal'].includes(o.type)?parent.type==='pointOnObject'&&parent.constraintMode==='plotParameter':o.type==='morphism'?parent.type==='node':wantLine?lineRole(parent,id=>objects.get(id)):wantCircle?circleRole(parent,id=>objects.get(id)):wantAny?true:pointRole(parent,id=>objects.get(id));
   if(!valid)throw Error('Invalid reference target for '+o.type);}
  // Reject structural cycles before running the numerical resolver, which
  // deliberately tolerates undefined geometry in valid acyclic documents.
@@ -963,10 +999,10 @@ export function validateDoc(raw,{requireDefined=[]}={}){
  graph.dependencyOrder(ids,{external:id=>Object.hasOwn(AXIS_OBJECTS,id),missing:'Dangling object reference.'});
  // Numerical validity can change during slider movement; all identities,
  // formula caches, reference roles and graph structure above remain strict.
- const dynamic=graph.descendants(d.objects.filter(o=>(o.xyExpr||o.measureExpr)&&planarScalarDependent(o,algebraValues)).map(o=>o.id));
+ const dynamic=graph.descendants(d.objects.filter(o=>(o.type==='pointOnObject'&&o.constraintMode==='plotParameter')||((o.xyExpr||o.measureExpr)&&planarScalarDependent(o,algebraValues))||(['function','parametric','implicit'].includes(o.type)&&(o.region||o.regionCondition))).map(o=>o.id));
  const required=new Set(requireDefined);
  // Iterative graph walk avoids stack exhaustion with deeply nested midpoint chains.
- const constrained=new Set([...R50_TYPES,'rectangle','parallelogram','regularPolygon','ray','perpBisector','circleThrough3','spline','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circleIntersection','circleCircleIntersection']);
+ const constrained=new Set([...R50_TYPES,'plotTangent','plotNormal','rectangle','parallelogram','regularPolygon','ray','perpBisector','circleThrough3','spline','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circleIntersection','circleCircleIntersection']);
  const resolver=d.objects.some(o=>constrained.has(o.type)||o.edgeIndex!==undefined)?createResolver(d):null;
  for(const o of d.objects)if(constrained.has(o.type)||o.edgeIndex!==undefined){
   if(dynamic.has(o.id)&&!required.has(o.id))continue;
@@ -977,7 +1013,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
    // rather than rejecting the entire illustration after tolerance repair.
    // Newly created intersections are independently checked in the UI before
    // appending. IDs, references and rootIndex still undergo strict validation.
-   if(!resolver.at(o.id)&&o.type!=='generalIntersection')throw Error('Intersection is undefined on the selected source domains.');
+   if(!resolver.at(o.id)&&(o.type!=='generalIntersection'||required.has(o.id)))throw Error('Intersection is undefined on the selected source domains.');
    continue;
   }
   if(o.type==='transformCopy'&&o.transform==='invert'&&!r50Shape(o,resolver,96).some(p=>p&&p.every(Number.isFinite)))throw Error('Circle inversion has no finite image.');
