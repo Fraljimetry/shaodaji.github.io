@@ -155,6 +155,7 @@ function drawingRegion(root,bounds,{dimension,parseBound,commit,conditionValue,c
 function colorControls(slot,{label,value,scope,property,disabled,apply}){
  const picker=field(slot,label,value,'color',apply);picker.disabled=disabled;
  const swatches=appendColorSwatches(slot,{scope,property,caption:label+' colors',apply});for(const button of swatches.querySelectorAll('button'))button.disabled=disabled;
+ if(disabled){picker.parentElement.title=swatches.title='This color scheme uses automatic colors.';}
  return {picker,swatches};
 }
 // Shared inspector composition. Storage and edit transactions belong to callers.

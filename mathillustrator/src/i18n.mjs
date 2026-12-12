@@ -894,6 +894,11 @@ const zh=Object.freeze({
  "Drag to reorder": "拖动调整顺序",
  "Play slider": "播放滑块",
  "Pause slider": "暂停滑块",
+ "Unlock the slider to play it.": "请先解锁滑块再播放。",
+ "Show the slider to play it.": "请先显示滑块再播放。",
+ "A defining point is unavailable.": "构造所需的点不可用。",
+ "Choose four well-separated, noncoplanar points.": "请选择四个间距适当且不共面的点。",
+ "Choose three noncollinear points.": "请选择三个不共线的点。",
  "Slider value": "滑块数值",
  "Drag to reorder; Alt+Up/Down": "拖动调整顺序；Alt+上/下移动",
  "Collapse sections using their arrows. Drag the grip to reorder; with the grip focused, use Alt+↑/↓.": "点击箭头收起分区；拖动把手调整顺序，聚焦把手后可按 Alt+↑/↓。",
@@ -1470,6 +1475,12 @@ const zh=Object.freeze({
  "Export current illustration": "导出当前插图",
  "Wait for 3D rendering to finish": "请等待三维渲染完成",
  "JPEG cannot preserve transparency; choose PNG, WebP or SVG.": "JPEG 不支持透明背景，请选择 PNG、WebP 或 SVG。",
+ "Raster width overrides resolution.": "位图宽度优先于分辨率。",
+ "Crop padding requires Content bounds.": "裁剪边距仅适用于内容范围。",
+ "tikz-cd is available only in 2D.": "tikz-cd 仅适用于二维。",
+ "Reduce plot detail or simplify the plot before exporting.": "请降低绘图精度或简化图形后再导出。",
+ "Image copying is unavailable in this browser or context.": "当前浏览器或环境不支持复制图像。",
+ "This image format is unavailable in this browser.": "当前浏览器不支持此图像格式。",
  "Not implemented or not representable in current scene": "尚未实现，或当前场景无法以此格式表示",
  "Label move rejected: ": "标签移动被拒绝：",
  "Move rejected: ": "移动被拒绝：",
@@ -1651,6 +1662,14 @@ const runtimeValidationPatterns=[
 
 export function translated(s,language='en',depth=0){
  if(language!=='zh'||depth>=16)return s;
+ const lockCause=/^(Locked by|Locked · Also locked by) (.+)$/.exec(s);
+ if(lockCause)return (lockCause[1]==='Locked by'?'由以下对象锁定：':'已锁定 · 同时受以下对象锁定：')+lockCause[2];
+ const deletionBlocked=/^Deletion blocked by (.+)$/.exec(s);
+ if(deletionBlocked)return '无法删除，受以下对象锁定：'+deletionBlocked[1];
+ const unlockCause=/^Unlock (.+) first$/.exec(s);
+ if(unlockCause)return '请先解锁：'+unlockCause[1];
+ const deleteCount=/^Delete · (\d+) dependent objects?$/.exec(s);
+ if(deleteCount)return `删除 · 同时删除 ${deleteCount[1]} 个依赖对象`;
  const draftPoints=/^(\d+) points selected \(minimum (\d+)\)$/.exec(s);
  if(draftPoints)return `已选 ${draftPoints[1]} 个点（至少 ${draftPoints[2]} 个）`;
  const draftOperands=/^(\d+) of (\d+) operands selected$/.exec(s);

@@ -11,6 +11,18 @@ function spatialLocks(objects,sliders,graph,plots=[]){
  const roots=objects.filter(o=>o.locked||o.plotId!==undefined&&lockedPlots.has(o.plotId)||(locked.size&&[...spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true)].some(n=>locked.has(n)))).map(o=>o.id);
  return graph.descendants(roots);
 }
+export function spatialLockSources(objects,id,sliders=[],plots=[]){
+ const graph=createDependencyGraph(objects),names=sliders.map(s=>s.name),locked=sliders.filter(s=>s.locked),sources=new Set();
+ for(const key of graph.ancestors([id])){
+  const o=graph.byId.get(key);if(!o)continue;
+  if(key!==id&&o.locked)sources.add(o.name??key);
+  const p=plots.find(p=>p.id===o.plotId);
+  if(p){if(p.locked)sources.add(p.name??String(p.id));const used=spatialPlotParameterNames(p,names);for(const s of locked)if(used.has(s.name))sources.add(s.name);}
+  const used=spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true);
+  for(const s of locked)if(used.has(s.name))sources.add(s.name);
+ }
+ return [...sources];
+}
 const rigidTypes=new Set(['segment','line','ray','arrow','triangle','polygon','plane','circle','sphere','circumsphere',...Object.keys(spatialSolidArity)]);
 // Only translate independent literal defining points. Never rewrite a formula,
 // constraint or transformation to manufacture a free degree of freedom.

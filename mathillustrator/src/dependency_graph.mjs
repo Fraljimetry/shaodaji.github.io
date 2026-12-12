@@ -77,6 +77,16 @@ function directLockPredicate(doc,graph,externalLocked){
  const sliders=doc.algebra?.sliders||[],locked=sliders.filter(s=>s.locked),names=sliders.map(s=>s.name),external=new Set(externalLocked);
  return key=>{const o=graph.byId.get(key);return external.has(key)||Boolean(o&&(o.locked||locked.some(s=>usesSlider(o,s.name,names))));};
 }
+// Explain the same direct lock roots used by the existing lock predicate.
+export function planarLockSources(doc,id,externalLocked=[]){
+ const graph=createDependencyGraph(doc.objects),sliders=doc.algebra?.sliders??[],names=sliders.map(s=>s.name),external=new Set(externalLocked),sources=new Set();
+ for(const key of graph.ancestors([id])){
+  const o=graph.byId.get(key);
+  if(key!==id&&(external.has(key)||o?.locked))sources.add(o?.name??key);
+  if(o)for(const s of sliders)if(s.locked&&usesSlider(o,s.name,names))sources.add(s.name);
+ }
+ return [...sources];
+}
 export function effectivelyLocked(doc,id,externalLocked=[]){
  const graph=createDependencyGraph(doc.objects);
  return [...graph.ancestors([id])].some(directLockPredicate(doc,graph,externalLocked));

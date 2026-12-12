@@ -331,7 +331,7 @@ html[data-theme="dark"]{--accent:#81b8ec;--hover:#294967}
 .object-action-menu button{width:38px;height:38px;display:grid;place-items:center;padding:7px;position:relative;text-align:center}
 .object-action-menu button svg{width:19px;height:19px;pointer-events:none}
 .object-action-menu button:disabled{opacity:.45;cursor:not-allowed}
-.object-action-menu button:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap;padding:5px 7px;border-radius:5px;pointer-events:none;background:var(--ink);color:var(--surface);box-shadow:0 4px 9px #0003;z-index:4}
+.object-action-menu button:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;line-height:1.2;white-space:normal;width:max-content;max-width:min(220px,70vw);overflow-wrap:anywhere;padding:5px 7px;border-radius:5px;pointer-events:none;background:var(--ink);color:var(--surface);box-shadow:0 4px 9px #0003;z-index:4}
 @media(pointer:coarse){.object-action-menu{grid-template-columns:repeat(3,44px)}.object-action-menu button{width:44px;height:44px}}
 
 /* Round 18: search never collapses; the magnifier is only a visual prefix. */
@@ -373,6 +373,7 @@ html[data-theme="dark"]{--accent:#81b8ec;--hover:#294967}
 .geometry-options #snap-step{width:min(100%,124px)!important;justify-self:end}
 /* Round 21: transient multiple-object selection; no project data changes. */
 #drawing .selection-marquee{fill:#6558d622;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.lock-explanation,.bulk-heading{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .bulk-heading{color:var(--accent);font-size:12px;font-weight:650;margin:1px 0 9px}
 .properties .style-slot .field[data-mixed=true]{outline:1px dashed var(--border);border-radius:5px}
 .properties .style-slot input[data-mixed=true]{border-style:dashed}
