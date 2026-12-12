@@ -201,7 +201,7 @@ const planeGlyphPath=(left,bottom,right,top)=>{
 // The section and cube use the same projected depth vector (2.4,-8).
 const sectionGlyph=()=>{
  const face=y=>planeGlyphPath(4,y,20.4,y-8);
- return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1" opacity=".35"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
+ return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1" opacity=".35"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" opacity=".35"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
 };
 const spatialGlyphs=Object.freeze({
  invertedPoint:glyph.circleInversion.replace('/><path','/><ellipse cx="8.5" cy="12" rx="8" ry="3.5" opacity=".35"/><path'),
@@ -218,7 +218,7 @@ const spatialGlyphs=Object.freeze({
  linePlaneAngleMeasurement:`<path d="${planeGlyphPath(1,22,23,12)}" opacity=".35"/><path d="M7 19L18 2" opacity=".65"/><path d="M7 19H19" opacity=".65"/><path d="M12 19Q13 15 11 13" stroke-width="2.5"/>`,
 
  camera:'<path d="M20 8A9 9 0 1 0 21 14M15 8H20V3"/>',
- plane:`<path d="${planeGlyphPath(0,22,24,2)}"/>`+glyphDots([[8,15],[13,7],[14,17]]),
+ plane:`<path d="${planeGlyphPath(0,22,24,2)}" fill="currentColor" fill-opacity=".23"/>`+glyphDots([[8,15],[13,7],[14,17]]),
  sphere:'<circle cx="12" cy="12" r="9"/><path d="M3 12A9 5.2 0 0 1 21 12" opacity=".35"/><path d="M3 12A9 5.2 0 0 0 21 12"/>'+glyphDots([[12,12],[21,12]]),
  normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}" fill="currentColor" fill-opacity=".23" opacity=".35"/><path d="M12 3V17" stroke-width="2.5"/><path d="M12 13H16V17H12"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>`,
  linePlaneIntersection:`<path d="${planeGlyphPath(2,18,22,8)}" opacity=".35"/><path d="M12 2V22" opacity=".35"/><circle cx="12" cy="13" r="2.8" fill="currentColor" stroke="none"/>`,
@@ -228,7 +228,7 @@ const spatialGlyphs=Object.freeze({
  circumsphere:'<circle cx="12" cy="12" r="9"/><path d="M3 12A9 3.5 0 0 1 21 12" opacity=".35"/><path d="M3 12A9 3.5 0 0 0 21 12"/>'+glyphDots([[12,3],[3,12],[21,12],[12,21]]),
  parallelPlane:`<path d="${planeGlyphPath(1,10,23,1)}" fill="currentColor" fill-opacity=".23"/><path d="${planeGlyphPath(1,23,23,14)}" opacity=".35"/><circle cx="13" cy="5.5" r="2.8" fill="currentColor" stroke="none"/>`,
  perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}" fill="currentColor" fill-opacity=".23"/><path d="M12 1V16H16V12H12" opacity=".65"/><circle cx="8" cy="16" r="2.8" fill="currentColor" stroke="none"/>`,
- tangentPlane:`<circle cx="12" cy="14" r="8" opacity=".35"/><ellipse cx="12" cy="14" rx="8" ry="3" opacity=".35"/><path d="${planeGlyphPath(0,10,24,0)}"/><circle cx="12" cy="6" r="2.8" fill="currentColor" stroke="none"/>`,
+ tangentPlane:`<circle cx="12" cy="14" r="8" opacity=".35"/><ellipse cx="12" cy="14" rx="8" ry="3" opacity=".35"/><path d="${planeGlyphPath(0,10,24,0)}" fill="currentColor" fill-opacity=".23"/><circle cx="12" cy="6" r="2.8" fill="currentColor" stroke="none"/>`,
  bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}" fill="currentColor" fill-opacity=".23"/><path d="M12 2V22" opacity=".35"/><path d="M9.5 9.5H14.5" opacity=".65"/><path d="M9.5 14.5H14.5" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
  regularSolid:'<path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
  polytope:'<path d="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"/>',
@@ -259,7 +259,7 @@ Object.assign(glyph,{
  circleCircleIntersection:'<circle cx="8" cy="12" r="7" opacity=".35"/><circle cx="16" cy="12" r="7" opacity=".35"/><circle cx="12" cy="6.26" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="17.74" r="2.8" fill="currentColor" stroke="none"/>',
  circleIntersection:'<circle cx="12" cy="12" r="8" opacity=".35"/><path d="M2 12H22" opacity=".35"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
  angleBisector:'<path d="M6 5V19H20" opacity=".35"/><path d="M6 19L17 8"/><circle cx="6" cy="5" r="2.8" fill="currentColor" stroke="none"/><circle cx="6" cy="19" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="19" r="2.8" fill="currentColor" stroke="none"/>',
- perpendicularFoot:'<path d="M3 19H21" opacity=".35"/><path d="M12 3V19"/><path d="M12 15H16V19"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>',
+ perpendicularFoot:'<path d="M3 19H21" opacity=".35"/><path d="M12 3V19" opacity=".35"/><path d="M12 15H16V19" opacity=".35"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="19" r="2.8" fill="currentColor" stroke="none"/>',
  intersection:'<path d="M3 3L21 21M21 3L3 21" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
  pointOnObject:'<path d="M2 18Q10 2 22 8" opacity=".35"/><circle cx="13.04" cy="6.72" r="2.8" fill="currentColor" stroke="none"/>',
  tangentCircle:glyphCrossSectionCircle(...tangentCenter,tangentRadius).replace('/>',' opacity=".35"/>')+tangentFeet.map(p=>`<path d="M${tangentSource.join(' ')}L${p.join(' ')}"/>`).join('')+glyphDots([tangentSource,...tangentFeet]),
