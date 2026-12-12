@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 import {PRESETS,newDoc,addPoint,append,command,createResolver,validateDoc,clone,remove,resizeRegularPolygon,affected,isObjectVisible} from '../src/model.mjs';
 import {hookTailGeometry} from '../src/diagram_routing.mjs';
 import {worldBounds,nearestFreehandAttachment} from '../src/geometry.mjs';
@@ -64,14 +65,21 @@ test('Round33: shrinking polygon refuses silently deleting linked or locked deri
  assert.equal(p.sides,5);edges[4].locked=false;
  resizeRegularPolygon(d,p.id,4);assert.doesNotThrow(()=>validateDoc(d));
 });
-test('Round33/35: icon snapshot protects all unchanged glyphs and approves six requested changes',()=>{
+test('Round33/35: legacy icon coverage against the approved Round 1206 final glyph definitions',()=>{
  const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
- const match=source.match(/const glyph=\{([\s\S]*?)\};/);assert.ok(match);
- const map=Object.fromEntries([...match[1].matchAll(/(\w+):'([^']+)'/g)].map(m=>[m[1],m[2]]));
- for(const m of source.matchAll(/glyph\.(\w+)='([^']+)'/g))map[m[1]]=m[2];
- const expected=JSON.parse(readFileSync(new URL('./fixtures/round33_tool_icons.json',import.meta.url)));
- assert.deepEqual(Object.keys(map).filter(key=>Object.hasOwn(expected,key)).sort(),Object.keys(expected).sort());
- for(const [key,markup] of Object.entries(map))if(Object.hasOwn(expected,key))assert.equal(createHash('sha256').update(markup).digest('hex'),expected[key],`Unapproved icon change: ${key}`);
+ // The original regex only captured literal assignments, not subsequent
+ // Object.assign overrides, aliases, computed paths or marker normalization.
+ // Evaluate the self-contained definition block, without starting the app.
+ const start=source.indexOf('const glyph='),end=source.indexOf('const geometryRegistry=');
+ assert.ok(start>=0&&end>start,'Missing glyph definition block');
+ const map=runInNewContext(source.slice(start,end)+'\n;glyph;',{}, {timeout:1000});
+ const historical=JSON.parse(readFileSync(new URL('./fixtures/round33_tool_icons.json',import.meta.url)));
+ const expected=JSON.parse(readFileSync(new URL('./fixtures/round1206_legacy_tool_icons.json',import.meta.url)));
+ assert.deepEqual(Object.keys(expected).sort(),Object.keys(historical).sort(),'Preserve historical coverage');
+ for(const [key,digest] of Object.entries(expected)){
+  assert.equal(typeof map[key],'string',`Missing legacy glyph: ${key}`);
+  assert.equal(createHash('sha256').update(map[key]).digest('hex'),digest,`Unapproved final icon change: ${key}`);
+ }
  assert.ok(!map.regularPolygon.includes('stroke-dasharray'),'center and vertex must not be joined in icon');
 });
 

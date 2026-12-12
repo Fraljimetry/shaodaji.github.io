@@ -17,6 +17,8 @@ Point constructions emphasize the output point; line constructions emphasize the
 
 Non-Geometry navigation, plotting, diagram and action icons retain their approved shapes; do not impose geometric construction conventions on familiar interface symbols.
 
+Domain Coloring uses six approved distinct sector fills (red, amber, green, teal, blue, magenta) in the shared planar/spatial icon. The icon palette is independent of mathematical plot colors.
+
 ## Regression contract
 
 Run `python tests/browser_gd03_glyph_freeze.py` together with the existing Round 1201/1202, GD01/GD02 and FGC layout checks. The freeze test fingerprints ordered tool identifiers and normalized SVG markup for all 96 Geometry entries in both themes. It detects unintended coordinate, opacity, attribute and order changes. A deliberate approved revision requires reviewing the actual SVG diff, updating the applicable semantic test and then updating the fingerprint. Never regenerate fingerprints merely to silence failures. The fingerprint checks markup, not pixel appearance or mathematical truth; retain the semantic tests and visual audits. Spatial Fixed Angle remains outside functional acceptance.

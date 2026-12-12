@@ -22,6 +22,38 @@ const sphereCanonicalHashes=[
  '0ba7a89c361deaa68c27be431c77800b6c4a8b84398ddca417cd3304a6b71a9c',
  '851cbf6753f545d258401106581412245609d6d86cc3aa1031c4e5b600ec87eb'
 ];
+// RF05: retain the historical cases above as archival references. The current
+// right-handed camera and subsequent renderer changes invalidate their screen-space
+// hashes. RF02/RF03 independently check world geometry, lighting, phase and vectors.
+// Current exact-output guards complement those mathematical checks.
+const currentHashes={
+ "surface3d": [
+  "c9dbe05c9adaec39b9b1f442c5bfcbcbffc99ee720b1a12146448606ff4304eb",
+  "d226a1e4ac4816e2fa4292efaa217b16938463477b13fbeb2252650c119e5b39",
+  "8d52b140049766863511f05dc2f997ddc0aab548ace70346a645691a7d920e7d"
+ ],
+ "parametric3d": [
+  "7dbdb2ee93c9b42a9d519faff091fb9d24d1e54a9d63f37ed7f5d27780e83604",
+  "85effcba63c13ac05e9932de3144814e3b4044a0c76d4a2bc705af809e6ba057",
+  "7e65969eb00453956b2b0ce58ba9c468b73fe0b31def937a8402948aad16b3f6"
+ ],
+ "implicit3d": [
+  "7b41531579429ce79987c0987b359b11b52138dfde39bafdba9b23b3b92511d3",
+  "5838ce87463aaeb4e3de81f3c2088ce79631d3ddd40b991271006f96f7f752c0",
+  "ef99ced792a13dfad94e803291e0922b1ec28c773667dba9a3cac203914422d7"
+ ],
+ "domain3d": [
+  "9e5962ba625e682d633b4c6e6b87f266280119a64c4f7cbb36016f49ef6d842c",
+  "ed7c6bee7a843214f0586ea360670360c30061d0be9a1e87b6d1b627c5ec48a9",
+  "5a81d2758d741588120d81961e2d4237aa66894128349b811be1b96588def37a"
+ ],
+ "vector3d": [
+  "43d5d70b156a7cc5f91e8cce5e6c935c90d4735933090fb51b91b83711e9436b",
+  "3d032e6f363304ffe12643d6c7670a3444f70e403f34bb113486e093d48695c0",
+  "182e018e51db3fe6ea1ff9912d10fc6591d58fb4f229c93638cfd5239f33afef"
+ ]
+};
+const currentSphereCanonicalHashes=["ee1816f55641ba1ae0cc870f460a787e60e2a45bcac30f49500a4be4b63f483c", "fc2ec0718fe9d838f9306f00bee0f03f6232872b26beec7517f743f88f4ded95", "c0a06b2625f61d78f7d7cf993f694f3e2ffeaa321e73c3d748be8438573f3a34"];
 const canonicalFaces=result=>createHash('sha256').update(JSON.stringify(result.faces.map(({points,depth,...attrs})=>JSON.stringify({points:points.map(p=>JSON.stringify(p)).sort(),...attrs})).sort())).digest('hex');
 const area=pts=>Math.abs(pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p[0]*q[1]-p[1]*q[0];},0))/2;
 function contains(pts,x,y){
@@ -73,11 +105,11 @@ for(const [kind,expr,detail,hashes] of cases){
    // the replacement paint stream against original arrow silhouettes and local depth.
    const primitives=kind==='vector3d'?result.lines.map(value=>({kind:'line',value,depth:value.depth})):result.primitives;
    const hash=createHash('sha256').update(JSON.stringify({faces:result.faces,lines:result.lines,primitives,cube:result.cube})).digest('hex');
-   assert.equal(hash,hashes[i],`Unexpected geometry/lighting change at yaw=${yaw}`);
+   assert.equal(hash,currentHashes[kind][i],`Unexpected geometry/lighting change at yaw=${yaw}`);
    if(kind==='vector3d')verifyVectorPaint(result);
    if(kind==='implicit3d'){
     assert.equal(result.faces.length,15540);
-    assert.equal(canonicalFaces(result),sphereCanonicalHashes[i]);
+    assert.equal(canonicalFaces(result),currentSphereCanonicalHashes[i]);
     for(let j=0;j<result.faces.length;j++){
      const f=result.faces[j];
      assert.ok(Math.abs(f.depth-f.points.reduce((sum,p)=>sum+p[2],0)/3)<=1e-15);
