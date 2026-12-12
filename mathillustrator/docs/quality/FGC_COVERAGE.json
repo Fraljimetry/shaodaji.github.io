@@ -1,0 +1,684 @@
+{
+  "baseline": 1182,
+  "scope": "Current static toolbar mapping; interactive reachability requires browser evidence",
+  "planar": {
+    "segment": {
+      "expression": "Segment",
+      "target": "segment",
+      "status": "direct"
+    },
+    "arrow": {
+      "expression": "Vector",
+      "target": "arrow",
+      "status": "direct"
+    },
+    "line": {
+      "expression": "Line",
+      "target": "line",
+      "status": "direct"
+    },
+    "ray": {
+      "expression": "Ray",
+      "target": "ray",
+      "status": "direct"
+    },
+    "perpBisector": {
+      "expression": "PerpBisector",
+      "target": "perpBisector",
+      "status": "direct"
+    },
+    "circle": {
+      "expression": "Circle (point or radius)",
+      "target": "circle",
+      "status": "method"
+    },
+    "circleThrough3": {
+      "expression": "CircleThrough3",
+      "target": "circle",
+      "status": "method"
+    },
+    "ellipse": {
+      "expression": "Ellipse",
+      "target": "ellipse",
+      "status": "direct"
+    },
+    "rectangle": {
+      "expression": "Rectangle",
+      "target": "rectangle",
+      "status": "direct"
+    },
+    "parallelogram": {
+      "expression": "Parallelogram",
+      "target": "parallelogram",
+      "status": "direct"
+    },
+    "polygon": {
+      "expression": "Polygon",
+      "target": "polygon",
+      "status": "direct"
+    },
+    "polyline": {
+      "expression": "Polyline",
+      "target": "polyline",
+      "status": "direct"
+    },
+    "bezier": {
+      "expression": "Bezier",
+      "target": "bezier",
+      "status": "direct"
+    },
+    "angle": {
+      "expression": "Angle",
+      "target": "angle",
+      "status": "direct"
+    },
+    "angleBisector": {
+      "expression": "AngleBisector",
+      "target": "angleBisector",
+      "status": "direct"
+    },
+    "midpoint": {
+      "expression": "Midpoint / Divide",
+      "target": "midpoint",
+      "status": "method"
+    },
+    "spline": {
+      "expression": "Spline",
+      "target": "spline",
+      "status": "direct"
+    },
+    "circularArc": {
+      "expression": "CircularArc",
+      "target": "circularArc",
+      "status": "direct"
+    },
+    "hyperbola": {
+      "expression": "Hyperbola",
+      "target": "hyperbola",
+      "status": "direct"
+    },
+    "parallelThrough": {
+      "expression": "Parallel",
+      "target": "parallelThrough",
+      "status": "direct"
+    },
+    "perpendicularThrough": {
+      "expression": "Perpendicular",
+      "target": "perpendicularThrough",
+      "status": "direct"
+    },
+    "perpendicularFoot": {
+      "expression": "Foot",
+      "target": "perpendicularFoot",
+      "status": "direct"
+    },
+    "intersection": {
+      "expression": "Intersect",
+      "target": "circleIntersection",
+      "status": "merge"
+    },
+    "regularPolygon": {
+      "expression": "RegularPolygon",
+      "target": "regularPolygon",
+      "status": "direct"
+    },
+    "fixedLength": {
+      "expression": "FixedLength",
+      "target": "segment",
+      "status": "method"
+    },
+    "fixedAngle": {
+      "expression": "FixedAngle",
+      "target": "angle",
+      "status": "method"
+    },
+    "circleIntersection": {
+      "expression": "CircleIntersection",
+      "target": "circleIntersection",
+      "status": "merge"
+    },
+    "circleCircleIntersection": {
+      "expression": "CircleCircleIntersection",
+      "target": "circleIntersection",
+      "status": "merge"
+    },
+    "pointOnObject": {
+      "expression": "PointOnObject",
+      "target": "pointOnObject",
+      "status": "direct"
+    },
+    "tangentCircle": {
+      "expression": "TangentCircle",
+      "target": "tangentCircle",
+      "status": "direct"
+    },
+    "plotTangent": {
+      "expression": "Tangent",
+      "target": "plotTangent",
+      "status": "direct"
+    },
+    "plotNormal": {
+      "expression": "Normal",
+      "target": "plotNormal",
+      "status": "direct"
+    },
+    "parabola": {
+      "expression": "Parabola",
+      "target": "parabola",
+      "status": "direct"
+    },
+    "generalIntersection": {
+      "expression": "GeneralIntersection",
+      "target": "circleIntersection",
+      "status": "merge"
+    },
+    "locus": {
+      "expression": "Locus",
+      "target": "locus",
+      "status": "direct"
+    },
+    "triangleCenter": {
+      "expression": "TriangleCenter",
+      "target": "triangleCenter",
+      "status": "direct"
+    },
+    "transformCopy": {
+      "expression": "Transform / Translate / Rotate / Reflect / Dilate / Invert",
+      "target": "transformations",
+      "status": "internal"
+    },
+    "node": {
+      "expression": "Node",
+      "target": "annotation",
+      "status": "exception"
+    },
+    "morphism": {
+      "expression": "Morphism",
+      "target": "annotation",
+      "status": "exception"
+    },
+    "text": {
+      "expression": "Text",
+      "target": "annotation",
+      "status": "exception"
+    },
+    "distanceMeasurement": {
+      "expression": "Distance",
+      "target": "distanceMeasurement",
+      "status": "direct"
+    },
+    "areaMeasurement": {
+      "expression": "Area",
+      "target": "areaMeasurement",
+      "status": "direct"
+    },
+    "perimeterMeasurement": {
+      "expression": "Perimeter",
+      "target": "perimeterMeasurement",
+      "status": "direct"
+    },
+    "arcLengthMeasurement": {
+      "expression": "ArcLength",
+      "target": "arcLengthMeasurement",
+      "status": "direct"
+    },
+    "slopeMeasurement": {
+      "expression": "Slope",
+      "target": "slopeMeasurement",
+      "status": "direct"
+    },
+    "point": {
+      "expression": "Point / coordinates",
+      "target": "point",
+      "status": "direct"
+    },
+    "select": {
+      "expression": null,
+      "target": "navigation",
+      "status": "exception"
+    },
+    "pan": {
+      "expression": null,
+      "target": "navigation",
+      "status": "exception"
+    },
+    "slider": {
+      "expression": "scalar assignment",
+      "target": "algebra",
+      "status": "exception"
+    },
+    "circleDiameter": {
+      "expression": "CircleDiameter (expands to Midpoint + Circle)",
+      "target": "circle",
+      "status": "method"
+    },
+    "closedSpline": {
+      "expression": "ClosedSpline",
+      "target": "spline",
+      "status": "merge"
+    },
+    "freehand": {
+      "expression": null,
+      "target": "freehand",
+      "status": "exception",
+      "reason": "Gesture-derived sampled path, including shaped variants; editable JSON preserves path data. Not an independent algebraic constructor."
+    },
+    "triangle": {
+      "expression": "Polygon (three vertices)",
+      "target": "triangle",
+      "status": "direct"
+    },
+    "reflection": {
+      "expression": "Reflect",
+      "target": "reflection",
+      "status": "direct"
+    },
+    "rotation": {
+      "expression": "Rotate",
+      "target": "rotation",
+      "status": "direct"
+    },
+    "translation": {
+      "expression": "Translate",
+      "target": "translation",
+      "status": "direct"
+    },
+    "dilation": {
+      "expression": "Dilate",
+      "target": "dilation",
+      "status": "direct"
+    },
+    "circleInversion": {
+      "expression": "Invert",
+      "target": "circleInversion",
+      "status": "direct"
+    }
+  },
+  "spatial": {
+    "segment": {
+      "expression": "Segment / FixedLength",
+      "target": "segment",
+      "status": "method"
+    },
+    "line": {
+      "expression": "Line",
+      "target": "line",
+      "status": "direct"
+    },
+    "ray": {
+      "expression": "Ray",
+      "target": "ray",
+      "status": "direct"
+    },
+    "arrow": {
+      "expression": "Vector",
+      "target": "arrow",
+      "status": "direct"
+    },
+    "midpoint": {
+      "expression": "Midpoint / Divide",
+      "target": "midpoint",
+      "status": "method"
+    },
+    "triangle": {
+      "expression": "Triangle",
+      "target": "triangle",
+      "status": "direct"
+    },
+    "triangleCenter": {
+      "expression": "TriangleCenter",
+      "target": "triangleCenter",
+      "status": "direct"
+    },
+    "polygon": {
+      "expression": "Polygon / Rectangle / Parallelogram / RegularPolygon",
+      "target": "polygon",
+      "status": "direct"
+    },
+    "tetrahedron": {
+      "expression": "Tetrahedron",
+      "target": "tetrahedron",
+      "status": "direct"
+    },
+    "cuboid": {
+      "expression": "Cuboid",
+      "target": "cuboid",
+      "status": "direct"
+    },
+    "prism": {
+      "expression": "Prism",
+      "target": "prism",
+      "status": "direct"
+    },
+    "pyramid": {
+      "expression": "Pyramid",
+      "target": "pyramid",
+      "status": "direct"
+    },
+    "cylinder": {
+      "expression": "Cylinder",
+      "target": "cylinder",
+      "status": "direct"
+    },
+    "cone": {
+      "expression": "Cone",
+      "target": "cone",
+      "status": "direct"
+    },
+    "polytope": {
+      "expression": "Polytope",
+      "target": "polytope",
+      "status": "direct"
+    },
+    "regularSolid": {
+      "expression": "RegularSolid",
+      "target": "regularSolid",
+      "status": "direct"
+    },
+    "plane": {
+      "expression": "Plane",
+      "target": "plane",
+      "status": "direct"
+    },
+    "circle": {
+      "expression": "Circle / CenterCircle / DiameterCircle",
+      "target": "circle",
+      "status": "method"
+    },
+    "circularArc": {
+      "expression": "CircularArc",
+      "target": "circularArc",
+      "status": "direct"
+    },
+    "ellipse": {
+      "expression": "Ellipse",
+      "target": "ellipse",
+      "status": "direct"
+    },
+    "parabola": {
+      "expression": "Parabola",
+      "target": "parabola",
+      "status": "direct"
+    },
+    "hyperbola": {
+      "expression": "Hyperbola",
+      "target": "hyperbola",
+      "status": "direct"
+    },
+    "polyline": {
+      "expression": "Polyline",
+      "target": "polyline",
+      "status": "direct"
+    },
+    "bezier": {
+      "expression": "Bezier",
+      "target": "bezier",
+      "status": "direct"
+    },
+    "spline": {
+      "expression": "Spline",
+      "target": "spline",
+      "status": "direct"
+    },
+    "closedSpline": {
+      "expression": "ClosedSpline",
+      "target": "spline",
+      "status": "merge"
+    },
+    "sphere": {
+      "expression": "Sphere",
+      "target": "sphere",
+      "status": "method"
+    },
+    "lineIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionPoints",
+      "status": "merge"
+    },
+    "linePlaneIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionPoints",
+      "status": "merge"
+    },
+    "planeIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionCurve",
+      "status": "merge"
+    },
+    "lineSphereIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionPoints",
+      "status": "merge"
+    },
+    "lineCircleIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionPoints",
+      "status": "merge"
+    },
+    "planeSphereCircle": {
+      "expression": "Intersect",
+      "target": "intersectionCurve",
+      "status": "merge"
+    },
+    "sphereSphereCircle": {
+      "expression": "Intersect",
+      "target": "intersectionCurve",
+      "status": "merge"
+    },
+    "circleCircleIntersection": {
+      "expression": "Intersect",
+      "target": "intersectionPoints",
+      "status": "merge"
+    },
+    "perpendicularFoot": {
+      "expression": "Foot",
+      "target": "perpendicularFoot",
+      "status": "direct"
+    },
+    "parallelThrough": {
+      "expression": "Parallel",
+      "target": "parallelThrough",
+      "status": "direct"
+    },
+    "parallelPlane": {
+      "expression": "Parallel",
+      "target": "parallelPlane",
+      "status": "direct"
+    },
+    "normalPlane": {
+      "expression": "Normal",
+      "target": "normalPlane",
+      "status": "direct"
+    },
+    "plotNormal": {
+      "expression": "Normal",
+      "target": "normalPlane",
+      "status": "merge"
+    },
+    "plotTangent": {
+      "expression": "Tangent",
+      "target": "plotTangent",
+      "status": "direct"
+    },
+    "perpendicularThrough": {
+      "expression": "Perpendicular",
+      "target": "perpendicularThrough",
+      "status": "direct"
+    },
+    "angleBisector": {
+      "expression": "AngleBisector",
+      "target": "angleBisector",
+      "status": "direct"
+    },
+    "perpendicularPlane": {
+      "expression": "PerpendicularPlane",
+      "target": "perpendicularPlane",
+      "status": "direct"
+    },
+    "bisectorPlane": {
+      "expression": "BisectorPlane",
+      "target": "bisectorPlane",
+      "status": "direct"
+    },
+    "crossSection": {
+      "expression": "Section",
+      "target": "crossSection",
+      "status": "direct"
+    },
+    "tangentPlane": {
+      "expression": "TangentPlane",
+      "target": "tangentPlane",
+      "status": "direct"
+    },
+    "plotTangentPlane": {
+      "expression": "TangentPlane",
+      "target": "tangentPlane",
+      "status": "merge"
+    },
+    "circumsphere": {
+      "expression": "Circumsphere",
+      "target": "sphere",
+      "status": "merge"
+    },
+    "distanceMeasurement": {
+      "expression": "Distance",
+      "target": "distanceMeasurement",
+      "status": "direct"
+    },
+    "angleMeasurement": {
+      "expression": "Angle",
+      "target": "angleMeasurement",
+      "status": "direct"
+    },
+    "dihedralAngleMeasurement": {
+      "expression": "Angle",
+      "target": "angleMeasurement",
+      "status": "merge"
+    },
+    "linePlaneAngleMeasurement": {
+      "expression": "Angle",
+      "target": "angleMeasurement",
+      "status": "merge"
+    },
+    "volumeMeasurement": {
+      "expression": "Volume",
+      "target": "volumeMeasurement",
+      "status": "direct"
+    },
+    "surfaceAreaMeasurement": {
+      "expression": "SurfaceArea",
+      "target": "surfaceAreaMeasurement",
+      "status": "direct"
+    },
+    "translatedPoint": {
+      "expression": "Translate",
+      "target": "translatedPoint",
+      "status": "direct"
+    },
+    "reflectedPoint": {
+      "expression": "Reflect",
+      "target": "reflection",
+      "status": "merge"
+    },
+    "rotatedPoint": {
+      "expression": "Rotate",
+      "target": "rotatedPoint",
+      "status": "direct"
+    },
+    "dilatedPoint": {
+      "expression": "Dilate",
+      "target": "dilatedPoint",
+      "status": "direct"
+    },
+    "axialReflection": {
+      "expression": "AxialReflection",
+      "target": "reflection",
+      "status": "merge"
+    },
+    "pointReflection": {
+      "expression": "PointReflection",
+      "target": "reflection",
+      "status": "merge"
+    },
+    "invertedPoint": {
+      "expression": "Invert",
+      "target": "invertedPoint",
+      "status": "direct"
+    },
+    "point": {
+      "expression": "Point / coordinates",
+      "target": "point",
+      "status": "direct"
+    },
+    "pointOnObject": {
+      "expression": "PointOnObject",
+      "target": "pointOnObject",
+      "status": "direct"
+    },
+    "pointOnPlot": {
+      "expression": "PointOnPlot",
+      "target": "pointOnObject",
+      "status": "merge"
+    },
+    "linePlotIntersection": {
+      "expression": "IntersectPlot",
+      "target": "intersectionPoints",
+      "status": "merge",
+      "verification": "Mixed plot dispatch in app controller; model dispatcher covers geometry-only pairs."
+    },
+    "plotSectionSegment": {
+      "expression": "PlotSectionSegment",
+      "target": "intersectionCurve",
+      "status": "merge",
+      "verification": "Mixed plot dispatch in app controller; model dispatcher covers geometry-only pairs."
+    },
+    "plotSectionCircle": {
+      "expression": "PlotSectionCircle",
+      "target": "intersectionCurve",
+      "status": "merge",
+      "verification": "Mixed plot dispatch in app controller; model dispatcher covers geometry-only pairs."
+    }
+  },
+  "extra": {
+    "planar": {},
+    "spatial": {
+      "rectangle": {
+        "expression": "Rectangle",
+        "target": "rectangle",
+        "status": "method"
+      },
+      "parallelogram": {
+        "expression": "Parallelogram",
+        "target": "parallelogram",
+        "status": "method"
+      },
+      "regularPolygon": {
+        "expression": "RegularPolygon",
+        "target": "regularPolygon",
+        "status": "method"
+      },
+      "intersectionPoints": {
+        "expression": "Intersect / IntersectPlot",
+        "target": "intersectionPoints",
+        "status": "direct",
+        "verification": "Mixed plot dispatch in app controller; model dispatcher covers geometry-only pairs."
+      },
+      "intersectionCurve": {
+        "expression": "Intersect / PlotSectionSegment / PlotSectionCircle",
+        "target": "intersectionCurve",
+        "status": "direct",
+        "verification": "Mixed plot dispatch in app controller; model dispatcher covers geometry-only pairs."
+      },
+      "reflection": {
+        "expression": "Reflect / AxialReflection / PointReflection",
+        "target": "reflection",
+        "status": "merge"
+      }
+    }
+  },
+  "outstanding": [
+    "Spatial Fixed Angle: no complete expression or interactive workflow",
+    "Exhaustive browser construction coverage"
+  ],
+  "current_round": 1195
+}

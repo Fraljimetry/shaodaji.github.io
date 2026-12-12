@@ -24,5 +24,5 @@ test('spatial differential toolbar uses native one-reference constructions',()=>
 test('all differential tools are registered and have options',()=>{
  const app=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  for(const mode of ['plotTangent','normalPlane','tangentPlane']){assert.match(app,new RegExp(`spatial:\\[[^\\]]*'${mode}'`));assert.match(html,new RegExp(`<option value="${mode}">`));}
- for(const mode of ['plotNormal','plotTangentPlane'])assert.doesNotMatch(html,new RegExp(`<option value="${mode}">`));
+ for(const mode of ['plotNormal','plotTangentPlane'])assert.doesNotMatch(app.match(/const geometryRegistry=\[([\s\S]*?)\n\];/)[1],new RegExp(`spatial:\\[[^\\]]*'${mode}'`));
 });

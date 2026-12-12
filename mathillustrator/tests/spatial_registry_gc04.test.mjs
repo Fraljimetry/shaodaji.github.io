@@ -41,7 +41,7 @@ test('geometry sections maintain complete three-column groups and measurement or
   for(const section of sections){const tools=[...section[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);assert.notEqual(tools.length%3,1,tools.join(','));ids.push(...tools);}
   assert.equal(new Set(ids).size,ids.length);
  }
- assert.match(registry,/planar:\['distanceMeasurement','angle','perimeterMeasurement','areaMeasurement','arcLengthMeasurement','slopeMeasurement'\]/);
+ assert.match(registry,/planar:\['distanceMeasurement','perimeterMeasurement','areaMeasurement','arcLengthMeasurement','slopeMeasurement'\]/);
 });
 
 test('expanded planar palette exposes every registered interactive construction exactly once',async()=>{
@@ -50,11 +50,11 @@ test('expanded planar palette exposes every registered interactive construction 
  const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
  const registry=source.match(/const geometryRegistry=\[([\s\S]*?)\n\];/)[1];
  const ids=[...registry.matchAll(/planar:\[([^\]]+)\]/g)].flatMap(m=>[...m[1].matchAll(/'([^']+)'/g)].map(n=>n[1]));
- const nonGeometry=new Set(['select','pan','slider','text','node','morphism','transformCopy']);
+ const nonGeometry=new Set(['select','pan','slider','text','node','morphism','transformCopy','circleDiameter','circleThrough3','generalIntersection','intersection','circleCircleIntersection','closedSpline','fixedLength','fixedAngle']);
  assert.deepEqual([...new Set(ids)].sort(),[...new Set(TOOLS.filter(t=>!nonGeometry.has(t)))].sort());
  const group=source.match(/'construction-tools':\[(.*)\],\n/)[1];
  const labels=[...group.matchAll(/\['([^']+)','([^']+)'\]/g)];
- assert.deepEqual(labels.map(m=>m[1]).sort(),[...ids].sort());
+ assert.deepEqual(labels.map(m=>m[1]).filter(t=>!nonGeometry.has(t)).sort(),[...ids].sort());
  for(const m of labels)assert.notEqual(translated(m[2],'zh'),m[2],m[2]);
  for(const title of ['Lines & vectors','Line constructions','Circles','Conics','Specific intersections'])assert.notEqual(translated(title,'zh'),title);
 });
@@ -65,8 +65,9 @@ test('spatial palette and selector agree, including explicitly exposed curve too
  const registry=source.match(/const geometryRegistry=\[([\s\S]*?)\n\];/)[1];
  const ids=['select','camera',...[...registry.matchAll(/spatial:\[([^\]]+)\]/g)].flatMap(m=>[...m[1].matchAll(/'([^']+)'/g)].map(n=>n[1]))];
  const options=[...html.match(/<select id="geometry3d-tool">([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ids.sort(),options.sort());
- for(const id of ['closedSpline','plotSectionSegment','plotSectionCircle'])assert.ok(ids.includes(id),id);
+ const internal=['circumsphere','closedSpline','lineIntersection','linePlaneIntersection','lineCircleIntersection','lineSphereIntersection','circleCircleIntersection','planeIntersection','planeSphereCircle','sphereSphereCircle','plotSectionSegment','plotSectionCircle','linePlotIntersection','pointOnPlot','plotNormal','plotTangentPlane','reflectedPoint','axialReflection','pointReflection','dihedralAngleMeasurement','linePlaneAngleMeasurement'];
+ assert.deepEqual([...ids,...internal].sort(),options.sort());
+ for(const id of ['closedSpline','plotSectionSegment','plotSectionCircle'])assert.ok(!ids.includes(id),id);
  assert.match(source,/else if\(\['polygon','polytope','polyline','spline','closedSpline'\]\.includes\(spatialDraft\?\.mode\)\)commitSpatialShape\(\)/);
  assert.match(source,/minimum=draft\?\.mode==='polytope'\?4:draft\?\.mode==='polyline'\?2:3/);
  const {translated}=await import('../src/i18n.mjs');

@@ -46,15 +46,16 @@ const reflectionModes=['reflectedPoint','axialReflection','pointReflection'];
 export function spatialToolAccepts(mode,previous,parent){
  if(mode==='reflection')return previous.length===0?reflectionModes.some(t=>spatialRelationAccepts(t,0,parent)):previous.length===1&&reflectionModes.some(t=>spatialRelationAccepts(t,0,previous[0])&&spatialRelationAccepts(t,1,parent));
  if(mode==='distanceMeasurement')return previous.length===0?spatialRelationAccepts(mode,1,parent):previous.length===1&&(spatialRelationAccepts(mode,0,previous[0],previous[0])&&spatialRelationAccepts(mode,1,parent,previous[0])||spatialRelationAccepts(mode,0,parent,parent)&&spatialRelationAccepts(mode,1,previous[0],parent));
- if(mode==='angleMeasurement')return previous.length===0?pointTypes.has(parent)||lineTypes.has(parent):spatialRelationAccepts(mode,previous.length,parent,previous[0]);
+ if(mode==='angleMeasurement')return previous.length===0?pointTypes.has(parent)||lineTypes.has(parent)||planeTypes.has(parent):previous.length===1&&(lineTypes.has(previous[0])||planeTypes.has(previous[0]))?(lineTypes.has(parent)||planeTypes.has(parent)):spatialRelationAccepts(mode,previous.length,parent,previous[0]);
  if(!Object.hasOwn(intersectionTools,mode))return spatialRelationAccepts(mode,previous.length,parent);
  if(previous.length===1)return !!spatialIntersectionDispatch(mode,previous[0],parent);
  return previous.length===0&&intersectionTools[mode].some(type=>spatialRelationAccepts(type,0,parent)||spatialRelationAccepts(type,1,parent));
 }
-export const spatialToolArity=(mode,first)=>(mode==='reflection'||Object.hasOwn(intersectionTools,mode))?2:spatialRelationArity(mode,first);
+export const spatialToolArity=(mode,first)=>(mode==='reflection'||Object.hasOwn(intersectionTools,mode))?2:mode==='angleMeasurement'&&planeTypes.has(first)?2:spatialRelationArity(mode,first);
 export function spatialToolCandidates(objects,mode,refs,parameter,values,plots=[]){
  if(mode==='reflection'){if(refs.length!==2)return [];const types=refs.map(id=>objects.find(o=>o.id===id)?.type),kind=reflectionModes.find(t=>spatialRelationAccepts(t,0,types[0])&&spatialRelationAccepts(t,1,types[1]));return kind?spatialRelationCandidates(objects,kind,refs,parameter,values,plots):[];}
  if(refs.length===1&&['normalPlane','tangentPlane'].includes(mode))return spatialRelationCandidates(objects,mode==='normalPlane'?'plotNormal':'plotTangentPlane',refs,parameter,values,plots);
+ if(mode==='angleMeasurement'&&refs.length===2){const [a,b]=refs.map(id=>objects.find(o=>o.id===id)?.type);if(planeTypes.has(a)&&planeTypes.has(b))return spatialRelationCandidates(objects,'dihedralAngleMeasurement',refs,parameter,values,plots);if(lineTypes.has(a)&&planeTypes.has(b))return spatialRelationCandidates(objects,'linePlaneAngleMeasurement',refs,parameter,values,plots);if(planeTypes.has(a)&&lineTypes.has(b))return spatialRelationCandidates(objects,'linePlaneAngleMeasurement',[refs[1],refs[0]],parameter,values,plots);}
  if(mode==='distanceMeasurement'&&refs.length===2&&!pointTypes.has(objects.find(o=>o.id===refs[0])?.type)&&pointTypes.has(objects.find(o=>o.id===refs[1])?.type))refs=[refs[1],refs[0]];
  if(!Object.hasOwn(intersectionTools,mode))return spatialRelationCandidates(objects,mode,refs,parameter,values,plots);
  if(refs.length!==2)return [];

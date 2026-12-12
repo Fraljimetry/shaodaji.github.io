@@ -40,3 +40,14 @@ test('Public tutorial documents spatial plot dependencies and keeps plot input s
  assert.match(properties,/for plots in either dimension, use the dedicated mathematical input fields/);
  assert.doesNotMatch(properties,/plotted function, or|2D plot definitions|选择二维点、函数|二维绘图定义/);
 });
+test('Consolidated Geometry guidance uses visible tools and construction methods in both languages',()=>{
+ const chapter=id=>html.split(`<section class="chapter" id="${id}">`)[1].split('</section>')[0];
+ const geometry=chapter('geometry'),spatial=chapter('spatial-geometry'),properties=chapter('construction-expressions');
+ assert.match(geometry,/Segment offers Set length; Angle offers Set angle in 2D/);
+ assert.match(geometry,/线段可设置长度；二维角工具可设置角度/);
+ assert.match(spatial,/Sphere method offers center–point, center–radius or four points/);
+ assert.match(spatial,/球工具选首点后可选择中心与点、中心与半径或四点法/);
+ assert.match(properties,/Intersection points for discrete results, Intersection curve for lines or circles, and Cross-section for solid sections/);
+ assert.match(properties,/离散交点使用交点工具，直线或圆交集使用交线工具，立体截面使用截面工具/);
+ assert.doesNotMatch(properties,/use Plot constructions|explicit curve-intersection tools|在绘图构造中选择/);
+});

@@ -29,3 +29,14 @@ test('formula representation remains stable across serialization',()=>{
  const expression=constructionExpression(d,o);const restored=validateDoc(clone(d));
  assert.equal(constructionExpression(restored,restored.objects.find(x=>x.id===o.id)),expression);
 });
+
+test('gesture-derived freehand path is an explicit non-algebraic exception',async()=>{
+ const {append}=await import('../src/model.mjs');
+ const d=newDoc(),o=append(d,{type:'freehand',path:[[0,0],[1,2],[3,1]],closed:false});
+ const before=clone(d);
+ assert.equal(constructionExpression(d,o),null);
+ assert.throws(()=>applyConstructionExpression(d,o.id,'Segment(A,B)'),/not an editable algebraic construction/);
+ assert.deepEqual(d,before);
+ const restored=validateDoc(JSON.parse(JSON.stringify(d)));
+ assert.deepEqual(restored.objects.find(x=>x.id===o.id).path,o.path);
+});
