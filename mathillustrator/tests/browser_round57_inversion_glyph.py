@@ -31,8 +31,18 @@ with sync_playwright() as p:
   assert sphere.locator('ellipse').count()==1
   assert planar.inner_html()==sphere.evaluate("svg=>{const copy=svg.cloneNode(true);copy.querySelector('ellipse').remove();return copy.innerHTML}" )
   perimeter=page.locator('[data-tool-choice="perimeterMeasurement"] svg path').first
-  assert perimeter.get_attribute('d')=='M2 18L5 4L16 2L22 13L15 22Z'
+  assert perimeter.get_attribute('d')=='M1 21L6.4 3H23L17.6 21Z'
   assert perimeter.get_attribute('stroke-width')=='2.8'
+  area=page.locator('[data-tool-choice="areaMeasurement"] svg path').first
+  assert area.get_attribute('d')==perimeter.get_attribute('d')
+  assert area.get_attribute('fill-opacity')=='.23'
+  surface=page.locator('[data-spatial-tool="surfaceAreaMeasurement"] svg')
+  assert surface.locator('path').get_attribute('d')==area.get_attribute('d')
+  assert surface.locator('path').get_attribute('fill-opacity')=='.23'
+  volume=page.locator('[data-spatial-tool="volumeMeasurement"] svg')
+  assert volume.locator('text').count()==surface.locator('text').count()==0
+  assert volume.locator('path').first.get_attribute('fill-opacity')=='.23'
+  assert volume.locator('path').last.get_attribute('d')=='M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2'
   field=page.locator('#export-width').locator('..')
   assert field.get_attribute('title')=='Range: 0-16384; 0 = auto'
   page.locator('#ui-language').select_option('zh')

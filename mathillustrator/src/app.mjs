@@ -39,7 +39,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1144';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1168';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1169';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
 import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1144';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1144';
@@ -192,6 +192,8 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
 // Inversion-only exception: interior markers need clearance from the outline.
 const inversionInteriorDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.5" fill="currentColor" stroke="none"/>`;
 glyph.circleInversion=glyph.circleInversion.replace(glyphDot(...inversionGlyphNear),inversionInteriorDot(...inversionGlyphNear));
+// Inversion reference geometry and source marker are secondary.
+glyph.circleInversion=glyph.circleInversion.replace('r="8"/>','r="8" opacity=".35"/>').replace(inversionInteriorDot(...inversionGlyphNear),inversionInteriorDot(...inversionGlyphNear).replace('/>',' opacity=".35"/>'));
 // Spatial glyphs are separate from the established 2D palette. Equivalent
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
 const spatialGlyphAliases=Object.freeze({plotSectionSegment:'segment',plotSectionCircle:'circleThrough3',linePlotIntersection:'intersection',pointOnPlot:'pointOnObject',plotTangent:'line',plotNormal:'line',plotTangentPlane:'plane',intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',axialReflection:'reflection',dilatedPoint:'dilation'});
@@ -203,35 +205,35 @@ const planeGlyphPath=(left,bottom,right,top)=>{
 // The section and cube use the same projected depth vector (2.4,-8).
 const sectionGlyph=()=>{
  const face=y=>planeGlyphPath(4,y,20.4,y-8);
- return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
+ return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1" opacity=".35"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
 };
 const spatialGlyphs=Object.freeze({
- invertedPoint:glyph.circleInversion.replace('/><path','/><ellipse cx="8.5" cy="12" rx="8" ry="3.5"/><path'),
- plotTangent:'<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10),
- plotNormal:'<path d="M2 17Q12 9 22 17M4 20Q12 13 20 20M12 13V2"/>'+glyphDot(12,13),
- plotTangentPlane:`<path d="M2 19Q12 9 22 19M4 22Q12 15 20 22${planeGlyphPath(1,16,23,6)}"/>`+glyphDot(12,14),
+ invertedPoint:glyph.circleInversion.replace('/><path','/><ellipse cx="8.5" cy="12" rx="8" ry="3.5" opacity=".35"/><path'),
+ plotTangent:'<path d="M3 19Q12 1 21 19" opacity=".35"/><path d="M3 10H21" stroke-width="2.5"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/>',
+ plotNormal:'<path d="M2 17Q12 9 22 17" opacity=".35"/><path d="M4 20Q12 13 20 20" opacity=".35"/><path d="M12 13V2" stroke-width="2.5"/><circle cx="12" cy="13" r="2.8" fill="currentColor" stroke="none"/>',
+ plotTangentPlane:`<path d="M2 19Q12 9 22 19" opacity=".35"/><path d="M4 22Q12 15 20 22" opacity=".35"/><path d="${planeGlyphPath(1,19,23,9)}" fill="currentColor" fill-opacity=".23"/><circle cx="12" cy="14" r="2.8" fill="currentColor" stroke="none"/>`,
  crossSection:sectionGlyph(),
- reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22"/>`+glyphDots([[12,2],[12,22]]),
- pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
+ reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}" opacity=".65"/><path d="M12 2V22" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
+ pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/><circle cx="3" cy="21" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="21" cy="3" r="2.8" fill="currentColor" stroke="none"/>',
 
- surfaceAreaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}"/><text x="12" y="15" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">S</text>`,
- volumeMeasurement:'<path d="M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2"/><text x="8.5" y="19" text-anchor="middle" font-size="12" font-style="italic" fill="currentColor" stroke="none">V</text>',
- dihedralAngleMeasurement:'<path d="M2 20L12 13L22 20M12 13V2L2 9V20M12 2L22 9V20M6 17Q12 22 18 17"/>',
- linePlaneAngleMeasurement:`<path d="${planeGlyphPath(1,22,23,12)}M7 19L18 2M7 19H19M12 19Q13 15 11 13"/>`,
+ surfaceAreaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" fill="currentColor" fill-opacity=".23"/>`,
+ volumeMeasurement:'<path d="M1 8L7 2H22L16 8ZM16 8L22 2V17L16 23ZM1 8H16V23H1Z" fill="currentColor" fill-opacity=".23" stroke="none"/><path d="M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2"/>',
+ dihedralAngleMeasurement:'<path d="M2 20L12 13L22 20" opacity=".35"/><path d="M12 13V2L2 9V20" opacity=".35"/><path d="M12 2L22 9V20" opacity=".35"/><path d="M6 17Q12 22 18 17" stroke-width="2.5"/>',
+ linePlaneAngleMeasurement:`<path d="${planeGlyphPath(1,22,23,12)}" opacity=".35"/><path d="M7 19L18 2" opacity=".65"/><path d="M7 19H19" opacity=".65"/><path d="M12 19Q13 15 11 13" stroke-width="2.5"/>`,
 
  camera:'<path d="M20 8A9 9 0 1 0 21 14M15 8H20V3"/>',
  plane:`<path d="${planeGlyphPath(0,22,24,2)}"/>`+glyphDots([[8,15],[13,7],[14,17]]),
  sphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="5.2"/>'+glyphDots([[12,12],[21,12]]),
- normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}M12 3V17M12 13H16V17H12"/>`+glyphDot(12,3),
- linePlaneIntersection:`<path d="${planeGlyphPath(2,18,22,8)}M12 2V22"/>`+glyphDot(12,13),
- planeIntersection:`<path d="${planeGlyphPath(1,17,23,7)}M4 3H20V21H4Z"/><path d="M4 12H20" stroke-width="2.5"/>`,
- lineSphereIntersection:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)"/><path d="M2 12H22"/>'+glyphDots([[4,12],[20,12]]),
- planeSphereCircle:`<circle cx="12" cy="12" r="9"/><path d="${planeGlyphPath(0,17,24,7)}"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>`,
+ normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}" fill="currentColor" fill-opacity=".23"/><path d="M12 3V17" opacity=".35"/><path d="M12 13H16V17H12"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>`,
+ linePlaneIntersection:`<path d="${planeGlyphPath(2,18,22,8)}" opacity=".35"/><path d="M12 2V22" opacity=".35"/><circle cx="12" cy="13" r="2.8" fill="currentColor" stroke="none"/>`,
+ planeIntersection:`<path d="${planeGlyphPath(1,17,23,7)}" opacity=".35"/><path d="M4 3H20V21H4Z" opacity=".35"/><path d="M4 12H20" stroke-width="2.5"/>`,
+ lineSphereIntersection:'<circle cx="12" cy="12" r="8" opacity=".35"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)" opacity=".35"/><path d="M2 12H22" opacity=".35"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ planeSphereCircle:`<circle cx="12" cy="12" r="9" opacity=".35"/><path d="${planeGlyphPath(0,17,24,7)}" opacity=".35"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>`,
  circumsphere:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/>'+glyphDots([[12,3],[3,12],[21,12],[12,21]]),
- parallelPlane:`<path d="${planeGlyphPath(1,10,23,1)}${planeGlyphPath(1,23,23,14)}"/>`+glyphDot(13,5.5),
- perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}M12 1V16H16V12H12"/>`+glyphDot(8,16),
- tangentPlane:`<circle cx="12" cy="14" r="8"/><ellipse cx="12" cy="14" rx="8" ry="3"/><path d="${planeGlyphPath(0,10,24,0)}"/>`+glyphDot(12,6),
- bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22M9.5 9.5H14.5M9.5 14.5H14.5"/>`+glyphDots([[12,2],[12,22]]),
+ parallelPlane:`<path d="${planeGlyphPath(1,10,23,1)}" fill="currentColor" fill-opacity=".23"/><path d="${planeGlyphPath(1,23,23,14)}" opacity=".35"/><circle cx="13" cy="5.5" r="2.8" fill="currentColor" stroke="none"/>`,
+ perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}" fill="currentColor" fill-opacity=".23"/><path d="M12 1V16H16V12H12" opacity=".65"/><circle cx="8" cy="16" r="2.8" fill="currentColor" stroke="none"/>`,
+ tangentPlane:`<circle cx="12" cy="14" r="8" opacity=".35"/><ellipse cx="12" cy="14" rx="8" ry="3" opacity=".35"/><path d="${planeGlyphPath(0,10,24,0)}"/><circle cx="12" cy="6" r="2.8" fill="currentColor" stroke="none"/>`,
+ bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}" fill="currentColor" fill-opacity=".23"/><path d="M12 2V22" opacity=".35"/><path d="M9.5 9.5H14.5" opacity=".65"/><path d="M9.5 14.5H14.5" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
  regularSolid:'<path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
  polytope:'<path d="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"/>',
  tetrahedron:'<path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',
@@ -240,17 +242,42 @@ const spatialGlyphs=Object.freeze({
  cylinder:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/>',
  cone:'<path d="M3 19L12 2L21 19M3 19A9 3 0 0 0 21 19"/>',
  pyramid:'<path d="M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21"/>',
- sphereSphereCircle:'<circle cx="8.5" cy="12" r="8"/><circle cx="15.5" cy="12" r="8"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
+ sphereSphereCircle:'<circle cx="8.5" cy="12" r="8" opacity=".35"/><circle cx="15.5" cy="12" r="8" opacity=".35"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
 });
 glyph.plotTangent='<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10);
 glyph.plotNormal='<path d="M3 19Q12 1 21 19M12 2V22"/>'+glyphDot(12,10);
 Object.assign(glyph,{
  distanceMeasurement:glyph.fixedLength,
- areaMeasurement:'<path d="M2 18L5 4L16 2L22 13L15 22Z" fill="currentColor" fill-opacity=".23"/>',
- perimeterMeasurement:'<path d="M2 18L5 4L16 2L22 13L15 22Z" stroke-width="2.8"/>',
+ areaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" fill="currentColor" fill-opacity=".23"/>`,
+ perimeterMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" stroke-width="2.8"/>`,
  arcLengthMeasurement:'<circle cx="12" cy="13" r="9" opacity=".35"/><path d="M4.206 8.5A9 9 0 0 1 19.794 8.5" stroke-width="2.8"/>'+glyphDots([[4.206,8.5],[19.794,8.5]]),
- slopeMeasurement:'<path d="M2 21L22 3"/><path d="M2 21H22V3" stroke-dasharray="2.5 2"/><path d="M17 21V16H22"/>' 
+ slopeMeasurement:'<path d="M2 21L22 3"/><path d="M2 21H22V3" stroke-dasharray="2.5 2" opacity=".65"/><path d="M17 21V16H22"/>'
 });
+// Geometry glyph role styling: reference elements fade, constructed elements stay opaque.
+Object.assign(glyph,{
+ angle:angleBase.replace('/>',' opacity=".65"/>')+angleArc(6)+angleDots,
+ midpoint:'<path d="M4 20L20 4" opacity=".35"/><circle cx="4" cy="20" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="20" cy="4" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ perpBisector:'<path d="M4 12H20" opacity=".35"/><path d="M12 3V21"/><path d="M12 15H15V12"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ parallelThrough:'<path d="M2 7L22 7"/><path d="M2 18L22 18" opacity=".35"/><circle cx="12" cy="7" r="2.8" fill="currentColor" stroke="none"/>',
+ perpendicularThrough:'<path d="M2 18H22" opacity=".35"/><path d="M12 2V22"/><path d="M12 15H15V18"/><circle cx="12" cy="7" r="2.8" fill="currentColor" stroke="none"/>',
+ circleCircleIntersection:'<circle cx="8" cy="12" r="7" opacity=".35"/><circle cx="16" cy="12" r="7" opacity=".35"/><circle cx="12" cy="6.26" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="17.74" r="2.8" fill="currentColor" stroke="none"/>',
+ circleIntersection:'<circle cx="12" cy="12" r="8" opacity=".35"/><path d="M2 12H22" opacity=".35"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ angleBisector:'<path d="M6 5V19H20" opacity=".35"/><path d="M6 19L17 8"/><circle cx="6" cy="5" r="2.8" fill="currentColor" stroke="none"/><circle cx="6" cy="19" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="19" r="2.8" fill="currentColor" stroke="none"/>',
+ perpendicularFoot:'<path d="M3 19H21" opacity=".35"/><path d="M12 3V19"/><path d="M12 15H16V19"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>',
+ intersection:'<path d="M3 3L21 21M21 3L3 21" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ pointOnObject:'<path d="M2 18Q10 2 22 8" opacity=".35"/><circle cx="13.04" cy="6.72" r="2.8" fill="currentColor" stroke="none"/>',
+ tangentCircle:glyphCrossSectionCircle(...tangentCenter,tangentRadius).replace('/>',' opacity=".35"/>')+tangentFeet.map(p=>`<path d="M${tangentSource.join(' ')}L${p.join(' ')}"/>`).join('')+glyphDots([tangentSource,...tangentFeet]),
+ parabola:'<path d="M3 11.2Q12 18.4 21 11.2"/><path d="M2 20H22" opacity=".35"/><circle cx="12" cy="8" r="2.8" fill="currentColor" stroke="none"/>',
+ generalIntersection:'<path d="M2 17Q12 5 22 17M3 5Q12 17 21 5" opacity=".35"/><circle cx="12" cy="11" r="2.8" fill="currentColor" stroke="none"/>',
+ reflection:'<path d="M12 2V22M4 12H20"/><circle cx="5" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="19" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ rotation:'<path d="M2.4 15A10.8 10.8 0 0 1 21.6 15"/><circle cx="12" cy="19.92" r="2.8" fill="currentColor" stroke="none"/><circle cx="2.4" cy="15" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="21.6" cy="15" r="2.8" fill="currentColor" stroke="none"/>',
+ translation:'<path d="M1.5 6H16" opacity=".35"/><path d="M8 18H22.5"/><circle cx="1.5" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="16" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="8" cy="18" r="2.8" fill="currentColor" stroke="none"/><circle cx="22.5" cy="18" r="2.8" fill="currentColor" stroke="none"/>',
+ dilation:'<path d="M4 12H21"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="11" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="21" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ fixedLength:'<path d="M4 20L20 4" opacity=".65"/><path d="M9 12L12 15" stroke-width="2.5"/><path d="M12 9L15 12" stroke-width="2.5"/><circle cx="4" cy="20" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="4" r="2.8" fill="currentColor" stroke="none"/>',
+ plotTangent:'<path d="M3 19Q12 1 21 19" opacity=".35"/><path d="M3 10H21" stroke-width="2.5"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/>',
+ plotNormal:'<path d="M3 19Q12 1 21 19" opacity=".35"/><path d="M12 2V22" stroke-width="2.5"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/>',
+});
+glyph.distanceMeasurement=glyph.fixedLength;
 const spatialGlyphSvg=type=>{const body=spatialGlyphs[({intersectionCurve:'planeIntersection'})[type]??type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 // One ordered category registry for both dimensions; tool IDs remain stable.
 const geometryRegistry=[
