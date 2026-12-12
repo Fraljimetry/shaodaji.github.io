@@ -139,7 +139,6 @@ Object.assign(glyph,{
  dilation:'<path d="M4 12H20M18.2 10.2l3.6 3.6M21.8 10.2l-3.6 3.6"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="2" fill="currentColor" stroke="none"/>',
  locus:'<path d="M4 20C21 20 3 4 20 4" stroke-dasharray="2.5 2"/><circle cx="20" cy="4" r="2.8" fill="currentColor" stroke="none"/>',
  fixedLength:r50Glyph('<path d="M4 20L20 4M9 12L12 15M12 9L15 12"/>',[[4,20],[20,4]]),
- fixedAngle:'<path d="M3.5 5L8.5 19H21M7.15 15.23A4 4 0 0 1 12.5 19M6.35 12.97A6.4 6.4 0 0 1 14.9 19"/><circle cx="3.5" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="21" cy="19" r="2" fill="currentColor" stroke="none"/>',
  triangleCenter:r50Glyph('<path d="M12 3L21 20H3Z M12 3V20 M3 20L16.5 11.5 M21 20L7.5 11.5"/><circle cx="12" cy="14.33" r="2" fill="none"/>',[[12,3],[21,20],[3,20]]),
  circleInversion:'<circle cx="12" cy="12" r="8.5"/><path d="M12 12H15.2M19.2 10.2l3.6 3.6M22.8 10.2l-3.6 3.6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="12" r="2" fill="currentColor" stroke="none"/>'
 });
