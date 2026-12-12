@@ -30,13 +30,3 @@ test('every spatial family has explicit fill applicability and lock-safe bulk fi
   assert.deepEqual(spatialCompatibleObjects([{...item,locked:true}],'fill'),[]);
  }
 });
-
-test('appearance transfer filters unsupported and locked targets without copying definitions',async()=>{
- const {appearanceTransfer}=await import('../src/selection.mjs');
- const source={stroke:'#123456',opacity:.4,width:7,pointSize:9,fill:'#ffffff',fillEnabled:false};
- const target={values:{stroke:'#000000',opacity:1,width:1},widthMax:5};
- assert.deepEqual(appearanceTransfer(source,target),{stroke:'#123456',opacity:.4});
- assert.deepEqual(appearanceTransfer(source,{...target,locked:true}),{});
- assert.deepEqual(appearanceTransfer(source,{values:{fill:'red',fillEnabled:true}}),{fill:'#ffffff',fillEnabled:false});
- assert.equal(source.width,7);
-});

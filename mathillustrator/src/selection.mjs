@@ -72,9 +72,3 @@ export function spatialAppearanceApplicable(type,property){
 export function spatialCompatibleObjects(objects,property){
  return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(['width','linePattern'].includes(property)&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
 }
-
-// Copy only explicit, compatible visual values. Never copy construction data.
-export function appearanceTransfer(source,target){
- if(!source||!target||target.locked)return {};
- return Object.fromEntries(Object.entries(source).filter(([key,value])=>Object.hasOwn(target.values,key)&&value!==undefined&&(key!=='width'||value<=(target.widthMax??100))));
-}
