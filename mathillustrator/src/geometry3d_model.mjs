@@ -1,13 +1,13 @@
 import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round1144';
 import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round1144';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round1144';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round1206';
 import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round1144';
 import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round1144';
 import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere,spatialTriangleCenter,spatialRegularPolygon,spatialQuadrilateral,spatialOrientedCircle,spatialConic,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
 export {safeCoord3D};
 import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round1144';
 import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1144';
-import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round1144';
+import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round1206';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round1144';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.

@@ -1,4 +1,4 @@
-import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1144';
+import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1206';
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
 import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1144';
 import {spatialFormulaNames} from './algebra.mjs?cut=round1144';

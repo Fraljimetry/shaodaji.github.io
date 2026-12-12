@@ -24,7 +24,7 @@ test('sampling key separates raster and screen dependencies from presentation',(
  const key=(o=p,pa=params,se=settings,v=view,sz=size,b=10000)=>plotArtifactKey(o,pa,se,v,sz,b);
  assert.equal(key({...p,name:'new',style:{opacity:.2}}),key());assert.equal(key(p,params,settings,{...view,cx:1}),key());
  for(const change of [{expr:'x-y'},{resolution:65},{colorMode:'sign'},{regionCondition:'x>0'},{region:{...p.region,xMax:2}},{colorRange:false}])assert.notEqual(key({...p,...change}),key());
- assert.notEqual(key(p,{a:2}),key());assert.notEqual(key(p,params,settings,view,size,9999),key());
+ assert.equal(key(p,{a:2}),key());assert.notEqual(key({...p,expr:'x+a'}, {a:2}),key({...p,expr:'x+a'}));assert.notEqual(key(p,params,settings,view,size,9999),key());
  const curve={...p,colorRange:false};assert.notEqual(key(curve,params,settings,{...view,cx:1}),key(curve));
  assert.notEqual(key(curve,params,{...settings,plotBudget:1000}),key(curve));assert.notEqual(key(curve,params,settings,view,{...size,w:900}),key(curve));
 });

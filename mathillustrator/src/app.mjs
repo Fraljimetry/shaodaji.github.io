@@ -1,53 +1,53 @@
-import {planarMeasurementTypes,planarMeasurementAccepts} from './planar_measurement_types.mjs';
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
-import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1144';
-import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1144';
-import {restoreDeletedEntry} from './trash_restore.mjs?cut=round1144';
-import {captureEditorClipboard,pasteEditorClipboard} from './mixed_clipboard.mjs?cut=round1144';
+import {planarMeasurementTypes,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round1206';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
+import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1206';
+import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1206';
+import {restoreDeletedEntry} from './trash_restore.mjs?cut=round1206';
+import {captureEditorClipboard,pasteEditorClipboard} from './mixed_clipboard.mjs?cut=round1206';
 import {plotDetailPreset,applyPlotDetailPreset} from './plot_detail_presets.mjs?cut=round1144';
 import {spatialAutomaticName} from './spatial_naming.mjs?cut=round1144';
-import {spatialLockedIds,spatialTranslationPlan,spatialGroupTranslationPlan,spatialTranslatedPoints,spatialSnapExclusions,nearestSpatialSnap,spatialEdgeSnap,spatialRoundSnap,spatialSelectionKey,editorSelectionInventory,invertedEditorSelection,spatialSelectionInventory,spatialSelectionTransition,spatialDeletionPlan,planarDeletionPlan} from './spatial_interaction.mjs?cut=round1144';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1144';
-import {submitAlgebra,spatialInputName,spatialConstructionExpression,applySpatialConstructionExpression} from './construction_expression3d.mjs?cut=round1144';
+import {spatialLockedIds,spatialTranslationPlan,spatialGroupTranslationPlan,spatialTranslatedPoints,spatialSnapExclusions,nearestSpatialSnap,spatialEdgeSnap,spatialRoundSnap,spatialSelectionKey,editorSelectionInventory,invertedEditorSelection,spatialSelectionInventory,spatialSelectionTransition,spatialDeletionPlan,planarDeletionPlan} from './spatial_interaction.mjs?cut=round1206';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1206';
+import {submitAlgebra,spatialInputName,spatialConstructionExpression,applySpatialConstructionExpression} from './construction_expression3d.mjs?cut=round1206';
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
-import {spatialInspectorMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1175';
+import {spatialInspectorMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1206';
 import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round1144';
 import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit,projectedPlotHits} from './geometry3d_depth.mjs?cut=round1144';
 import {spatialConstructionPaths,resolveSpatialConstruction,spatialRegularPolygon,spatialQuadrilateral,spatialOrientedCircle,spatialTriangleCenter,spatialCircumsphere,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
-import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialToolAccepts,spatialToolCandidates,spatialPlotIntersectionCandidates,spatialPlotSectionCandidates,spatialRelationAccepts,spatialToolArity,spatialPointType,spatialFillable,spatialFillEnabled,spatialFillColor} from './geometry3d_model.mjs?cut=round1144';
-import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round1144';
+import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialToolAccepts,spatialToolCandidates,spatialPlotIntersectionCandidates,spatialPlotSectionCandidates,spatialRelationAccepts,spatialToolArity,spatialPointType,spatialFillable,spatialFillEnabled,spatialFillColor} from './geometry3d_model.mjs?cut=round1206';
+import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round1206';
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round1144';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round1144';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round1144';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1176';
-import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round1144';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1144';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1206';
+import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round1206';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1206';
 import {attachInputAssistant} from './input_assist.mjs?cut=round1144';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames,remapScalarNames} from './algebra.mjs?cut=round1144';
 import {compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1144';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
-import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1144';
-import {toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1145';
-import {planarPropertyMeasurements,planarAnnotationMeasurement,planarMeasurementLabel} from './geometry_measurements.mjs?cut=round1172';
+import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1206';
+import {toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1206';
+import {planarPropertyMeasurements,planarAnnotationMeasurement,planarMeasurementLabel} from './geometry_measurements.mjs?cut=round1206';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round1144';
 import {canvasShortcut,shortcutForTool,spatialShortcutForTool} from './keyboard_shortcuts.mjs?cut=round1144';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round1144';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round1206';
 import {shapeFromStroke} from './freehand_shapes.mjs?cut=round1144';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round1144';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round1144';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round1206';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round1206';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1144';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1206';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1181';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1206';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
-import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1144';
-import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1144';
-import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round1144';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round1144';
+import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1206';
+import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1206';
+import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round1206';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round1206';
 import {rankGeometryHits} from './geometry_pick.mjs?cut=round1144';
 import {layoutPointLabels,createLabelLayoutCache,visibleSegmentLabelAnchor} from './label_layout.mjs?cut=round1144';
-import {createWeightedCache,createPlotArtifactCache,plotArtifactKey} from './plot_cache.mjs?cut=round1144';
+import {createWeightedCache,createPlotArtifactCache,plotArtifactKey} from './plot_cache.mjs?cut=round1206';
 import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mjs?cut=round1144';
 import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round1144';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
@@ -64,10 +64,10 @@ glyph.slider='<path d="M3 12H7M13 12H21"/><circle cx="10" cy="12" r="3" fill="no
 glyph.parallelogram='<path d="M3 18L16 18L21 6L8 6Z"/><circle cx="3" cy="18" r="2" fill="currentColor"/><circle cx="16" cy="18" r="2" fill="currentColor"/><circle cx="21" cy="6" r="2" fill="currentColor"/><circle cx="8" cy="6" r="2" fill="currentColor"/>';
 glyph.line='<path d="M2 22L22 2"/><circle cx="7" cy="17" r="2" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="2" fill="currentColor" stroke="none"/>';glyph.ellipse='<ellipse cx="12" cy="12" rx="9" ry="7.2"/><circle cx="6.6" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12" r="2" fill="currentColor" stroke="none"/>'; glyph.bezier='<path d="M4 19C5 6 19 6 20 19"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="19" r="2" fill="currentColor"/>';glyph.regularPolygon='<path d="M12 1.5L21.99 8.76L18.18 20.49L5.82 20.49L2.01 8.76Z"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>';glyph.angle='<path d="M3.5 5L8.5 19H21M7 14.8Q10.6 13.8 12.6 19"/><circle cx="3.5" cy="5" r="2" fill="currentColor"/><circle cx="8.5" cy="19" r="2" fill="currentColor"/><circle cx="21" cy="19" r="2" fill="currentColor"/>';glyph.node='<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 12h8" stroke-opacity=".35"/>';glyph.morphism='<rect x="2" y="8.5" width="5" height="7" rx="1.8" stroke-opacity=".35"/><rect x="17" y="8.5" width="5" height="7" rx="1.8" stroke-opacity=".35"/><path d="M9 12H15M12 9l3 3-3 3"/>';
 glyph.arrow='<path d="M4 20L20 4M12 4H20V12"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>';
-glyph.bezier='<path d="M3 19C5 4 19 4 21 19"/><circle cx="3" cy="19" r="2" fill="currentColor"/><circle cx="5" cy="4" r="2" fill="currentColor"/><circle cx="19" cy="4" r="2" fill="currentColor"/><circle cx="21" cy="19" r="2" fill="currentColor"/>';
+glyph.bezier='<path d="M3 19C5 4 19 4 21 19"/><circle cx="3" cy="19" r="2" fill="currentColor"/><circle cx="5" cy="4" r="2" fill="currentColor" opacity=".35"/><circle cx="19" cy="4" r="2" fill="currentColor" opacity=".35"/><circle cx="21" cy="19" r="2" fill="currentColor"/>';
 glyph.midpoint='<path d="M4 20L20 4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>';
 glyph.ray='<path d="M4 20L22 2"/><circle cx="4" cy="20" r="2" fill="currentColor" stroke="none"/><circle cx="12.5" cy="11.5" r="2" fill="currentColor" stroke="none"/>' 
-glyph.perpBisector='<path d="M4 12H20M12 3V21"/><path d="M12 15H15V12"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/>'; 
+glyph.perpBisector='<path d="M4 12H20M12 3V21"/><path d="M12 9H15V12"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/>';
 glyph.circleDiameter='<circle cx="12" cy="12" r="8"/><path d="M4 12H20"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/>'; 
 glyph.circleThrough3='<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><circle cx="4" cy="12" r="2" fill="currentColor"/>';
 glyph.triangle='<path d="M12 3L21 20H3Z"/><circle cx="12" cy="3" r="2" fill="currentColor"/><circle cx="21" cy="20" r="2" fill="currentColor"/><circle cx="3" cy="20" r="2" fill="currentColor"/>';
@@ -164,7 +164,12 @@ const tangentFoot=(sign)=>[tangentCenter[0]+tangentA*tangentVector[0]-sign*tange
 const tangentFeet=[tangentFoot(-1),tangentFoot(1)];
 glyph.tangentCircle=glyphCrossSectionCircle(...tangentCenter,tangentRadius)+tangentFeet.map(p=>`<path d="M${tangentSource.join(' ')}L${p.join(' ')}"/>`).join('')+glyphDots([tangentSource,...tangentFeet]);
 // The vertices are unmarked; each focus is detached from both branches.
-glyph.hyperbola='<path d="M2 4Q14 12 2 20M22 4Q10 12 22 20"/>'+glyphDots([[3.3,12],[20.7,12]]);
+// GD01: candidate B, sampled from x²/9 - y²/36 = 1; two exact foci.
+const hyperbolaGlyphBranch=sign=>Array.from({length:101},(_,i)=>{
+ const y=i/5-10, x=12+sign*3*Math.sqrt(1+y*y/36);
+ return `${i?'L':'M'}${x.toFixed(6)} ${(12+y).toFixed(6)}`;
+}).join('');
+glyph.hyperbola=`<path d="${hyperbolaGlyphBranch(-1)}${hyperbolaGlyphBranch(1)}"/>`+glyphDots([[12-Math.hypot(3,6),12],[12+Math.hypot(3,6),12]]);
 // No hollow image point or cross: every transformation uses filled points.
 glyph.translation='<path d="M1.5 6H16M8 18H22.5"/>'+glyphDots([[1.5,6],[16,6],[8,18],[22.5,18]]);
 glyph.reflection='<path d="M12 2V22M4 12H20"/>'+glyphDots([[5,12],[19,12]]);
@@ -189,7 +194,7 @@ for(const type of Object.keys(glyph))glyph[type]=glyph[type].replace(/<circle\b[
  return /\bstroke="[^"]+"/.test(scaled)?scaled.replace(/\bstroke="[^"]+"/,'stroke="none"'):scaled.replace(/\/>$/,' stroke="none"/>');
 });
 // Inversion: canonical markers; the exterior marker is secondary.
-glyph.circleInversion=glyph.circleInversion.replace('r="8"/>','r="8" opacity=".35"/>').replace(glyphDot(...inversionGlyphFar),glyphDot(...inversionGlyphFar).replace('/>',' opacity=".35"/>'));
+glyph.circleInversion=glyph.circleInversion.replace('r="8"/>','r="8" opacity=".35"/>').replace(glyphDot(...inversionGlyphFar),glyphDot(...inversionGlyphFar).replace('/>',' opacity=".65"/>'));
 // Spatial glyphs are separate from the established 2D palette. Equivalent
 // tools resolve to the exact shared 2D SVG, not a redrawn approximation.
 const spatialGlyphAliases=Object.freeze({plotSectionSegment:'segment',plotSectionCircle:'circleThrough3',linePlotIntersection:'intersection',pointOnPlot:'pointOnObject',plotTangent:'line',plotNormal:'line',plotTangentPlane:'plane',intersectionPoints:'circleIntersection',circle:'circleThrough3',lineIntersection:'intersection',lineCircleIntersection:'circleIntersection',distanceMeasurement:'fixedLength',angleMeasurement:'angle',translatedPoint:'translation',rotatedPoint:'rotation',axialReflection:'reflection',dilatedPoint:'dilation'});
@@ -209,8 +214,8 @@ const spatialGlyphs=Object.freeze({
  plotNormal:'<path d="M2 17Q12 9 22 17" opacity=".35"/><path d="M4 20Q12 13 20 20" opacity=".35"/><path d="M12 13V2" stroke-width="2.5"/><circle cx="12" cy="13" r="2.8" fill="currentColor" stroke="none"/>',
  plotTangentPlane:`<path d="M2 19Q12 9 22 19" opacity=".35"/><path d="M4 22Q12 15 20 22" opacity=".35"/><path d="${planeGlyphPath(1,19,23,9)}" fill="currentColor" fill-opacity=".23"/><circle cx="12" cy="14" r="2.8" fill="currentColor" stroke="none"/>`,
  crossSection:sectionGlyph(),
- reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}" opacity=".65"/><path d="M12 2V22" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
- pointReflection:'<path d="M3 21L21 3" opacity=".65"/><path d="M6 12L12 18M12 6L18 12"/><circle cx="3" cy="21" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="21" cy="3" r="2.8" fill="currentColor" stroke="none"/>',
+ reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}" opacity=".35"/><path d="M12 2V22" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
+ pointReflection:'<path d="M3 21L21 3" opacity=".65"/><path d="M6 12L12 18M12 6L18 12" opacity=".35"/><circle cx="3" cy="21" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="21" cy="3" r="2.8" fill="currentColor" stroke="none"/>',
 
  surfaceAreaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" fill="currentColor" fill-opacity=".23"/>`,
  volumeMeasurement:'<path d="M1 8L7 2H22L16 8ZM16 8L22 2V17L16 23ZM1 8H16V23H1Z" fill="currentColor" fill-opacity=".23" stroke="none"/><path d="M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2"/>',
@@ -220,7 +225,7 @@ const spatialGlyphs=Object.freeze({
  camera:'<path d="M20 8A9 9 0 1 0 21 14M15 8H20V3"/>',
  plane:`<path d="${planeGlyphPath(0,22,24,2)}" fill="currentColor" fill-opacity=".23"/>`+glyphDots([[8,15],[13,7],[14,17]]),
  sphere:'<circle cx="12" cy="12" r="9"/><path d="M3 12A9 5.2 0 0 1 21 12" opacity=".35"/><path d="M3 12A9 5.2 0 0 0 21 12"/>'+glyphDots([[12,12],[21,12]]),
- normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}" fill="currentColor" fill-opacity=".23" opacity=".35"/><path d="M12 3V17" stroke-width="2.5"/><path d="M12 13H16V17H12"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>`,
+ normalPlane:`<path d="${planeGlyphPath(1,22,23,10)}" fill="currentColor" fill-opacity=".23" opacity=".35"/><path d="M12 3V16.6" stroke-width="2.5"/><path d="M12 13H16V17H12"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/>`,
  linePlaneIntersection:`<path d="${planeGlyphPath(2,18,22,8)}" opacity=".35"/><path d="M12 2V22" opacity=".35"/><circle cx="12" cy="13" r="2.8" fill="currentColor" stroke="none"/>`,
  planeIntersection:`<path d="${planeGlyphPath(1,17,23,7)}" opacity=".35"/><path d="M4 3H20V21H4Z" opacity=".35"/><path d="M4 12H20" stroke-width="2.5"/>`,
  lineSphereIntersection:'<circle cx="12" cy="12" r="8" opacity=".35"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(90 12 12)" opacity=".35"/><path d="M2 12H22" opacity=".35"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
@@ -230,7 +235,7 @@ const spatialGlyphs=Object.freeze({
  perpendicularPlane:`<path d="${planeGlyphPath(1,20,23,9)}" fill="currentColor" fill-opacity=".23"/><path d="M12 1V16H16V12H12" opacity=".65"/><circle cx="8" cy="16" r="2.8" fill="currentColor" stroke="none"/>`,
  tangentPlane:`<circle cx="12" cy="14" r="8" opacity=".35"/><ellipse cx="12" cy="14" rx="8" ry="3" opacity=".35"/><path d="${planeGlyphPath(0,10,24,0)}" fill="currentColor" fill-opacity=".23"/><circle cx="12" cy="6" r="2.8" fill="currentColor" stroke="none"/>`,
  bisectorPlane:`<path d="${planeGlyphPath(1,17,23,7)}" fill="currentColor" fill-opacity=".23"/><path d="M12 2V22" opacity=".35"/><path d="M9.5 9.5H14.5" opacity=".65"/><path d="M9.5 14.5H14.5" opacity=".65"/><circle cx="12" cy="2" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="22" r="2.8" fill="currentColor" stroke="none"/>`,
- regularSolid:'<path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
+ regularSolid:'<path d="M12 1L9 10L12 23M1 12L9 10L23 12" opacity=".35"/><path d="M12 1L1 12L12 23L23 12ZM12 1L15 14L12 23M1 12L15 14L23 12"/>',
  polytope:'<path d="M2 8L8 2L20 3L24 10L15 13L6 12ZM2 8L6 12L5 21L1 16ZM6 12L15 13L18 24L5 21ZM15 13L24 10L24 19L18 24Z"/>',
  tetrahedron:'<path d="M2 14H22" opacity=".35"/><path d="M12 2L2 14L12 23L22 14ZM12 2V23"/>',
  cuboid:'<path d="M8 2V16H22M2 22L8 16" opacity=".35"/><path d="M2 8H16V22H2ZM2 8L8 2H22V16L16 22M16 8L22 2"/>',
@@ -247,15 +252,15 @@ Object.assign(glyph,{
  areaMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" fill="currentColor" fill-opacity=".23"/>`,
  perimeterMeasurement:`<path d="${planeGlyphPath(1,21,23,3)}" stroke-width="2.8"/>`,
  arcLengthMeasurement:'<circle cx="12" cy="13" r="9" opacity=".35"/><path d="M4.206 8.5A9 9 0 0 1 19.794 8.5" stroke-width="2.8"/>'+glyphDots([[4.206,8.5],[19.794,8.5]]),
- slopeMeasurement:'<path d="M2 21L22 3"/><path d="M2 21H22V3" stroke-dasharray="2.5 2" opacity=".65"/><path d="M17 21V16H22"/>'
+ slopeMeasurement:'<path d="M2 21L22 3"/><path d="M2 21H22V3" stroke-dasharray="2.5 2" opacity=".35"/><path d="M17 21V16H22" opacity=".35"/>'
 });
 // Geometry glyph role styling: reference elements fade, constructed elements stay opaque.
 Object.assign(glyph,{
  angle:angleBase.replace('/>',' opacity=".65"/>')+angleArc(6)+angleDots,
  midpoint:'<path d="M4 20L20 4" opacity=".35"/><circle cx="4" cy="20" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="20" cy="4" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
- perpBisector:'<path d="M4 12H20" opacity=".35"/><path d="M12 3V21"/><path d="M12 15H15V12"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ perpBisector:'<path d="M4 12H20" opacity=".35"/><path d="M12 3V21"/><path d="M12 9H15V12"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
  parallelThrough:'<path d="M2 7L22 7"/><path d="M2 18L22 18" opacity=".35"/><circle cx="12" cy="7" r="2.8" fill="currentColor" stroke="none"/>',
- perpendicularThrough:'<path d="M2 18H22" opacity=".35"/><path d="M12 2V22"/><path d="M12 15H15V18"/><circle cx="12" cy="7" r="2.8" fill="currentColor" stroke="none"/>',
+ perpendicularThrough:'<path d="M3 19H21" opacity=".35"/><path d="M12 3V19"/><path d="M12 15H16V19"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2.8" fill="currentColor" stroke="none" opacity=".35"/>',
  circleCircleIntersection:'<circle cx="8" cy="12" r="7" opacity=".35"/><circle cx="16" cy="12" r="7" opacity=".35"/><circle cx="12" cy="6.26" r="2.8" fill="currentColor" stroke="none"/><circle cx="12" cy="17.74" r="2.8" fill="currentColor" stroke="none"/>',
  circleIntersection:'<circle cx="12" cy="12" r="8" opacity=".35"/><path d="M2 12H22" opacity=".35"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
  angleBisector:'<path d="M6 5V19H20" opacity=".35"/><path d="M6 19L17 8"/><circle cx="6" cy="5" r="2.8" fill="currentColor" stroke="none"/><circle cx="6" cy="19" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="19" r="2.8" fill="currentColor" stroke="none"/>',
@@ -265,10 +270,10 @@ Object.assign(glyph,{
  tangentCircle:glyphCrossSectionCircle(...tangentCenter,tangentRadius).replace('/>',' opacity=".35"/>')+tangentFeet.map(p=>`<path d="M${tangentSource.join(' ')}L${p.join(' ')}"/>`).join('')+glyphDots([tangentSource,...tangentFeet]),
  parabola:'<path d="M3 11.2Q12 18.4 21 11.2"/><path d="M2 20H22" opacity=".35"/><circle cx="12" cy="8" r="2.8" fill="currentColor" stroke="none"/>',
  generalIntersection:'<path d="M2 17Q12 5 22 17M3 5Q12 17 21 5" opacity=".35"/><circle cx="12" cy="11" r="2.8" fill="currentColor" stroke="none"/>',
- reflection:'<path d="M12 2V22"/><path d="M4 12H20" opacity=".65"/><circle cx="5" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="19" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
- rotation:'<path d="M2.4 15A10.8 10.8 0 0 1 21.6 15" opacity=".65"/><circle cx="12" cy="19.92" r="2.8" fill="currentColor" stroke="none"/><circle cx="2.4" cy="15" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="21.6" cy="15" r="2.8" fill="currentColor" stroke="none"/>',
- translation:'<path d="M1.5 6H16" opacity=".35"/><path d="M8 18H22.5"/><circle cx="1.5" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="16" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="8" cy="18" r="2.8" fill="currentColor" stroke="none"/><circle cx="22.5" cy="18" r="2.8" fill="currentColor" stroke="none"/>',
- dilation:'<path d="M4 12H21" opacity=".65"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none"/><circle cx="11" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="21" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ reflection:'<path d="M12 2V22" opacity=".35"/><path d="M4 12H20" opacity=".65"/><circle cx="5" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="19" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
+ rotation:'<path d="M2.4 15A10.8 10.8 0 0 1 21.6 15" opacity=".65"/><circle cx="12" cy="19.92" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="2.4" cy="15" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="21.6" cy="15" r="2.8" fill="currentColor" stroke="none"/>',
+ translation:'<path d="M1.5 6H16" opacity=".65"/><path d="M8 18H22.5"/><circle cx="1.5" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="16" cy="6" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="8" cy="18" r="2.8" fill="currentColor" stroke="none"/><circle cx="22.5" cy="18" r="2.8" fill="currentColor" stroke="none"/>',
+ dilation:'<path d="M4 12H21" opacity=".65"/><circle cx="4" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".35"/><circle cx="11" cy="12" r="2.8" fill="currentColor" stroke="none" opacity=".65"/><circle cx="21" cy="12" r="2.8" fill="currentColor" stroke="none"/>',
  fixedLength:'<path d="M4 20L20 4" opacity=".65"/><path d="M9 12L12 15" stroke-width="2.5"/><path d="M12 9L15 12" stroke-width="2.5"/><circle cx="4" cy="20" r="2.8" fill="currentColor" stroke="none"/><circle cx="20" cy="4" r="2.8" fill="currentColor" stroke="none"/>',
  plotTangent:'<path d="M3 19Q12 1 21 19" opacity=".35"/><path d="M3 10H21" stroke-width="2.5"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/>',
  plotNormal:'<path d="M3 19Q12 1 21 19" opacity=".35"/><path d="M12 2V22" stroke-width="2.5"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/>',
@@ -3447,9 +3452,13 @@ function syncPlotModeControl(){
  const placeholders={function:'sin(x)',parametric:`cos(${symbol.value})`,implicit:'x^2+y^2=1',vectorField:'-y',domainColoring:'z^2+1',domain3d:'z^2+1',surface3d:'sin(x)*cos(y)',parametric3d:'cos(u)*sin(v)',parametricCurve3d:'cos(t)',implicit3d:'x^2+y^2+z^2=4',vector3d:'-y'};
  plotInput.placeholder=placeholders[mode]||'Expression';plotY.placeholder=['parametric','parametricCurve3d'].includes(mode)?`sin(${symbol.value})`:mode==='vectorField'?'x':mode==='parametric3d'?'sin(u)*sin(v)':'x';
  plotZ.placeholder=mode==='parametricCurve3d'?'t/3-pi':mode==='parametric3d'?'cos(v)':'z';
- plotInput.setAttribute('aria-label',translated(mode==='vectorField'?'X(x, y) =':['domainColoring','domain3d'].includes(mode)?'F(z) =':['parametric','parametricCurve3d'].includes(mode)?`x(${symbol.value}) =`:three?'3D first component':'Function or construction command',uiPrefs.language));
- plotY.setAttribute('aria-label',translated(mode==='vectorField'?'Y(x, y) =':['parametric','parametricCurve3d'].includes(mode)?`y(${symbol.value}) =`:three?'3D second component':'Second component',uiPrefs.language));
- plotZ.setAttribute('aria-label',translated(mode==='parametricCurve3d'?'z(t) =':'Third component',uiPrefs.language));
+ const inputLabels={function:['Function or construction command'],implicit:['F(x, y) ='],
+  parametric:['x(t) =','y(t) ='],vectorField:['X(x, y) =','Y(x, y) ='],domainColoring:['F(z) ='],
+  surface3d:['f(x, y) ='],parametric3d:['x(u, v) =','y(u, v) =','z(u, v) ='],
+  parametricCurve3d:['x(t) =','y(t) =','z(t) ='],implicit3d:['F(x, y, z) ='],
+  vector3d:['X(x, y, z) =','Y(x, y, z) =','Z(x, y, z) ='],domain3d:['F(z) =']};
+ const labels=inputLabels[mode]??[];
+ [plotInput,plotY,plotZ].forEach((input,index)=>input.setAttribute('aria-label',translated(labels[index]??['Function or construction command','Second component','Third component'][index],uiPrefs.language)));
 }
 // Auto orbit is a single camera edit, never a stream of history entries.
 function syncAutoOrbitButton(){

@@ -1,4 +1,4 @@
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
 
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
 /** Round 55 deployment contract: generalCrossings is a required named export.

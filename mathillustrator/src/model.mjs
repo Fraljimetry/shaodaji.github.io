@@ -1,5 +1,5 @@
-import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs';
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
+import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round1206';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
 import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
 import {clone} from './project_snapshot.mjs?cut=round1144';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round1144';
@@ -7,11 +7,11 @@ import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlot
 import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round1144';
 export {xmlTextSafe} from './object_naming.mjs?cut=round1144';
 import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1144';
-import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round1144';
+import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round1206';
 import {compileRegionCondition} from './region_condition.mjs?cut=round1144';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
-import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1144';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round1144';
+import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1206';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round1206';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1144';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments

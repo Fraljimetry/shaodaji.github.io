@@ -1,3 +1,4 @@
+import {curveParameterNames} from './plot_modes.mjs?cut=round1144';
 /** Weighted LRU shared by rendering artifacts and world meshes. */
 export function createWeightedCache({maxEntries,maxWeight,weight}){
  if(!Number.isSafeInteger(maxEntries)||maxEntries<0||!Number.isSafeInteger(maxWeight)||maxWeight<0)
@@ -35,8 +36,22 @@ export function samplingKey(value){
  return JSON.stringify(value,(_key,v)=>Object.is(v,-0)?"~negative-zero":
   typeof v==="string"&&v.startsWith("~")?"~"+v:v);
 }
+/** Match the evaluator's lexical rules, including implicit multiplication and
+ * independent-variable shadowing. Unknown plot kinds retain all parameters. */
+export function planarSamplingParameters(plot,parameters){
+ const specs={function:[['x'],[plot.expr]],implicit:[['x','y'],[plot.expr]],
+  domainColoring:[['z','i'],[plot.expr]],parametric:plot.polar?[['t'],[plot.rExpr]]:
+   [plot.parameter?[plot.parameter]:['u','v'],[plot.xExpr,plot.yExpr]]};
+ if(!Object.hasOwn(specs,plot.type))return parameters;const spec=specs[plot.type];
+ const [variables,expressions]=spec,names=Object.keys(parameters),used=new Set();
+ try{for(const expression of expressions)for(const part of expression.split('='))
+  for(const name of curveParameterNames(part,variables,names))used.add(name);}
+ catch{return parameters;} // Preserve conservative identity for malformed legacy input.
+ return Object.fromEntries([...used].sort().map(name=>[name,parameters[name]]));
+}
 /** Explicit sampling dependencies; appearance and selection are not sampling inputs. */
 export function plotArtifactKey(plot,parameters,settings,view,size,pixelBudget){
+ parameters=planarSamplingParameters(plot,parameters);
  if(plot.type==='domainColoring'||(plot.type==='implicit'&&plot.colorRange===true))return samplingKey([
   plot.type==='implicit'?'implicit-color-range':'domainColoring',plot.expr,plot.region,plot.resolution??768,
   plot.colorMode??(plot.type==='implicit'?'range':'phase-modulus'),plot.regionCondition||'',parameters,pixelBudget]);

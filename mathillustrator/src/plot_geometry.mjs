@@ -89,6 +89,19 @@ export function recognizedPlotGeometry(o){
   const r=Math.abs(p[0]);return r>0?{kind:'circle',center:[0,0],radius:r}:null;
  }
  const t=o.parameter||'t',x=clean(o.xExpr),y=clean(o.yExpr);
+ // x/y in a parametric expression are not independent parameters. They may
+ // be slider names, so treating x as the polynomial's parameter is unsound.
+ const variables=o.parameter?[o.parameter]:['u','v'];
+ const toPolynomial=source=>{
+  try{
+   const tokens=curveExpressionTokens(source,variables);
+   if(tokens.some(token=>token.kind==='word'&&!variables.includes(token.value)&&!['pi','e','phi'].includes(token.value)))return null;
+   let normalized=source;
+   for(const token of tokens.slice().reverse())if(token.kind==='word'&&variables.includes(token.value))
+    normalized=normalized.slice(0,token.start)+'x'+normalized.slice(token.end);
+   return polynomial2(normalized);
+  }catch{return null;}
+ };
  // Full circles with simple translated/scaled sine/cosine components.
  const component=(source)=>{
   const match=source.match(/^([+-]?(?:(?:\d+(?:\.\d*)?|\.\d+)\*?)?)(sin|cos)\((t|u|v)\)([+-](?:\d+(?:\.\d*)?|\.\d+))?$/);
@@ -98,11 +111,10 @@ export function recognizedPlotGeometry(o){
   return Number.isFinite(factor)&&Number.isFinite(offset)?{factor,kind:match[2],offset}:null;
  };
  const xc=component(x),yc=component(y);
- if(fullTurn(o)&&xc&&yc&&xc.kind!==yc.kind&&Math.abs(xc.factor)===Math.abs(yc.factor)&&xc.factor!==0)
+ if(o.parameter&&fullTurn(o)&&xc&&yc&&xc.kind!==yc.kind&&Math.abs(xc.factor)===Math.abs(yc.factor)&&xc.factor!==0)
   return {kind:'circle',center:[xc.offset,yc.offset],radius:Math.abs(xc.factor)};
  // Linear parameter components yield finite line segments (not infinite lines).
- const px=polynomial2(x.replace(new RegExp(`\\b${t}\\b`,'g'),'x'));
- const py=polynomial2(y.replace(new RegExp(`\\b${t}\\b`,'g'),'x'));
+ const px=toPolynomial(o.xExpr),py=toPolynomial(o.yExpr);
  if(!px||!py||[px,py].some(p=>[p[2],p[3],p[4],p[5]].some(v=>!zero(v))))return null;
  const dx=px[1],dy=py[1],norm=Math.hypot(dx,dy);if(norm===0)return null;
  return {kind:'line',a:[px[0]+dx*o.tMin,py[0]+dy*o.tMin],d:[dx/norm,dy/norm],domain:'segment',length:norm*(o.tMax-o.tMin)};
@@ -110,7 +122,7 @@ export function recognizedPlotGeometry(o){
 
 // RF03: mathematical differential at an intrinsic parameter (or an implicit
 // curve point). Rendering samples are deliberately not accepted as input.
-import {parseCurveExpression,parseParametric,parseImplicit} from './plot_modes.mjs?cut=round1144';
+import {parseCurveExpression,parseParametric,parseImplicit,curveExpressionTokens} from './plot_modes.mjs?cut=round1144';
 import {planarPlotAdmits} from './region_condition.mjs?cut=round1144';
 function differentialSlope(fn,t,lo=-Infinity,hi=Infinity){
  const p=fn(t),h=Math.min(1e-5*Math.max(1,Math.abs(t)),(hi-lo)/16);

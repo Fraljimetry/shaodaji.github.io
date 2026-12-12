@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         page.locator('#scene3d-enable').check()
         for name in ('sphere', 'tetrahedron', 'cuboid', 'prism', 'cylinder', 'cone'):
             assert spatial(name).locator('path[opacity=".35"]').count() == 1, name
-        assert spatial('normalPlane').locator('path[stroke-width="2.5"]').get_attribute('d') == 'M12 3V17'
+        assert spatial('normalPlane').locator('path[stroke-width="2.5"]').get_attribute('d') == 'M12 3V16.6'
         assert spatial('normalPlane').locator('path[fill-opacity][opacity=".35"]').count() == 1
         assert spatial('triangleCenter').locator('circle[fill="currentColor"][r="2.8"]').count() == 4
         print('Round 1201 glyph styles verified')

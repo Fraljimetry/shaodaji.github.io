@@ -1,6 +1,6 @@
-import {clone,get,validateDoc} from './model.mjs?cut=round1144';
+import {clone,get,validateDoc} from './model.mjs?cut=round1206';
 import {recalculateAlgebra} from './algebra.mjs?cut=round1144';
-import {newScene3D} from './plot3d.mjs?cut=round1144';
+import {newScene3D} from './plot3d.mjs?cut=round1206';
 
 /** Stage the complete deleted snapshot before committing. In particular,
  * restoring a slider must not reuse a spatial object's ID or input name. */
