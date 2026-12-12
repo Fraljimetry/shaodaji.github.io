@@ -16,7 +16,7 @@ import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs
 import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round1063';
 import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round315';
 import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round1063';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1078';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1088';
 import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round1078';
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1078';
 import {attachInputAssistant} from './input_assist.mjs?cut=round1072';
@@ -36,7 +36,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round448';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1078';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1063';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1072';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1067';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1088';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round54';
 import {tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1078';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round975';
@@ -291,18 +291,12 @@ const selectedIds=new Set();
 const constructionEmphasis=new Set(); // transient reference highlighting, never persisted
 let gridSnapOverride=null; // transient tool-context preference, never written into project JSON
 let draftMeasure=null,draftReference=null,trash=[],doc=newDoc(),selected=null,tool='select',drag=null,draftStart=null,draftPoints=[],hover=null,view={cx:0,cy:0,scale:48},size={w:900,h:600},saveTimer=null,dirty=false,lastRender=0,frame=0,draftNode=null,lastStored=null,storageConflict=false,documentRevision=0,documentGeneration=0;
-const STORAGE='mathillustrator-project-v1',SETTINGS='mathillustrator-ui-v1',TRASH='mathillustrator-trash-v1';
-/** Existing editor choice wins; otherwise follow the site theme key when present. */
+const STORAGE='mathillustrator-project-v1',TRASH='mathillustrator-trash-v1';
+/** Global site preferences are authoritative; legacy values are migrated at startup. */
 // Keep this breakpoint aligned with the responsive stylesheet.
 const MOBILE_LAYOUT_QUERY = '(max-width:700px), (pointer:coarse)';
 
-function initialSiteTheme(){
- try{const own=JSON.parse(localStorage.getItem(SETTINGS)||'{}').theme;if(['light','dark'].includes(own))return own;}catch{}
- for(const name of ['theme','site-theme','shaodaji-theme','shaodaji_theme']){
-  try{const raw=localStorage.getItem(name);if(raw){const value=raw.replace(/^\"|\"$/g,'').toLowerCase();if(['dark','light'].includes(value))return value;}}catch{}
- }
- return 'dark'; // The site's default navy appearance; the user's explicit choice remains authoritative.
-}
+function initialSiteTheme(){return window.readSuitePreference('theme');}
 let selected3d=null, selectedSlider=null, cameraDrag=null;
 let selectedPlotIds=[],selectedSliderIds=[];
 function setSliderSelection(ids){selectedSliderIds=[...new Set(ids)];selectedSlider=selectedSliderIds.at(-1)??null;}
@@ -2196,6 +2190,8 @@ function removeSpatialOperand(){
  clearSpatialPlacement();scheduleRender();
 }
 function render(){
+ const zoomText=`${Number((100*(in3D()?doc.scene3d.options.zoom:view.scale/48)).toPrecision(3))}%`;
+ if($('zoom-reset').textContent!==zoomText)$('zoom-reset').textContent=zoomText;
  const parameterMode=$('geometry3d-tool').value;
  $('geometry3d-parameter-field').hidden=!spatialParameterizedTool(parameterMode);
  $('geometry3d-parameter-label').textContent=parameterMode==='rotatedPoint'?'Angle (rad)':'Scale factor';
@@ -3490,8 +3486,12 @@ function setupSettings(){
   update(()=>set3DFixRegion(doc.scene3d,enabled));
  };
  $('scene3d-enable').onchange=()=>{setHoverPick(null);const state=$('scene3d-enable').checked;const success=update(()=>{if(state&&!doc.scene3d)doc.scene3d=newScene3D();doc.settings.plot3dEnabled=state;setSelectedPlots([]);spatialSelected=null;selected=null;selectedIds.clear();setSliderSelection(selectedSlider?[selectedSlider]:[]);});if(success){sync3DInterface();const panel=$('panel-sections');panel.scrollTop=panel.scrollHeight;const outer=panel.closest('.rightpanel');if(outer)outer.scrollTop=outer.scrollHeight;}};
- const theme=$('theme');theme.value=initialSiteTheme();
- document.documentElement.dataset.theme=theme.value;theme.onchange=()=>{document.documentElement.dataset.theme=theme.value;safeStorageSet(SETTINGS,JSON.stringify({theme:theme.value}));};
+ const theme=$('theme'), headerTheme=$('header-theme');
+ function applyTheme(value,persist=false){theme.value=value;document.documentElement.dataset.theme=value;refreshThemeButton();if(persist)safeStorageSet('shaoda-theme',value);}
+ function refreshThemeButton(){const dark=theme.value==='dark',zh=uiPrefs.language==='zh';const label=zh?(dark?'切换至浅色主题':'切换至深色主题'):(dark?'Switch to light theme':'Switch to dark theme');headerTheme.firstElementChild.textContent=dark?'☀':'☾';headerTheme.title=label;headerTheme.setAttribute('aria-label',label);}
+ applyTheme(initialSiteTheme());theme.onchange=()=>applyTheme(theme.value,true);headerTheme.onclick=()=>applyTheme(theme.value==='dark'?'light':'dark',true);
+ window.addEventListener('storage',e=>{if(e.key===null||e.key==='shaoda-theme')applyTheme(initialSiteTheme());});
+ window.addEventListener('suite-language-change',refreshThemeButton);
 }
 // Build a spatial index only once per settled document and viewport. During
 // pointer drag, source anchors may be temporarily mutable, but the index is not
@@ -4744,9 +4744,10 @@ function trapDialogTab(e,overlay){
  if(e.shiftKey&&(active===first||!overlay.contains(active))){e.preventDefault();last.focus();}
  else if(!e.shiftKey&&(active===last||!overlay.contains(active))){e.preventDefault();first.focus();}
 }
-function savePrefs(){try{localStorage.setItem('mathillustrator-layout-v1',JSON.stringify(uiPrefs));}catch{notice('Layout preferences could not be saved.');}}
+function savePrefs(){try{localStorage.setItem('mathillustrator-layout-v1',JSON.stringify({...uiPrefs,language:undefined}));}catch{notice('Layout preferences could not be saved.');}}
 function setupInterface(){
  try{const prefs=JSON.parse(localStorage.getItem('mathillustrator-layout-v1')||'{}');if(prefs&&typeof prefs==='object')uiPrefs={...uiPrefs,...prefs};}catch{}
+ uiPrefs.language=window.readSuitePreference('language');
  // Retire preferences whose controls no longer exist; do not persist stale toggles.
  for(const key of ['showCoordinates','reduceMotion','essentialGeometry','showTooltips','autoDiagramLabels'])delete uiPrefs[key];
  const fontMap={system:'system-ui, sans-serif',serif:'Georgia, serif',sans:'Arial, sans-serif',mono:'Consolas, monospace',verdana:'Verdana, sans-serif',trebuchet:'Trebuchet MS, sans-serif',palatino:'Palatino Linotype, serif',times:'Times New Roman, serif'};
@@ -4756,14 +4757,13 @@ function setupInterface(){
  for(const [id,key] of [['selection-preview','selectionPreview'],['fast-3d-orbit','fast3DOrbit']]){
   const input=$(id);input.checked=uiPrefs[key]!==false;input.onchange=()=>{uiPrefs[key]=input.checked;savePrefs();if(key==='fast3DOrbit')scheduleRender();else setHoverPick(null);};
  }
- function applyLanguage(){closeObjectMenu();document.documentElement.lang=uiPrefs.language==='zh'?'zh':'en';localizeUI(document.documentElement,uiPrefs.language);updateModeLabel(tool);syncPlotModeControl();renderProperties();setRenderInfo(renderInfoSource);$('autosave-info').textContent=translated(saveStatusSource,uiPrefs.language);syncSelectedObjectFillControls();}
+ function applyLanguage(){closeObjectMenu();document.documentElement.lang=uiPrefs.language==='zh'?'zh-CN':'en';document.documentElement.dataset.lang=uiPrefs.language;window.dispatchEvent(new Event('suite-language-change'));localizeUI(document.documentElement,uiPrefs.language);updateModeLabel(tool);syncPlotModeControl();renderProperties();setRenderInfo(renderInfoSource);$('autosave-info').textContent=translated(saveStatusSource,uiPrefs.language);syncSelectedObjectFillControls();}
  $('ui-language').value=uiPrefs.language==='zh'?'zh':'en';
  const languageSwitch=$('ui-language');
  languageSwitch.title='Click once to switch English / 中文';
  languageSwitch.addEventListener('pointerdown',event=>{if(event.button===0){event.preventDefault();}});
  languageSwitch.addEventListener('click',event=>{if(event.detail!==0){languageSwitch.value=languageSwitch.value==='zh'?'en':'zh';languageSwitch.dispatchEvent(new Event('change',{bubbles:true}));}});
  languageSwitch.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();languageSwitch.value=languageSwitch.value==='zh'?'en':'zh';languageSwitch.dispatchEvent(new Event('change',{bubbles:true}));}});
- $('ui-language').onchange=()=>{uiPrefs.language=$('ui-language').value;savePrefs();applyLanguage();renderList();};
  syncGeometryVisibility();
  // The docked Properties disclosure is exclusively owned by setupPropertiesLayout.
  // A second click handler here used to toggle the pane back open immediately.
@@ -4900,7 +4900,9 @@ function setupInterface(){
  // Language is switched after buttons are generated; update mutable labels
  // explicitly rather than relying on cached DOM localization attributes.
  const previousLanguage=applyLanguage;
- $('ui-language').onchange=()=>{uiPrefs.language=$('ui-language').value;savePrefs();previousLanguage();for(const section of allSections){section.refreshDisclosure();section.refreshGrip?.();}renderList();};
+ function changeLanguage(value,persist=false){uiPrefs.language=value;$('ui-language').value=value;if(persist)safeStorageSet('shaoda-language',value);previousLanguage();for(const section of allSections){section.refreshDisclosure();section.refreshGrip?.();}renderList();}
+ $('ui-language').onchange=()=>changeLanguage($('ui-language').value,true);
+ window.addEventListener('storage',e=>{if(e.key===null||e.key==='shaoda-language')changeLanguage(window.readSuitePreference('language'));});
 }
 /** Resizing affects local UI preferences only; it never edits the scene. */
 function setupPanelResizing(mobile){
@@ -5172,6 +5174,10 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
    else trapDialogTab(e,$('export-menu'));
    return;
   }
+  if(!e.repeat&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)){
+   if(e.key.toLowerCase()==='o'){e.preventDefault();$('open').click();return;}
+   if(e.key.toLowerCase()==='f'){e.preventDefault();if($('left-collapse').getAttribute('aria-expanded')!=='true')$('left-collapse').click();setObjectInputMode('find');return;}
+  }
   if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
   const mod=e.ctrlKey||e.metaKey;
   const drawingFocus=document.activeElement===document.body||document.activeElement===$('drawing')||document.activeElement?.classList?.contains('object');
@@ -5268,11 +5274,9 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  $('new').onclick=()=>{if(!localizedConfirm('Start a new illustration? Download the current project first if needed.'))return;update(()=>{const background=doc.settings.background;doc=newDoc();setCanvasBackground(background);selected=null;view={cx:0,cy:0,scale:48};});};
  let openRequest=0;
  $('open').onclick=()=>$('open-file').click();
- $('open-file').onchange=async e=>{
-  const file=e.target.files?.[0];if(!file)return;
+ async function openProjectFile(file){
+  if(!file)return;
   const request=++openRequest,readingRevision=documentRevision,readingGeneration=documentGeneration;
-  // Clear immediately so the same file can be selected again while reading.
-  e.target.value='';
   try{
    if(file.size>12e6)throw Error('Project JSON exceeds 12 MB safety limit.');
    const raw=await file.text();if(request!==openRequest)return;
@@ -5281,7 +5285,18 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
    if(!localizedConfirm('Replace the current illustration with this JSON project?'))return;
    if(update(()=>{doc=imported;normalizeLoadedBackground();selected=null;}))notice('Project opened.');
   }catch(err){if(request===openRequest)notice('Open failed: '+err.message);}
- };
+ }
+ $('open-file').onchange=e=>{const file=e.target.files?.[0];e.target.value='';return openProjectFile(file);};
+ // External file drops reuse the picker validation and replacement confirmation.
+ const externalFileDrag=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+ window.addEventListener('dragover',e=>{if(externalFileDrag(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+ window.addEventListener('drop',e=>{
+  if(!externalFileDrag(e))return;e.preventDefault();
+  if(!$('tikzcd-dialog').hidden||!$('export-menu').hidden)return;
+  const files=Array.from(e.dataTransfer.files||[]);
+  if(files.length!==1||!(/\.json$/i.test(files[0].name)||files[0].type==='application/json')){notice('Drop one JSON project to open it.');return;}
+  return openProjectFile(files[0]);
+ });
  // Tutorial gallery: fetch only six bundled files, validate before replacement and
  // never silently overwrite an existing or concurrently edited project.
  const galleryId=new URLSearchParams(window.location.search).get('example');

@@ -30,14 +30,16 @@ def run():
     page.set_content(inline_html(legacy_search_expanded=False),wait_until='load')
     page.evaluate('''() => {const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});}''')
     page.wait_for_function('document.querySelector("[data-tool-choice=point]") !== null')
+    assert page.locator('#object-search').is_hidden()
+    page.locator('#object-input-toggle').click()
     assert page.locator('#object-search').is_visible()
-    assert page.locator('#object-search-icon').count()==1
+    assert page.locator('#object-find-icon').count()==1
     assert page.locator('#delete').count()==0
     for source in ('A=(0,0)','B=(2,0)','Segment(A,B)'):
         cmd(page,source)
     assert len(objects(page))==3
-    # Search is always visible; Escape clears the active filter without hiding it.
-    assert page.locator('#object-search-icon').get_attribute('aria-hidden')=='true'
+    # Find mode: Escape clears the active filter without hiding it.
+    assert page.locator('#object-find-icon').get_attribute('aria-hidden')=='true'
     page.locator('#object-search').fill('not-here')
     assert page.locator('#objects .object').count()==0
     page.locator('#object-search').press('Escape')
@@ -124,7 +126,10 @@ def run():
         assert bounds['x']>=0 and bounds['x']+bounds['width']<=width
         assert bounds['y']>=0 and bounds['y']+bounds['height']<=780
         page.keyboard.press('Escape')
-        assert not page.evaluate("document.body.classList.contains('mobile-left-open')"), 'Escape should dismiss the mobile drawer'
+        assert page.locator('#object-action-menu').is_hidden()
+        assert page.evaluate("document.body.classList.contains('mobile-left-open')"), 'First Escape closes only the inner menu'
+        page.keyboard.press('Escape')
+        assert not page.evaluate("document.body.classList.contains('mobile-left-open')"), 'Second Escape dismisses the mobile drawer'
         page.locator('#left-collapse').click()
         assert page.locator('#object-search').is_visible()
     assert not errors,errors

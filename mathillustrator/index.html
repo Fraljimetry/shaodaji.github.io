@@ -5,16 +5,13 @@
   <meta name="description" content="MathIllustrator: a local-first mathematical illustration editor for figures, constructions and diagrams.">
   <title>MathIllustrator · Mathematical illustration</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <script>(function(){try{let own=JSON.parse(localStorage.getItem('mathillustrator-ui-v1')||'{}').theme;
- if(!['light','dark'].includes(own)){for(const key of ['theme','site-theme','shaodaji-theme','shaodaji_theme']){
- const value=localStorage.getItem(key)?.replace(/^"|"$/g,'').toLowerCase();if(['light','dark'].includes(value)){own=value;break;}
- }}if(['light','dark'].includes(own))document.documentElement.dataset.theme=own;
- }catch{}})();</script>
-  <link rel="stylesheet" href="./style.css?cut=round1017">
+  <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
+  <link rel="stylesheet" href="./style.css?cut=round1086">
 </head>
 <body>
+  <a class="skip-link" href="#drawing">Skip to canvas</a>
   <header class="appbar">
-    <a class="brand" href="../tools.html" title="Return to Tools">← <img class="brandmark" src="./assets/pencil-mark.svg" alt="" aria-hidden="true"> MathIllustrator</a>
+    <a class="brand" href="../tools.html" title="Return to Tools">← <span class="brandmark" aria-hidden="true">SJ</span> MathIllustrator</a>
 
     <div class="header-actions">
       <button id="undo" class="compact-action" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14"/></svg><span class="action-text">Undo</span></button>
@@ -24,7 +21,7 @@
       <button id="save" class="compact-action" title="Save editable project" aria-label="Save"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4Z M8 3v6h8V3 M8 21v-8h8v8"/></svg><span class="action-text">Save</span></button>
       <button id="tikzcd-open" class="compact-action" title="Import semantic tikz-cd diagram" aria-label="Import semantic tikz-cd diagram"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18H9v-5M9 3h4M3 12h13M3 12l4-4M3 12l4 4"/></svg><span class="action-text">Import TeX</span></button>
       <button id="export-open" class="compact-action primary" title="Export illustration" aria-label="Export"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3M7 8l5-5 5 5M4 14v7h16v-7"/></svg><span class="action-text">Export</span></button>
-      <span class="header-language-control"><span class="header-globe" aria-hidden="true">🌐</span><select id="ui-language" title="Language / 语言" aria-label="Language"><option value="en">EN</option><option value="zh">中文</option></select></span><button id="help" class="guide-action" title="Tutorial" aria-label="Tutorial"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-2.6-1.9-5.8-2.1-9-1v14c3.2-1.1 6.4-.9 9 1 2.6-1.9 5.8-2.1 9-1V5c-3.2-1.1-6.4-.9-9 1Z"/><path d="M12 6v14"/></svg></button>
+      <button id="header-theme" class="compact-action" type="button" aria-label="Switch theme" title="Switch theme"><span class="action-icon" aria-hidden="true">☾</span></button><span class="header-language-control"><span class="header-globe" aria-hidden="true">🌐</span><select id="ui-language" title="Language / 语言" aria-label="Language"><option value="en">EN</option><option value="zh">中文</option></select></span><button id="help" class="guide-action" title="Tutorial" aria-label="Tutorial"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-2.6-1.9-5.8-2.1-9-1v14c3.2-1.1 6.4-.9 9 1 2.6-1.9 5.8-2.1 9-1V5c-3.2-1.1-6.4-.9-9 1Z"/><path d="M12 6v14"/></svg></button>
     </div>
   </header>
   <div id="object-action-menu" class="object-action-menu" role="menu" aria-label="Object actions" hidden></div>
@@ -110,7 +107,7 @@
         </section>
         <section class="controls settings-3d" id="settings-3d"><h3>View</h3><label class="field">Projection <select id="scene3d-projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select></label>
           <div class="compact-numeric-grid"><label class="field">View yaw (°) <input id="scene3d-yaw" type="number" min="-180" max="180" step="1"></label><label class="field">View pitch (°) <input id="scene3d-pitch" type="number" min="-89" max="89" step="1"></label></div></section>
-        <section class="controls"><h3>Interface</h3>
+        <section class="controls"><h3>Interface</h3><p class="compact-help">Theme and language are shared with MathReader. Local backup is browser-only; save JSON for a portable project.</p>
           <label class="field">Font <select id="ui-font"><option value="system">System</option><option value="serif">Serif</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option><option value="verdana">Verdana</option><option value="trebuchet">Trebuchet</option><option value="palatino">Palatino</option><option value="times">Times</option></select></label>
           <div class="interface-check-grid"><label class="check"><input type="checkbox" id="auto-pan" checked><span class="settings-2d-only">Auto Pan / Move</span><span class="settings-3d">Auto Camera / Move</span></label><label class="check"><input type="checkbox" id="selection-preview" checked> Selection preview</label><label class="check"><input type="checkbox" id="scene3d-enable"> 3D mode</label></div>
 
@@ -148,6 +145,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=round1078"></script>
+  <script type="module" src="./src/app.mjs?cut=round1088"></script>
 </body>
 </html>

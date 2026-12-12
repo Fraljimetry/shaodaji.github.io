@@ -126,6 +126,7 @@ async function renderPage(pageNum, targetCanvas, wrap, kind = 'primary') {
   const page = await pdfDoc.getPage(pageNum);
   const baseViewport = page.getViewport({ scale: 1 });
   const scale = pageScale(baseViewport, wrap, kind);
+  if (kind === 'primary' && pageNum === currentPage && zoomMode !== 'custom') updateZoomLabel();
   const viewport = page.getViewport({ scale });
   const targetTextLayer = kind === 'reference' ? referenceTextLayer : primaryTextLayer;
   const targetSurface = kind === 'reference' ? referencePageSurface : primaryPageSurface;
@@ -530,6 +531,7 @@ async function buildInitialContinuousDocument({ anchor = null } = {}) {
   continuousRebuilding = true;
   continuousStack.replaceChildren(replacement);
   continuousPageNodes = replacementNodes;
+  updateZoomLabel();
   applyContinuousHorizontalOverflow(pageMetrics);
 
   const restoreAnchor = anchor || continuousSavedAnchor;
@@ -698,6 +700,7 @@ async function buildContinuousDocument({ restore = false, anchor = null } = {}) 
   continuousRebuilding = true;
   continuousStack.replaceChildren(replacement);
   continuousPageNodes = replacementNodes;
+  updateZoomLabel();
   applyContinuousHorizontalOverflow(pageMetrics);
   // Restore against the freshly-created placeholders immediately, before any
   // asynchronous page rendering. Without this, replacing the continuous stack

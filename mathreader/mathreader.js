@@ -1,6 +1,6 @@
 // Fetch parts in parallel; import one ordered module to preserve lexical scope and initialization.
 
-const VERSION = '494';
+const VERSION = '499';
 const PARTS = [
   'js/00-core.js',
   'js/10-formula-ocr.js',

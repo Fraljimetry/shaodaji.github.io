@@ -55,6 +55,7 @@ const nextPage = el('next-page');
 const zoomIn = el('zoom-in');
 const zoomOut = el('zoom-out');
 const zoomLabel = el('zoom-label');
+const zoomFit = el('zoom-fit');
 const flowButton = el('flow-button');
 const pinPageButton = el('pin-page');
 const pinFromSidebar = el('pin-from-sidebar');
@@ -154,6 +155,7 @@ const documentTextUnavailable = el('document-text-unavailable');
 const contentsRunDocumentOcr = el('contents-run-document-ocr');
 const outlinePanel = el('outline-panel');
 const errorBanner = el('error-banner');
+const noticeBanner = el('notice-banner');
 const dropOverlay = el('drop-overlay');
 const languageButton = el('language-button');
 const languageLabel = el('language-label');
@@ -738,6 +740,8 @@ async function applyExternalDisplayPreferences() {
   }
 }
 function onExternalSettingsStorage(event) {
+  if (event.key === null || event.key === 'shaoda-theme') applyTheme(window.readSuitePreference('theme'), false);
+  if (event.key === null || event.key === 'shaoda-language') applyLanguage(window.readSuitePreference('language'), false);
   // Browser storage can fail in privacy modes. A null key means clear(), so
   // resynchronize every global preference, not only one field.
   if (event.key === null || event.key === DISPLAY_PREFS_KEY) {
@@ -1525,16 +1529,18 @@ async function refreshLocalLibrary() {
 }
 function showError(message) {
   errorBanner.textContent = message;
-  errorBanner.classList.remove('is-info', 'is-hidden');
+  noticeBanner.classList.add('is-hidden');
+  errorBanner.classList.remove('is-hidden');
   clearTimeout(showError.timer); clearTimeout(showNotice.timer);
   showError.timer = setTimeout(() => errorBanner.classList.add('is-hidden'), 6500);
 }
 function showNotice(message) {
-  errorBanner.textContent = message;
-  errorBanner.classList.add('is-info');
-  errorBanner.classList.remove('is-hidden');
-  clearTimeout(showError.timer); clearTimeout(showNotice.timer);
-  showNotice.timer = setTimeout(() => errorBanner.classList.add('is-hidden'), 6500);
+  // Routine feedback must not replace an active error or interrupt its announcement.
+  if (!errorBanner.classList.contains('is-hidden')) return;
+  noticeBanner.textContent = message;
+  noticeBanner.classList.remove('is-hidden');
+  clearTimeout(showNotice.timer);
+  showNotice.timer = setTimeout(() => noticeBanner.classList.add('is-hidden'), 3400);
 }
 
 function setLoading(active, message = null) {
@@ -3731,7 +3737,7 @@ async function touchCachedPdf(record) {
 }
 
 function enableReaderControls(enabled) {
-  [prevPage,nextPage,pageNumberInput,zoomIn,zoomOut,zoomLabel,flowButton,mathOcrButton,pinPageButton,pinFromSidebar,addBookmark,buildStructureIndexButton,detectionRebuildIndexButton,detectionScanMarginsButton,exportReadingDataButton].forEach((node) => { if (node) node.disabled = !enabled; });
+  [prevPage,nextPage,pageNumberInput,zoomIn,zoomOut,zoomLabel,zoomFit,flowButton,mathOcrButton,pinPageButton,pinFromSidebar,addBookmark,buildStructureIndexButton,detectionRebuildIndexButton,detectionScanMarginsButton,exportReadingDataButton].forEach((node) => { if (node) node.disabled = !enabled; });
   // Import belongs to the local library, not to the currently open PDF. Keep it
   // available on the empty first screen so a reading-data export can restore a
   // library/session record before the matching PDF is reopened.
@@ -3744,6 +3750,7 @@ function enableReaderControls(enabled) {
 }
 
 function updateNavigationState() {
+  updateZoomLabel();
   if (!pdfDoc) return;
   pageNumberInput.value = currentPage;
   pageNumberInput.max = pdfDoc.numPages;
@@ -3774,18 +3781,25 @@ function updateReferenceStatus() {
 }
 
 function updateZoomLabel() {
-  if (!pdfDoc || zoomMode === 'fit-width') {
-    zoomLabel.textContent = t('Fit width', '适合宽度');
-    zoomLabel.title = t('Switch to Fit page', '切换到适合页面');
+  const source = pdfDoc;
+  const pageNumber = currentPage;
+  const mode = zoomMode;
+  zoomLabel.title = t('Reset zoom to 100%', '重置缩放为 100%');
+  zoomLabel.setAttribute('aria-label', zoomLabel.title);
+  zoomFit.textContent = mode === 'fit-width' ? t('Width', '宽度') : mode === 'fit-page' ? t('Page', '页面') : t('Fit', '适合');
+  zoomFit.title = mode === 'fit-width' ? t('Switch to Fit page', '切换到适合页面') : t('Switch to Fit width', '切换到适合宽度');
+  zoomFit.setAttribute('aria-label', zoomFit.title);
+  if (!source || mode === 'custom') {
+    zoomLabel.textContent = `${Math.round((source ? zoomScale : 1) * 100)}%`;
     return;
   }
-  if (zoomMode === 'fit-page') {
-    zoomLabel.textContent = t('Fit page', '适合页面');
-    zoomLabel.title = t('Switch to Fit width', '切换到适合宽度');
-    return;
-  }
-  zoomLabel.textContent = `${Math.round(zoomScale * 100)}%`;
-  zoomLabel.title = t('Return to Fit width', '返回适合宽度');
+  // PDF metadata is already cached by PDF.js; discard stale asynchronous results.
+  source.getPage(pageNumber).then(page => {
+    if (pdfDoc !== source || currentPage !== pageNumber || zoomMode !== mode) return;
+    const base = page.getViewport({ scale: 1 });
+    const scale = readingFlow === 'continuous' ? continuousScale(base) : pageScale(base, primaryCanvasWrap);
+    zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+  }).catch(() => { if (pdfDoc === source && currentPage === pageNumber && zoomMode === mode) zoomLabel.textContent = '—'; });
 }
 
 

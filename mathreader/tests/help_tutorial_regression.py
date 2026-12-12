@@ -44,8 +44,8 @@ def run():
                 .map(id => Math.round(document.getElementById(id).getBoundingClientRect().height * 100) / 100)""")
             check(all(abs(height-34)<0.5 for height in header_heights),
                   f'{width}: Help/Theme/Language uniform 34px height (actual {header_heights})')
-            check(reader.evaluate("getComputedStyle(document.getElementById('help-button')).fontSize")=='15px',
-                  f'{width}: compact question-mark glyph 15px')
+            check(reader.locator('#help-button svg').count()==1 and reader.locator('#help-button svg').get_attribute('width')=='18',
+                  f'{width}: shared book glyph 18px')
             export_button=reader.locator('#export-reading-data')
             check(export_button.inner_text()=='Export' and
                   export_button.get_attribute('data-en')=='Export' and

@@ -567,10 +567,18 @@ function synchronizeMobileToggleState() {
 }
 mobileLeftToggle?.addEventListener('click', () => toggleLeftSidePanel());
 mobileRightToggle?.addEventListener('click', () => toggleRightSidePanel());
-document.getElementById('mobile-left-close')?.addEventListener('click', () => toggleLeftSidePanel());
-document.getElementById('mobile-right-close')?.addEventListener('click', () => toggleRightSidePanel());
+document.getElementById('mobile-left-close')?.addEventListener('click', () => {
+  toggleLeftSidePanel();
+  mobileLeftToggle?.focus({preventScroll:true});
+});
+document.getElementById('mobile-right-close')?.addEventListener('click', () => {
+  toggleRightSidePanel();
+  mobileRightToggle?.focus({preventScroll:true});
+});
 document.getElementById('mobile-panel-backdrop')?.addEventListener('click', () => {
+  const opener = shell.classList.contains('mobile-left-open') ? mobileLeftToggle : mobileRightToggle;
   shell.classList.remove('mobile-left-open', 'mobile-right-open');
+  opener?.focus({preventScroll:true});
 });
 matchMedia('(max-width: 860px)').addEventListener('change', (event) => {
   if (!event.matches) shell.classList.remove('mobile-left-open', 'mobile-right-open');
@@ -663,45 +671,73 @@ function resetSidebarWidthsToDefault() {
 
 function bindSidebarResizer(handle, side) {
   if (!handle || !shell) return;
-  handle.addEventListener('dblclick', (event) => {
-    if (matchMedia('(max-width: 860px)').matches) return;
-    event.preventDefault();
-    event.stopPropagation();
-    resetSidebarWidthsToDefault();
+  const mobile = matchMedia('(max-width: 860px)');
+  const variable = `--${side}-sidebar-width`;
+  const collapsedClass = `${side}-collapsed`;
+  const defaultWidth = side === 'left' ? LEFT_SIDEBAR_DEFAULT_WIDTH : RIGHT_SIDEBAR_DEFAULT_WIDTH;
+  const width = () => clamp(parseFloat(getComputedStyle(shell).getPropertyValue(variable)), SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH, defaultWidth);
+  const sync = () => {
+    const collapsed = shell.classList.contains(collapsedClass);
+    handle.setAttribute('aria-valuemin', '0');
+    handle.setAttribute('aria-valuemax', String(SIDEBAR_MAX_WIDTH));
+    handle.setAttribute('aria-valuenow', String(collapsed ? 0 : width()));
+    handle.setAttribute('aria-valuetext', collapsed ? t('Collapsed','已折叠') : `${width()} px`);
+  };
+  const apply = (raw) => {
+    shell.classList.toggle(collapsedClass, raw < SIDEBAR_COLLAPSE_THRESHOLD);
+    if (raw >= SIDEBAR_COLLAPSE_THRESHOLD) shell.style.setProperty(variable, `${clamp(raw, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH, defaultWidth)}px`);
+    sync();
+  };
+  const commit = () => { saveSidebarWidths(); if (pdfDoc) persistDocumentState(); };
+  let active = null;
+  const stop = (commitChange) => {
+    if (!active) return;
+    const before = active; active = null;
+    shell.classList.remove('is-resizing-sidebar');
+    if (commitChange) commit();
+    else {
+      shell.classList.toggle(collapsedClass, before.collapsed);
+      shell.style.setProperty(variable, before.width);
+    }
+    if (handle.hasPointerCapture?.(before.id)) handle.releasePointerCapture(before.id);
+    sync();
+  };
+  handle.addEventListener('dblclick', event => {
+    if (mobile.matches || active) return;
+    event.preventDefault(); event.stopPropagation();
+    apply(defaultWidth); commit();
   });
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || matchMedia('(max-width: 860px)').matches) return;
+  handle.addEventListener('keydown', event => {
+    if (mobile.matches || active || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    const step = event.shiftKey ? 24 : 8;
+    const delta = (event.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? step : -step);
+    const current = shell.classList.contains(collapsedClass) ? SIDEBAR_MIN_WIDTH : width();
+    apply(event.key === 'Home' ? SIDEBAR_MIN_WIDTH : event.key === 'End' ? SIDEBAR_MAX_WIDTH : current + delta);
+    commit();
+  });
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary || mobile.matches || active) return;
     event.preventDefault();
-    handle.setPointerCapture?.(event.pointerId);
+    const rect = shell.getBoundingClientRect();
+    const boundary = side === 'left' ? rect.left + (shell.classList.contains(collapsedClass) ? 0 : width()) : rect.right - (shell.classList.contains(collapsedClass) ? 0 : width());
+    active = {id:event.pointerId, width:`${width()}px`, collapsed:shell.classList.contains(collapsedClass), offset:event.clientX-boundary};
+    handle.setPointerCapture(event.pointerId);
     shell.classList.add('is-resizing-sidebar');
-
-    const move = (moveEvent) => {
-      const rect = shell.getBoundingClientRect();
-      const raw = side === 'left' ? moveEvent.clientX - rect.left : rect.right - moveEvent.clientX;
-      const collapsedClass = side === 'left' ? 'left-collapsed' : 'right-collapsed';
-      const variable = side === 'left' ? '--left-sidebar-width' : '--right-sidebar-width';
-      if (raw < SIDEBAR_COLLAPSE_THRESHOLD) {
-        shell.classList.add(collapsedClass);
-      } else {
-        shell.classList.remove(collapsedClass);
-        const width = clamp(raw, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH, side === 'left' ? LEFT_SIDEBAR_DEFAULT_WIDTH : RIGHT_SIDEBAR_DEFAULT_WIDTH);
-        shell.style.setProperty(variable, `${width}px`);
-      }
-    };
-
-    const finish = () => {
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', finish);
-      handle.removeEventListener('pointercancel', finish);
-      shell.classList.remove('is-resizing-sidebar');
-      saveSidebarWidths();
-      if (pdfDoc) persistDocumentState();
-    };
-
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
   });
+  handle.addEventListener('pointermove', event => {
+    if (active?.id !== event.pointerId) return;
+    const rect = shell.getBoundingClientRect(), boundary = event.clientX-active.offset;
+    apply(side === 'left' ? boundary-rect.left : rect.right-boundary);
+  });
+  handle.addEventListener('pointerup', event => { if (active?.id === event.pointerId) stop(true); });
+  for (const type of ['pointercancel','lostpointercapture']) handle.addEventListener(type, event => { if (active?.id === event.pointerId) stop(false); });
+  window.addEventListener('keydown', event => {
+    if (active && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); stop(false); }
+  }, true);
+  mobile.addEventListener('change', () => stop(false));
+  new MutationObserver(sync).observe(shell, {attributes:true,attributeFilter:['class','style']});
+  sync();
 }
 
 loadSidebarWidths();
@@ -780,15 +816,17 @@ function openRightSectionShortcut(sectionId, focusTarget = null) {
 }
 
 document.addEventListener('keydown', (event) => {
+  // Do not intercept IME input or shortcuts already consumed by a control.
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return;
   const target = event.target;
   const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target?.isContentEditable;
   const key = event.key.toLowerCase();
   if ((event.ctrlKey || event.metaKey) && key === 'k') { event.preventDefault(); openCommandPalette(); return; }
   if (!typing && pdfDoc && (event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey && undoHistory.length) { event.preventDefault(); restoreUndoEntry(); return; }
   if (!typing && event.altKey && event.key === 'ArrowLeft') { event.preventDefault(); goBackReadingLocation(); return; }
-  if ((event.ctrlKey || event.metaKey) && key === 'o') { event.preventDefault(); fileInput.click(); return; }
+  if ((event.ctrlKey || event.metaKey) && key === 'o') { event.preventDefault(); if (!documentOcrInteractionLocked()) fileInput.click(); return; }
   if ((event.ctrlKey || event.metaKey) && key === 'f') { event.preventDefault(); openLeftPanelShortcut('search-panel', searchInput); return; }
-  if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey && key === 'o') { event.preventDefault(); fileInput.click(); return; }
+  if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey && key === 'o') { event.preventDefault(); if (!documentOcrInteractionLocked()) fileInput.click(); return; }
   if (!typing && pdfDoc && !event.ctrlKey && !event.metaKey && !event.altKey && key === 'f') {
     event.preventDefault();
     if (ocrMode) {
