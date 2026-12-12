@@ -25,7 +25,7 @@ def run():
     for lang in ('en','zh'):
      print('LANG',width,lang,flush=True)
      p.locator('#ui-language').select_option(lang)
-     assert p.locator('html').get_attribute('lang')==lang
+     assert p.locator('html').get_attribute('lang')==('zh-CN' if lang=='zh' else lang)
      if lang=='zh':assert p.locator('#help').get_attribute('aria-label')=='教程'
      assert p.locator('#freehand-close').input_value()=='near'
      for selector in ('#plot-quality','#freehand-close','#correction','#label-placement','#naming-convention','#page','#export-region','#theme','#ui-font'):

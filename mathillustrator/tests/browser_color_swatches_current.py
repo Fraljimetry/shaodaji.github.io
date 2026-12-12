@@ -105,11 +105,14 @@ def run():
         corrupt=json.loads(json.dumps(good));corrupt['settings']['stroke']='not a color'
         page.locator('#open-file').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':json.dumps(corrupt).encode()})
         assert snapshot(page)==good,'invalid import must leave existing project unchanged'
-        # Locked objects must not acquire palette controls.
-        page.locator('#objects .object').first.locator('.object-menu-toggle').click()
+        # Locked object palettes may be displayed, but cannot be edited.
+        locked_id=page.locator('#objects .object').first.get_attribute('data-id')
+        row=page.locator(f'#objects .object[data-id="{locked_id}"]')
+        row.locator('.object-menu-toggle').click()
         page.locator('#object-action-menu button[data-action="lock"]').click()
-        page.locator('#objects .object').first.click()
-        assert page.locator('[data-color-swatches="object"]').count()==0
+        row.click()
+        assert next(o for o in snapshot(page)['objects'] if o['id']==locked_id)['locked']
+        assert page.locator('[data-color-swatches="object"] button:not(:disabled)').count()==0
         # Keyboard semantics and responsive wrapping.
         button=swatch(page,'default','stroke','#ef4444')
         button.focus();assert page.evaluate('document.activeElement?.dataset.color')=='#ef4444'

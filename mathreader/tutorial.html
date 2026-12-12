@@ -7,7 +7,7 @@
   <title>MathReader · User guide</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
-  <link rel="stylesheet" href="tutorial.css?v=495">
+  <link rel="stylesheet" href="tutorial.css?v=499">
 </head>
 <body>
   <a class="skip" href="#guide"><span class="lang en">Skip to instructions</span><span class="lang zh">跳到使用指南</span></a>
@@ -21,92 +21,99 @@
   </header>
   <div class="guide-layout">
     <nav class="guide-nav" aria-label="Guide chapters">
-      <div class="nav-title"><span class="lang en">On this page</span><span class="lang zh">本页目录</span></div>
-      <a href="#start"><span class="lang en">1 · Getting started</span><span class="lang zh">1 · 开始阅读</span></a>
-      <a href="#layout"><span class="lang en">2 · Reader controls</span><span class="lang zh">2 · 阅读界面</span></a>
-      <a href="#contents"><span class="lang en">3 · Mathematical indexes</span><span class="lang zh">3 · 数学索引</span></a>
-      <a href="#crossdoc"><span class="lang en">4 · Link related papers</span><span class="lang zh">4 · 关联论文</span></a>
-      <a href="#formula"><span class="lang en">5 · Formula → LaTeX</span><span class="lang zh">5 · 公式转 LaTeX</span></a>
-      <a href="#scans"><span class="lang en">6 · Scanned PDFs</span><span class="lang zh">6 · 扫描版 PDF</span></a>
-      <a href="#search"><span class="lang en">7 · Search & commands</span><span class="lang zh">7 · 搜索与命令</span></a>
-      <a href="#notes"><span class="lang en">8 · Notes & references</span><span class="lang zh">8 · 批注与参考页</span></a>
-      <a href="#library"><span class="lang en">9 · Library & privacy</span><span class="lang zh">9 · 资料库与隐私</span></a>
-      <a href="#appearance"><span class="lang en">10 · Display & mobile</span><span class="lang zh">10 · 显示与移动端</span></a>
-      <a href="#shortcuts"><span class="lang en">11 · Shortcuts</span><span class="lang zh">11 · 快捷键速查</span></a>
-      <a href="#troubleshooting"><span class="lang en">12 · Troubleshooting</span><span class="lang zh">12 · 常见问题</span></a>
+      <div class="nav-title"><span class="lang en">On this page</span><span class="lang zh">本页目录</span></div><div class="guide-filter" hidden><input type="search" autocomplete="off" aria-label="Find a topic"><output role="status"></output></div>
+      <a href="#start"><span class="lang en">Getting started</span><span class="lang zh">开始阅读</span></a>
+      <a href="#layout"><span class="lang en">Reader controls</span><span class="lang zh">阅读界面</span></a>
+      <a href="#search"><span class="lang en">Search & commands</span><span class="lang zh">搜索与命令</span></a>
+      <a href="#contents"><span class="lang en">Mathematical indexes</span><span class="lang zh">数学索引</span></a>
+      <a href="#formula"><span class="lang en">Formula → LaTeX</span><span class="lang zh">公式转 LaTeX</span></a>
+      <a href="#scans"><span class="lang en">Scanned PDFs</span><span class="lang zh">扫描版 PDF</span></a>
+      <a href="#notes"><span class="lang en">Notes & references</span><span class="lang zh">批注与参考页</span></a>
+      <a href="#crossdoc"><span class="lang en">Link related papers</span><span class="lang zh">关联论文</span></a>
+      <a href="#library"><span class="lang en">Library & privacy</span><span class="lang zh">资料库与隐私</span></a>
+      <a href="#appearance"><span class="lang en">Display & mobile</span><span class="lang zh">显示与移动端</span></a>
+      <a href="#shortcuts"><span class="lang en">Shortcuts</span><span class="lang zh">快捷键速查</span></a>
+      <a href="#troubleshooting"><span class="lang en">Troubleshooting</span><span class="lang zh">常见问题</span></a>
     </nav>
     <main id="guide" class="guide-content">
       <div class="intro">
-        <p class="eyebrow">MathReader</p>
         <h1><span class="lang en">User guide</span><span class="lang zh">使用指南</span></h1>
-        <p class="lead lang en">Read mathematical PDFs, find results and equations, extract LaTeX, and follow references between papers.</p>
-        <p class="lead lang zh">了解如何阅读数学 PDF、查找定理与公式、提取 LaTeX，以及关联参考文献。</p>
       </div>
 
       <section id="start">
-        <h2><span class="lang en">1. Getting started</span><span class="lang zh">1. 开始阅读</span></h2>
-        <ol class="lang en">
-          <li>Choose <strong>Open PDF</strong> on the welcome screen, or press <kbd>O</kbd> (or <kbd>Ctrl/Cmd</kbd> + <kbd>O</kbd>) when you are not typing.</li>
-          <li>You can also drag a PDF into MathReader on desktop.</li>
-          <li>To switch papers, press <kbd>O</kbd> again. On a touch device, choose <strong>History → Local library → Open PDF</strong> from the left panel.</li>
-          <li>Previously cached papers appear in <strong>History</strong> and on the welcome screen when available.</li>
-        </ol>
-        <ol class="lang zh">
-          <li>在欢迎页点击<strong>打开 PDF</strong>，也可在未输入文字时按 <kbd>O</kbd> 或 <kbd>Ctrl/Cmd</kbd> + <kbd>O</kbd>。</li>
-          <li>在电脑上，也可以将 PDF 拖入 MathReader。</li>
-          <li>阅读中可再次按 <kbd>O</kbd> 切换论文；触屏设备可在左侧的<strong>历史 → 本地资料库 → 打开 PDF</strong>中选择文件。</li>
-          <li>已缓存的论文可在<strong>历史</strong>以及欢迎页的最近阅读中重新打开。</li>
-        </ol>
-        <p class="notice lang en">Use the <strong>book icon</strong> in the header to open this guide.</p>
-        <p class="notice lang zh">点击顶栏的<strong>书本图标</strong> 可打开本指南。</p>
-      </section>
+<h2><span class="lang en">Getting started</span><span class="lang zh">开始阅读</span></h2>
+<ol class="lang en">
+<li>Choose <strong>Open PDF</strong> on the welcome screen, or press <kbd>O</kbd> (or <kbd>Ctrl/Cmd</kbd> + <kbd>O</kbd>) when you are not typing.</li>
+<li>You can also drag a PDF into MathReader on desktop.</li>
+<li>To switch papers, press <kbd>O</kbd> again. On a touch device, choose <strong>History → Local library → Open PDF</strong> from the left panel.</li>
+<li>Previously cached papers appear in <strong>History</strong> and on the welcome screen when available.</li>
+</ol>
+<ol class="lang zh">
+<li>在欢迎页点击<strong>打开 PDF</strong>，也可在未输入文字时按 <kbd>O</kbd> 或 <kbd>Ctrl/Cmd</kbd> + <kbd>O</kbd>。</li>
+<li>在电脑上，也可以将 PDF 拖入 MathReader。</li>
+<li>阅读中可再次按 <kbd>O</kbd> 切换论文；触屏设备可在左侧的<strong>历史 → 本地资料库 → 打开 PDF</strong>中选择文件。</li>
+<li>已缓存的论文可在<strong>历史</strong>以及欢迎页的最近阅读中重新打开。</li>
+</ol>
+
+
+</section>
 
       <section id="layout">
-        <h2><span class="lang en">2. Reader controls</span><span class="lang zh">2. 阅读界面</span></h2>
+        <h2><span class="lang en">Reader controls</span><span class="lang zh">阅读界面</span></h2>
         <p class="lang en">Use the toolbar to change pages, enter a page number, zoom in or out, or switch between <strong>Fit width</strong> and <strong>Fit page</strong>. Click the zoom percentage to reset to 100%; use the separate Fit control to switch fit modes. Arrow keys and Page Up/Down also navigate the PDF when you are not typing.</p>
         <p class="lang zh">可用工具栏翻页、输入页码、缩放，或切换<strong>适合宽度</strong>与<strong>适合整页</strong>。点击缩放百分比恢复至 100%；使用独立的适合按钮切换适合模式。未输入文字时，也可使用方向键和 Page Up/Down 浏览。</p>
         <p class="lang en">Use the left panel for <strong>Contents, Search, Bookmarks</strong> and <strong>History</strong>. The right panel provides notes, formula extraction and display settings. Collapse either panel whenever you need more reading space.</p>
         <p class="lang zh">左侧栏提供<strong>目录、搜索、书签和历史</strong>；右侧栏提供笔记、公式提取与显示设置。需要更宽的阅读区域时，可收起任一侧栏。</p>
       </section>
 
-      <section id="contents">
-        <h2><span class="lang en">3. Mathematical indexes</span><span class="lang zh">3. 数学索引</span></h2>
-        <p class="lang en">Press <kbd>C</kbd> to open <strong>Contents</strong>. Browse <strong>Structure</strong> for sections, <strong>Results</strong> for theorems and proofs, <strong>Equations</strong> for numbered formulas, and <strong>Bibliography</strong> for cited works. Select an entry to jump to it. Your highlights and notes appear under <strong>Annotations</strong>, which opens automatically when you add one.</p>
-        <p class="lang zh">按 <kbd>C</kbd> 打开<strong>目录</strong>。<strong>结构</strong>用于查找章节，<strong>结果</strong>用于查找定理和证明，<strong>公式</strong>列出检测到的公式编号，<strong>参考文献</strong>列出引用文献。点击条目即可跳转。高亮和笔记会显示在<strong>批注</strong>中；新增批注时，该分组会自动展开。</p>
-        <p class="lang en"><strong>Settings → Content Detection:</strong> Choose whether Results lists show all declarations or only numbered ones, show or hide proof/corollary relation chips, and filter indexed Equations by confidence (All, High, Medium, Needs review). These are <em>display filters</em>, not changes to recognition thresholds or the saved index. The Results & Bibliography rebuild action reruns their detector; the separate equation-margin scan explicitly requests expensive local image OCR. Both actions require a click and neither guarantees completeness.</p>
-        <p class="lang zh"><strong>设置 → 内容检测：</strong>可选择显示全部数学结果或仅编号结果、显示/隐藏证明与推论的关系标签，并按置信度（全部、高、中、需核对）筛选公式编号。这些只改变<strong>显示</strong>，不调整识别阈值、不修改已保存的索引。“重新检测结果和参考文献”会重新运行对应检测器；单独的“扫描公式编号页边”会明确启动较耗资源的本地图像 OCR。两项操作均须主动点击，也不保证无遗漏。</p>
-        <p class="muted lang en">Indexes are generated automatically and may miss entries, especially in scanned or low-quality PDFs. Check the original page when accuracy matters.</p>
-        <p class="muted lang zh">索引由程序自动生成；扫描件或画质较差的 PDF 可能存在遗漏。重要内容请以原文为准。</p>
-        <p class="lang en"><strong>Current detection limits:</strong> Structure may misplace wrapped/multicolumn headings; Results can confuse declarations with references; Equations can omit special, repeated or image-only labels; Bibliography can miss continued entries or confuse mathematical square brackets with citations. These are separate indexes—not a guarantee that all printed content was detected. Manually added Structure entries remain editable; automatic Results/Bibliography still require checking against the PDF.</p>
-        <p class="lang en"><strong>Two-column detection:</strong> Results no longer treat a prose citation or “proof of” heading in the opposite column as part of a theorem declaration. Structure also rejects overlapping or out-of-order PDF text fragments rather than reconstructing a false split heading. Very damaged text layers can still require manual correction.</p>
-        <p class="lang en"><strong>Printed-order indexing:</strong> When a PDF text layer yields numbered Results in an unusual order, detection uses measured page positions to check numbering rather than treating extraction order as reading order. Large multi-column equation fragments are handled without stack-overflow aggregation. Proof and corollary relationships distinguish repeated printed Result occurrences. These safeguards are not a guarantee of OCR or PDF reading-order accuracy.</p>
-        <p class="lang zh"><strong>印刷顺序索引：</strong>当 PDF 文字层以异常顺序输出编号结果时，检测器优先依据有效的页面位置核对编号，而不是直接采用提取顺序。超大双栏公式文字片段使用有界聚合以避免调用栈溢出。证明与推论关联区分重复印刷的结果条目。这些措施不保证 OCR 或 PDF 阅读顺序完全准确。</p>
-        <p class="lang en"><strong>Proof ordering:</strong> A proof cannot link to a declaration printed later on the same page when page geometry is available. Cross-column proof text and completion symbols are ignored for dependency extraction when their positions disagree. Verify mixed and scanned layouts manually.</p>
-        <p class="lang en"><strong>Repeated Result declarations:</strong> When OCR produces duplicate observations of a numbered declaration on one page, MathReader now uses the earliest valid printed position rather than whichever fragment arrived first. References and corollary relationships cannot silently link to later-only declarations. Unmeasured or ambiguous PDF layouts still need a visual check.</p>
-        <p class="lang zh"><strong>重复结果声明：</strong>当 OCR 对同页的编号定理产生重复观测时，MathReader 根据有效的印刷位置而不是识别到达顺序选取条目。证明引用和推论关联不会默默链接至仅出现在后方的声明。缺少坐标或版面含糊时仍须对照原文。</p>
-        <p class="lang en"><strong>Repeated proof targets:</strong> If the same theorem label appears in multiple chapters or pages, an explicit proof link favors the nearest preceding printed occurrence with measured coordinates, not the text-extraction order. Index pages with missing or invalid heading positions are not treated as confirmed navigation indexes. Very large groups of repeated detector observations are normalized without inventing additional results.</p>
-        <p class="lang zh"><strong>重复证明目标：</strong>若同一定理编号在多个章节或页面出现，明确标记的证明优先关联前方最近且坐标可核验的印刷条目，而不是 PDF 文字提取顺序。缺少有效标题坐标的索引页不会被当作已确认的导航索引。大量重复检测会归并，但不会凭空补造定理。</p>
-        <p class="lang zh"><strong>证明顺序：</strong>当页面坐标可用时，证明不会错误关联到本页较后方的定理；不同栏的文字引用和证毕符号不会混入当前证明。混合栏及扫描文档仍需人工核验。</p>
-        <p class="lang en"><strong>Proof links:</strong> An explicit “Proof of Lemma 2.2” is linked only to that nearby indexed lemma; missing targets are not replaced with another theorem. Unnumbered proof headings use nearby declarations in the same detected column where coordinates are available. In scanned PDFs, verify proof ownership manually.</p>
-        <p class="lang zh"><strong>证明关联：</strong>明确写有“Proof of Lemma 2.2”的证明，仅关联附近已索引的对应引理；目标缺失时不再借用其他定理。未编号的证明标题在坐标可靠时只关联同栏附近的结果。扫描版 PDF 的证明归属仍需人工核验。</p>
-        <p class="lang zh"><strong>双栏内容检测：</strong>Results 不再将另一栏的正文引用或“proof of”标题误作定理声明的上下文。Structure 遇到重叠、乱序的 PDF 文字片段时，不再拼造跨栏标题。严重损坏的文字层仍可能需要手动修正。</p>
-        <p class="lang en"><strong>Structure bookmark positioning:</strong> Some PDFs assign the same upper-margin destination to every heading on a page. When the heading is uniquely identifiable in the native text layer, MathReader aligns the actual printed title, including when the bookmark omits its section number. Manual Reselect positions take precedence. Missing, duplicated, mismatched, and image-only headings may still require Reselect; a bookmark pointing to the wrong page cannot always be repaired automatically.</p>
-        <p class="lang zh"><strong>结构书签定位：</strong>部分 PDF 会把同一页的所有章节书签都指向页首边距。若文字层能唯一识别实际标题，MathReader 会定位到标题的印刷位置，即使书签省略了章节编号。手动“重新选择”优先。标题缺失、重复、不一致或仅为图片时仍可能需要手动重选；书签页码本身错误时也不保证自动修复。</p>
-        <p class="lang en"><strong>Heading landing in the reader:</strong> A correct title location can still look like a page-top jump when a zoomed-out or short page provides too little scroll range. MathReader now reserves temporary space below a target page for vertical alignment in single-page mode and at the end of continuous mode. It removes that reserve on page-top navigation. For bookmarks whose title cannot be uniquely matched (including image-only or wrong-page bookmarks), use Reselect to save the actual heading location.</p>
-        <p class="lang zh"><strong>阅读器内的标题落点：</strong>当页面较短或缩小显示时，即使标题坐标准确，滚动空间不足也会让跳转看起来停在页首。现在单页模式和连续阅读最后一页会为定位提供临时的页尾滚动空间；回到页首时会清除该空间。若书签标题无法唯一匹配（如纯图像标题、错误页码），请使用“重新选择”保存实际位置。</p>
-        <p class="lang en"><strong>Rendered-title correction:</strong> For approximate PDF bookmarks, MathReader rechecks the actual visible heading after the target page is painted and adjusts the reader scroll to that printed line. This complements stored/PDF text coordinates and does not override manually reselected or uniquely precise author destinations. Titles missing from the rendered text layer, ambiguous repeated headings, and bookmarks pointing to a different page may still require Reselect. The test uses browser-measured headings, not a live production PDF.js certification.</p>
-        <p class="lang zh"><strong>显示标题二次校准：</strong>对近似定位的 PDF 书签，MathReader 会在目标页绘制完成后再次读取屏幕文字层的实际标题位置，并将阅读区域滚动到对应印刷行。这是对缓存／PDF 文本坐标的补充，不覆盖手动重选或作者提供的精确位置。文字层缺失、标题重复歧义或书签页码错误时仍可能需要“重新选择”。相关测试核验了浏览器中的实际落点，但不代表线上 PDF.js 已完成验收。</p>
-        <p class="lang en"><strong>Structure navigation safeguards:</strong> Dense two-column native-text pages are analyzed without array-size-dependent failures. When a recovered heading has no measured vertical position, the reader does not treat it as an actual page-top coordinate. Ambiguous, missing, or image-only headings may still need manual positioning.</p>
-        <p class="lang zh"><strong>结构导航保护：</strong>原生文字层中的密集双栏页面不会因文字片段过多而触发参数数量错误。若检测到的标题缺少实际纵向坐标，阅读器不会误将其当作已测得的页首位置。歧义、缺失或纯图像标题仍可能需要手动定位。</p>
-        <p class="lang en"><strong>Multi-column and repeated labels:</strong> Indexing keeps the original text-layer glyph positions when splitting bibliography columns; the equation index prefers newly verified page-image coordinates to older estimates for the same printed label. Repeated equation numbers across pages can be distinct entries. Always compare questionable targets against the PDF; this is not a guarantee of complete indexing.</p>
-        <p class="lang zh"><strong>多栏与重复编号：</strong>拆分参考文献栏时保留文本层原始字形位置；对于同一印刷公式编号，优先采用新核验的页面图像坐标而非旧估计值。不同页可有重复公式编号。疑似错误的定位仍须对照 PDF 核对；这不代表索引已完整。</p>
-        <p class="lang en"><strong>Bibliography detection:</strong> Damaged OCR reference numbers are recovered only when anchored by neighboring printed keys and left-margin OCR evidence. Ambiguous labels are not guessed. DOI links preserve balanced parentheses; verify detected entries and links against the original PDF.</p>
-        <p class="lang zh"><strong>参考文献检测：</strong>仅在相邻印刷编号与页左侧 OCR 证据共同支持时修复受损编号；不猜测含糊条目。DOI 链接保留配对括号；请始终对照原 PDF 核验条目及链接。</p>
-        <p class="lang zh"><strong>当前内容检测局限：</strong>多栏、换行标题可能导致结构定位错误；Results 可能混淆定理陈述与引用；特殊编号、重复编号或纯图片公式可能漏入 Equations；跨栏参考文献可能遗漏，数学方括号也可能误判为引用。四类索引均不保证覆盖全部印刷内容。手动新增的 Structure 项可编辑；自动 Results 与 Bibliography 仍须对照 PDF 核验。</p>
+      <section id="search"><h2><span class="lang en">Search & commands</span><span class="lang zh">搜索与命令</span></h2>
+<p class="lang en">Use <kbd>Ctrl/Cmd</kbd> + <kbd>F</kbd> to search the current PDF. Press <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> for the command palette; type a command such as <strong>Open PDF</strong>, <strong>Bibliography</strong> or <strong>Rebuild mathematical structure index</strong>. MathReader also exposes known mathematical entries through the palette.</p>
+<p class="lang zh">用 <kbd>Ctrl/Cmd</kbd> + <kbd>F</kbd> 搜索当前 PDF。按 <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> 打开命令面板，可输入<strong>打开 PDF</strong>、<strong>参考文献</strong>或<strong>重新生成数学结构索引</strong>等命令。命令面板也可检索已识别的数学条目。</p>
+<p class="muted lang en">For image-only PDFs, run document OCR before searching text. Formula search is limited by what MathReader can recognize.</p>
+<p class="muted lang zh">纯图片 PDF 需要先运行全文 OCR 才能搜索文字。公式搜索范围取决于识别结果。</p><p class="lang en">Fuzzy matches locate the printed words. Check uncertain matches in the PDF; incomplete page coverage is reported in the result count.</p>
+<p class="lang zh">模糊匹配定位实际印刷文字。不确定的结果请核对原文；搜索数量会标明覆盖不完整。</p></section>
+
+      <section id="contents"><h2><span class="lang en">Mathematical indexes</span><span class="lang zh">数学索引</span></h2>
+<p class="lang en">Press <kbd>C</kbd> to open <strong>Contents</strong>. Browse <strong>Structure</strong> for sections, <strong>Results</strong> for theorems and proofs, <strong>Equations</strong> for numbered formulas, and <strong>Bibliography</strong> for cited works. Select an entry to jump to it. Your highlights and notes appear under <strong>Annotations</strong>, which opens automatically when you add one.</p>
+<p class="lang zh">按 <kbd>C</kbd> 打开<strong>目录</strong>。<strong>结构</strong>用于查找章节，<strong>结果</strong>用于查找定理和证明，<strong>公式</strong>列出检测到的公式编号，<strong>参考文献</strong>列出引用文献。点击条目即可跳转。高亮和笔记会显示在<strong>批注</strong>中；新增批注时，该分组会自动展开。</p><p class="lang en"><strong>Settings → Content Detection:</strong> Filter numbered results, proof/corollary links and equation confidence. Filters do not change the saved index. Rebuild Results &amp; Bibliography or explicitly run the slower equation-margin OCR when needed.</p>
+<p class="lang zh"><strong>设置 → 内容检测：</strong>筛选编号结果、证明／推论关联及公式置信度。筛选不改变已保存的索引。需要时可重新检测结果与参考文献，或主动运行较慢的公式页边 OCR。</p><p class="lang en"><strong>Correct a heading:</strong> Use Reselect when an automatic Structure jump misses its title. Manually added headings are editable; manual positions override automatic ones.</p>
+<p class="lang zh"><strong>修正标题：</strong>结构跳转不准时使用“重新选择”。手动添加的标题可编辑，手动位置优先。</p><p class="lang en"><strong>Limits:</strong> Automatic indexes can miss or misidentify headings, results, equations and citations, particularly in scanned or multicolumn PDFs. Proof links favor the nearest preceding matching result; missing targets are not guessed. Check repeated labels and bibliography links against the PDF.</p>
+<p class="lang zh"><strong>局限：</strong>自动索引可能遗漏或误识别标题、定理、公式及参考文献，尤其是扫描或多栏 PDF。证明优先关联前方最近的匹配结果，不猜测缺失目标。重复编号及参考文献链接应对照原文核验。</p></section>
+
+      <section id="formula"><h2><span class="lang en">Formula → LaTeX</span><span class="lang zh">公式转 LaTeX</span></h2>
+<ol class="lang en">
+<li>Open a PDF, press <kbd>F</kbd> to enable formula selection, and drag a rectangle around a formula.</li>
+<li>MathReader recognizes the selected image and returns editable LaTeX. The first extraction may take longer while the OCR model loads. For PDFs with selectable text, you can also compare the <strong>PDF vector</strong> result.</li>
+<li>Inspect the image crop, rendered math and editable LaTeX in the <strong>Formula OCR</strong> workspace. Correct incorrect symbols before copying or saving an equation.</li>
+<li>Press <kbd>F</kbd> again or <kbd>Esc</kbd> to exit selection mode.</li>
+</ol>
+<ol class="lang zh">
+<li>打开 PDF，按 <kbd>F</kbd> 开启公式选取，在公式周围拖出矩形框。</li>
+<li>MathReader 会识别选中的公式并生成可编辑的 LaTeX。首次使用可能需要加载 OCR 模型，耗时稍长。有可选中文本的 PDF 也可用<strong>PDF 矢量</strong>结果作对照。</li>
+<li>在右侧<strong>公式 OCR</strong> 中核对裁图、渲染结果和可编辑的 LaTeX；复制或收藏前应修正错误符号。</li>
+<li>再按 <kbd>F</kbd> 或 <kbd>Esc</kbd> 退出选取模式。</li>
+</ol><p class="lang en"><strong>Extraction:</strong> PDF vector uses embedded text and glyphs; Image OCR uses the selected image. Neither extraction methods nor engines switch automatically on failure. In Settings → Formula OCR, select another engine (including Texify CPU) or Reset OCR. Reload if image OCR is disabled after an engine fails to unload.</p>
+<p class="lang zh"><strong>提取方式：</strong>PDF 矢量使用内嵌文字与字形，图像 OCR 识别裁图。失败时不会自动切换方式或引擎。在设置 → 公式 OCR 中选择其他引擎（含 Texify CPU）或重置 OCR；若引擎无法卸载导致图像 OCR 停用，请刷新。</p><p class="lang en"><strong>Settings:</strong> Tight crop (default) or Relaxed; one retry for severe corruption is enabled by default. Engine or extraction changes in another tab require reload; other OCR settings synchronize.</p>
+<p class="lang zh"><strong>设置：</strong>紧凑裁图（默认）或宽松裁图；默认允许严重损坏时重试一次。其他标签页更改引擎或提取方式后需刷新，其余 OCR 设置同步。</p><p class="lang en"><strong>Check every symbol and row.</strong> Matrices, aligned equations, fractions, old print and similar letters may be misread; commutative diagrams are unreliable. A successful preview is not proof of accuracy. Review warnings and recrop smaller complete expressions if necessary. Invalid previews retain editable LaTeX.</p>
+<p class="lang zh"><strong>逐行核对符号。</strong>矩阵、对齐公式、分式、旧印刷体及相似字母可能识错；交换图识别不可靠。渲染成功不等于准确。留意核对提示，必要时分段选取完整公式。预览失败仍保留可编辑 LaTeX。</p></section>
+
+      <section id="scans"><h2><span class="lang en">Scanned PDFs</span><span class="lang zh">扫描版 PDF</span></h2>
+<p class="lang en">When a scanned PDF has no selectable text, MathReader may offer <strong>Run OCR</strong> or <strong>Open without OCR</strong>. Full-document OCR takes extra time but can enable text-dependent Contents and search. Opening without it keeps the page readable but may leave some indexes unavailable. You can later run OCR from the Contents panel when prompted.</p>
+<p class="lang zh">如果扫描版 PDF 无法选中文字，MathReader 可能提示<strong>运行 OCR</strong>或<strong>不运行 OCR 直接打开</strong>。全文 OCR 耗时较长，但可为目录与搜索提供文本。跳过 OCR 仍能看页面，但部分索引可能不可用；之后可根据目录面板提示再运行 OCR。</p>
+<p class="muted lang en">For a single formula, use formula selection instead of processing the whole document. Handwritten mathematics may require manual correction.</p>
+<p class="muted lang zh">只需提取单个公式时，可使用公式选取，无需进行全文 OCR。手写数学内容通常需要人工核对。</p><p class="lang en">After OCR, check ambiguous equation jumps and repeated labels; use Reselect if necessary.</p>
+<p class="lang zh">OCR 后请核对有歧义的公式跳转及重复编号，必要时重新选择。</p></section>
+
+      <section id="notes">
+        <h2><span class="lang en">Notes & references</span><span class="lang zh">批注与参考页</span></h2>
+        <p class="lang en">Select text to reveal actions such as <strong>Copy text, Highlight, Margin note, Page note</strong> and <strong>Glossary</strong>. Use <kbd>N</kbd> for the current page note, <kbd>S</kbd> for Bookmarks, and <kbd>P</kbd> to pin the current PDF page alongside your reading pane. A pinned page stays available for reference while you read elsewhere in the same PDF.</p>
+        <p class="lang zh">选中文字后可使用<strong>复制文本、高亮、页边注、页注、符号表</strong>等操作。按 <kbd>N</kbd> 打开当前页页注，按 <kbd>S</kbd> 打开书签，按 <kbd>P</kbd> 将当前 PDF 页固定在阅读区旁。固定页面可在阅读同一 PDF 的其他位置时作为参考。</p>
+        <p class="lang en">Use <kbd>Alt</kbd> + <kbd>←</kbd> to go back in the within-paper reading trail. Use <strong>↩ Paper</strong> to return after opening a linked PDF. A newer jump takes priority over an unfinished earlier return; its reading-trail entry is preserved.</p>
+        <p class="lang zh">按 <kbd>Alt</kbd> + <kbd>←</kbd> 可返回文档内的阅读轨迹上一位置；通过参考文献打开其他 PDF 后，可用<strong>↩ 原文</strong>返回。若旧的返回操作尚未完成，新点击的跳转优先，且新跳转的阅读轨迹仍会记录。</p>
       </section>
 
       <section id="crossdoc">
-        <h2><span class="lang en">4. Link related papers</span><span class="lang zh">4. 关联论文</span></h2>
+        <h2><span class="lang en">Link related papers</span><span class="lang zh">关联论文</span></h2>
         <p class="lang en">You can connect a reference in one paper to a PDF already in your local library. You choose the matching file, so links take you to the paper you intended.</p>
         <p class="lang zh">你可以把论文中的参考文献关联到本地资料库中已打开过的 PDF。由你确认目标文件，避免误跳转。</p>
         <ol class="lang en">
@@ -131,85 +138,21 @@
         <p class="lang zh">要修改或删除关联，可右键选择<strong>重新关联 PDF</strong>或<strong>取消关联</strong>。关联保存在本地；重新加载页面后，跨论文返回记录会清空。</p>
       </section>
 
-      <section id="formula">
-        <h2><span class="lang en">5. Extract a formula as LaTeX</span><span class="lang zh">5. 将公式提取为 LaTeX</span></h2>
-        <ol class="lang en">
-          <li>Open a PDF, press <kbd>F</kbd> to enable formula selection, and drag a rectangle around a formula.</li>
-          <li>MathReader recognizes the selected image and returns editable LaTeX. The first extraction may take longer while the OCR model loads. For PDFs with selectable text, you can also compare the <strong>PDF vector</strong> result.</li>
-          <li>Inspect the image crop, rendered math and editable LaTeX in the <strong>Formula OCR</strong> workspace. Correct incorrect symbols before copying or saving an equation.</li>
-          <li>Press <kbd>F</kbd> again or <kbd>Esc</kbd> to exit selection mode.</li>
-        </ol>
-        <ol class="lang zh">
-          <li>打开 PDF，按 <kbd>F</kbd> 开启公式选取，在公式周围拖出矩形框。</li>
-          <li>MathReader 会识别选中的公式并生成可编辑的 LaTeX。首次使用可能需要加载 OCR 模型，耗时稍长。有可选中文本的 PDF 也可用<strong>PDF 矢量</strong>结果作对照。</li>
-          <li>在右侧<strong>公式 OCR</strong> 中核对裁图、渲染结果和可编辑的 LaTeX；复制或收藏前应修正错误符号。</li>
-          <li>再按 <kbd>F</kbd> 或 <kbd>Esc</kbd> 退出选取模式。</li>
-        </ol>
-        <p class="muted lang en">Always check the symbols against the original formula, even if the LaTeX renders correctly. If recognition fails, try another engine in <strong>Settings → Formula OCR</strong> or use <strong>Reset OCR</strong>.</p>
-        <p class="muted lang zh">即使 LaTeX 能正常渲染，也请核对原公式的符号。识别失败时，可在<strong>设置 → 公式 OCR</strong>中切换引擎，或使用<strong>重置 OCR</strong>。</p>
-        <p class="lang en"><strong>What Formula OCR can and cannot do:</strong> Image OCR is best-effort transcription, not a proof of mathematical fidelity. Dense matrices and partition lines, long aligned derivations, stacked fractions, faint historical type, diagrams and fine letter distinctions (e.g., <code>z</code>/<code>s</code>) may be lost or altered. A correct-looking preview does not mean every symbol or line was recognized. The current image model does not reconstruct commutative-diagram arrows reliably.</p>
-        <p class="lang zh"><strong>Formula OCR 的能力与限制：</strong>图片识别是尽力转写，不能证明数学内容准确。复杂矩阵与分块线、长篇对齐推导、嵌套分式、褪色旧印刷体、交换图以及 <code>z</code>/<code>s</code> 等易混字符都可能漏掉或识错。预览渲染成功不意味着公式完整。当前图像模型无法可靠重建交换图的箭头结构。</p>
-        <p class="muted lang en">When reviewing a multiline OCR result, check each row separately: repeated equations may be intentional, and delimiter-wrapped fragments can still contain transcription errors. MathReader preserves consecutive repeated math blocks, but cannot verify them against the source image automatically.</p>
-        <p class="muted lang zh">核对多行 OCR 结果时，请逐行检查：重复的公式可能是原文内容；带数学分隔符的片段仍可能识别错误。MathReader 会保留相邻的重复数学块，但无法自动对照源图验证其准确性。</p>
-        <p class="muted lang en"><strong>Extraction and engine selection are explicit:</strong> PDF vector uses embedded text and glyph geometry only. If it cannot extract a formula, MathReader shows a message rather than loading an image-OCR model; choose <strong>Image OCR</strong> explicitly to try image recognition. WebGPU q4f16 and WASM q8 do not silently switch to CPU after initialization failure. You may select <strong>Default · Texify CPU</strong> or use <strong>Reset OCR</strong>. If an engine cannot be safely unloaded, image OCR is disabled until page reload, while PDF reading and vector extraction remain available. None of these controls guarantees OCR accuracy.</p>
-        <p class="muted lang zh"><strong>识别引擎不会暗中切换，提取方式也不会：</strong>PDF 矢量只使用文档文本与字形几何；无法提取时会显示提示，不会暗中加载图像 OCR 模型。如需图像识别，请手动选择<strong>图像 OCR</strong>。WebGPU q4f16 与 WASM q8 初始化失败时也不会静默切换 CPU，可手动选择<strong>默认 · Texify CPU</strong>或点击<strong>重置 OCR</strong>。若无法安全卸载引擎，图像 OCR 将禁用直至刷新；PDF 阅读与矢量提取仍可使用。这些选项均不能保证数学识别准确率。</p>
-        <p class="muted lang en">Settings stay in this browser, independent of reading-data imports. Changes to Display, Content Detection filters, Formula OCR crop/retry, and Export settings in another MathReader tab synchronize when that tab saves them. An OCR engine or extraction-method change in another tab requires a reload here, rather than silently replacing a running model. If browser storage prevents saving, a warning appears; changes may not survive a reload.</p>
-        <p class="muted lang zh">设置保存在当前浏览器中，不随阅读数据导入而更改。在另一 MathReader 标签页修改显示、内容检测筛选、公式 OCR 裁图/重试或导出设置后，当前标签页会同步更新。其他标签页更改 OCR 引擎或提取方式时，需刷新本标签页，不会暗中更换正在运行的模型。若浏览器存储不可用，系统会提示警告；刷新后设置可能丢失。</p>
-        <p class="lang en"><strong>Advanced Formula OCR settings:</strong> The initial crop may be Tight (default) or Relaxed (more surrounding image; possibly more unwanted text). The severe-corruption retry is enabled by default and can be disabled to save a second local inference. All structural warnings and editable LaTeX remain visible when retries are off; neither control fixes mathematical symbols automatically.</p>
-        <p class="lang zh"><strong>公式 OCR 高级设置：</strong>首次裁图可选紧凑（默认）或宽松（更多周围图像，也可能混入正文）。严重损坏时的一次重试默认启用，可关闭以减少本地推理。关闭重试仍保留结构警告与可编辑 LaTeX；这些选项不会自动纠正数学符号。</p>
-        <p class="lang en"><strong>How quality checks work:</strong> MathReader flags some broken LaTeX environments, flattened matrix columns and missing lines for <em>review</em>, without inventing missing symbols. Only a severely corrupted decoder result may trigger one additional local inference (using a different crop margin; with gentle contrast enhancement if the image has faint strokes). This can still fail; it is not a general accuracy guarantee. For long expressions, recrop smaller complete mathematical portions and compare them manually. If a preview cannot compile, the editable LaTeX is retained and an explanation is shown instead of a MathJax error.</p>
-        <p class="lang zh"><strong>质量检查与重试：</strong>MathReader 会对部分 LaTeX 环境错误、矩阵列结构破坏和疑似漏行给出<strong>需核对</strong>提示，不会编造缺失符号。只有严重的解码异常才可能自动进行一次额外的本地识别（改用另一种裁图边距；若笔画偏灰则温和增强对比度），但不保证纠正数学错误。遇到过长公式，宜按完整数学片段缩小裁图并逐段核对。预览编译失败时保留可编辑 LaTeX 并显示说明，而非裸露 MathJax 错误。</p>
-      </section>
-
-      <section id="scans">
-        <h2><span class="lang en">6. Scanned PDFs and document OCR</span><span class="lang zh">6. 扫描版 PDF 与全文 OCR</span></h2>
-        <p class="lang en">When a scanned PDF has no selectable text, MathReader may offer <strong>Run OCR</strong> or <strong>Open without OCR</strong>. Full-document OCR takes extra time but can enable text-dependent Contents and search. Opening without it keeps the page readable but may leave some indexes unavailable. You can later run OCR from the Contents panel when prompted.</p>
-        <p class="lang zh">如果扫描版 PDF 无法选中文字，MathReader 可能提示<strong>运行 OCR</strong>或<strong>不运行 OCR 直接打开</strong>。全文 OCR 耗时较长，但可为目录与搜索提供文本。跳过 OCR 仍能看页面，但部分索引可能不可用；之后可根据目录面板提示再运行 OCR。</p>
-        <p class="muted lang en">For a single formula, use formula selection instead of processing the whole document. Handwritten mathematics may require manual correction.</p>
-        <p class="muted lang zh">只需提取单个公式时，可使用公式选取，无需进行全文 OCR。手写数学内容通常需要人工核对。</p>
-        <p class="lang en"><strong>Equation navigation after OCR:</strong> Manual page OCR and full-document OCR may change the available index text. Equation jumps prefer verified labels on the selected page before using measurements from another page. If a repeated number or unclear margin tag remains ambiguous, inspect the printed equation and reselect it manually; OCR and native-text agreement are not guaranteed.</p>
-        <p class="lang zh"><strong>OCR 后的公式定位：</strong>单页 OCR 与全文 OCR 可能改变可用于索引的文字。公式跳转优先采用所选页上已验证的编号位置，不会因为其他页的测量版本更新就优先跳走。若重复编号或页边编号仍有歧义，请对照原文并手动重选；OCR 与原生文字层并不保证一致。</p>
-      </section>
-
-      <section id="search">
-        <h2><span class="lang en">7. Search and command palette</span><span class="lang zh">7. 搜索和命令面板</span></h2>
-        <p class="lang en">Use <kbd>Ctrl/Cmd</kbd> + <kbd>F</kbd> to search the current PDF. Press <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> for the command palette; type a command such as <strong>Open PDF</strong>, <strong>Bibliography</strong> or <strong>Rebuild mathematical structure index</strong>. MathReader also exposes known mathematical entries through the palette.</p>
-        <p class="lang zh">用 <kbd>Ctrl/Cmd</kbd> + <kbd>F</kbd> 搜索当前 PDF。按 <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> 打开命令面板，可输入<strong>打开 PDF</strong>、<strong>参考文献</strong>或<strong>重新生成数学结构索引</strong>等命令。命令面板也可检索已识别的数学条目。</p>
-        <p class="muted lang en">For image-only PDFs, run document OCR before searching text. Formula search is limited by what MathReader can recognize.</p>
-        <p class="muted lang zh">纯图片 PDF 需要先运行全文 OCR 才能搜索文字。公式搜索范围取决于识别结果。</p>
-        <p class="lang en"><strong>Two-column and fuzzy search:</strong> On pages with a sufficiently clear two-column layout, text searches follow each column separately, instead of joining unrelated phrases across the gutter. Clicking a fuzzy match attempts to highlight the actual printed words, even when they differ from your query. Ambiguous layouts, unusual text layers, hyphenated line breaks and scanned pages may still cause missed matches or imperfect highlighting; inspect the PDF directly when precision matters. If a page cannot be searched, the result count explicitly reports that incomplete coverage.</p>
-        <p class="lang zh"><strong>双栏与模糊搜索：</strong>对可可靠判断为双栏的页面，文本搜索按各栏分别进行，避免把栏间无关文字误拼成词组。点击模糊匹配时，系统会尝试定位实际印刷文字，而非强行寻找输入的错拼词。模糊版式、异常文本层、跨行断词与扫描页仍可能漏检或定位偏差；需要准确核对时请查看原 PDF。某页搜索失败时，搜索数量会明确标注覆盖不完整。</p>
-      </section>
-
-      <section id="notes">
-        <h2><span class="lang en">8. Bookmarks, notes and pinned references</span><span class="lang zh">8. 书签、批注与固定参考页</span></h2>
-        <p class="lang en">Select text to reveal actions such as <strong>Copy text, Highlight, Margin note, Page note</strong> and <strong>Glossary</strong>. Use <kbd>N</kbd> for the current page note, <kbd>S</kbd> for Bookmarks, and <kbd>P</kbd> to pin the current PDF page alongside your reading pane. A pinned page stays available for reference while you read elsewhere in the same PDF.</p>
-        <p class="lang zh">选中文字后可使用<strong>复制文本、高亮、页边注、页注、符号表</strong>等操作。按 <kbd>N</kbd> 打开当前页页注，按 <kbd>S</kbd> 打开书签，按 <kbd>P</kbd> 将当前 PDF 页固定在阅读区旁。固定页面可在阅读同一 PDF 的其他位置时作为参考。</p>
-        <p class="lang en">Use <kbd>Alt</kbd> + <kbd>←</kbd> to go back in the within-paper reading trail. Use <strong>↩ Paper</strong> to return after opening a linked PDF. A newer jump takes priority over an unfinished earlier return; its reading-trail entry is preserved.</p>
-        <p class="lang zh">按 <kbd>Alt</kbd> + <kbd>←</kbd> 可返回文档内的阅读轨迹上一位置；通过参考文献打开其他 PDF 后，可用<strong>↩ 原文</strong>返回。若旧的返回操作尚未完成，新点击的跳转优先，且新跳转的阅读轨迹仍会记录。</p>
-      </section>
-
       <section id="library">
-        <h2><span class="lang en">9. Local library, exports and privacy</span><span class="lang zh">9. 本地资料库、导出与隐私</span></h2>
+        <h2><span class="lang en">Library & privacy</span><span class="lang zh">资料库与隐私</span></h2>
         <p class="lang en">Open <strong>History</strong> for cached local PDFs and <strong>Open PDF</strong> on touch devices. MathReader keeps paper bytes and reading state in browser storage when caching is available. <strong>Export</strong> saves your reading data, not the original PDFs. Linked-reference mappings are not included.</p>
         <p class="lang zh">在<strong>历史</strong>中查看已缓存的本地 PDF；触屏设备也可从这里选择<strong>打开 PDF</strong>。在缓存可用时，MathReader 将 PDF 和阅读状态保存在浏览器存储中。<strong>导出</strong>可保存阅读数据，但不包含原始 PDF 文件或参考文献的本地关联。</p>
         <p class="muted lang en">Clearing site storage or using a different browser/device can remove the cached papers and links. Keep original PDFs and independent backups. OCR assets may need to be downloaded; your PDF/formula crops are not uploaded to the MathReader website.</p>
         <p class="muted lang zh">清理站点存储或换浏览器/设备可能导致缓存论文与关联消失。请保留原始 PDF 与独立备份。OCR 模型资源可能需要下载；你的 PDF 和公式裁图不会上传到 MathReader 网站。</p>
       </section>
 
-      <section id="appearance">
-        <h2><span class="lang en">10. Display and mobile layout</span><span class="lang zh">10. 显示设置与移动端</span></h2>
-        <p class="lang en">Press <kbd>D</kbd> for display settings: continuous/single-page reading, zoom-button step (10%, 15%, or 20%), page tone, brightness, contrast, spacing and shadows. The header switches language and light/dark themes, shared with MathIllustrator. Focus a panel divider and use Left/Right to resize it; Escape cancels an active resize. On narrow screens, the reader becomes full width: use <strong>☰ Contents</strong> and <strong>☷ Workspace</strong> to open panels and the visible <strong>Close ×</strong> controls to dismiss them, or tap the shaded area outside the panel. Opening a panel does not resize the PDF or change your reading position.</p>
-        <p class="lang zh">按 <kbd>D</kbd> 进入显示设置，可调整连续/单页阅读、缩放按钮步长（10%、15%、20%）、纸张色调、亮度、对比度、间距和阴影。顶栏可切换与 MathIllustrator 共享的语言和明暗主题。聚焦侧栏分隔线后可用左右方向键调整宽度；Esc 取消正在进行的调整。窄屏时阅读区铺满宽度；使用<strong>☰ 目录</strong>、<strong>☷ 工作区</strong>展开面板，再点击<strong>关闭 ×</strong>收起，也可以点击面板外的阴影区域。打开面板不会改变 PDF 尺寸或阅读位置。</p>
-        
-        <p class="lang en">On touch screens, selecting a navigation destination closes the drawer. Pinch the reading surface to use browser zoom; use the reader zoom controls to change PDF scale. For formula OCR, select the region on the unobstructed page before the results panel opens. Very large touch-device raster images may be rendered at reduced resolution to limit memory use.</p>
-        <p class="lang zh">触屏设备上，选择导航目标后会收起抽屉。双指捏合阅读区可使用浏览器缩放；使用阅读器缩放按钮可调整 PDF 比例。公式 OCR 时先在无遮挡的页面选取区域，再打开结果面板。触屏设备上尺寸过大的页面位图可能降低分辨率以限制内存占用。</p>
-        <p class="lang en">The mobile reading toolbar is compact, with controls hidden when no document is open. Context menus and previews may close when browser zoom or the visible viewport changes; reopen them at the new position. In a navigation drawer, edit actions appear inline.</p>
-        <p class="lang zh">移动端阅读工具栏采用紧凑布局；未打开文档时隐藏不适用的控件。浏览器缩放或可见视口变化时，上下文菜单和预览可能自动关闭，可在新位置重新打开。导航抽屉中的编辑操作以行内方式显示。</p>
-      </section>
+      <section id="appearance"><h2><span class="lang en">Display & mobile</span><span class="lang zh">显示与移动端</span></h2>
+<p class="lang en"><kbd>D</kbd> opens display settings: continuous/single-page reading, zoom step (10%, 15%, 20%), page tone, brightness, contrast, spacing and shadows. Focus a panel divider and press Left/Right to resize; Esc cancels.</p>
+<p class="lang zh">按 <kbd>D</kbd> 打开显示设置：连续／单页阅读、缩放步长（10%、15%、20%）、纸张色调、亮度、对比度、间距及阴影。聚焦分隔线后用左右键调整宽度，Esc 取消。</p><p class="lang en"><strong>Touch:</strong> Open Contents or Workspace; tap × or the backdrop to close. Selecting a destination closes the drawer without resizing the PDF. Pinch for browser zoom; use reader zoom controls for PDF scale. Select a formula before opening its results panel. Large page images may be rendered at lower resolution to save memory. Reopen context menus after viewport changes.</p>
+<p class="lang zh"><strong>触屏：</strong>打开目录或工作区，点击 × 或阴影关闭。选择跳转目标会收起侧栏，不改变 PDF 尺寸。双指捏合为浏览器缩放，阅读器按钮调整 PDF 比例。先选取公式，再打开结果面板。超大页面图像可能降低分辨率以节省内存。视口变化后可重新打开菜单。</p></section>
 
       <section id="shortcuts">
-        <h2><span class="lang en">11. Keyboard shortcuts</span><span class="lang zh">11. 快捷键速查</span></h2>
+        <h2><span class="lang en">Shortcuts</span><span class="lang zh">快捷键速查</span></h2>
         <p class="lang en">Shortcuts work while you are reading, not typing in a field. Some may be handled by your browser.</p>
         <p class="lang zh">在阅读区使用快捷键；输入文字时不生效。部分组合键可能由浏览器接管。</p>
         <div class="shortcut-groups">
@@ -252,27 +195,12 @@
         </div>
       </section>
 
-      <section id="troubleshooting">
-        <h2><span class="lang en">12. Troubleshooting</span><span class="lang zh">12. 常见问题</span></h2>
-        <div class="faq lang en">
-          <h3>How do I open another PDF?</h3><p>Use <kbd>O</kbd>, <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> → Open PDF, drag-and-drop, or History → Local library → Open PDF (touch-friendly).</p>
-          <h3>How do I link a reference to a local PDF?</h3><p>Right-click the reference row and choose <strong>Link PDF</strong>; on a phone, long-press it. After linking, use the same menu to open the PDF.</p>
-          <h3>My linked paper is not listed or cannot open.</h3><p>Open the exact target PDF once in MathReader and ensure its bytes are cached. If it was forgotten or browser storage was cleared, open it again and relink manually.</p>
-          <h3>Why are some sections or equations missing?</h3><p>Check whether the PDF has a usable text layer. Use document OCR for scanned material where offered; mathematical detection is intentionally conservative and imperfect.</p>
-          <h3>What if formula recognition fails?</h3><p>Wait for the first image-model initialization, check Settings → Formula OCR → Troubleshooting → Reset OCR, or try a CPU engine. Vector extraction may be used for comparison when PDF text exists.</p>
-          <h3>My formula preview is invalid or omits rows.</h3><p>The original OCR text is kept editable. Check the image crop and reduce an overlong or dense selection to smaller complete expressions; do not trust a successful render as an accuracy check. Diagrams and historical typography may need manual transcription.</p>
-          <h3>How can I avoid losing my reading data?</h3><p>Browser-local data depends on that browser's storage. Maintain separate backups of original PDFs and exported reading data; Linked-reference mappings are not included in the export.</p>
-        </div>
-        <div class="faq lang zh">
-          <h3>如何打开其他 PDF？</h3><p>使用 <kbd>O</kbd>、<kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd> → 打开 PDF、拖入文件，或进入 历史 → 本地资料库 → 打开 PDF（适合触屏）。</p>
-          <h3>如何把参考文献关联到本地 PDF？</h3><p>右键单击参考文献条目，选择<strong>关联 PDF</strong>；手机上可长按。完成关联后，可从同一菜单打开论文。</p>
-          <h3>找不到关联目标，或目标无法打开。</h3><p>先在 MathReader 中打开确切的目标 PDF，确认已缓存。如曾忘记该文件或清理站点存储，请重新打开并手动关联。</p>
-          <h3>为什么部分章节或公式没有出现在索引中？</h3><p>确认 PDF 是否存在可用文本层。扫描材料可按提示运行全文 OCR；数学索引采用保守检测，无法保证完全无误。</p>
-          <h3>公式识别失败怎么办？</h3><p>首次使用可能需要初始化模型；可在 设置 → 公式 OCR → 故障处理 中重置 OCR，或改用 CPU 引擎。有文本层的 PDF 可以用矢量提取作对照。</p>
-          <h3>公式预览报错或漏掉若干行怎么办？</h3><p>OCR 原始文本会保留为可编辑状态。请对照图片，把过长或过密的裁图拆为较短但完整的数学片段逐一识别；渲染成功不等于识别正确。交换图和历史印刷体可能需要手工转录。</p>
-          <h3>怎样避免丢失阅读数据？</h3><p>本地数据依赖浏览器存储。请独立备份原始 PDF 和导出的阅读数据；参考文献关联目前不包含在导出内容中。</p>
-        </div>
-      </section>
+      <section id="troubleshooting"><h2><span class="lang en">Troubleshooting</span><span class="lang zh">常见问题</span></h2>
+<p class="lang en"><strong>Linked PDF unavailable:</strong> Open the exact target PDF, confirm it is cached, then relink it.</p>
+<p class="lang zh"><strong>关联 PDF 无法打开：</strong>重新打开目标 PDF，确认缓存后重新关联。</p><p class="lang en"><strong>Missing index entries:</strong> See <a href="#contents">Mathematical indexes</a> and <a href="#scans">Scanned PDFs</a>.</p>
+<p class="lang zh"><strong>索引遗漏：</strong>参见<a href="#contents">数学索引</a>和<a href="#scans">扫描版 PDF</a>。</p><p class="lang en"><strong>Formula recognition fails:</strong> See <a href="#formula">Formula → LaTeX</a> for engine reset, crop and review.</p>
+<p class="lang zh"><strong>公式识别失败：</strong>参见<a href="#formula">公式转 LaTeX</a>中的引擎重置、裁图及核对说明。</p><p class="lang en"><strong>Backup:</strong> See <a href="#library">Library &amp; privacy</a> before clearing browser data.</p>
+<p class="lang zh"><strong>备份：</strong>清理浏览器数据前请参见<a href="#library">资料库与隐私</a>。</p></section>
       <footer class="guide-footer"><a href="index.html"><span class="lang en">← Back to MathReader</span><span class="lang zh">← 返回 MathReader</span></a><span class="lang en">MathReader · User guide</span><span class="lang zh">MathReader · 使用指南</span></footer>
     </main>
   </div>
@@ -299,5 +227,33 @@
       });
     })();
   </script>
+<script>
+(() => {
+  const nav=document.querySelector('nav[aria-label="Guide chapters"]');
+  const control=nav.querySelector('.guide-filter'), input=control.querySelector('input'), status=control.querySelector('output');
+  const root=document.documentElement;
+  const links=[...nav.querySelectorAll('a[href^="#"]')].map(link=>({link,chapter:document.getElementById(link.hash.slice(1))}));
+  function searchable(node,lang){
+    const copy=node.cloneNode(true);
+    copy.querySelectorAll('.lang:not(.'+lang+'),textarea,button,script').forEach(el=>el.remove());
+    return copy.textContent.toLowerCase();
+  }
+  const index=Object.fromEntries(['en','zh'].map(lang=>[lang,links.map(({link,chapter})=>searchable(link,lang)+' '+searchable(chapter,lang))]));
+  function update(){
+    const lang=root.dataset.lang==='zh'?'zh':'en';
+    const label=lang==='zh'?'查找主题':'Find a topic';
+    input.placeholder=label;input.setAttribute('aria-label',label);
+    const terms=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count=0;
+    links.forEach(({link},i)=>{link.hidden=!terms.every(term=>index[lang][i].includes(term));if(!link.hidden)count++;});
+    nav.querySelectorAll('.nav-group').forEach(group=>{group.hidden=!group.querySelector('a:not([hidden])');});
+    status.textContent=terms.length&&!count?(lang==='zh'?'无匹配主题':'No matching topics'):'';
+  }
+  input.addEventListener('input',update);
+  input.addEventListener('keydown',event=>{if(event.key==='Escape'){input.value='';update();}if(event.key==='Enter'&&!event.isComposing){const first=links.find(({link})=>!link.hidden);if(first){event.preventDefault();first.link.click();first.link.focus();}}});
+  new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['data-lang']});
+  control.hidden=false;update();
+})();
+</script>
 </body>
 </html>

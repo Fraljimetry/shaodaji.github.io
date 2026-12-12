@@ -195,7 +195,7 @@
           <span data-en="Local library" data-zh="本地资料库">Local library</span>
           <span class="count-badge" id="history-count">0</span>
         </div>
-        <p class="history-explainer" data-en="Stored locally on this device." data-zh="保存在本设备。">Stored locally on this device.</p>
+        
         <div class="library-tools">
           <button class="text-button" id="library-open-pdf" type="button" data-en="Open PDF" data-zh="打开 PDF">Open PDF</button>
           <button class="text-button" id="export-reading-data" type="button" disabled data-en="Export" data-zh="导出" data-en-title="Export reading data" data-zh-title="导出阅读数据" title="Export reading data" aria-label="Export reading data">Export</button>
@@ -237,7 +237,7 @@
           <div class="welcome-emblem welcome-emblem-icon" aria-hidden="true"><img src="../assets/img/tool-mathreader-file-search.svg" alt=""></div>
           <p class="welcome-kicker">MathReader</p>
           <h1 data-en="A focused reader for mathematical PDFs." data-zh="数学 PDF 阅读器">A focused reader for mathematical PDFs.</h1>
-          <p class="welcome-copy" data-en="Read papers, follow references, and keep your place locally." data-zh="阅读数学文献、跟随交叉引用，并在本地保存阅读进度。">Read papers, follow references, and keep your place locally.</p>
+          
           <button class="welcome-open" type="button" id="welcome-open" data-en="Open PDF" data-zh="打开 PDF">Open PDF</button>
           <p class="drop-hint" data-en="or drop a PDF anywhere in this window" data-zh="或将 PDF 拖入此窗口">or drop a PDF anywhere in this window</p>
           <section class="welcome-recent is-hidden" id="welcome-recent" aria-label="Recent documents">
@@ -322,7 +322,7 @@
       
       <section class="workspace-section" id="document-info-section">
         <div class="panel-heading">
-          <span class="panel-heading-title"><span data-en="Document info" data-zh="文档信息">Document info</span><details class="compact-help compact-help-heading"><summary aria-label="Document info help">?</summary><div class="compact-help-body" data-en="Local-only tags, reading status, and a personal note for this PDF." data-zh="仅保存在本机的标签、阅读状态和个人文档备注。">Local-only tags, reading status, and a personal note for this PDF.</div></details></span>
+          <span class="panel-heading-title"><span data-en="Document info" data-zh="文档信息">Document info</span></span>
         </div>
         <label class="document-meta-field"><span data-en="Status" data-zh="状态">Status</span><select id="document-reading-status"><option value="unread" data-en="Unread" data-zh="未读">Unread</option><option value="reading" data-en="Reading" data-zh="阅读中">Reading</option><option value="finished" data-en="Finished" data-zh="已完成">Finished</option></select></label>
         <label class="document-meta-field"><span data-en="Tags" data-zh="标签">Tags</span><input id="document-tags" type="text" autocomplete="off" data-en-placeholder="Yamabe, PMT, seminar" data-zh-placeholder="Yamabe, PMT, seminar" placeholder="Yamabe, PMT, seminar"></label>
@@ -343,7 +343,7 @@
           <span class="ocr-processing-copy"><strong data-en="Processing formula" data-zh="正在处理公式">Processing formula</strong><span id="ocr-processing-text" data-en="Processing…" data-zh="处理中…">Processing…</span></span>
         </div>
         <div class="ocr-result is-hidden" id="ocr-result">
-          <div class="ocr-result-meta"><span class="source-badge" id="ocr-source-badge">—</span><details class="compact-help compact-help-heading ocr-result-help"><summary data-en-title="Extraction result help" data-zh-title="提取结果帮助" aria-label="Extraction result help">?</summary><div class="compact-help-body" data-en="Image OCR is preferred for formula rectangles. PDF vector is available for manual comparison. Results remain editable and should be checked before reuse." data-zh="矩形公式优先使用图像 OCR。PDF 矢量可用于手动对照。结果均可编辑，复用前应核对。">Image OCR is preferred for formula rectangles. PDF vector is available for manual comparison. Results remain editable and should be checked before reuse.</div></details><button class="text-button ocr-save-equation" type="button" id="save-ocr-equation" data-en="Save equation" data-zh="收藏公式">Save equation</button></div>
+          <div class="ocr-result-meta"><span class="source-badge" id="ocr-source-badge">—</span><details class="compact-help compact-help-heading ocr-result-help"><summary data-en-title="Extraction result help" data-zh-title="提取结果帮助" aria-label="Extraction result help">?</summary><div class="compact-help-body" data-en="Check and edit results before reuse." data-zh="复用前请核对并编辑结果。">Check and edit results before reuse.</div></details><button class="text-button ocr-save-equation" type="button" id="save-ocr-equation" data-en="Save equation" data-zh="收藏公式">Save equation</button></div>
           <div class="ocr-preview-wrap"><img id="ocr-preview" alt="Selected formula crop"></div>
           <label data-en="Extracted LaTeX · editable" data-zh="提取出的 LaTeX · 可编辑">Extracted LaTeX · editable</label>
           <div class="ocr-latex-tools">
@@ -395,7 +395,7 @@
 
       <section class="workspace-section" id="annotations-section">
         <div class="panel-heading">
-          <span class="panel-heading-title"><span data-en="Annotations" data-zh="批注">Annotations</span><details class="compact-help compact-help-heading"><summary data-en-title="Annotation help" data-zh-title="批注帮助" aria-label="Annotation help">?</summary><div class="compact-help-body" data-en="Highlights and margin notes are position-anchored in this PDF and saved locally." data-zh="高亮与页边注会锚定到此 PDF 的具体位置，并保存在本地。">Highlights and margin notes are position-anchored in this PDF and saved locally.</div></details></span>
+          <span class="panel-heading-title"><span data-en="Annotations" data-zh="批注">Annotations</span></span>
           <span class="count-badge" id="annotation-count">0</span>
         </div>
         <div class="annotation-list" id="annotation-list"></div>
@@ -404,7 +404,7 @@
 
       <section class="workspace-section" id="symbol-glossary-section">
         <div class="panel-heading">
-          <span class="panel-heading-title"><span data-en="Symbol glossary" data-zh="符号表">Symbol glossary</span><details class="compact-help compact-help-heading"><summary data-en-title="Symbol glossary help" data-zh-title="符号表帮助" aria-label="Symbol glossary help">?</summary><div class="compact-help-body" data-en="Save a document-local symbol and its meaning, then find every occurrence in the PDF." data-zh="保存此文档中的符号及其含义，并查找它在全文中的全部出现位置。">Save a document-local symbol and its meaning, then find every occurrence in the PDF.</div></details></span>
+          <span class="panel-heading-title"><span data-en="Symbol glossary" data-zh="符号表">Symbol glossary</span></span>
           <span class="count-badge" id="symbol-glossary-count">0</span>
         </div>
         <div class="glossary-add">
@@ -438,7 +438,7 @@
 
       <section class="workspace-section" id="recovery-section">
         <div class="panel-heading">
-          <span class="panel-heading-title"><span data-en="Recovery" data-zh="恢复">Recovery</span><details class="compact-help compact-help-heading"><summary data-en-title="Recovery help" data-zh-title="恢复帮助" aria-label="Recovery help">?</summary><div class="compact-help-body" data-en="MathReader keeps lightweight local snapshots of durable reading data independently of the cached PDF blob. Restoring a snapshot replaces local notes/bookmarks/annotations with that snapshot." data-zh="MathReader 会独立于 PDF 缓存文件保存轻量本地恢复快照。恢复快照会用该快照替换本地页注、书签与批注。">MathReader keeps lightweight local snapshots of durable reading data independently of the cached PDF blob. Restoring a snapshot replaces local notes/bookmarks/annotations with that snapshot.</div></details></span>
+          <span class="panel-heading-title"><span data-en="Recovery" data-zh="恢复">Recovery</span><details class="compact-help compact-help-heading"><summary data-en-title="Recovery help" data-zh-title="恢复帮助" aria-label="Recovery help">?</summary><div class="compact-help-body" data-en="Restoring a snapshot replaces current notes, bookmarks and annotations." data-zh="恢复快照会替换当前页注、书签与批注。">Restoring a snapshot replaces current notes, bookmarks and annotations.</div></details></span>
           <span class="count-badge" id="recovery-count">0</span>
         </div>
         <div class="recovery-list" id="recovery-list"></div>
@@ -457,7 +457,7 @@
       </section>
 
       <section class="workspace-section" id="reference-section">
-        <div class="panel-heading"><span class="panel-heading-title"><span data-en="Reference view" data-zh="参考视图">Reference view</span><details class="compact-help compact-help-heading"><summary data-en-title="Reference view help" data-zh-title="参考视图帮助" aria-label="Reference view help">?</summary><div class="compact-help-body" data-en="Pin a page to keep it visible while reading elsewhere." data-zh="固定页面后，可在阅读其他位置时继续保留它。">Pin a page to keep it visible while reading elsewhere.</div></details></span></div>
+        <div class="panel-heading"><span class="panel-heading-title"><span data-en="Reference view" data-zh="参考视图">Reference view</span></span></div>
         <div class="reference-card" id="reference-card">
           <span class="reference-status" id="reference-status" data-en="No page pinned" data-zh="尚未固定页面">No page pinned</span>
           <button class="secondary-action" type="button" id="pin-from-sidebar" disabled data-en="Pin current page" data-zh="固定当前页">Pin current page</button>
@@ -467,7 +467,7 @@
 
       <section class="workspace-section settings-section" id="settings-section">
         <div class="panel-heading">
-          <span class="panel-heading-title"><span data-en="Settings" data-zh="设置">Settings</span><details class="compact-help compact-help-heading"><summary data-en-title="Settings help" data-zh-title="设置帮助" aria-label="Settings help">?</summary><div class="compact-help-body" data-en="Display, content detection, OCR, and export preferences are saved in this browser. Theme and language are shared with MathIllustrator." data-zh="显示、内容检测、公式 OCR 与导出偏好保存在当前浏览器。主题与语言和 MathIllustrator 共享。">Display, content detection, OCR, and export preferences are saved in this browser. Theme and language are shared with MathIllustrator.</div></details></span>
+          <span class="panel-heading-title"><span data-en="Settings" data-zh="设置">Settings</span></span>
         </div>
 
         <details class="settings-group" id="settings-display-group">

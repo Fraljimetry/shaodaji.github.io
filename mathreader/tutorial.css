@@ -41,3 +41,8 @@ kbd{display:inline-block;padding:1px 5px;white-space:nowrap;font:600 12px/1.6 ui
   .guide-header{position:relative}
   .guide-layout{padding-top:8px}
 }
+
+/* Tutorial topic filter. Keep article content and deep links intact. */
+.guide-filter{grid-column:1/-1;min-width:0;display:grid;gap:4px;margin:4px 0 8px}.guide-filter input{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:6px 9px;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--border);border-radius:6px}.guide-filter input:focus-visible{outline:2px solid currentColor;outline-offset:2px}.guide-filter output{font-size:12px;color:var(--ink)}.guide-filter output:empty{display:none}.guide-filter[hidden],nav a[hidden],nav .nav-group[hidden]{display:none!important}
+
+@media(max-width:900px){.guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:4px 8px}.guide-nav .nav-title{grid-column:1/-1}.guide-nav a{white-space:normal;min-width:0;min-height:36px}}

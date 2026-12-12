@@ -1344,7 +1344,7 @@ const zh=Object.freeze({
  "Other tab changed this project. Resolve conflict before autosaving.": "其他标签页已修改此项目；请先解决冲突再自动保存。",
  "Overwrite the other tab’s local project with this tab’s version? This may discard its changes.": "用当前标签页版本覆盖另一个标签页的本地项目？这可能丢失其修改。",
  "Drop one JSON project to open it.": "请拖入一个 JSON 项目文件。",
- "Theme and language are shared with MathReader. Local backup is browser-only; save JSON for a portable project.": "主题与语言和 MathReader 共享。本地备份仅保存在浏览器中；请保存 JSON 以便移植项目。",
+
  "Skip to canvas": "跳到画布",
  "Project opened.": "项目已打开。",
  "Recently Deleted could not be saved. Export a JSON backup.": "无法保存最近删除记录，请导出 JSON 备份。",
