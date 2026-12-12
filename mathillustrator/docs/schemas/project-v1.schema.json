@@ -47,6 +47,9 @@
     },
     "scene3d": {
       "$ref": "#/$defs/scene3d"
+    },
+    "algebra": {
+      "$ref": "#/$defs/algebra"
     }
   },
   "$defs": {
@@ -101,8 +104,24 @@
         "pointSize": {
           "type": "number",
           "minimum": 1,
-          "maximum": 100,
-          "description": "Optional per-point radius in CSS px; valid only for point/midpoint/intersection/circleIntersection objects. Older v1 objects may omit it; while untouched they display the current legacy pointSize default. When the user changes the new-object point-size default, MathIllustrator first pins those existing objects to their prior displayed radius using this optional field, preserving appearance."
+          "maximum": 100
+        },
+        "pointShape": {
+          "enum": [
+            "solid",
+            "empty",
+            "cross"
+          ]
+        },
+        "linePattern": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "fillEnabled": {
+          "type": "boolean"
         }
       }
     },
@@ -191,7 +210,11 @@
             "content"
           ]
         },
-        "exportPadding": {"type":"integer","minimum":0,"maximum":200},
+        "exportPadding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
         "showAxisLabels": {
           "type": "boolean"
         },
@@ -298,6 +321,29 @@
         },
         "plot3dEnabled": {
           "type": "boolean"
+        },
+        "snapObjects": {
+          "type": "boolean"
+        },
+        "fillByType": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "propertyNames": {
+            "enum": [
+              "circle",
+              "circleThrough3",
+              "ellipse",
+              "rectangle",
+              "parallelogram",
+              "polygon",
+              "regularPolygon",
+              "spline",
+              "bezier",
+              "freehand"
+            ]
+          }
         }
       },
       "allOf": [
@@ -394,7 +440,12 @@
             "locus",
             "fixedLength",
             "fixedAngle",
-            "triangleCenter"
+            "triangleCenter",
+            "distanceMeasurement",
+            "areaMeasurement",
+            "perimeterMeasurement",
+            "arcLengthMeasurement",
+            "slopeMeasurement"
           ]
         },
         "style": {
@@ -407,7 +458,14 @@
           "type": "boolean"
         },
         "xy": {
-          "$ref": "#/$defs/xy"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/xy"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "edgeOf": {
           "type": "string",
@@ -432,10 +490,9 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^o[1-9][0-9]*$"
+            "pattern": "^(?:o[1-9][0-9]*|axis-[xy])$"
           },
-          "maxItems": 2000,
-          "description": "Existing v1 point-anchored objects reference points/midpoints/intersections. Round25 parallelThrough/perpendicularThrough require [point reference, straight-line object reference]; intersection requires two straight objects. Round26 circleIntersection requires [straight object reference, circle reference] and signed branch ±1. Straight sources include segment, arrow, line, ray, perpBisector and the new through-point lines. References are stable IDs, validated for target type, acyclicity and live geometry in the model."
+          "maxItems": 2000
         },
         "path": {
           "type": "array",
@@ -472,7 +529,14 @@
         },
         "parameter": {
           "anyOf": [
-            {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
             {
               "enum": [
                 "t",
@@ -485,7 +549,12 @@
             }
           ]
         },
-        "constraintMode": {"enum": ["angleRay", "plotParameter"]},
+        "constraintMode": {
+          "enum": [
+            "angleRay",
+            "plotParameter"
+          ]
+        },
         "region": {
           "type": "object",
           "required": [
@@ -550,8 +619,12 @@
             "bands"
           ]
         },
-        "startOpen": {"type": "boolean"},
-        "endOpen": {"type": "boolean"},
+        "startOpen": {
+          "type": "boolean"
+        },
+        "endOpen": {
+          "type": "boolean"
+        },
         "tMin": {
           "type": "number",
           "minimum": -1000000,
@@ -696,6 +769,194 @@
             "null"
           ],
           "maxLength": 240
+        },
+        "xyExpr": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "measureExpr": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "radius": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "fraction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "length": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "angle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "amount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "additionalProperties": false
+        },
+        "fraction": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "radius": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0
+        },
+        "length": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 1e-08,
+          "maximum": 1000000.0
+        },
+        "angle": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -6.283185307179586,
+          "maximum": 6.283185307179586
+        },
+        "amount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "transform": {
+          "enum": [
+            "reflect",
+            "rotate",
+            "translate",
+            "dilate",
+            "invert"
+          ]
+        },
+        "centerKind": {
+          "enum": [
+            "centroid",
+            "circumcenter",
+            "incenter",
+            "orthocenter",
+            "excenterA",
+            "excenterB",
+            "excenterC"
+          ]
+        },
+        "rootIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "distance": {
+          "$ref": "#/$defs/coord"
+        },
+        "polar": {
+          "type": "boolean"
+        },
+        "rExpr": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "rMin": {
+          "$ref": "#/$defs/coord"
+        },
+        "rMax": {
+          "$ref": "#/$defs/coord"
+        },
+        "curveShape": {
+          "enum": [
+            "free",
+            "ellipse",
+            "polygon"
+          ]
+        },
+        "curveRegular": {
+          "type": "boolean"
+        },
+        "rawPath": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/xy"
+          },
+          "minItems": 2,
+          "maxItems": 20000
+        },
+        "curveLine": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "wavy"
+          ]
+        },
+        "curveArrows": {
+          "enum": [
+            "none",
+            "end",
+            "both"
+          ]
+        },
+        "curveHeads": {
+          "enum": [
+            "none",
+            "end",
+            "start",
+            "both",
+            "double-end",
+            "hook",
+            "tail",
+            "harpoon"
+          ]
+        },
+        "morphismLine": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "wavy"
+          ]
+        },
+        "morphismHeads": {
+          "enum": [
+            "none",
+            "end",
+            "start",
+            "both",
+            "double-end",
+            "hook",
+            "tail",
+            "harpoon"
+          ]
         }
       },
       "allOf": [
@@ -843,7 +1104,14 @@
               "refs"
             ],
             "properties": {
-              "fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+              "fraction": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
               "refs": {
                 "type": "array",
                 "minItems": 2,
@@ -944,10 +1212,38 @@
             }
           },
           "then": {
-            "required": ["refs"],
-            "if": {"required": ["radius"]},
-            "then": {"properties": {"refs": {"minItems": 1, "maxItems": 1}, "radius": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000000}}},
-            "else": {"properties": {"refs": {"minItems": 2, "maxItems": 2}}}
+            "required": [
+              "refs"
+            ],
+            "if": {
+              "required": [
+                "radius"
+              ]
+            },
+            "then": {
+              "properties": {
+                "refs": {
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "radius": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "refs": {
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
           }
         },
         {
@@ -966,7 +1262,7 @@
               "refs": {
                 "type": "array",
                 "minItems": 2,
-                "maxItems": 2
+                "maxItems": 3
               }
             }
           }
@@ -1122,7 +1418,22 @@
               "tMax"
             ]
           },
-          "else": {"not": {"anyOf": [{"required": ["startOpen"]}, {"required": ["endOpen"]}]}}
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "startOpen"
+                  ]
+                },
+                {
+                  "required": [
+                    "endOpen"
+                  ]
+                }
+              ]
+            }
+          }
         },
         {
           "if": {
@@ -1236,7 +1547,9 @@
                   "enum": [
                     "implicit",
                     "vectorField",
-                    "domainColoring"
+                    "domainColoring",
+                    "function",
+                    "parametric"
                   ]
                 }
               }
@@ -1291,16 +1604,49 @@
               "refs"
             ],
             "properties": {
-              "parameter": {"anyOf":[{"type":"number"},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}]},
+              "parameter": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                ]
+              },
               "refs": {
                 "minItems": 1,
                 "maxItems": 1
               }
             },
-            "allOf": [{
-              "if": {"required": ["constraintMode"], "properties": {"constraintMode": {"const": "plotParameter"}}},
-              "else": {"properties": {"parameter": {"type":"number","minimum": 0, "maximum": 1}}}
-            }]
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "constraintMode"
+                  ],
+                  "properties": {
+                    "constraintMode": {
+                      "const": "plotParameter"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "parameter": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -1368,7 +1714,10 @@
                 ]
               },
               "amount": {
-                "type": "number"
+                "type": [
+                  "number",
+                  "null"
+                ]
               },
               "refs": {
                 "minItems": 2,
@@ -1623,6 +1972,666 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "distanceMeasurement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "areaMeasurement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "perimeterMeasurement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arcLengthMeasurement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "slopeMeasurement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "angleBisector"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parallelThrough"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "perpendicularThrough"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "perpendicularFoot"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tangentCircle"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "plotTangent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "plotNormal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "circularArc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parabola"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hyperbola"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "generalIntersection"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs",
+              "rootIndex"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "locus"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fixedLength"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs",
+              "length"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fixedAngle"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs",
+              "angle"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "triangleCenter"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs",
+              "centerKind"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "intersection"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "xy": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "xy"
+            ]
+          },
+          "then": {
+            "required": [
+              "xyExpr"
+            ],
+            "properties": {
+              "type": {
+                "const": "point"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "xyExpr"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "point"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parametric"
+              },
+              "polar": {
+                "const": true
+              }
+            },
+            "required": [
+              "polar"
+            ]
+          },
+          "then": {
+            "required": [
+              "rExpr"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "circle"
+              }
+            },
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "required": [
+              "radius"
+            ],
+            "properties": {
+              "measureExpr": {
+                "required": [
+                  "radius"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "radius": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "midpoint"
+              }
+            },
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "required": [
+              "fraction"
+            ],
+            "properties": {
+              "measureExpr": {
+                "required": [
+                  "fraction"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "fraction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fixedLength"
+              }
+            },
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "required": [
+              "length"
+            ],
+            "properties": {
+              "measureExpr": {
+                "required": [
+                  "length"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "length": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fixedAngle"
+              }
+            },
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "required": [
+              "angle"
+            ],
+            "properties": {
+              "measureExpr": {
+                "required": [
+                  "angle"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "angle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "transformCopy"
+              }
+            },
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "required": [
+              "amount"
+            ],
+            "properties": {
+              "measureExpr": {
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "measureExpr"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "circle",
+                  "midpoint",
+                  "fixedLength",
+                  "fixedAngle",
+                  "transformCopy"
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -1730,7 +2739,11 @@
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
-          "items": {"type": "string", "minLength": 1, "maxLength": 400}
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
         },
         "refs": {
           "type": "array",
@@ -1742,7 +2755,11 @@
             "maxLength": 128
           }
         },
-        "plotId": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "plotId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
         "parameters": {
           "type": "array",
           "minItems": 1,
@@ -1759,14 +2776,54 @@
             "type": "number"
           }
         },
-        "radius": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1000000000},
-        "fraction": {"type": "number", "minimum": 0, "maximum": 1},
-        "fractionExpr": {"type": "string", "minLength": 1},
-        "length": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1000000000},
-        "sides": {"type": "integer", "minimum": 3, "maximum": 100},
-        "radiusExpr": {"type": "string", "minLength": 1},
-        "centerKind": {"enum": ["centroid", "circumcenter", "incenter", "orthocenter", "excenterA", "excenterB", "excenterC"]},
-        "solidKind": {"enum": ["tetrahedron", "cube", "octahedron", "dodecahedron", "icosahedron"]},
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1000000000
+        },
+        "fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fractionExpr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1000000000
+        },
+        "sides": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 100
+        },
+        "radiusExpr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "centerKind": {
+          "enum": [
+            "centroid",
+            "circumcenter",
+            "incenter",
+            "orthocenter",
+            "excenterA",
+            "excenterB",
+            "excenterC"
+          ]
+        },
+        "solidKind": {
+          "enum": [
+            "tetrahedron",
+            "cube",
+            "octahedron",
+            "dodecahedron",
+            "icosahedron"
+          ]
+        },
         "transform": {
           "enum": [
             "translatedPoint",
@@ -1780,7 +2837,10 @@
         "transformParameter": {
           "type": "number"
         },
-        "transformParameterExpr": {"type": "string", "minLength": 1},
+        "transformParameterExpr": {
+          "type": "string",
+          "minLength": 1
+        },
         "branch": {
           "enum": [
             0,
@@ -1793,12 +2853,39 @@
         "showLabel": {
           "type": "boolean"
         },
-        "displayLabel": {"type": "string", "maxLength": 1000},
-        "displayLabelMode": {"enum": ["plain", "latex"]},
-        "pointLabel": {"type": "string", "maxLength": 1000},
-        "pointLabelMode": {"enum": ["plain", "latex"]},
-        "locked": {"type": "boolean"},
-        "labelOffset": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -300, "maximum": 300}},
+        "displayLabel": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "displayLabelMode": {
+          "enum": [
+            "plain",
+            "latex"
+          ]
+        },
+        "pointLabel": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "pointLabelMode": {
+          "enum": [
+            "plain",
+            "latex"
+          ]
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "labelOffset": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": -300,
+            "maximum": 300
+          }
+        },
         "color": {
           "$ref": "#/$defs/color"
         },
@@ -1807,32 +2894,420 @@
           "minimum": 1,
           "maximum": 100
         },
-        "opacity": {"type": "number", "minimum": 0, "maximum": 1},
-        "fillColor": {"$ref": "#/$defs/color"},
-        "fillEnabled": {"type": "boolean"},
-        "pointShape": {"enum": ["solid", "empty", "cross"]},
-        "linePattern": {"enum": ["solid", "dashed", "dotted"]},
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fillColor": {
+          "$ref": "#/$defs/color"
+        },
+        "fillEnabled": {
+          "type": "boolean"
+        },
+        "pointShape": {
+          "enum": [
+            "solid",
+            "empty",
+            "cross"
+          ]
+        },
+        "linePattern": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
         "lineWidth": {
           "type": "number",
           "minimum": 0.1,
           "maximum": 100
+        },
+        "circleKind": {
+          "enum": [
+            "center",
+            "diameter"
+          ]
+        },
+        "polygonKind": {
+          "enum": [
+            "rectangle",
+            "parallelogram"
+          ]
         }
       },
       "allOf": [
-        {"if": {"properties": {"type": {"const": "linePlotIntersection"}}}, "then": {"required": ["plotId", "refs", "branch"], "properties": {"refs": {"minItems": 1, "maxItems": 1}}}},
-        {"if": {"required": ["plotId"]}, "then": {"properties": {"type": {"enum": ["pointOnPlot", "linePlotIntersection", "plotSectionSegment", "plotSectionCircle"]}}}},
-        {"if": {"properties": {"type": {"enum": ["plotSectionSegment", "plotSectionCircle"]}}, "not": {"required": ["transform"]}}, "then": {"required": ["plotId", "refs"], "properties": {"refs": {"minItems": 1, "maxItems": 1}}}},
-        {"if": {"required": ["transform"]}, "then": {"not": {"required": ["plotId"]}}},
-        {"if": {"properties": {"type": {"const": "triangleCenter"}}}, "then": {"required": ["centerKind"], "properties": {"refs": {"minItems": 3, "maxItems": 3}}, "not": {"required": ["transform"]}}, "else": {"not": {"required": ["centerKind"]}}},
-        {"if": {"required": ["length"]}, "then": {"properties": {"type": {"const": "segment"}, "refs": {"minItems": 2, "maxItems": 2}}, "not": {"required": ["transform"]}}},
-        {"if": {"required": ["sides"]}, "then": {"properties": {"type": {"const": "polygon"}, "refs": {"minItems": 3, "maxItems": 3}}, "not": {"required": ["transform"]}}},
-        {"if": {"required": ["fraction"]}, "then": {"properties": {"type": {"const": "midpoint"}}, "not": {"required": ["transform"]}}},
-        {"if": {"required": ["fractionExpr"]}, "then": {"properties": {"type": {"const": "midpoint"}}, "not": {"anyOf": [{"required": ["transform"]}, {"required": ["fraction"]}]}}},
-        {"if": {"required": ["radiusExpr"]}, "then": {"properties": {"type": {"const": "sphere"}, "refs": {"minItems": 1, "maxItems": 1}}, "not": {"anyOf": [{"required": ["transform"]}, {"required": ["radius"]}]}}},
-        {"if": {"required": ["radius"]}, "then": {"properties": {"type": {"const": "sphere"}, "refs": {"minItems": 1, "maxItems": 1}}, "not": {"required": ["transform"]}}},
-        {"if": {"required": ["solidKind"]}, "then": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}},
-        {"if": {"properties": {"type": {"const": "polytope"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 4, "maxItems": 64, "uniqueItems": true}}}},
-        {"if": {"properties": {"type": {"const": "regularSolid"}}, "not": {"required": ["transform"]}}, "then": {"properties": {"refs": {"minItems": 3, "maxItems": 3}}}},
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "linePlotIntersection"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plotId",
+              "refs",
+              "branch"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "plotId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "pointOnPlot",
+                  "linePlotIntersection",
+                  "plotSectionSegment",
+                  "plotSectionCircle"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "plotSectionSegment",
+                  "plotSectionCircle"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          },
+          "then": {
+            "required": [
+              "plotId",
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "transform"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "plotId"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "triangleCenter"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "centerKind"
+            ],
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "centerKind"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "length"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "segment"
+              },
+              "refs": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "sides"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "polygon"
+              },
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "fraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "midpoint"
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "fractionExpr"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "midpoint"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "transform"
+                  ]
+                },
+                {
+                  "required": [
+                    "fraction"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "radiusExpr"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "transform"
+                  ]
+                },
+                {
+                  "required": [
+                    "radius"
+                  ]
+                }
+              ]
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "sphere"
+                  },
+                  "refs": {
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "circleKind"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "circle"
+                  },
+                  "circleKind": {
+                    "const": "center"
+                  },
+                  "refs": {
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "radius"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "transform"
+              ]
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "sphere"
+                  },
+                  "refs": {
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "circleKind"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "circle"
+                  },
+                  "circleKind": {
+                    "const": "center"
+                  },
+                  "refs": {
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "solidKind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "regularSolid"
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polytope"
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "refs": {
+                "minItems": 4,
+                "maxItems": 64,
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "regularSolid"
+              }
+            },
+            "not": {
+              "required": [
+                "transform"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "refs": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -1848,8 +3323,16 @@
           },
           "then": {
             "oneOf": [
-              {"required": ["xyz"]},
-              {"required": ["xyzExpr"]}
+              {
+                "required": [
+                  "xyz"
+                ]
+              },
+              {
+                "required": [
+                  "xyzExpr"
+                ]
+              }
             ],
             "not": {
               "anyOf": [
@@ -1867,19 +3350,66 @@
             }
           },
           "else": {
-            "if": {"properties": {"type": {"const": "pointOnPlot"}}},
-            "then": {"required": ["plotId", "parameters"], "properties": {"parameters": {"maxItems": 2}}, "not": {"anyOf": [{"required": ["refs"]}, {"required": ["transform"]}, {"required": ["frameNormal"]}]}},
-            "else": {"required": ["refs"]},
-            "allOf": [{"not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "xyz"
-                  ]
-                },
-                {"required": ["xyzExpr"]}
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pointOnPlot"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "plotId",
+                "parameters"
+              ],
+              "properties": {
+                "parameters": {
+                  "maxItems": 2
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "refs"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "transform"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "frameNormal"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "refs"
               ]
-            }}]
+            },
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "xyz"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "xyzExpr"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
@@ -1887,7 +3417,8 @@
             "properties": {
               "type": {
                 "enum": [
-                  "pointOnObject", "pointOnPlot"
+                  "pointOnObject",
+                  "pointOnPlot"
                 ]
               }
             },
@@ -1998,8 +3529,16 @@
           },
           "then": {
             "oneOf": [
-              {"required": ["transformParameter"]},
-              {"required": ["transformParameterExpr"]}
+              {
+                "required": [
+                  "transformParameter"
+                ]
+              },
+              {
+                "required": [
+                  "transformParameterExpr"
+                ]
+              }
             ]
           },
           "else": {
@@ -2010,7 +3549,11 @@
                     "transformParameter"
                   ]
                 },
-                {"required": ["transformParameterExpr"]}
+                {
+                  "required": [
+                    "transformParameterExpr"
+                  ]
+                }
               ]
             }
           }
@@ -2227,7 +3770,10 @@
                 "maxLength": 1000
               },
               "displayLabelMode": {
-                "enum": ["plain", "latex"]
+                "enum": [
+                  "plain",
+                  "latex"
+                ]
               },
               "color": {
                 "$ref": "#/$defs/color"
@@ -2321,8 +3867,16 @@
                 "type": "string",
                 "maxLength": 400
               },
-              "tMin": {"type": "number", "minimum": -10000, "maximum": 10000},
-              "tMax": {"type": "number", "minimum": -10000, "maximum": 10000},
+              "tMin": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "tMax": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
               "uMin": {
                 "type": "number",
                 "minimum": -10000,
@@ -2350,7 +3904,18 @@
                 "type": "boolean",
                 "description": "Optional height (surfaces and curves) or magnitude (vectors) coloring; omitted preserves old colors."
               },
-              "rangePalette": {"enum": ["range", "diverging", "viridis", "inferno", "grayscale", "rainbow", "sign", "bands"]},
+              "rangePalette": {
+                "enum": [
+                  "range",
+                  "diverging",
+                  "viridis",
+                  "inferno",
+                  "grayscale",
+                  "rainbow",
+                  "sign",
+                  "bands"
+                ]
+              },
               "regionCondition": {
                 "type": [
                   "string",
@@ -2358,8 +3923,21 @@
                 ],
                 "maxLength": 240
               },
-              "coordinateSystem": {"enum": ["cartesian", "cylindrical", "spherical"], "description": "Parametric spatial coordinates; omitted means Cartesian. Angles in radians."},
-              "linePattern": {"enum": ["solid", "dashed", "dotted"]},
+              "coordinateSystem": {
+                "enum": [
+                  "cartesian",
+                  "cylindrical",
+                  "spherical"
+                ],
+                "description": "Parametric spatial coordinates; omitted means Cartesian. Angles in radians."
+              },
+              "linePattern": {
+                "enum": [
+                  "solid",
+                  "dashed",
+                  "dotted"
+                ]
+              },
               "lineWidth": {
                 "type": "number",
                 "minimum": 0.1,
@@ -2433,17 +4011,82 @@
                 }
               },
               {
-                "if": {"properties": {"kind": {"enum": ["parametric3d", "parametricCurve3d"]}}},
-                "else": {"not": {"required": ["coordinateSystem"]}}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "parametric3d",
+                        "parametricCurve3d"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "coordinateSystem"
+                    ]
+                  }
+                }
               },
               {
-                "if": {"properties": {"kind": {"const": "parametricCurve3d"}}},
-                "then": {"required": ["tMin", "tMax"]},
-                "else": {"not": {"anyOf": [{"required": ["tMin"]}, {"required": ["tMax"]}]}}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "parametricCurve3d"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "tMin",
+                    "tMax"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "tMin"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tMax"
+                        ]
+                      }
+                    ]
+                  }
+                }
               },
               {
-                "if": {"properties": {"kind": {"enum": ["vector3d", "parametricCurve3d"]}}},
-                "else": {"not": {"anyOf": [{"required": ["lineWidth"]}, {"required": ["linePattern"]}]}}
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "vector3d",
+                        "parametricCurve3d"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "lineWidth"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "linePattern"
+                        ]
+                      }
+                    ]
+                  }
+                }
               },
               {
                 "if": {
@@ -2492,7 +4135,127 @@
           }
         }
       }
+    },
+    "slider": {
+      "type": "object",
+      "required": [
+        "name",
+        "min",
+        "max",
+        "step",
+        "value",
+        "xy",
+        "visible"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "maxLength": 40,
+          "not": {
+            "pattern": "^(?:[aA][bB][sS]|[aA][cC][oO][sS]|[aA][cC][oO][sS][hH]|[aA][sS][iI][nN]|[aA][sS][iI][nN][hH]|[aA][tT][aA][nN]|[aA][tT][aA][nN]2|[aA][tT][aA][nN][hH]|[cC][bB][rR][tT]|[cC][eE][iI][lL]|[cC][lL][aA][mM][pP]|[cC][oO][sS]|[cC][oO][sS][hH]|[dD][eE][gG]|[eE]|[eE][xX][pP]|[fF][lL][oO][oO][rR]|[hH][yY][pP][oO][tT]|[lL][nN]|[lL][oO][gG]|[lL][oO][gG]10|[lL][oO][gG]2|[mM][aA][xX]|[mM][iI][nN]|[mM][oO][dD]|[pP][hH][iI]|[pP][iI]|[pP][oO][wW]|[rR][aA][dD]|[rR][oO][uU][nN][dD]|[sS][iI][gG][nN]|[sS][iI][nN]|[sS][iI][nN][hH]|[sS][qQ][rR][tT]|[tT][aA][nN]|[tT][aA][nN][hH]|[tT][rR][uU][nN][cC])$"
+          }
+        },
+        "min": {
+          "type": "number",
+          "minimum": -1000000.0,
+          "maximum": 1000000.0
+        },
+        "max": {
+          "type": "number",
+          "minimum": -1000000.0,
+          "maximum": 1000000.0
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0
+        },
+        "value": {
+          "type": "number",
+          "minimum": -1000000.00000001,
+          "maximum": 1000000.00000001
+        },
+        "xy": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -1000000.0,
+            "maximum": 1000000.0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "border": {
+          "type": "boolean"
+        },
+        "playSpeed": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "playMode": {
+          "enum": [
+            "periodic",
+            "oscillatory",
+            "once"
+          ]
+        }
+      },
+      "$comment": "Native validateAlgebra additionally checks min < max, value within range (1e-8 tolerance), unique names, and collisions with objects."
+    },
+    "algebra": {
+      "type": "object",
+      "required": [
+        "sliders"
+      ],
+      "properties": {
+        "sliders": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/slider"
+          }
+        }
+      }
     }
   },
-  "$comment": "Runtime src/model.mjs remains authoritative: cross-object references, graph cycles, ID uniqueness, finite coordinates, expression validity, creation-time degeneracies and migrations are checked in JavaScript. Cut06 also encodes the finite-page-only export region invariant in JSON Schema; optional v1 settings retain defaults."
+  "$comment": "Runtime src/model.mjs remains authoritative: cross-object references, graph cycles, ID uniqueness, finite coordinates, expression validity, creation-time degeneracies and migrations are checked in JavaScript. Cut06 also encodes the finite-page-only export region invariant in JSON Schema; optional v1 settings retain defaults.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "plot3dEnabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "plot3dEnabled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scene3d"
+        ]
+      }
+    }
+  ]
 }

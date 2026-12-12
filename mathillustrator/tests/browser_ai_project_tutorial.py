@@ -53,6 +53,8 @@ def run(inline):
                         expect(field).to_be_visible()
                         assert field.input_value().count('https://shaodaji.cc/mathillustrator/') == 3
                         assert field.input_value().endswith(']')
+                        example = next(line for line in field.input_value().splitlines() if line.startswith('{"format":'))
+                        assert json.loads(example) == json.loads((ROOT/'examples/ai-project-minimal.json').read_text())
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                         button = page.locator(f'[data-ai-copy="{lang}"]')
                         if inline or browser.browser_type.name != 'chromium':
@@ -67,7 +69,7 @@ def run(inline):
                         assert field.evaluate('el=>el.selectionStart===0 && el.selectionEnd===el.value.length')
                         page.evaluate('delete navigator.clipboard')
                         print(f'Checked prompt and copy handling: {width}px {lang}', flush=True)
-                    for path in ('examples/ai-project-reference.json', 'docs/schemas/project-v1.schema.json'):
+                    for path in ('examples/ai-project-reference.json', 'examples/ai-project-minimal.json', 'docs/schemas/project-v1.schema.json', 'docs/reference/ai-project-reference.md'):
                         link = page.locator(f'#ai-project a[href="{path}"]:visible')
                         expect(link).to_be_visible()
                         assert link.get_attribute('download') is not None
@@ -76,8 +78,10 @@ def run(inline):
                             with page.expect_download() as pending:
                                 link.click()
                             assert pending.value.path().read_bytes() == expected
-                        else:
+                        elif path.endswith('.json'):
                             json.loads(expected)
+                        else:
+                            assert b'MathIllustrator native JSON' in expected
                     assert not errors, errors
                     if width == 1440:
                         reference = (ROOT/'examples/ai-project-reference.json').read_bytes()
@@ -112,6 +116,14 @@ def run(inline):
                                 assert reopened[key] == restored[key], key
                             assert reopened['scene3d']['geometry'] == restored['scene3d']['geometry']
                         print('Native project imported, saved and reopened; 2D/3D labels displayed', flush=True)
+                        minimal = (ROOT/'examples/ai-project-minimal.json').read_bytes()
+                        page.locator('#open-file').set_input_files({'name':'minimal.json','mimeType':'application/json','buffer':minimal})
+                        expect(page.locator('#objects .object[data-id="o3"]')).to_be_visible(timeout=10000)
+                        expect(page.locator('#objects .object[data-id="o5"]')).to_have_count(0)
+                        page.locator('#scene3d-enable').check()
+                        expect(page.locator('#objects-3d [data-spatial-id]')).to_have_count(1)
+                        expect(page.locator('[data-geometry3d-label="g4"]')).to_have_count(1)
+                        print('Minimal project imported in both dimensions', flush=True)
                         assert not errors, errors
                 finally:
                     context.close()
