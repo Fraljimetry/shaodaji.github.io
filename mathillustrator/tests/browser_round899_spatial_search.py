@@ -30,6 +30,13 @@ with sync_playwright() as pw:
         search.fill('点');expect(root.locator('[data-spatial-id]')).to_have_count(2)
         search.fill('Segment');expect(root.locator('[data-spatial-id]')).to_have_count(1)
         assert search.input_value() == 'Segment'
+        search.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',isComposing:true,bubbles:true,cancelable:true}))")
+        assert search.input_value() == 'Segment'
+        search.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',keyCode:229,bubbles:true,cancelable:true}))")
+        assert search.input_value() == 'Segment'
+        search.press('Escape')
+        assert search.input_value() == ''
+        expect(root.locator('[data-spatial-id]')).to_have_count(3)
         print('Spatial search by translated type verified')
         print('PASS', flush=True)
     finally:browser.close()

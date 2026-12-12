@@ -91,7 +91,8 @@ export function measureGeometry(o,resolver){
 // Additional read-only properties; retain the original primary measurement API.
 export function planarPropertyMeasurements(o,resolver){
  const primary=measureGeometry(o,resolver), rows=[];
- if(primary)rows.push([{length:'Length (units)',angle:'Angle (degrees)',area:'Area (units²)',distance:'Distance',perimeter:'Perimeter (units)',arcLength:'Arc length (units)',slope:'Slope'}[primary.kind],primary.value]);
+ const primaryRow=primary?[{length:'Length (units)',angle:'Angle (degrees)',area:'Area (units²)',distance:'Distance',perimeter:'Perimeter (units)',arcLength:'Arc length (units)',slope:'Slope'}[primary.kind],primary.value]:null;
+ if(primaryRow&&primary.kind!=='area')rows.push(primaryRow);
  const finite=v=>Number.isFinite(v)?v:null;
  const p=resolver.points(o);
  if(['circle','circleThrough3'].includes(o.type)){
@@ -117,6 +118,7 @@ export function planarPropertyMeasurements(o,resolver){
   const d=resolver.line(o)?.d;
   rows.push(['Slope',d&&d[0]!==0?finite(d[1]/d[0]):null]);
  }
+ if(primaryRow&&primary.kind==='area')rows.push(primaryRow);
  return rows;
 }
 

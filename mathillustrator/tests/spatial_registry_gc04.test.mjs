@@ -30,3 +30,16 @@ test('every palette relation is classified by the shared model, not a controller
  assert.match(source,/const spatialRelationTool=mode=>spatialToolArity\(mode\)>0/);
  assert.doesNotMatch(source,/spatialRelationTools=new Set/);
 });
+
+test('geometry sections maintain complete three-column groups and measurement order',()=>{
+ const source=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
+ const registry=source.match(/const geometryRegistry=\[([\s\S]*?)\n\];/)[1];
+ for(const dimension of ['planar','spatial']){
+  const sections=[...registry.matchAll(new RegExp(dimension+":\\[([^\\]]+)\\]",'g'))];
+  assert.ok(sections.length>=7);
+  const ids=[];
+  for(const section of sections){const tools=[...section[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);assert.notEqual(tools.length%3,1,tools.join(','));ids.push(...tools);}
+  assert.equal(new Set(ids).size,ids.length);
+ }
+ assert.match(registry,/planar:\['distanceMeasurement','angle','perimeterMeasurement','areaMeasurement','arcLengthMeasurement','slopeMeasurement'\]/);
+});

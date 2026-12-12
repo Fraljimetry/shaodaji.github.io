@@ -6,7 +6,7 @@ class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.listeners={};this.attributes={};this.classList={contains:()=>false,add:()=>{}};}
  append(...children){this.children.push(...children);}
  setAttribute(key,value){this.attributes[key]=value;}
- addEventListener(key,fn){this.listeners[key]=fn;}
+ addEventListener(key,fn){const previous=this.listeners[key];this.listeners[key]=previous?(event)=>{previous(event);fn(event);}:fn;}
 }
 function fixture(){
  const messages=[];
@@ -92,4 +92,19 @@ test('synchronized color, choice and checkbox controls use the live rollback bas
  const check=controls.propertyCheck(root,'Visible',false,()=>false);
  check.checked=true;check.listeners['properties-synced']({detail:{value:true}});
  check.checked=false;check.onchange();assert.equal(check.checked,true);
+});
+
+ test('unchanged parameter ranges do not invoke edit transactions',()=>{
+ const {controls,root}=fixture();let commits=0;const object={tMin:0,tMax:Math.PI};
+ controls.parameterRanges(root,['tMin','tMax'],object,numericExpression,fn=>{commits++;fn(object);});
+ const [min,max]=root.children[0].children.map(label=>label.children[0]);
+ const enter={key:'Enter',isComposing:false,preventDefault(){},stopPropagation(){}};
+ max.value='pi';max.listeners.keydown(enter);assert.equal(commits,0);assert.equal(max.value,String(Math.PI));
+ min.value='1';min.listeners.keydown(enter);assert.equal(commits,1);max.listeners.keydown(enter);assert.equal(commits,1);
+ });
+
+test('idle precision fields compact synchronized values but retain full precision on focus',()=>{
+ const {controls,root}=fixture();let commits=0;const input=controls.field(root,'Parameter',1,'number',()=>{commits++;},{precision:true});
+ input.listeners['properties-synced']({detail:{value:String(Math.PI)}});assert.equal(input.value,'3.141593');
+ input.listeners.focus();assert.equal(input.value,String(Math.PI));input.onchange();assert.equal(commits,0);
 });

@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright, expect
 from browser_smoke import inline_html, launch_portable_browser
 
 SCAN = r'''()=>{
- const leaks=[];const check=(s)=>{s=s.trim();if(/[A-Za-z]{2,}/.test(s)&&!/[\u3400-\u9fff]/.test(s)&&!['MathIllustrator','sin(x)','sin(x)*cos(y)','SVG','PNG','JPEG','WebP'].includes(s))leaks.push(s)};
+ const leaks=[];const check=(s)=>{s=s.trim();if(/[A-Za-z]{2,}/.test(s)&&!/[\u3400-\u9fff]/.test(s)&&!['MathIllustrator','SJ','tikz-cd','JSON','CSV','sin(x)','sin(x)*cos(y)','SVG','PNG','JPEG','WebP'].includes(s))leaks.push(s)};
  for(const e of document.querySelectorAll('body *')){
   if(!e.getClientRects().length||getComputedStyle(e).visibility==='hidden'||e.closest('svg'))continue;
   for(const n of e.childNodes)if(n.nodeType===3)check(n.textContent);
@@ -78,10 +78,11 @@ with sync_playwright() as pw:
         page.locator("#export-open").click()
         assert not page.evaluate(SCAN),page.evaluate(SCAN)
         expect(page.locator('#export-options button').first).to_have_attribute('title','导出当前插图')
-        expect(page.locator('#export-options button').last).to_have_text('JSON 项目')
+        expect(page.locator('#export-options button').nth(5)).to_have_text('JSON')
+        expect(page.locator('#export-options button').last).to_have_text('复制')
         expect(page.locator('#export-options button').nth(4)).to_have_attribute('title','尚未实现，或当前场景无法以此格式表示')
         print('Export localization verified',flush=True)
         assert not errors,errors
-        print('Chinese chrome, reversible translation and 23 spatial inspectors verified')
+        print('Chinese chrome, reversible translation and spatial inspectors verified')
         print('PASS',flush=True)
     finally:browser.close()

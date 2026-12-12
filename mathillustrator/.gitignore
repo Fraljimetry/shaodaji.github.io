@@ -1,0 +1,4 @@
+# Local verification artifacts
+__pycache__/
+*.py[cod]
+_audit_browser_results.json

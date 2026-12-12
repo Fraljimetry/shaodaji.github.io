@@ -67,3 +67,19 @@ test('additional read-only planar measurements follow live geometry',async()=>{
  assert.ok(rows(arc)['Arc length (units)']>Math.PI*2.5);
  b.xy=[0,0];assert.equal(rows(circle)['Radius (units)'],null);assert.equal(rows(arc)['Arc length (units)'],null);
 });
+
+test('CC02: boundary lengths precede area consistently in planar and spatial Properties',async()=>{
+ const {planarPropertyMeasurements}=await import('../src/geometry_measurements.mjs');
+ const {spatialObjectMeasurements}=await import('../src/geometry3d_measurements.mjs');
+ const {d,a,b,c}=scene();
+ const shapes=[append(d,{type:'polygon',refs:[a.id,b.id,c.id]}),append(d,{type:'rectangle',refs:[a.id,b.id,c.id]}),append(d,{type:'parallelogram',refs:[a.id,b.id,c.id]}),append(d,{type:'regularPolygon',refs:[a.id,b.id],sides:5})];
+ const circles=[append(d,{type:'circle',refs:[a.id,b.id]}),append(d,{type:'circleThrough3',refs:[a.id,b.id,c.id]})];
+ const labels=o=>planarPropertyMeasurements(o,createResolver(d)).map(([label])=>label);
+ for(const o of shapes)assert.deepEqual(labels(o),['Perimeter (units)','Area (units²)']);
+ for(const o of circles)assert.deepEqual(labels(o),['Radius (units)','Diameter (units)','Circumference (units)','Area (units²)']);
+ assert.deepEqual(spatialObjectMeasurements('triangle',{area:6,perimeter:12}).map(([label])=>label),['Perimeter','Area']);
+ assert.deepEqual(spatialObjectMeasurements('circle',{radius:4}).map(([label])=>label),['Radius','Diameter','Circumference','Area']);
+ b.xy=[0,0];
+ for(const o of shapes)assert.deepEqual(labels(o),['Perimeter (units)','Area (units²)']);
+ for(const o of circles)assert.deepEqual(labels(o),['Radius (units)','Diameter (units)','Circumference (units)','Area (units²)']);
+});

@@ -6,7 +6,7 @@
   <title>MathIllustrator · Mathematical illustration</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
-  <link rel="stylesheet" href="./style.css?cut=round1144">
+  <link rel="stylesheet" href="./style.css?cut=round1173">
 </head>
 <body>
   <a class="skip-link" href="#drawing">Skip to canvas</a>
@@ -145,6 +145,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=round1170"></script>
+  <script type="module" src="./src/app.mjs?cut=round1178"></script>
 </body>
 </html>

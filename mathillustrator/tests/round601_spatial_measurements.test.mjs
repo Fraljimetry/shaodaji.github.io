@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spatialDistance,spatialAngle,spatialObjectMeasurements} from '../src/geometry3d_measurements.mjs';
+import {spatialDistance,spatialAngle,spatialObjectMeasurements,spatialInspectorMeasurements} from '../src/geometry3d_measurements.mjs';
 import {resolveGeometry3D} from '../src/geometry3d_model.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
 test('world distance and angle including invalid and degenerate inputs',()=>{
@@ -32,3 +32,18 @@ test('spatial vector components preserve orientation and sphere diameter',()=>{
  objects[1].xyz=[1,2,3];
  assert.deepEqual(spatialObjectMeasurements('arrow',resolveGeometry3D(objects).get('v')),[]);
 });
+
+ test('inspector retains ordered unavailable rows for degenerate polygons, solids and annotations',()=>{
+  for(const [type,labels] of Object.entries({triangle:['Perimeter','Area'],polygon:['Perimeter','Area'],sphere:['Radius','Diameter','Surface area','Volume'],cuboid:['Surface area','Volume'],angleMeasurement:['Angle (rad)'],distanceMeasurement:['Distance'],surfaceAreaMeasurement:['Surface area'],volumeMeasurement:['Volume']})){
+   assert.deepEqual(spatialInspectorMeasurements(type,null),labels.map(label=>[label,null]),type);
+   assert.deepEqual(spatialObjectMeasurements(type,null),[],type);
+  }
+  for(const type of ['line','point','constructor','__proto__'])assert.deepEqual(spatialInspectorMeasurements(type,null),[]);
+ });
+ test('inspector recovers measurements after a degenerate triangle becomes valid',()=>{
+  const objects=[{id:'a',type:'point',xyz:[0,0,0]},{id:'b',type:'point',xyz:[0,0,0]},{id:'c',type:'point',xyz:[0,0,4]},{id:'t',type:'triangle',refs:['a','b','c']}];
+  const rows=()=>spatialInspectorMeasurements('triangle',resolveGeometry3D(objects).get('t'));
+  assert.deepEqual(rows(),[['Perimeter',null],['Area',null]]);
+  objects[1].xyz=[3,0,0];assert.deepEqual(rows(),[['Perimeter',12],['Area',6]]);
+  objects[1].xyz=[0,0,0];assert.deepEqual(rows(),[['Perimeter',null],['Area',null]]);
+ });

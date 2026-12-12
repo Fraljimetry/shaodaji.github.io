@@ -15,3 +15,7 @@ test('Round 177: dynamic construction input accessibility labels translate rever
   assert.equal(translated(key,'en'),key);
  }
 });
+
+ test("Compact export and intersection captions are localized without changing format names",()=>{
+ for(const [en,zh] of [["Intersection","交点"],["Copy","复制"],["JSON","JSON"],["CSV","CSV"],["tikz-cd","tikz-cd"]]){assert.equal(translated(en,"zh"),zh);assert.equal(translated(en,"en"),en);}
+ });

@@ -39,3 +39,17 @@ test('Round114 changing one expression resamples only that plot; cancelled jobs 
  const task=create3DProjectionTask(s,720,530);task.step(0);task.cancel();
  assert.deepEqual(task.step(),{done:true,cancelled:true,result:null});
 });
+
+test('CC07 viewport resizing and projection switching reuse world samples without mutating scenes',()=>{
+ const s=newScene3D();add3DPlot(s,'surface3d',['sin(2*x)*cos(3*y)']);s.options.detail=18;
+ const first=project3DScene(s,640,480);assert.ok(first.faces.length>0);
+ for(const projection of ['orthographic','perspective']){
+  s.options.projection=projection;
+  for(const [w,h] of [[320,568],[1440,900],[568,320],[640,480]]){
+   const before=JSON.stringify(s),frame=project3DScene(s,w,h);
+   assert.equal(frame.evaluations,0);assert.ok(frame.faces.length>0);
+   assert.ok(frame.faces.every(f=>f.points.every(p=>p.every(Number.isFinite))));
+   assert.equal(JSON.stringify(s),before);
+  }
+ }
+});

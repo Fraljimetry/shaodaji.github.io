@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         assert glyph('cone').locator('ellipse').count()==0
         assert glyph('cone').locator('path').get_attribute('d').endswith('M3 19A9 3 0 0 0 21 19')
         assert glyph('pyramid').locator('path').last.get_attribute('d')=='M4 17L15 21L20 16M12 2L4 17M12 2L20 16M12 2L15 21'
-        assert glyph('axialReflection').locator('path').get_attribute('d')=='M12 2V22M4 12H20'
+        assert glyph('reflection').locator('path').get_attribute('d')=='M12 2V22M4 12H20'
         assert glyph('planeSphereCircle').locator('circle').get_attribute('r')=='9'
         assert page.locator('.geometry-options [aria-label=Show] input:visible').evaluate_all('es=>es.map(e=>e.id)')==['grid','axes','scene3d-cube']
         for w,h in ((1440,900),(390,844),(320,640),(844,390)):

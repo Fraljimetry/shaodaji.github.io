@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GEOMETRY3D_TYPES} from '../src/geometry3d_model.mjs';
 import {spatialAppearanceApplicable,spatialCompatibleObjects} from '../src/selection.mjs';
-const points=new Set('point midpoint triangleCenter pointOnObject pointOnPlot linePlotIntersection perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection circleCircleIntersection'.split(' '));
+const points=new Set('point midpoint triangleCenter pointOnObject pointOnPlot linePlotIntersection perpendicularFoot lineIntersection linePlaneIntersection lineSphereIntersection lineCircleIntersection translatedPoint reflectedPoint rotatedPoint dilatedPoint axialReflection pointReflection invertedPoint circleCircleIntersection'.split(' '));
 const labels=new Set('surfaceAreaMeasurement volumeMeasurement dihedralAngleMeasurement linePlaneAngleMeasurement'.split(' '));
 test('all spatial types distinguish point, line and label-only appearance in single and bulk contexts',()=>{
  for(const type of GEOMETRY3D_TYPES){

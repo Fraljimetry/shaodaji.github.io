@@ -32,6 +32,26 @@ export function spatialObjectMeasurements(type,shape){
  return [];
 }
 
+// Inspector rows remain present while a construction temporarily degenerates.
+// Keep the mathematical API above unchanged: unavailable measurements are not zero.
+export function spatialInspectorMeasurements(type,shape){
+ const rows=spatialObjectMeasurements(type,shape);
+ if(rows.length)return rows;
+ const labels=({
+  arrow:['Length','Δx','Δy','Δz'],segment:['Length'],plotSectionSegment:['Length'],
+  triangle:['Perimeter','Area'],polygon:['Perimeter','Area'],
+  sphere:['Radius','Diameter','Surface area','Volume'],circumsphere:['Radius','Diameter','Surface area','Volume'],
+  circle:['Radius','Diameter','Circumference','Area'],plotSectionCircle:['Radius','Diameter','Circumference','Area'],
+  planeSphereCircle:['Radius','Diameter','Circumference','Area'],sphereSphereCircle:['Radius','Diameter','Circumference','Area'],
+  circularArc:['Radius','Arc length'],ellipse:['Semimajor axis','Semiminor axis','Area'],
+  parabola:['Focal length'],hyperbola:['Transverse semiaxis','Conjugate semiaxis'],
+  distanceMeasurement:['Distance'],angleMeasurement:['Angle (rad)'],dihedralAngleMeasurement:['Angle (rad)'],linePlaneAngleMeasurement:['Angle (rad)'],
+  surfaceAreaMeasurement:['Surface area'],volumeMeasurement:['Volume']
+ });
+ const solidTypes=['tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid'];
+ return (solidTypes.includes(type)?['Surface area','Volume']:Object.hasOwn(labels,type)?labels[type]:[]).map(label=>[label,null]);
+}
+
 // Object measurements use unoriented angles in [0, pi/2].
 export const spatialObjectMeasurementTypes=Object.freeze(['surfaceAreaMeasurement','volumeMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement']);
 export function spatialMeasurementAnchor(shape){

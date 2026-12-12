@@ -26,7 +26,21 @@ with sync_playwright() as pw:
                     assert not result['overflow'],(spatial,lang,w,h,result)
                     for b in result['controls']:
                         assert b['width']>=43.9 and b['height']>=43.9 and b['x']>=-1 and b['x']+b['width']<=w+1 and b['y']>=-1 and b['y']+b['height']<=h+1,(spatial,lang,w,h,b)
-                    print(f'OK {spatial=} {lang=} {w}x{h}',flush=True)
+                    page.locator('#right-collapse').tap()
+                    glyphs = page.evaluate("""spatial=>{
+                        const root=document.querySelector(spatial?'#geometry3d-palette':'#construction-tools');
+                        return [...root.querySelectorAll('button.tool')].filter(b=>b.getClientRects().length).map(b=>{
+                            const r=b.getBoundingClientRect(), s=b.querySelector('svg')?.getBoundingClientRect();
+                            return {name:b.getAttribute('aria-label'), width:r.width,height:r.height,
+                                glyph:s&&{width:s.width,height:s.height},
+                                contained:!!s&&s.left>=r.left-1&&s.right<=r.right+1&&s.top>=r.top-1&&s.bottom<=r.bottom+1};
+                        });
+                    }""",spatial)
+                    assert glyphs,(spatial,lang,w,h,'No visible geometry tools')
+                    for g in glyphs:
+                        assert g['width']>=43.9 and g['height']>=43.9 and g['contained'] and g['glyph']['width']>=26.9 and g['glyph']['height']>=26.9,(spatial,lang,w,h,g)
+                    page.locator('#right-collapse').tap()
+                    print(f'OK {spatial=} {lang=} {w}x{h} glyphs={len(glyphs)}',flush=True)
         assert not errors,errors
     finally:
         browser.close()

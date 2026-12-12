@@ -1230,7 +1230,7 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 .header-actions .compact-action:hover:not(:disabled):not(.primary),.header-actions .guide-action:hover,.header-actions .header-language-control:hover{background:var(--subtle)}
 .header-actions .header-language-control{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 7px;min-width:0}
 .header-actions .header-language-control .header-globe{font-size:14px;line-height:1;pointer-events:none}
-.header-actions .header-language-control #ui-language{min-width:0;width:28px;max-width:28px;height:30px;min-height:30px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer}
+.header-actions .header-language-control #ui-language{min-width:0;width:32px;max-width:32px;height:30px;min-height:30px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;appearance:none;text-align:center;text-align-last:center}
 .header-actions .header-language-control:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .header-actions .header-language-control #ui-language:focus-visible{outline:0}
 @media(max-width:700px), (pointer:coarse){.header-actions .header-language-control{height:36px}.header-actions .header-language-control #ui-language{height:32px;min-height:32px}}
@@ -1307,7 +1307,7 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
  .header-actions{flex:1 1 auto;width:auto;gap:3px;justify-content:flex-end}
  .header-actions button.compact-action,.header-actions button.guide-action{width:44px;min-width:44px;height:44px;min-height:44px;padding:5px}
  .header-actions .header-language-control{height:44px;min-height:44px;padding:0 4px;gap:2px}
- .header-actions .header-language-control #ui-language{height:42px;min-height:42px;width:36px;max-width:36px;font-size:16px}
+ .header-actions .header-language-control #ui-language{height:42px;min-height:42px;width:44px;max-width:100%;font-size:16px}
  .workspace,body.left-collapsed .workspace,body.right-collapsed .workspace,body.left-collapsed.right-collapsed .workspace{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:max(0px,calc(var(--mi-visible-height,100dvh) - var(--appbar-height,58px)));min-height:0}
  .workspace>.stage{grid-column:1;grid-row:1;width:100%;min-height:0}
  .workspace>.leftpanel,.workspace>.rightpanel{position:absolute;top:0;bottom:auto;width:auto;max-height:none;border:0;background:transparent;z-index:5}

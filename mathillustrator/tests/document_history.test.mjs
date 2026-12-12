@@ -47,3 +47,24 @@ test('1000 mixed document/trash edits preserve bounded history and branch integr
  for(let j=0;j<80;j++,i--)assert.deepEqual(h.undo(doc(i),trash(i),parse),{document:parse(doc(i-1)),trash:trash(i-1)});
  assert.equal(h.canUndo,false);h.record(doc(i),trash(i));assert.equal(h.canRedo,false);
 });
+
+test('failed redo validation preserves both stacks and permits retry',()=>{
+ const h=createDocumentHistory();h.record('1',[{id:'a'}]);h.record('2',[{id:'b'}]);
+ assert.deepEqual(h.undo('3',[{id:'c'}],parse),{document:2,trash:[{id:'b'}]});
+ assert.throws(()=>h.redo('2',[{id:'b'}],()=>{throw Error('invalid redo');}),/invalid redo/);
+ assert.equal(h.canUndo,true);assert.equal(h.canRedo,true);
+ assert.deepEqual(h.redo('2',[{id:'b'}],parse),{document:3,trash:[{id:'c'}]});
+ assert.deepEqual(h.undo('3',[{id:'c'}],parse),{document:2,trash:[{id:'b'}]});
+});
+
+test('unserializable trash cannot destroy redo or partially move history',()=>{
+ const h=createDocumentHistory();h.record('1',[]);h.record('2',[]);h.undo('3',[],parse);
+ const cyclic=[];cyclic.push(cyclic);
+ assert.throws(()=>h.record('2',cyclic),TypeError);
+ assert.throws(()=>h.undo('2',cyclic,parse),TypeError);
+ assert.throws(()=>h.redo('2',cyclic,parse),TypeError);
+ assert.equal(h.canUndo,true);assert.equal(h.canRedo,true);
+ assert.deepEqual(h.redo('2',[],parse),{document:3,trash:[]});
+ assert.deepEqual(h.undo('3',[],parse),{document:2,trash:[]});
+ assert.deepEqual(h.undo('2',[],parse),{document:1,trash:[]});
+});

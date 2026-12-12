@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         page.set_content(inline_html(), wait_until="load")
         page.locator('#scene3d-enable').check()
 
-        axial = page.locator('[data-spatial-tool="axialReflection"] svg path').first.get_attribute('d')
+        axial = page.locator('[data-spatial-tool="reflection"] svg path').first.get_attribute('d')
         assert axial == 'M12 2V22M4 12H20', axial
 
         pyramid = page.locator('[data-spatial-tool="pyramid"] svg path').last.get_attribute('d')
@@ -24,20 +24,17 @@ with sync_playwright() as pw:
             return [tuple(map(float, m)) for d in paths for m in re.findall(
                 r'M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)H(-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)Z', d)]
         for tool, count in [('plane',1), ('normalPlane',1), ('parallelPlane',2),
-                            ('perpendicularPlane',1), ('tangentPlane',1), ('bisectorPlane',1), ('reflectedPoint',1),
+                            ('perpendicularPlane',1), ('tangentPlane',1), ('bisectorPlane',1),
                             ('linePlaneAngleMeasurement',1), ('surfaceAreaMeasurement',1),
                             ('intersectionCurve',1), ('crossSection',3)]:
             outlines = faces(tool)
             assert len(outlines) == count, (tool, outlines)
             for x,y,u,v,r,q,b in outlines:
                 assert y == b and math.isclose(u-x, .3*(y-v)) and math.isclose(r-q,u-x), (tool,outlines)
-        reflection = page.locator('[data-spatial-tool="reflectedPoint"] svg')
+        assert page.locator('[data-spatial-tool="reflectedPoint"]').count() == 0
         bisector = page.locator('[data-spatial-tool="bisectorPlane"] svg')
-        assert faces('reflectedPoint') == faces('bisectorPlane')
-        assert reflection.locator('path').count() == 1
-        assert reflection.locator('path').get_attribute('d') == 'M1 17L4 7H23L20 17ZM12 2V22'
         assert bisector.locator('path').get_attribute('d') == 'M1 17L4 7H23L20 17ZM12 2V22M9.5 9.5H14.5M9.5 14.5H14.5'
-        for svg in (reflection, bisector):
+        for svg in (bisector,):
             assert svg.locator('[stroke-dasharray]').count() == 0
             assert svg.locator('circle').evaluate_all('cs=>cs.map(c=>[+c.getAttribute("cx"),+c.getAttribute("cy"),+c.getAttribute("r"),c.getAttribute("fill"),c.getAttribute("stroke")])') == [[12,2,2.8,'currentColor','none'],[12,22,2.8,'currentColor','none']]
         top, extended, section = faces('crossSection')

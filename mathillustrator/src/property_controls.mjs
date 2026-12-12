@@ -64,6 +64,7 @@ function field(parent,label,value,type,onChange,opts={}){
   const compact=()=>{input.value=formatMeasurement(Number(accepted));};
   compact();
   input.addEventListener('focus',()=>{input.value=accepted;});
+  input.addEventListener('properties-synced',()=>{if(document.activeElement!==input)compact();});
   input.addEventListener('blur',()=>queueMicrotask(()=>{if(document.activeElement!==input)compact();}));
  }
  wrap.append(input);parent.append(wrap);return input;
@@ -137,7 +138,7 @@ function boundsFields(container,keys,bounds){
  const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};input.inputMode='text';input.dataset.acceptedBound=String(bounds[key]);inputs[key]=input;}return inputs;
 }
 function commitBounds(inputs,parseBound,commit){
- try{const values=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,parseBound(input.value)]));for(const key of Object.keys(values).filter(k=>k.endsWith('Min')))if(!(values[key]<values[key.replace(/Min$/,'Max')]))throw Error('Finite arithmetic expression; min must be less than max.');if(commit(values)===false){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]);input.dataset.acceptedBound=input.value;}}
+ try{const values=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,parseBound(input.value)]));for(const key of Object.keys(values).filter(k=>k.endsWith('Min')))if(!(values[key]<values[key.replace(/Min$/,'Max')]))throw Error('Finite arithmetic expression; min must be less than max.');if(Object.entries(values).every(([key,value])=>value===Number(inputs[key].dataset.acceptedBound))){for(const [key,input] of Object.entries(inputs))input.value=input.dataset.acceptedBound;return;}if(commit(values)===false){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]);input.dataset.acceptedBound=input.value;}}
  catch(error){notice(error.message);for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;}
 }
 function parameterRanges(root,keys,object,parseBound,edit){

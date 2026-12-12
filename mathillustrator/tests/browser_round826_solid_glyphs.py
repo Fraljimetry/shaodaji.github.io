@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         assert math.isclose(ry**2 + 7**2 / (4 * (1 - (rx/ry)**2)), 8**2)
         assert glyph('tetrahedron').locator('path').get_attribute('d').endswith('M12 2V23')
         assert glyph('prism').locator('path').get_attribute('d').endswith('M12 10V23')
-        assert glyph('axialReflection').locator('circle[fill="currentColor"]').count() == 2
+        assert glyph('reflection').locator('circle[fill="currentColor"]').count() == 2
         print('Round 826: solid markers, front ridges, angle label and sphere projection verified')
     finally:
         browser.close()

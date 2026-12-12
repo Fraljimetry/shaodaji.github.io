@@ -50,7 +50,7 @@ test('coordinate, text and diameter constructions are programmable',()=>{
 });
 test('every non-freehand canvas geometry tool has a documented programmatic path',async()=>{
  const {TOOLS}=await import('../src/model.mjs');
- const commandTools=new Set(['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circle','circleThrough3','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','circularArc','hyperbola','fixedLength','fixedAngle','node','morphism','text']);
+ const commandTools=new Set(['point','midpoint','segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','perpendicularFoot','intersection','circle','circleThrough3','triangle','ellipse','rectangle','parallelogram','polygon','polyline','bezier','angle','regularPolygon','spline','closedSpline','circularArc','hyperbola','fixedLength','fixedAngle','node','morphism','text','distanceMeasurement','areaMeasurement','perimeterMeasurement','arcLengthMeasurement','slopeMeasurement']);
  const aliasTools=new Set(['quadrilateral','circleDiameter','reflection','rotation','translation','dilation','circleInversion']);
  const semanticTools=new Set(['pointOnObject','tangentCircle','parabola','generalIntersection','locus','triangleCenter','circleIntersection','circleCircleIntersection','transformCopy','plotTangent','plotNormal']);
  const controls=new Set(['select','pan','slider','freehand']);
