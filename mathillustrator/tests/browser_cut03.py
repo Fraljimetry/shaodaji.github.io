@@ -43,7 +43,7 @@ def run():
   png4=download(page,'PNG').read_bytes()
   w4,h4=struct.unpack('>II',png4[16:24]);assert w4 in (4*w1-2,4*w1-1,4*w1,4*w1+1,4*w1+2) and h4>=4*h1-2
   page.locator('#export-open').click()
-  data=json.loads(download(page,'JSON project').read_text())
+  data=json.loads(download(page,'JSON').read_text())
   assert data['version']==1 and data['settings']['exportGuides'] is True and data['settings']['exportScale']==4
   # LaTeX special plain-text characters must be escaped rather than produce invalid TikZ.
   cmd(page,'T=Node(1,2,"A")')

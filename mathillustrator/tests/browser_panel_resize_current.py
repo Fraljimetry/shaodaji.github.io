@@ -56,7 +56,7 @@ def run():
         assert page.get_by_role('separator',name='Resize Tools panel').count()==1
         cmd(page,'A=(0,0)')
         page.locator('#export-open').click()
-        original=json.loads(download(page,'JSON project').read_text())
+        original=json.loads(download(page,'JSON').read_text())
         drag_handle(page,'#left-resizer',103)
         d=dims(page);assert 405<=d['left']<=418 and d['stage']>=240,d
         assert 405<=prefs(page)['sidebarWidths']['left']<=418
@@ -80,7 +80,7 @@ def run():
         assert 'sidebarWidths' in saved
         # Panel changes must not become scene-history changes or alter exports.
         page.locator('#export-open').click()
-        assert json.loads(download(page,'JSON project').read_text())==original
+        assert json.loads(download(page,'JSON').read_text())==original
         assert page.locator('#undo').is_enabled() # object creation remains undoable
         # Persisted sizes in a new offline document instance; no project data in prefs.
         restored=create_page(context,{KEY:json.dumps(saved)},errors)

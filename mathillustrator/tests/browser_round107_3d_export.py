@@ -62,7 +62,7 @@ def main():
                 assert png_name.endswith('.png') and png[:8]==b'\x89PNG\r\n\x1a\n', 'invalid PNG output'
                 width,height=struct.unpack('>II',png[16:24])
                 assert width>300 and height>200 and width*height<36_000_001
-                json_name,raw=export('JSON project')
+                json_name,raw=export('JSON')
                 saved=json.loads(raw)
                 assert json_name.endswith('.json')
                 assert saved['scene3d']==before['scene3d'] and saved['settings']==before['settings'], 'JSON export lost 3D scene or settings'

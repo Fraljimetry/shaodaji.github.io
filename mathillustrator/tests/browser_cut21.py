@@ -38,7 +38,7 @@ def run():
   assert page.get_by_role('button',name='TikZ / PGF',exact=True).is_disabled(), 'Restricted TikZ cannot preserve screen-space routes'
   svg=download(page,'SVG').read_text();assert 'data-route-status="routed"' in svg and 'data-id="o4"' in svg
   page.locator('#export-open').click()
-  out=json.loads(download(page,'JSON project').read_text());edge=out['objects'][-1]
+  out=json.loads(download(page,'JSON').read_text());edge=out['objects'][-1]
   assert edge['routing']=='avoid' and edge['labelDx']==48 and edge['labelT']==.2
   assert edge['refs']==['o1','o2'] and [o['xy'] for o in out['objects'][:3]]==[[-5,0],[5,0],[0,0]]
   # Turning off routing must restore the original quadratic form; undo restores the detour.

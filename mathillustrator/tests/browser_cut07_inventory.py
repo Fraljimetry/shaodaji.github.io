@@ -118,7 +118,7 @@ def run():
     def export_modes():
       p.locator('#export-open').click()
       for label in ['PDF','Asymptote','GIF / video']:assert p.get_by_role('button',name=label,exact=True).is_disabled()
-      for label in ['SVG','PNG','JPEG','WebP','JSON project']:
+      for label in ['SVG','PNG','JPEG','WebP','JSON']:
         if p.locator('#export-menu').is_hidden():p.locator('#export-open').click()
         f=download(p,label)
         assert f.stat().st_size>30,(label,f.stat().st_size)

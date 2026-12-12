@@ -53,7 +53,7 @@ def run():
             entry.press('Enter')
             page.locator('#objects .object').first.wait_for()
             page.locator('#export-open').click()
-            original = json.loads(download(page,'JSON project').read_text())
+            original = json.loads(download(page,'JSON').read_text())
             first = rect(page,'#properties-dock')['height']
             drag(page,-62)
             grown = rect(page,'#properties-dock')['height']
@@ -103,7 +103,7 @@ def run():
             page.locator('#objects .object').first.click()
             assert page.locator('#properties input').count() > 0
             page.locator('#export-open').click()
-            assert json.loads(download(page,'JSON project').read_text()) == original
+            assert json.loads(download(page,'JSON').read_text()) == original
             assert page.locator('#undo').is_enabled()
             assert 'objects' not in saved and 'settings' not in saved
             restored = create_page(context,{KEY:json.dumps(saved)},errors)

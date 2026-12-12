@@ -56,7 +56,7 @@ def run():
   p.locator('#export-open').click()
   assert p.get_by_role('button',name='TikZ / PGF').is_disabled(), 'raw Unicode cannot compile reliably under pdflatex'
   assert p.get_by_role('button',name='SVG').is_enabled()
-  assert p.get_by_role('button',name='JSON project').is_enabled()
+  assert p.get_by_role('button',name='JSON').is_enabled()
   assert not errors;PASS.append('non-ascii TikZ disabled with SVG/JSON available')
   p.close()
 

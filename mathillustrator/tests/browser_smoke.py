@@ -158,7 +158,7 @@ def run():
             if mode.count(): mode.select_option('plain')
         page.locator('#export-open').click()
         assert page.get_by_role('button',name='PDF',exact=True).count()==0
-        assert page.get_by_role('button',name='tikz-cd (semantic)',exact=True).is_disabled()
+        assert page.get_by_role('button',name='tikz-cd',exact=True).is_disabled()
         page.locator('#export-backdrop').click()
         page.locator('#export-open').click()
         svg=download(page,'SVG').read_text(encoding='utf8')
@@ -172,7 +172,7 @@ def run():
         framed=download(page,'SVG').read_text(encoding='utf8')
         assert 'viewBox="0 0' not in framed
         page.locator('#export-open').click()
-        project=json.loads(download(page,'JSON project').read_text(encoding='utf8'))
+        project=json.loads(download(page,'JSON').read_text(encoding='utf8'))
         assert project['objects'][-1]['type']=='bezier'
         assert project['settings']['exportRegion']=='page'
         # Import a simple nonempty semantic diagram and verify actionable export.
@@ -181,8 +181,8 @@ def run():
         page.locator('#tikzcd-apply').click()
         assert page.locator('#object-count').inner_text()=='6'
         page.locator('#export-open').click()
-        assert not page.get_by_role('button',name='tikz-cd (semantic)',exact=True).is_disabled()
-        tex=download(page,'tikz-cd (semantic)').read_text(encoding='utf8')
+        assert not page.get_by_role('button',name='tikz-cd',exact=True).is_disabled()
+        tex=download(page,'tikz-cd').read_text(encoding='utf8')
         assert "\\arrow" in tex
         page.locator('#undo').click()
         assert page.locator('#object-count').inner_text()=='8'

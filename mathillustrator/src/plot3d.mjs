@@ -1,16 +1,16 @@
-import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1139';
-import {projectedArrow} from './export_fidelity.mjs?cut=round1139';
-import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1139';
-import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round1139';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1139';
-import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round1139';
-import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1139';
-import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round1139';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1139';
+import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round1144';
+import {projectedArrow} from './export_fidelity.mjs?cut=round1144';
+import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round1144';
+import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round1144';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1144';
+import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round1144';
+import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round1144';
+import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round1144';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round1144';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1139';
+import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round1144';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d','parametricCurve3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};
@@ -182,7 +182,9 @@ export function makeCamera(bounds,options,width,height){
  const normalize=(value,i,axis)=>span[i]!==0?(value-center[i])/span[i]:2*((value-bounds[axis+'Min'])/(bounds[axis+'Max']-bounds[axis+'Min']))-1;
  function turn(point){
   const px=normalize(point[0],0,'x'),py=normalize(point[1],1,'y'),pz=normalize(point[2],2,'z');
-  const x=px*cos-py*sin,depth=px*sin+py*cos;
+  // Screen y grows downward and depth grows toward the eye: the
+  // horizontal basis must be opposite to the old reflected camera.
+  const x=-px*cos-py*sin,depth=-px*sin+py*cos;
   return [x,depth*sp-pz*cp,depth*cp+pz*sp];
  }
  // Leave a finite gap to the perspective eye (depth 3.5). Clip in
@@ -235,7 +237,7 @@ export function makeCamera(bounds,options,width,height){
   const u=(sx-halfWidth)/scale,v=(sy-halfHeight)/scale;
   const world=([x,y,z])=>{
    const depth=y*sp+z*cp;
-   return [x*cos+depth*sin,-x*sin+depth*cos,-y*cp+z*sp].map((n,i)=>center[i]+n*span[i]);
+   return [-x*cos-depth*sin,-x*sin+depth*cos,-y*cp+z*sp].map((n,i)=>center[i]+n*span[i]);
   };
   const origin=world(perspectiveMode?[u/7,v/7,nearDepth]:[u,v,nearDepth]);
   const next=world([u,v,0]);
@@ -244,7 +246,7 @@ export function makeCamera(bounds,options,width,height){
   return length>0&&ok(length)&&origin.every(ok)?{origin,direction:direction.map(n=>n/length),forwardOnly:perspectiveMode}:null;
  }
  // World-space eye and parallel viewing direction, accounting for axis scaling.
- const viewAxis=[sin*cp,cos*cp,sp].map((v,i)=>v*span[i]);
+ const viewAxis=[-sin*cp,cos*cp,sp].map((v,i)=>v*span[i]);
  const eye=center.map((v,i)=>v+3.5*viewAxis[i]);
  return {project,turn,projectPrimitive,screenRay,perspectiveMode,eye,viewAxis};
 }

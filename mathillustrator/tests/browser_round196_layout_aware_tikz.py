@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   page.wait_for_timeout(350)
   assert len(json.loads(page.evaluate('window.__round36Snapshot()'))['objects'])==33
   page.locator('#export-open').click()
-  with page.expect_download(timeout=15000) as event:page.get_by_role('button',name='tikz-cd (semantic)').click()
+  with page.expect_download(timeout=15000) as event:page.get_by_role('button',name='tikz-cd').click()
   tex=Path(event.value.path()).read_text()
   assert r'column sep=100.8pt' in tex and r'row sep=69.12pt' in tex,tex[:200]
   assert tex.count(r'\arrow[')==21
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   page.locator('#open-file').set_input_files({'name':'compact.json','mimeType':'application/json','buffer':json.dumps(compact).encode()})
   page.wait_for_function("JSON.parse(window.__round36Snapshot()).objects.filter(o=>o.type==='node').every(o=>Math.abs(o.xy[0])<5 && Math.abs(o.xy[1])<5)")
   page.locator('#export-open').click()
-  button=page.get_by_role('button',name='tikz-cd (semantic)')
+  button=page.get_by_role('button',name='tikz-cd')
   assert button.is_enabled(), 'compact diagram export disabled'
   with page.expect_download(timeout=15000) as compact_event:button.click()
   compact_tex=Path(compact_event.value.path()).read_text()

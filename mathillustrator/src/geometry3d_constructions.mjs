@@ -1,5 +1,5 @@
-import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round1139';
-import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round1139';
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round1144';
+import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round1144';
 // Pure spatial construction kernels and world-space outlines.
 export function safeCoord3D(p){
  return Array.isArray(p)&&p.length===3&&[0,1,2].every(i=>Number.isFinite(p[i])&&Math.abs(p[i])<1e9);

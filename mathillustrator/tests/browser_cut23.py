@@ -27,7 +27,7 @@ def run():
   page.locator('#export-open').click();svg=download(page,'SVG').read_text()
   assert 'data-id="o4"' in svg and 'data-label-handle' not in svg
   page.locator('#export-open').click();assert page.get_by_role('button',name='TikZ / PGF',exact=True).is_disabled()
-  saved=json.loads(download(page,'JSON project').read_text());assert saved['objects'][-1]['labelAvoid'] is True and saved['objects'][-1]['refs']==['o1','o2']
+  saved=json.loads(download(page,'JSON').read_text());assert saved['objects'][-1]['labelAvoid'] is True and saved['objects'][-1]['refs']==['o1','o2']
   page.locator('#object-search').fill('automatic g');page.locator('#objects .object').first.click();page.wait_for_timeout(120)
   assert page.locator('#morphism-label-avoid').is_checked()
   handle=page.locator('#drawing [data-label-handle="o4"]');assert handle.count()==1

@@ -18,7 +18,7 @@ with sync_playwright() as p:
         before=snap()
         page.locator('#export-open').tap()
         with page.expect_download() as dl:
-            page.get_by_role('button',name='JSON project',exact=True).tap()
+            page.get_by_role('button',name='JSON',exact=True).tap()
         saved=dl.value.path().read_bytes()
         page.locator('#left-collapse').tap();entry.fill('B=(3,4)');entry.press('Enter');page.locator('#left-collapse').tap()
         changed=snap();assert len(changed['objects'])==len(before['objects'])+1

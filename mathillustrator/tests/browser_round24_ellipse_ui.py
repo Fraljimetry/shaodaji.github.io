@@ -68,7 +68,7 @@ def run():
    assert page.locator('#properties .short-label-field input').input_value()=='E_1'
    page.locator('#export-open').click()
    assert page.get_by_role('button',name='TikZ / PGF').count()==0
-   assert page.get_by_role('button',name='tikz-cd (semantic)',exact=True).is_disabled()
+   assert page.get_by_role('button',name='tikz-cd',exact=True).is_disabled()
    svg=download(page,'SVG').read_text();assert 'E_1' in svg
    # Additional page frames and fonts, no change to object identifiers.
    for paper in ['a3','a5','legal','tabloid','square','widescreen']:

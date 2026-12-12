@@ -66,7 +66,7 @@ def run():
             assert len(off)==len(faces) and all(e.get('stroke')=='none' for e in off)
             assert sorted(e.get('fill') for e in off)==sorted(f[0] for f in faces)
             page.locator('#export-open').click()
-            with page.expect_download() as d:page.locator('#export-options button',has_text='JSON project').click()
+            with page.expect_download() as d:page.locator('#export-options button',has_text='JSON').click()
             saved=json.loads(d.value.path().read_bytes())
             assert saved['scene3d']['options']['mesh'] is False
             assert saved['scene3d']['options']['lighting'] is True

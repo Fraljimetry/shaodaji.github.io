@@ -73,9 +73,9 @@ def main():
    failures=[];fresh.on('pageerror',lambda e:failures.append(str(e)))
    fresh.on('dialog',lambda d:d.accept())
    fresh.set_content(inline_html(expose_state=True,legacy_search_expanded=False),wait_until='load')
-   for label,extension in [('SVG','svg'),('PNG','png'),('JPEG','jpg'),('WebP','webp'),('JSON project','json')]:
+   for label,extension in [('SVG','svg'),('PNG','png'),('JPEG','jpg'),('WebP','webp'),('JSON','json')]:
     fresh.locator('#export-open').click()
-    assert set(fresh.locator('#export-options button').all_text_contents())=={'SVG','PNG','JPEG','WebP','JSON project','tikz-cd (semantic)','Copy image'}
+    assert set(fresh.locator('#export-options button').all_text_contents())=={'SVG','PNG','JPEG','WebP','JSON','tikz-cd','CSV','Copy'}
     btn=fresh.locator('#export-options button').get_by_text(label,exact=True)
     assert btn.count()==1 and btn.is_enabled(),(label,'unexpectedly disabled')
     with fresh.expect_download(timeout=30000) as ev:btn.click()
@@ -102,7 +102,7 @@ def main():
    fresh.locator('#tikzcd-apply').click()
    fresh.wait_for_function('() => JSON.parse(window.__round36Snapshot()).objects.some(o=>o.type==="morphism")')
    fresh.locator('#export-open').click()
-   tikzcd=fresh.locator('#export-options button').get_by_text('tikz-cd (semantic)',exact=True)
+   tikzcd=fresh.locator('#export-options button').get_by_text('tikz-cd',exact=True)
    assert tikzcd.count()==1 and tikzcd.is_enabled(),'semantic exporter unavailable for imported 2-node diagram'
    with fresh.expect_download(timeout=15000) as cd_ev:tikzcd.click()
    cd_name=cd_ev.value.suggested_filename

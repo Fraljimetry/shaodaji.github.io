@@ -29,11 +29,11 @@ with sync_playwright() as pw:
         assert spatial.nth(2).locator('[data-spatial-tool="circumsphere"]').count() == 1
         counts = [group.locator("[data-spatial-tool]").count() for group in spatial.all()]
         planar_counts = [group.locator('[data-tool-choice]').count() for group in planar.all()]
-        assert planar_counts == [3,9,8,6,6,2,3,5], planar_counts
-        assert all(2 <= n <= 9 and n % 3 != 1 for n in counts + planar_counts)
-        assert counts == [3,8,3,2,6,8,3,6,6], counts
+        assert planar_counts == [3,11,8,6,6,2,3,5], planar_counts
+        assert all(2 <= n <= 11 and n % 3 != 1 for n in counts + planar_counts)
+        assert counts == [3,11,3,3,6,8,3,6,6], counts
         assert spatial.nth(1).locator('[data-spatial-tool="arrow"]').count() == 1
-        assert spatial.nth(4).locator('[data-spatial-tool="normalPlane"]').count() == 1
+        assert spatial.nth(1).locator('[data-spatial-tool="normalPlane"]').count() == 1
         section = spatial.nth(1)
         section_id = section.get_attribute('data-section-id')
         section.locator('.section-toggle').click()

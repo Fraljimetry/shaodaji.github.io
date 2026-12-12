@@ -1,4 +1,4 @@
-import {MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,IMPLICIT_COLOR_SCHEMES,IMPLICIT_COLOR_MODES,DOMAIN_COLOR_SCHEMES,DOMAIN_COLOR_MODES,validRasterResolution} from './plot_capabilities.mjs?cut=round1139';
+import {MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,IMPLICIT_COLOR_SCHEMES,IMPLICIT_COLOR_MODES,DOMAIN_COLOR_SCHEMES,DOMAIN_COLOR_MODES,validRasterResolution} from './plot_capabilities.mjs?cut=round1144';
 export {MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,IMPLICIT_COLOR_SCHEMES,IMPLICIT_COLOR_MODES,DOMAIN_COLOR_SCHEMES,DOMAIN_COLOR_MODES};
 /** Strict locally interpreted arithmetic; no eval, arbitrary calls or property access.
  * Implicit multiplication supports 2pi, 3x, (x+1)(x-1), xy and 2sin(x).

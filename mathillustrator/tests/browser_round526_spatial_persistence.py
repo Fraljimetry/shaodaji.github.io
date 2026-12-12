@@ -43,7 +43,7 @@ with sync_playwright() as pw:
             page.locator('#save').click()
         saved=json.loads(pending.value.path().read_bytes())
         assert saved['scene3d']==before
-        assert json.loads(export('JSON project'))['scene3d']==before
+        assert json.loads(export('JSON'))['scene3d']==before
         svg=ET.fromstring(export('SVG'))
         for attr,count in [('data-geometry3d-point',2),('data-geometry3d-linear',4),('data-geometry3d-arrow',1)]:
             assert sum(attr in e.attrib for e in svg.iter())==count,attr

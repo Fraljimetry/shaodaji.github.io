@@ -1,4 +1,4 @@
-import {formatAutomaticName} from './object_naming.mjs?cut=round1139';
+import {formatAutomaticName} from './object_naming.mjs?cut=round1144';
 /** Scoped editor UI translation, never modifies mathematical object text or exported project data. */
 // Canonical exact UI messages: one entry per English source string.
 const inputHintZh=Object.freeze({
@@ -628,7 +628,9 @@ const zh=Object.freeze({
  "Perpendicular plane": "垂直平面",
  "Tangent plane": "切平面",
  "Tangent line": "切线",
+ "Use plotted surface": "使用图像曲面",
  "Surface normal": "曲面法线",
+ "Plot tangent plane": "图像切平面",
  "Perpendicular bisector plane": "垂直平分面",
  "Tetrahedron": "四面体",
  "Cuboid": "长方体",
@@ -1298,6 +1300,9 @@ const zh=Object.freeze({
  "Label": "标签",
  "Polar": "极坐标",
  "Resolution": "分辨率",
+ "Raster width (px)": "位图宽度（像素）",
+ "0 = auto": "0 为自动",
+ "Raster width": "位图宽度",
  "Raster width (px; 0 = auto)": "位图宽度（像素；0 为自动）",
  "Raster width must be 0–16384 pixels.": "位图宽度必须为 0–16384 像素。",
  "Smoothing": "平滑",

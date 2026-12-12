@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         svg=export('SVG');root=ET.fromstring(svg)
         assert root.tag.endswith('svg') and len(svg)>1000
         png=export('PNG');assert png[:8]==b'\x89PNG\r\n\x1a\n';assert min(struct.unpack('>II',png[16:24]))>0
-        raw=export('JSON project');assert json.loads(raw)['scene3d']==before['scene3d'];assert state()==before
+        raw=export('JSON');assert json.loads(raw)['scene3d']==before['scene3d'];assert state()==before
         assert not errors,errors
         print('Curve palette, history, dashed appearance, SVG/PNG/JSON downloads verified')
     finally:browser.close()

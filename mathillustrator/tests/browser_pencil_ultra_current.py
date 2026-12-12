@@ -40,7 +40,7 @@ def run():
         assert page.locator('#object-count').inner_text()=='1'
         assert page.locator('#drawing path[data-id]').count()>=1
         page.locator('#export-open').click()
-        exported=json.loads(download(page,'JSON project').read_text())
+        exported=json.loads(download(page,'JSON').read_text())
         assert exported['settings']['correction']=='ultra'
         obj=exported['objects'][0]
         assert obj['type']=='freehand' and 2<len(obj['path'])<=4096

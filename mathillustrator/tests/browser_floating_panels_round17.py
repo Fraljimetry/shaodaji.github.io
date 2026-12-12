@@ -32,7 +32,7 @@ def run():
         assert page.locator('#objects-undock').get_attribute('aria-label')=='Float Objects panel'
         assert page.locator('#tools-undock').get_attribute('aria-label')=='Float Tools panel'
         cmd(page,'A=(1,2)');page.locator('#export-open').click()
-        original=json.loads(download(page,'JSON project').read_text())
+        original=json.loads(download(page,'JSON').read_text())
         canvas_before=dims(page)['stage']
         page.locator('#objects-undock').click()
         assert page.locator('.leftpanel').evaluate('(n)=>n.parentElement.tagName')=='BODY'
@@ -87,7 +87,7 @@ def run():
         ys=[obj.nth(i).bounding_box()['y'] for i in range(10)]
         assert max(ys)-min(ys)<2,ys
         page.locator('#export-open').click()
-        assert json.loads(download(page,'JSON project').read_text())==original
+        assert json.loads(download(page,'JSON').read_text())==original
         saved=prefs(page)
         restored=create_page(context,{KEY:json.dumps(saved)},errors)
         assert restored.locator('.leftpanel').evaluate('(n)=>n.parentElement.tagName')=='BODY'

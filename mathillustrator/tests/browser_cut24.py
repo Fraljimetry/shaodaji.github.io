@@ -30,7 +30,7 @@ def run():
   assert page.locator('#drawing g[data-id="o5"][data-route-status="direct"]').count()==1
   assert g.locator('path').first.get_attribute('d').count('L')>=2
   page.locator('#export-open').click()
-  saved=json.loads(download(page,'JSON project').read_text())
+  saved=json.loads(download(page,'JSON').read_text())
   assert saved['objects'][-1]['routing']=='avoid-crossings' and saved['objects'][-1]['refs']==['o3','o4']
   page.locator('#export-open').click();assert page.get_by_role('button',name='TikZ / PGF',exact=True).is_disabled()
   svg=download(page,'SVG').read_text();assert 'data-route-status="routed"' in svg and 'o6' in svg and 'arrowhead' in svg

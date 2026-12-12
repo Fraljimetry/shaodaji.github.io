@@ -59,7 +59,7 @@ def run():
    # General-purpose TikZ was retired; semantic diagrams reject geometric shapes.
    p.locator('#export-open').click()
    assert p.get_by_role('button',name='TikZ / PGF',exact=True).count()==0
-   assert p.get_by_role('button',name='tikz-cd (semantic)',exact=True).is_disabled()
+   assert p.get_by_role('button',name='tikz-cd',exact=True).is_disabled()
    svg=download(p,'SVG').read_text()
    assert svg.count('<polygon')>=2,svg[:300]
    # Segment and angle live measurements respond to dependencies.

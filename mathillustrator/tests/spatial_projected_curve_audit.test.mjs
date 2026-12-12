@@ -22,7 +22,7 @@ test('projected circle refines with zoom without changing incidence or closure',
 });
 test('perspective near-plane refinement stays bounded and finite',()=>{
  const cam=makeCamera(bounds,{yaw:90,pitch:0,zoom:8,projection:'perspective'},1600,1200);
- const [path]=spatialConstructionPaths('circle',{...shape,center:[3,0,0]},bounds,cam);
+ const [path]=spatialConstructionPaths('circle',{...shape,center:[-3,0,0]},bounds,cam);
  assert.ok(path.length<=513);assert.deepEqual(path[0],path.at(-1));
  assert.ok(path.every(p=>p.every(Number.isFinite)));
  assert.ok(path.some(p=>cam.project(p))&&path.some(p=>!cam.project(p)));

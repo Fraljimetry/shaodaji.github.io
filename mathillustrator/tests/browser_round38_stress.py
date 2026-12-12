@@ -53,7 +53,7 @@ def run():
    assert 'PLOT LIMIT' in page.locator('#render-info').inner_text()
    page.locator('#export-open').click()
    assert page.locator('#export-options button').filter(has_text='SVG').is_disabled()
-   assert page.locator('#export-options button').filter(has_text='JSON project').is_enabled()
+   assert page.locator('#export-options button').filter(has_text='JSON').is_enabled()
    assert not errors,errors
    print(f'PASS Round38 stress: 20 plots (6 fields, 6 complex, 3 explicit, 2 parametric, 3 implicit), zoom, mobile, ZH, fail-closed image budget in {time.monotonic()-start:.2f}s')
   finally:browser.close()

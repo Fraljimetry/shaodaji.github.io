@@ -1,8 +1,8 @@
-import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1139';
-import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round1139';
-import {append,clone,validateDoc} from './model.mjs?cut=round1139';
-import {remapCurveSliders} from './plot_modes.mjs?cut=round1139';
-import {recalculateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1139';
+import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1144';
+import {createDependencyGraph,objectDependencies} from './dependency_graph.mjs?cut=round1144';
+import {append,clone,validateDoc} from './model.mjs?cut=round1144';
+import {remapCurveSliders} from './plot_modes.mjs?cut=round1144';
+import {recalculateAlgebra,remapScalarNames} from './algebra.mjs?cut=round1144';
 
 /** In-editor 2D clipboard. Snapshot the transitive parents of each selected
  * object so copies can be moved independently of the originals. Nothing is

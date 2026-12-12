@@ -25,7 +25,7 @@ def run():
   assert page.locator('#drawing g[data-id="o6"][data-route-status="direct"]').count()==1
   page.locator('#object-search').fill('First');page.locator('#objects .object').first.click();page.wait_for_timeout(70)
   assert page.locator('#morphism-routing').input_value()=='scene-crossings'
-  page.locator('#export-open').click();j=json.loads(download(page,'JSON project').read_text());assert j['objects'][4]['routing']=='scene-crossings'
+  page.locator('#export-open').click();j=json.loads(download(page,'JSON').read_text());assert j['objects'][4]['routing']=='scene-crossings'
   page.locator('#export-open').click();assert page.get_by_role('button',name='TikZ / PGF',exact=True).is_disabled()
   svg=download(page,'SVG').read_text();assert 'data-route-status="routed"' in svg
   page.locator('#object-search').fill('Last');page.locator('#objects .object').first.locator('button[aria-label="Hide"]').click();page.wait_for_timeout(95)

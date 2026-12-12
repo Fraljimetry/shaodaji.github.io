@@ -1,8 +1,8 @@
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1139';
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1139';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1139';
-import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1139';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1139';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round1144';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round1144';
+import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1144';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round1144';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does

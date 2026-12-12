@@ -22,7 +22,7 @@ with sync_playwright() as p:
         page.locator('#left-collapse').tap()
         page.wait_for_function("!document.querySelector('#render-info').textContent.includes('rendering')")
         before=snapshot(page)
-        for label,fmt in [('SVG','SVG'),('PNG','PNG'),('JPEG','JPEG'),('WebP','WEBP'),('JSON project','JSON')]:
+        for label,fmt in [('SVG','SVG'),('PNG','PNG'),('JPEG','JPEG'),('WebP','WEBP'),('JSON','JSON')]:
             page.locator('#export-open').tap()
             with page.expect_download(timeout=30000) as pending:
                 page.get_by_role('button',name=label,exact=True).tap()

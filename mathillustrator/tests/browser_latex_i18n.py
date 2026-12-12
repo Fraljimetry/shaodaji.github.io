@@ -61,7 +61,7 @@ def run():
   tex=page.locator('#properties textarea').first
   tex.fill(r'\not_a_real_macro');tex.dispatch_event('change')
   page.wait_for_timeout(100)
-  page.locator('#export-open').click();d=json.loads(download(page,'JSON project').read_text())
+  page.locator('#export-open').click();d=json.loads(download(page,'JSON').read_text())
   assert d['objects'][0]['text']==r'\frac{A_1}{B_2}'
   # Cross-document old plain text is still a native SVG text node, not TeX.
   d['objects'][0].pop('textMode');d['objects'][0]['text']='Existing plain label'

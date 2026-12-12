@@ -61,7 +61,7 @@ with sync_playwright() as pw:
                         assert im.format==fmt.upper(),(fmt,im.format)
                         shown[fmt]=im.convert('RGBA')
                     assert shown[fmt].getpixel((2,2))[3]==(0 if transparent else 255)
-                assert json.loads(download('JSON project'))==snapshot(page)
+                assert json.loads(download('JSON'))==snapshot(page)
                 load(False,transparent)
                 for fmt, image in shown.items():
                     with Image.open(io.BytesIO(download(fmt))) as im:

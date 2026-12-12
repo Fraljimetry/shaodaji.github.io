@@ -48,7 +48,7 @@ def run():
   assert page.get_by_role('button',name='TikZ / PGF',exact=True).is_disabled(), 'TikZ cannot encode screen-space collision offsets'
   svg=download(page,'SVG').read_text()
   assert svg.count('P1')==1 and svg.count('P2')==1 and svg.count('P3')==1
-  page.locator('#export-open').click();out=json.loads(download(page,'JSON project').read_text())
+  page.locator('#export-open').click();out=json.loads(download(page,'JSON').read_text())
   assert out['settings']['labelPlacement']=='avoid'
   assert [(x['id'],x['xy']) for x in out['objects']]==[(x['id'],x['xy']) for x in d['objects']]
   # Changing label layout must be undoable without moving any point.

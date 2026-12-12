@@ -1468,3 +1468,10 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 /* Accessible direct navigation to the mathematical workspace. */
 .skip-link{position:fixed;top:-4rem;left:1rem;z-index:1100;padding:.7rem 1rem;border:1px solid var(--border);border-radius:.45rem;background:var(--surface);color:var(--ink)}
 .skip-link:focus{top:1rem}
+
+/* Export numbers share the plotting settings value tracks. */
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > input[data-numeric-expression="true"] {box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:30px;min-height:30px;padding:4px 5px;margin:0;}
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field:has(>#export-width) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;}
+.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field > #export-width {margin:0;padding:4px 5px;}
+@media(max-width:360px){.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field:has(>#export-width){column-gap:6px;}}
+@media(max-width:700px),(pointer:coarse){.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > input[data-numeric-expression="true"],.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field > #export-width{height:44px;min-height:44px;}}

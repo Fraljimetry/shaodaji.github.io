@@ -1,5 +1,5 @@
 // Spatial curve expression and parameter contract.
-import {parseCurveExpression} from './plot_modes.mjs?cut=round1139';
+import {parseCurveExpression} from './plot_modes.mjs?cut=round1144';
 export const CURVE3D_KIND='parametricCurve3d';
 // Omitted mode is the legacy Cartesian contract. Angles are radians.
 export function parametricCoordinateSystem(plot){

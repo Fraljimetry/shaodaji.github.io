@@ -1,14 +1,14 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round1139';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round1139';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round1139';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round1139';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round1139';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere,spatialTriangleCenter,spatialRegularPolygon,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1139';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round1144';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round1144';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round1144';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round1144';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round1144';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere,spatialTriangleCenter,spatialRegularPolygon,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
 export {safeCoord3D};
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round1139';
-import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1139';
-import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round1139';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round1139';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round1144';
+import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round1144';
+import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round1144';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round1144';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
@@ -51,6 +51,7 @@ export function spatialToolAccepts(mode,previous,parent){
 }
 export const spatialToolArity=(mode,first)=>Object.hasOwn(intersectionTools,mode)?2:spatialRelationArity(mode,first);
 export function spatialToolCandidates(objects,mode,refs,parameter,values,plots=[]){
+ if(refs.length===1&&['normalPlane','tangentPlane'].includes(mode))return spatialRelationCandidates(objects,mode==='normalPlane'?'plotNormal':'plotTangentPlane',refs,parameter,values,plots);
  if(mode==='distanceMeasurement'&&refs.length===2&&!pointTypes.has(objects.find(o=>o.id===refs[0])?.type)&&pointTypes.has(objects.find(o=>o.id===refs[1])?.type))refs=[refs[1],refs[0]];
  if(!Object.hasOwn(intersectionTools,mode))return spatialRelationCandidates(objects,mode,refs,parameter,values,plots);
  if(refs.length!==2)return [];

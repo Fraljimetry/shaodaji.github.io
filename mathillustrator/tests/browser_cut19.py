@@ -31,7 +31,7 @@ def run():
   svg=download(page,'SVG').read_text()
   assert 'A  B' in svg and 'C   D' in svg
   page.locator('#export-open').click()
-  data=json.loads(download(page,'JSON project').read_text())
+  data=json.loads(download(page,'JSON').read_text())
   assert data['objects'][0]['text']=='A  B\nC   D','JSON round-trip changed mathematical label content'
   # Diagram labels wrapping at spaces must not change their text, including
   # multiple spaces inside or immediately adjacent to wrap boundaries.
@@ -69,7 +69,7 @@ def run():
   page.locator('#objects .object').first.click()
   assert page.locator('#properties textarea').count()==1
   page.locator('#export-open').click()
-  exported=json.loads(download(page,'JSON project').read_text())
+  exported=json.loads(download(page,'JSON').read_text())
   assert len(exported['objects'])==1004 and exported['objects'][699]['name']=='O700'
   # A semantic morphism's explicit newline must remain editable, visible and
   # non-exportable via the restricted (single-line) PDFLaTeX path.
@@ -90,7 +90,7 @@ def run():
   svg=download(page,'SVG').read_text()
   assert 'alpha  beta' in svg and 'gamma' in svg
   page.locator('#export-open').click()
-  final=json.loads(download(page,'JSON project').read_text())
+  final=json.loads(download(page,'JSON').read_text())
   assert next(x['text'] for x in final['objects'] if x['id']==mid)=='alpha  beta\ngamma'
   assert not errors,errors
   print('CUT19_BROWSER_PASS multiline edit and SVG/JSON round-trip, exact wrapped spaces, offscreen culling, crossing morphism, searchable offscreen objects')

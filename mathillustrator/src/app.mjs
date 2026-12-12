@@ -1,54 +1,54 @@
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1139';
-import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1139';
-import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1139';
-import {restoreDeletedEntry} from './trash_restore.mjs?cut=round1139';
-import {captureEditorClipboard,pasteEditorClipboard} from './mixed_clipboard.mjs?cut=round1139';
-import {plotDetailPreset,applyPlotDetailPreset} from './plot_detail_presets.mjs?cut=round1139';
-import {spatialAutomaticName} from './spatial_naming.mjs?cut=round1139';
-import {spatialLockedIds,spatialTranslationPlan,spatialGroupTranslationPlan,spatialTranslatedPoints,spatialSnapExclusions,nearestSpatialSnap,spatialEdgeSnap,spatialRoundSnap,spatialSelectionKey,editorSelectionInventory,invertedEditorSelection,spatialSelectionInventory,spatialSelectionTransition,spatialDeletionPlan,planarDeletionPlan} from './spatial_interaction.mjs?cut=round1139';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1139';
-import {submitAlgebra,spatialInputName,spatialConstructionExpression,applySpatialConstructionExpression} from './construction_expression3d.mjs?cut=round1139';
-import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1139';
-import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1139';
-import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round1139';
-import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit,projectedPlotHits} from './geometry3d_depth.mjs?cut=round1139';
-import {spatialConstructionPaths,resolveSpatialConstruction,spatialRegularPolygon,spatialTriangleCenter,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1139';
-import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialToolAccepts,spatialToolCandidates,spatialPlotIntersectionCandidates,spatialPlotSectionCandidates,spatialRelationAccepts,spatialToolArity,spatialPointType,spatialFillable,spatialFillEnabled,spatialFillColor} from './geometry3d_model.mjs?cut=round1139';
-import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round1139';
-import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round1139';
-import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round1139';
-import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round1139';
-import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1139';
-import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round1139';
-import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1139';
-import {attachInputAssistant} from './input_assist.mjs?cut=round1139';
-import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames,remapScalarNames} from './algebra.mjs?cut=round1139';
-import {compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1139';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1139';
-import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1139';
-import {appearanceTransfer,toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1139';
-import {planarPropertyMeasurements} from './geometry_measurements.mjs?cut=round1139';
-import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round1139';
-import {canvasShortcut,shortcutForTool,spatialShortcutForTool} from './keyboard_shortcuts.mjs?cut=round1139';
-import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round1139';
-import {shapeFromStroke} from './freehand_shapes.mjs?cut=round1139';
-import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round1139';
-import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round1139';
-import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1139';
-import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1139';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1139';
-import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1139';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1139';
-import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1139';
-import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1139';
-import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1139';
-import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round1139';
-import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round1139';
-import {rankGeometryHits} from './geometry_pick.mjs?cut=round1139';
-import {layoutPointLabels,createLabelLayoutCache,visibleSegmentLabelAnchor} from './label_layout.mjs?cut=round1139';
-import {createWeightedCache,createPlotArtifactCache,plotArtifactKey} from './plot_cache.mjs?cut=round1139';
-import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mjs?cut=round1139';
-import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round1139';
+import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1144';
+import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1144';
+import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1144';
+import {restoreDeletedEntry} from './trash_restore.mjs?cut=round1144';
+import {captureEditorClipboard,pasteEditorClipboard} from './mixed_clipboard.mjs?cut=round1144';
+import {plotDetailPreset,applyPlotDetailPreset} from './plot_detail_presets.mjs?cut=round1144';
+import {spatialAutomaticName} from './spatial_naming.mjs?cut=round1144';
+import {spatialLockedIds,spatialTranslationPlan,spatialGroupTranslationPlan,spatialTranslatedPoints,spatialSnapExclusions,nearestSpatialSnap,spatialEdgeSnap,spatialRoundSnap,spatialSelectionKey,editorSelectionInventory,invertedEditorSelection,spatialSelectionInventory,spatialSelectionTransition,spatialDeletionPlan,planarDeletionPlan} from './spatial_interaction.mjs?cut=round1144';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round1144';
+import {submitAlgebra,spatialInputName,spatialConstructionExpression,applySpatialConstructionExpression} from './construction_expression3d.mjs?cut=round1144';
+import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
+import {spatialObjectMeasurements,spatialObjectMeasurementTypes} from './geometry3d_measurements.mjs?cut=round1144';
+import {spatialConstraintFromRay,spatialConstraintFrame,validSpatialConstraint,resolveSpatialConstraint,sphereConstraintAngles,sphereConstraintDirection} from './geometry3d_constraints.mjs?cut=round1144';
+import {opaquePointOcclusion,visibleSpatialSegments,projectedFaceHit,projectedPlotHits} from './geometry3d_depth.mjs?cut=round1144';
+import {spatialConstructionPaths,resolveSpatialConstruction,spatialRegularPolygon,spatialTriangleCenter,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round1144';
+import {resolveGeometry3D,createSpatialResolutionCache,spatialLineEndpoints,spatialToolAccepts,spatialToolCandidates,spatialPlotIntersectionCandidates,spatialPlotSectionCandidates,spatialRelationAccepts,spatialToolArity,spatialPointType,spatialFillable,spatialFillEnabled,spatialFillColor} from './geometry3d_model.mjs?cut=round1144';
+import {constructionPlane,pointOnConstructionPlane} from './geometry3d_plane.mjs?cut=round1144';
+import {createDependencyGraph,objectDependencies,sliderDependents,effectivelyLocked,lockedObjectIds,usesSlider} from './dependency_graph.mjs?cut=round1144';
+import {createDocumentHistory,commitDocumentChange} from './document_history.mjs?cut=round1144';
+import {plotCapability,plotState,MIN_RASTER_RESOLUTION} from './plot_capabilities.mjs?cut=round1144';
+import {createPropertyControls,rangeHint,numericExpression,appearanceCapabilities,formatMeasurement} from './property_controls.mjs?cut=round1144';
+import {constructionExpression,displayCoordinate,applyConstructionExpression} from './construction_expression.mjs?cut=round1144';
+import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1144';
+import {attachInputAssistant} from './input_assist.mjs?cut=round1144';
+import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames,remapScalarNames} from './algebra.mjs?cut=round1144';
+import {compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1144';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
+import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1144';
+import {appearanceTransfer,toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1144';
+import {planarPropertyMeasurements} from './geometry_measurements.mjs?cut=round1144';
+import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round1144';
+import {canvasShortcut,shortcutForTool,spatialShortcutForTool} from './keyboard_shortcuts.mjs?cut=round1144';
+import {AXIS_OBJECTS,TOOLS,pointRole,geometricPoint,geometricLine,geometricCircle,PRESETS,PRESET_MODULES,defaultFillForType,newDoc,upgradeRecoveredLegacyPalette,clone,append,appendPolygonEdges,appendDerivedShapeEdges,resizeRegularPolygon,isObjectVisible,get,position,remove,affected,snapPoint,focalEllipse,circumcircle,intersectStraightLines,intersectLineCircle,intersectCircles,addPoint,createResolver,validateDoc,command,parseExpression,checkNewGeometry,guardAnchorMove,shapeVerticesFromPoints,finite,preserveInheritedPointSizes,functionSliderParameters} from './model.mjs?cut=round1144';
+import {shapeFromStroke} from './freehand_shapes.mjs?cut=round1144';
+import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,nearestFreehandAttachment,pageRect,arrowCurve,regularPolygonVertices,arrowHeadPoints,clipInfiniteLine,formatCoordinate,fitSceneView,bboxOutsideViewport,circleOutsideViewport} from './geometry.mjs?cut=round1144';
+import {importTikzCd,exportTikzCd,canExportTikzCd} from './diagram.mjs?cut=round1144';
+import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
+import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1144';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
+import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1144';
+import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
+import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1144';
+import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1144';
+import {routeDiagramEdge,labelOnQuadratic,labelDragOffset,hookTailGeometry} from './diagram_routing.mjs?cut=round1144';
+import {createAnchorIndex,cycleSelection} from './anchor_index.mjs?cut=round1144';
+import {rankGeometryHits} from './geometry_pick.mjs?cut=round1144';
+import {layoutPointLabels,createLabelLayoutCache,visibleSegmentLabelAnchor} from './label_layout.mjs?cut=round1144';
+import {createWeightedCache,createPlotArtifactCache,plotArtifactKey} from './plot_cache.mjs?cut=round1144';
+import {PANEL_MIN, PANEL_MAX, validPanelWidth, fitPanels} from './panel_sizes.mjs?cut=round1144';
+import {PROPERTY_DOCK_DEFAULT, normalizePropertiesLayout, fitDockPropertiesHeight} from './properties_layout.mjs?cut=round1144';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 // Large raster PNGs must remain cacheable: otherwise every redraw recomputes millions of samples.
 // Retain ordinary multi-curve scenes without increasing the raster character budget.
@@ -202,6 +202,9 @@ const sectionGlyph=()=>{
  return `<path d="${face(9)}M4 9V23H18V9M18 23L20.4 15V1"/><path d="${planeGlyphPath(-0.5,19,24.5,5)}" fill="currentColor" fill-opacity=".08"/><path d="${face(16)}" fill="currentColor" fill-opacity=".35" stroke-width="1.6"/>`;
 };
 const spatialGlyphs=Object.freeze({
+ plotTangent:'<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10),
+ plotNormal:'<path d="M2 17Q12 9 22 17M4 20Q12 13 20 20M12 13V2"/>'+glyphDot(12,13),
+ plotTangentPlane:`<path d="M2 19Q12 9 22 19M4 22Q12 15 20 22${planeGlyphPath(1,16,23,6)}"/>`+glyphDot(12,14),
  crossSection:sectionGlyph(),
  reflectedPoint:`<path d="${planeGlyphPath(1,17,23,7)}M12 2V22"/>`+glyphDots([[12,2],[12,22]]),
  pointReflection:'<path d="M3 21L21 3M6 12L12 18M12 6L18 12"/>'+glyphDots([[3,21],[12,12],[21,3]]),
@@ -234,17 +237,17 @@ const spatialGlyphs=Object.freeze({
  pyramid:'<path d="M4 17L9 12L20 16L15 21ZM12 2L4 17M12 2L9 12M12 2L20 16M12 2L15 21"/>',
  sphereSphereCircle:'<circle cx="8.5" cy="12" r="8"/><circle cx="15.5" cy="12" r="8"/>'+`<ellipse cx="12" cy="12" rx="${Math.sqrt(64-49/3)/2}" ry="${Math.sqrt(64-49/3)}"/>`
 });
-glyph.plotTangent='<path d="M3 19Q12 1 21 19M3 10H21"/><circle cx="12" cy="10" r="2" fill="currentColor" stroke="none"/>';
-glyph.plotNormal='<path d="M3 19Q12 1 21 19M12 2V22"/><circle cx="12" cy="10" r="2" fill="currentColor" stroke="none"/>';
-const spatialGlyphSvg=type=>{const body=spatialGlyphs[({plotTangent:'line',plotNormal:'normalPlane',plotTangentPlane:'tangentPlane',intersectionCurve:'planeIntersection'})[type]??type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
+glyph.plotTangent='<path d="M3 19Q12 1 21 19M3 10H21"/>'+glyphDot(12,10);
+glyph.plotNormal='<path d="M3 19Q12 1 21 19M12 2V22"/>'+glyphDot(12,10);
+const spatialGlyphSvg=type=>{const body=spatialGlyphs[({intersectionCurve:'planeIntersection'})[type]??type]??glyph[spatialGlyphAliases[type]??type];if(!body)throw Error('No spatial SVG icon for '+type);return `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true">${body}</svg>`;};
 // One ordered category registry for both dimensions; tool IDs remain stable.
 const geometryRegistry=[
  {id:'basic-points',spatialId:'point',title:'Points',planar:['point','midpoint','pointOnObject'],spatial:['point','midpoint','pointOnObject']},
- {id:'lines-constructions',spatialId:'segment',title:'Lines & constructions',planar:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','angleBisector','plotTangent','plotNormal'],spatial:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','angleBisector']},
+ {id:'lines-constructions',spatialId:'segment',title:'Lines & constructions',planar:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','perpBisector','angleBisector','plotTangent','plotNormal'],spatial:['segment','ray','arrow','line','parallelThrough','perpendicularThrough','perpendicularFoot','angleBisector','plotTangent']},
  {id:'circles-conics',spatialId:'circle',title:'Circles & conics',spatialTitle:'Circles & spheres',planar:['circle','circleDiameter','circleThrough3','circularArc','ellipse','tangentCircle','parabola','hyperbola'],spatial:['circle','sphere','circumsphere']},
  {id:'polygons-centers',spatialId:'triangle',title:'Polygons',planar:['triangle','rectangle','parallelogram','polygon','regularPolygon','triangleCenter'],spatial:['triangle','polygon','triangleCenter']},
  {id:'curves-loci',title:'Curves & loci',planar:['polyline','bezier','spline','closedSpline','freehand','locus']},
- {id:'planes',spatialId:'plane',title:'Planes',spatial:['plane','parallelPlane','perpendicularPlane','tangentPlane','bisectorPlane','normalPlane']},
+ {id:'planes',spatialId:'plane',title:'Planes',spatial:['plane','parallelPlane','perpendicularPlane','normalPlane','tangentPlane','bisectorPlane']},
  {id:'solids',spatialId:'tetrahedron',title:'Solids',spatial:['tetrahedron','cuboid','prism','pyramid','cylinder','cone','polytope','regularSolid']},
  {id:'intersections',spatialId:'intersectionPoints',title:'Intersections',planar:['circleIntersection','generalIntersection'],spatial:['intersectionPoints','intersectionCurve','crossSection']},
  {id:'measurements',spatialId:'distanceMeasurement',title:'Measurements',planar:['angle','fixedLength','fixedAngle'],spatial:['distanceMeasurement','angleMeasurement','dihedralAngleMeasurement','linePlaneAngleMeasurement','surfaceAreaMeasurement','volumeMeasurement']},
@@ -701,14 +704,14 @@ function drawBackground(svg,includeGrid=true,exporting=false,guidesOnly=false){i
   const r=pageRect(size,settings.page);svg.append(el('rect',{x:r.x,y:r.y,width:r.width,height:r.height,fill:'none',stroke:'#94a3b8','stroke-width':1.5,'stroke-dasharray':'5 4',opacity:.8}));
  }
  if(!includeGrid)return;
- const key=JSON.stringify([view.cx,view.cy,view.scale,size.w,size.h,settings.snapStep,settings.grid,settings.showAxes,settings.showAxisLabels,exporting]);
+ const key=JSON.stringify([view.cx,view.cy,view.scale,size.w,size.h,settings.snapStep,settings.grid,settings.showAxes,settings.showLabels,exporting]);
  if(guideCache?.key===key){svg.append(guideCache.fragment.cloneNode(true));return;}
  const target=svg;svg=document.createDocumentFragment();
  const minX=view.cx-size.w/(2*view.scale),maxX=view.cx+size.w/(2*view.scale),minY=view.cy-size.h/(2*view.scale),maxY=view.cy+size.h/(2*view.scale);
  let step=Number(settings.snapStep)||.5;while(step*view.scale<24)step*=2;while(step*view.scale>100)step/=2;
  if(settings.grid){const g=el('g',{'stroke':'#9daec1','stroke-width':.65,opacity:.28,'pointer-events':'none'});for(let x=Math.ceil(minX/step)*step,n=0;x<=maxX&&n<150;x+=step,n++){const [sx]=project([x,0]);g.append(el('line',{x1:sx,y1:0,x2:sx,y2:size.h}));}for(let y=Math.ceil(minY/step)*step,n=0;y<=maxY&&n<150;y+=step,n++){const [,sy]=project([0,y]);g.append(el('line',{x1:0,y1:sy,x2:size.w,y2:sy}));}svg.append(g);}
  if(settings.showAxes){const [zx,zy]=project([0,0]),g=el('g',{stroke:'#738396','stroke-width':1,'pointer-events':'none'});if(zx>=0&&zx<=size.w)g.append(el('line',{x1:zx,y1:0,x2:zx,y2:size.h}));if(zy>=0&&zy<=size.h)g.append(el('line',{x1:0,y1:zy,x2:size.w,y2:zy}));svg.append(g);}
- if(settings.showAxes&&settings.showAxisLabels){const [zx,zy]=project([0,0]);
+ if(settings.showAxes&&settings.showLabels){const [zx,zy]=project([0,0]);
   if(zy>=0&&zy<=size.h)appendAxisLabel(svg,'x',size.w-12,zy-8,'#738396');
   if(zx>=0&&zx<=size.w)appendAxisLabel(svg,'y',zx+10,12,'#738396');
  }
@@ -1263,7 +1266,7 @@ function draw3DBase(svg,result,{exporting=false}={}){
  for(const [a,b] of result.gridLines||[])svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#a9b3be','stroke-width':.7,opacity:.5,'pointer-events':'none'}));
  for(const [a,b] of result.cube)svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#97a2af','stroke-width':1,'stroke-dasharray':'4 4','pointer-events':'none'}));
  for(const axis of result.axesLines||[])svg.append(el('line',{x1:axis.from[0],y1:axis.from[1],x2:axis.to[0],y2:axis.to[1],stroke:axis.color,'stroke-width':1.8,'pointer-events':'none'}));
- if(doc.settings.showAxisLabels)for(const axis of result.axesLines||[])appendAxisLabel(svg,axis.axis,axis.to[0]+8,axis.to[1]-8,axis.color);
+ if(doc.scene3d.options.showLabels!==false)for(const axis of result.axesLines||[])appendAxisLabel(svg,axis.axis,axis.to[0]+8,axis.to[1]-8,axis.color);
 }
 function face3DFill(face){
  // The hot raster path shades hundreds of thousands of faces per orbit.
@@ -2234,14 +2237,15 @@ function render(){
  const parameterMode=$('geometry3d-tool').value;
  $('geometry3d-parameter-field').hidden=!spatialParameterizedTool(parameterMode);
  $('geometry3d-parameter-label').textContent=parameterMode==='rotatedPoint'?'Angle (rad)':'Scale factor';
+ const surfaceDraft=in3D()&&spatialDraft?.document===doc&&['normalPlane','tangentPlane'].includes(spatialDraft.mode)&&spatialDraft.refs?.length===1&&spatialToolCandidates(doc.scene3d.geometry,spatialDraft.mode,spatialDraft.refs,undefined,spatialScalarValues(),doc.scene3d.plots).length>0;
  const spatialFinish=$('geometry3d-finish'),polygonDraft=in3D()&&spatialDraft?.document===doc&&['polygon','polytope'].includes(spatialDraft.mode);
  const sphereRadiusDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='sphere'&&spatialDraft.points.length===1;
  const regularDraft=polygonDraft&&spatialDraft.mode==='polygon'&&spatialDraft.points.length===1;
  const lengthDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='segment';
  const spatialDivisionDraft=in3D()&&spatialDraft?.document===doc&&spatialDraft.mode==='midpoint';
- spatialFinish.textContent=translated(lengthDraft?'Set length':regularDraft?'Regular polygon':spatialDivisionDraft?'Set fraction':sphereRadiusDraft?'Set radius':spatialDraft?.mode==='polytope'?'Finish polytope':'Finish polygon',uiPrefs.language);
- spatialFinish.hidden=!lengthDraft&&!regularDraft&&!spatialDivisionDraft&&!sphereRadiusDraft&&(!polygonDraft||spatialDraft.sides!==undefined||spatialDraft.points.length<(spatialDraft.mode==='polytope'?4:3));
- if(!spatialFinish.hidden&&!lengthDraft&&!regularDraft&&!sphereRadiusDraft&&!spatialDivisionDraft){
+ spatialFinish.textContent=translated(surfaceDraft?'Use plotted surface':lengthDraft?'Set length':regularDraft?'Regular polygon':spatialDivisionDraft?'Set fraction':sphereRadiusDraft?'Set radius':spatialDraft?.mode==='polytope'?'Finish polytope':'Finish polygon',uiPrefs.language);
+ spatialFinish.hidden=!surfaceDraft&&!lengthDraft&&!regularDraft&&!spatialDivisionDraft&&!sphereRadiusDraft&&(!polygonDraft||spatialDraft.sides!==undefined||spatialDraft.points.length<(spatialDraft.mode==='polytope'?4:3));
+ if(!spatialFinish.hidden&&!surfaceDraft&&!lengthDraft&&!regularDraft&&!sphereRadiusDraft&&!spatialDivisionDraft){
   const resolved=resolveCommittedSpatial(doc.scene3d.geometry||[]);
   spatialFinish.disabled=!resolveSpatialConstruction(spatialDraft.mode,spatialDraft.points.map(p=>p.id?resolved.get(p.id)?.xyz:p.xyz));
  }else spatialFinish.disabled=false;
@@ -3482,7 +3486,7 @@ function toggleAutoOrbit(){
  setHoverPick(null);autoOrbit={document:doc,before:JSON.stringify(doc),yaw:doc.scene3d.options.yaw,started:performance.now()};
  syncAutoOrbitButton();autoOrbitFrame=requestAnimationFrame(autoOrbitTick);
 }
-const COMMON_SETTINGS_BINDINGS=[['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['axis-labels','showAxisLabels'],['show-labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-width','exportWidth'],['export-padding','exportPadding'],['export-transparent','exportTransparent']];
+const COMMON_SETTINGS_BINDINGS=[['naming-convention','namingConvention'],['snap-objects','snapObjects'],['freehand-close','freehandClose'],['correction','correction'],['plot-budget','plotBudget'],['implicit-grid','implicitGrid'],['polygon-sides','polygonSides'],['snap-step','snapStep'],['snap','snap'],['snap-anchors','snapAnchors'],['grid','grid'],['axes','showAxes'],['show-labels','showLabels'],['label-placement','labelPlacement'],['default-stroke','stroke'],['default-fill','fill'],['default-width','width'],['point-size','pointSize'],['default-opacity','opacity'],['page','page'],['export-region','exportRegion'],['export-scale','exportScale'],['export-width','exportWidth'],['export-padding','exportPadding'],['export-transparent','exportTransparent']];
 // Keep the actual planar sampling algorithm and the spatial mesh independent.
 const SPATIAL_SETTINGS_BINDINGS=[['scene3d-projection','projection'],['scene3d-detail','detail'],['scene3d-yaw','yaw'],['scene3d-pitch','pitch'],['scene3d-opacity','opacity'],['scene3d-cube','cube'],['scene3d-mesh','mesh']];
 function sync3DInterface(){
@@ -4907,9 +4911,9 @@ function exportPointCoordinates(){
 let exportBusy=false;
 function setupExport(){
  const ready=!plotLimitedInScene&&!sceneRenderPending;
- const opts=[['SVG','svg',ready],['PNG','png',ready&&rasterSupported('png')],['JPEG','jpeg',ready&&!doc.settings.exportTransparent&&rasterSupported('jpeg')],['WebP','webp',ready&&rasterSupported('webp')],['tikz-cd (semantic)','tikzcd',!in3D()&&canExportTikzCd(doc)],['JSON project','json',true],['Point coordinates (CSV)','pointsCsv',true],['Copy image','copyImage',ready&&rasterSupported('png')&&typeof ClipboardItem==='function'&&typeof navigator.clipboard?.write==='function']];
+ const opts=[['SVG','svg',ready],['PNG','png',ready&&rasterSupported('png')],['JPEG','jpeg',ready&&!doc.settings.exportTransparent&&rasterSupported('jpeg')],['WebP','webp',ready&&rasterSupported('webp')],['tikz-cd','tikzcd',!in3D()&&canExportTikzCd(doc)],['JSON','json',true],['CSV','pointsCsv',true],['Copy','copyImage',ready&&rasterSupported('png')&&typeof ClipboardItem==='function'&&typeof navigator.clipboard?.write==='function']];
  const root=$('export-options');root.replaceChildren();for(const [name,type,supported]of opts){
-  const b=document.createElement('button');b.textContent=name;b.disabled=!supported||exportBusy;b.title=supported?(type==='copyImage'?'Copy image':'Export current illustration'):sceneRenderPending&&['svg','png','jpeg','webp'].includes(type)?'Wait for 3D rendering to finish':type==='jpeg'&&doc.settings.exportTransparent?'JPEG cannot preserve transparency; choose PNG, WebP or SVG.':'Not implemented or not representable in current scene';
+  const b=document.createElement('button');b.textContent=name;b.disabled=!supported||exportBusy;b.title=supported?(type==='copyImage'?'Copy image':type==='pointsCsv'?'Point coordinates (CSV)':'Export current illustration'):sceneRenderPending&&['svg','png','jpeg','webp'].includes(type)?'Wait for 3D rendering to finish':type==='jpeg'&&doc.settings.exportTransparent?'JPEG cannot preserve transparency; choose PNG, WebP or SVG.':'Not implemented or not representable in current scene';
   b.onclick=async()=>{if(exportBusy)return;exportBusy=true;for(const other of root.querySelectorAll('button'))other.disabled=true;try{
     if(['svg','png','jpeg','webp'].includes(type))await exportImage(type);
     else if(type==='copyImage')await copyIllustration();
@@ -5399,7 +5403,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  for(const id of ['geometry3d-tool','geometry3d-plane','geometry3d-offset'])$(id).addEventListener('change',()=>{clearSpatialPlacement();setHoverPick(null);syncSpatialToolButtons();pendingTouchTap=null;spatialTouchHold=null;if(id==='geometry3d-tool')spatialDraft=null;else if(spatialDraft){spatialDraft.hover=null;spatialDraft.hoverId=null;spatialDraft.hoverPlotId=undefined;}if(spatialGesture)finishSpatialGesture({pointerId:spatialGesture.pointerId,type:'pointercancel'});scheduleRender();});
  $('geometry3d-parameter').addEventListener('input',scheduleRender);
  $('geometry3d-back').onclick=removeSpatialOperand;
- $('geometry3d-finish').onclick=()=>{if(spatialDraft?.mode==='segment'){const text=localizedPrompt('Length (units)','5');if(text===null)return;try{const length=evaluateAlgebra(text);if(!Number.isFinite(length)||length<=0||length>=1e9)throw Error('Invalid spatial segment length.');spatialDraft.length=length;scheduleRender();}catch(e){notice(e.message);}return;}if(spatialDraft?.mode==='polygon'&&spatialDraft.points.length===1){const text=localizedPrompt('Number of polygon sides (3–100):','6');if(text===null)return;const sides=Number(text);if(!Number.isInteger(sides)||sides<3||sides>100){notice('Regular polygon sides must be 3–100.');return;}spatialDraft.sides=sides;scheduleRender();return;}if(spatialDraft?.mode==='midpoint'){const definition=constructionScalar('fraction',true);if(definition!==null)spatialDraft.division=definition;return;}if(spatialDraft?.mode==='sphere'&&spatialDraft.points.length===1){const definition=constructionScalar('radius',true);if(definition!==null)commitSpatialShape(definition);}else if(['polygon','polytope'].includes(spatialDraft?.mode))commitSpatialShape();};
+ $('geometry3d-finish').onclick=()=>{if(['normalPlane','tangentPlane'].includes(spatialDraft?.mode)&&spatialDraft.refs?.length===1){const objects=doc.scene3d.geometry,candidates=spatialToolCandidates(objects,spatialDraft.mode,spatialDraft.refs,undefined,spatialScalarValues(),doc.scene3d.plots);if(!candidates.length||objects.length+candidates.length>1000){notice('No valid spatial construction for these references.');return;}spatialDraft=null;if(update(()=>{for(const candidate of candidates)objects.push(newSpatialAppearance(candidate));spatialSelected={document:doc,id:candidates.at(-1).id};setSelectedPlots([]);setSliderSelection([]);}))afterOneConstruction();return;}if(spatialDraft?.mode==='segment'){const text=localizedPrompt('Length (units)','5');if(text===null)return;try{const length=evaluateAlgebra(text);if(!Number.isFinite(length)||length<=0||length>=1e9)throw Error('Invalid spatial segment length.');spatialDraft.length=length;scheduleRender();}catch(e){notice(e.message);}return;}if(spatialDraft?.mode==='polygon'&&spatialDraft.points.length===1){const text=localizedPrompt('Number of polygon sides (3–100):','6');if(text===null)return;const sides=Number(text);if(!Number.isInteger(sides)||sides<3||sides>100){notice('Regular polygon sides must be 3–100.');return;}spatialDraft.sides=sides;scheduleRender();return;}if(spatialDraft?.mode==='midpoint'){const definition=constructionScalar('fraction',true);if(definition!==null)spatialDraft.division=definition;return;}if(spatialDraft?.mode==='sphere'&&spatialDraft.points.length===1){const definition=constructionScalar('radius',true);if(definition!==null)commitSpatialShape(definition);}else if(['polygon','polytope'].includes(spatialDraft?.mode))commitSpatialShape();};
  $('undo').onclick=undo;$('redo').onclick=redo;
  $('retry-autosave').onclick=()=>{if(storageConflict){saveStatus('Autosave paused · resolve conflict first');return;}
   if(!dirty){saveStatus('No unsaved local changes');return;}clearTimeout(saveTimer);persistNow();};

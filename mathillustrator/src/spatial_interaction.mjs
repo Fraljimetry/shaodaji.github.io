@@ -1,8 +1,8 @@
-import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1139';
-import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1139';
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1139';
-import {spatialFormulaNames} from './algebra.mjs?cut=round1139';
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1139';
+import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1144';
+import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
+import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1144';
+import {spatialFormulaNames} from './algebra.mjs?cut=round1144';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1144';
 // Inherited locks prevent direct edits, not mathematical recomputation.
 export function spatialLockedIds(objects,sliders=[],plots=[]){return spatialLocks(objects,sliders,createDependencyGraph(objects),plots);}
 function spatialLocks(objects,sliders,graph,plots=[]){

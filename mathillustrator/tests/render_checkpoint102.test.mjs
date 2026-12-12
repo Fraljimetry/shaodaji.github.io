@@ -7,7 +7,7 @@ const options={yaw:0,pitch:0,zoom:1,projection:'orthographic'};
 for(const [a,b] of [[-1e308,1e308],[1e308,1.6e308]])test(`finite extreme camera bounds ${a}, ${b}`,()=>{
  const camera=makeCamera(bounds(a,b),options,800,600);
  const low=camera.project([a,a,a]),high=camera.project([b,b,b]);
- for(const [actual,expected] of [[low,[208,492,-1]],[high,[592,108,1]]]){assert.ok(actual);actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-9));}
+ for(const [actual,expected] of [[low,[592,492,-1]],[high,[208,108,1]]]){assert.ok(actual);actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-9));}
 });
 test('clipping across an overflowing finite camera-space depth difference',()=>{
  const camera=makeCamera(bounds(-1,1),{...options,projection:'perspective'},800,600);

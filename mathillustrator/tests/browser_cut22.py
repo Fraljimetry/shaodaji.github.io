@@ -58,7 +58,7 @@ def run():
   page.keyboard.down('Control');page.mouse.click(px,py);page.keyboard.up('Control');page.wait_for_timeout(70)
   page.locator('#save').click()
   page.locator('#export-open').click()
-  saved=json.loads(download(page,'JSON project').read_text())['objects'][-1]
+  saved=json.loads(download(page,'JSON').read_text())['objects'][-1]
   assert saved['labelDx']==2.25 and saved['labelDy']==-.125,saved
   assert not errors,errors
   print('CUT22_BROWSER_PASS: pointer label drag; visual preview; single undo; cancelled drag; SVG exclusion; locked handle; no pageerrors')
