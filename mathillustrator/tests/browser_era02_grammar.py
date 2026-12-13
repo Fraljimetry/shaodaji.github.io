@@ -3,7 +3,6 @@ from browser_smoke import ROOT,inline_html,launch_portable_browser
 with sync_playwright() as pw:
     browser=launch_portable_browser(pw)
     page=browser.new_page(viewport={'width':1440,'height':900})
-    page=browser.new_page(viewport={'width':1440,'height':900})
     page.set_default_timeout(5000)
     page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
     for spatial in (False,True):
@@ -17,7 +16,7 @@ with sync_playwright() as pw:
             if page.locator('html').get_attribute('data-theme')!=theme: page.locator('#header-theme').click()
             page.locator('#ui-language').select_option(lang)
             link=page.locator('.property-expression-reference');assert link.inner_text()==('参考' if lang=='zh' else 'Reference')
-            assert link.get_attribute('href')=='expression-reference.html?v=dr07#construction-expressions'
+            assert link.get_attribute('href')=='geometry-reference.html?v=inline-geometry-1#'+('spatial' if spatial else 'planar')+'-point-tool'
             for width in (1440,768,390,320):
                 page.set_viewport_size({'width':width,'height':900})
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")

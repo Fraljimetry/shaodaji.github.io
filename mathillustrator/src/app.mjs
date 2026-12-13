@@ -2830,7 +2830,7 @@ function renderProperties3D(root){
     if(ok!==false&&spatial.type==='pointOnPlot'&&doc.scene3d.geometry.find(o=>o.id===spatial.id)?.plotId!==previous)renderProperties();
     return ok;
    });
-   input.classList.add('construction-expression-editor');input.dataset.spatialExpressionId=spatial.id;addConstructionReference(input);
+   input.classList.add('construction-expression-editor');input.dataset.spatialExpressionId=spatial.id;addConstructionReference(input,spatial);
    if(spatial.type==='point')expressionPrecision(input,{readExact:()=>{const live=doc.scene3d.geometry.find(o=>o.id===spatial.id);return live?spatialConstructionExpression(doc,live):null;},sync:synchronizeConstructionExpression});
    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();input.blur();}});
   }
@@ -2978,9 +2978,16 @@ function parseSliderExpression(source){
  const numbers=args.map(arg=>evaluateAlgebra(arg));
  return {min:numbers[0],max:numbers[1],step:numbers[2]??0.1,value:numbers[3]??numbers[0],playSpeed:numbers[4]??1,playMode:mode};
 }
-function addConstructionReference(input,anchor='construction-expressions'){
+function addConstructionReference(input,object,slider=false){
  const link=document.createElement('a');link.className='property-expression-reference';
- link.href='expression-reference.html?v=dr07#'+anchor;link.target='_blank';link.rel='noopener';
+ const spatial=in3D(),type=object.type;
+ const aliases=spatial?{
+  pointOnPlot:'pointOnObject',lineIntersection:'intersectionPoints',linePlaneIntersection:'intersectionPoints',lineSphereIntersection:'intersectionPoints',lineCircleIntersection:'intersectionPoints',circleCircleIntersection:'intersectionPoints',linePlotIntersection:'intersectionPoints',planeIntersection:'intersectionCurve',planeSphereCircle:'intersectionCurve',sphereSphereCircle:'intersectionCurve',plotSectionSegment:'intersectionCurve',plotSectionCircle:'intersectionCurve',dihedralAngleMeasurement:'angleMeasurement',linePlaneAngleMeasurement:'angleMeasurement',plotNormal:'normalPlane',circumsphere:'sphere',closedSpline:'spline',plotTangentPlane:'tangentPlane',reflectedPoint:'reflection',axialReflection:'reflection',pointReflection:'reflection'
+ }:{intersection:'circleIntersection',circleCircleIntersection:'circleIntersection',generalIntersection:'circleIntersection',fixedLength:'segment',fixedAngle:'angle',circleThrough3:'circle'};
+ const transform=spatial?({reflectedPoint:'reflection',axialReflection:'reflection',pointReflection:'reflection'}[object.transform]??object.transform):type==='transformCopy'?({translate:'translation',rotate:'rotation',reflect:'reflection',dilate:'dilation',invert:'circleInversion'}[object.transform]):null;
+ const tool=transform||(spatial&&type==='polygon'?(object.polygonKind??(object.sides!==undefined?'regularPolygon':'polygon')):aliases[type]??type);
+ const expressionSection=slider?'slider-construction-parameters':!spatial&&['function','implicit','parametric','vectorField','domainColoring'].includes(type)?'plots2d':!spatial&&['node','morphism','text'].includes(type)?'semantic-expression-reference':null;
+ link.href=expressionSection?'expression-reference.html?v=dr07#'+expressionSection:'geometry-reference.html?v=inline-geometry-1#'+(spatial?'spatial':'planar')+'-'+tool+'-tool';link.target='_blank';link.rel='noopener';
  link.textContent=translated('Reference',uiPrefs.language);
  const field=input.closest('label');
  const heading=document.createElement('span');heading.className='property-expression-heading';
@@ -3011,7 +3018,7 @@ function renderSliderProperties(root,item){
  const expressionInput=field(root,'Expression',sliderExpression(item),'text',value=>edit(live=>{
   Object.assign(live,parseSliderExpression(value));
  },{rebase:true}));
- expressionInput.classList.add('construction-expression-editor','slider-expression-editor');addConstructionReference(expressionInput,'slider-construction-parameters');
+ expressionInput.classList.add('construction-expression-editor','slider-expression-editor');addConstructionReference(expressionInput,item,true);
  const range=document.createElement('div');range.className='slider-range-grid';root.append(range);
  for(const [key,label] of [['min','Minimum'],['max','Maximum'],['step','Step'],['value','Value']])field(range,label,item[key],'number',v=>edit(live=>{live[key]=v;if(key!=='value')live.value=Math.max(live.min,Math.min(live.max,live.value));},{rebase:true}));
  const playback=document.createElement('div');playback.className='slider-playback-grid';root.append(playback);
@@ -3091,7 +3098,7 @@ function renderPropertiesContent(){
   if(definition===null)return;
   const algebraInput=field(root,'Expression',definition,'text',value=>edit(live=>applyConstructionExpression(doc,live.id,value)));
   algebraInput.classList.add('construction-expression-editor');
-  algebraInput.dataset.objectId=o.id;addConstructionReference(algebraInput);
+  algebraInput.dataset.objectId=o.id;addConstructionReference(algebraInput,o);
   if(['point','text','node'].includes(o.type)){
    // Focus exposes exact stored coordinates. Never write the rounded view back
    // merely because focus moved away; field() tracks the accepted value.

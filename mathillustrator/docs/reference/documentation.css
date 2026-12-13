@@ -75,3 +75,6 @@ html:has(.ref-search){scroll-padding-top:0}
 .ref-result-context{line-height:1.5}
 @media(max-width:520px){.ref-search{top:55px}}
 @media(max-width:900px) and (max-height:480px){.ref-search{position:static;box-shadow:none}:root{--ref-anchor-offset:12px}}
+
+/* Inline geometry signatures, including cloned search results. */
+.tool-syntax{list-style:none;padding:0;margin:6px 0}.tool-syntax li{margin:4px 0;min-width:0}.tool-syntax code,.ref-result .tool-syntax code{white-space:normal;overflow-wrap:anywhere}.tool-arguments{overflow-wrap:anywhere}
