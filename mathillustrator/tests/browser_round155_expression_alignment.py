@@ -1,4 +1,4 @@
-"""Round 155: plot formula labels share their row with medium-width editors."""
+"""Plot formulas use full-width editors (Round 267 supersedes Round 155)."""
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html, cmd
 
@@ -22,12 +22,12 @@ with sync_playwright() as pw:
      if(!e) return null;
      const i=e.querySelector('input');const a=e.getBoundingClientRect();const b=i.getBoundingClientRect();
      return {field:[a.x,a.y,a.width,a.height],input:[b.x,b.y,b.width,b.height],label:e.textContent,
-      aligned:Math.abs((a.y+a.height/2)-(b.y+b.height/2))<8,overflow:b.right>p.getBoundingClientRect().right+1};
+      aligned:b.top>a.top+8 && Math.abs(b.left-a.left)<2 && Math.abs(b.width-a.width)<2,overflow:b.right>p.getBoundingClientRect().right+1};
     }''')
     assert result is not None,(width,mode,'no inline formula field')
     assert result['aligned'] and not result['overflow'],(width,mode,result)
     assert result['input'][2]>=100,(width,mode,result)
-    print('PASS FORMULA_INLINE',width,mode,result['input'][2],flush=True)
+    print('PASS FORMULA_FULL_WIDTH',width,mode,result['input'][2],flush=True)
    assert not errors,(width,errors)
    page.close()
  finally: browser.close()
