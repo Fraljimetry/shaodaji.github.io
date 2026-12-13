@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planarDeletionPlan,spatialDeletionPlan,spatialSelectionKey as key} from '../src/spatial_interaction.mjs';
+import {translated} from '../src/i18n.mjs';
+const fixture=()=>({objects:[{id:'a',name:'A',type:'point'},{id:'b',name:'B',refs:['a'],locked:true}],algebra:{sliders:[{name:'k'}]},scene3d:{geometry:[{id:'p',name:'P',xyzExpr:['k','0','0']},{id:'q',name:'Q',refs:['p'],locked:true}],plots:[]}});
+for(const [plan,keys,expected] of [[planarDeletionPlan,[key('geometry','a')],'Unlock B first'],[spatialDeletionPlan,[key('geometry','p')],'Unlock Q first'],[planarDeletionPlan,[key('slider','k')],'Cannot delete k — used by 3D objects: P.'],[spatialDeletionPlan,[key('slider','k')],'Cannot delete k — used by 3D objects: P.'],[planarDeletionPlan,[key('geometry','missing')],'The selection has changed. Select the objects again.']])test(expected,()=>{const doc=fixture(),before=JSON.stringify(doc),messages=[];assert.equal(plan(doc,keys,{onBlocked:m=>messages.push(m)}),null);assert.deepEqual(messages,[expected]);assert.notEqual(translated(expected,'zh'),expected);assert.equal(JSON.stringify(doc),before);});
+test('successful deletion does not report a blocker',()=>{const doc=fixture();doc.objects[1].locked=false;assert.ok(planarDeletionPlan(doc,[key('geometry','a')],{onBlocked:()=>assert.fail('unexpected blocker')}));});

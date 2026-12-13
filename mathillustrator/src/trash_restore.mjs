@@ -20,17 +20,18 @@ export function restoreDeletedEntry(doc,source){
  if(geometry.length&&(deps.some(o=>!same(o,liveGeometry.find(x=>x.id===o.id)))||params.some(o=>!same(o,liveSliders.find(x=>x.name===o.name)))))throw Error('Restore blocked: defining objects or sliders changed.');
  for(const o of geometry)if(o.plotId!==undefined&&!plots.some(p=>p.id===o.plotId)&&!plotDeps.some(p=>p.id===o.plotId))throw Error('Restore blocked: defining plots changed.');
  const spatialNames=new Set(liveGeometry.flatMap(o=>[o.id,o.name??o.id])),sliderNames=new Set(liveSliders.map(s=>s.name));
- const collision=()=>{throw Error('Restore blocked: an object ID or name is already used.');};
+ const collision=name=>{throw Error(`Restore blocked: ${name} has an ID or name already used in this project.`);};
  for(const o of geometry){
   const name=o.name??o.id;
-  if(spatialNames.has(o.id)||spatialNames.has(name)||sliderNames.has(o.id)||sliderNames.has(name))collision();
+  if(spatialNames.has(o.id)||spatialNames.has(name)||sliderNames.has(o.id)||sliderNames.has(name))collision(name);
   spatialNames.add(o.id);spatialNames.add(name);
  }
  for(const s of sliders){
-  if(sliderNames.has(s.name)||spatialNames.has(s.name)||[...doc.objects,...objects].some(o=>o.name===s.name))collision();
+  if(sliderNames.has(s.name)||spatialNames.has(s.name)||[...doc.objects,...objects].some(o=>o.name===s.name))collision(s.name);
   sliderNames.add(s.name);
  }
- if(objects.some(o=>get(doc,o.id)||doc.objects.some(existing=>existing.name===o.name))||plots.some(o=>livePlots.some(p=>p.id===o.id||p.name===o.name)))collision();
+ const conflicting=objects.find(o=>get(doc,o.id)||doc.objects.some(existing=>existing.name===o.name))??plots.find(o=>livePlots.some(p=>p.id===o.id||p.name===o.name));
+ if(conflicting)collision(conflicting.name??conflicting.id);
  const staged=clone(doc);
  if(sliders.length){staged.algebra??={sliders:[]};staged.algebra.sliders.push(...clone(sliders));}
  if(objects.length){

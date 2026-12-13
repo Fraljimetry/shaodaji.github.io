@@ -30,7 +30,8 @@ def run():
    data=json.loads(page.evaluate('window.__round36Snapshot()'))
    assert len(data['objects'])==20,len(data['objects'])
    assert page.locator('#drawing image').count()==6
-   assert page.locator('#drawing path.clickable').count()>=14
+   # Plots now use multiple SVG primitive types; count interactive elements.
+   assert page.locator('#drawing .clickable').count()>=14
    assert not errors,errors
    page.locator('#zoom-in').click();page.locator('#zoom-out').click()
    page.locator('#ui-language').select_option('zh')
@@ -39,7 +40,6 @@ def run():
    page.set_viewport_size({'width':1420,'height':860})
    page.locator('#ui-language').select_option('en')
    # A deliberately over-budget single field must warn and prevent false image success.
-   page.locator('#plot-budget').select_option('20000')
    page.locator('[data-tool-choice="select"]').click()
    # Stress the actual geometry evaluation budget: high-detail implicit
    # sampling over a large viewport, rather than domain-coloring resolution
@@ -47,10 +47,16 @@ def run():
    page.locator('#implicit-grid').fill('6')
    page.locator('#implicit-grid').press('Tab')
    page.locator('#plot-quality').select_option('detailed')
+   # A detail preset also resets the evaluation budget. Override it last.
+   page.locator('#plot-budget').select_option('20000')
    page.set_viewport_size({'width':1920,'height':1200})
    page.wait_for_timeout(500)
    print('Render info:',repr(page.locator('#render-info').inner_text()),flush=True)
-   assert 'PLOT LIMIT' in page.locator('#render-info').inner_text()
+   assert 'PLOT LIMIT: zoom in or reduce Detail' in page.locator('#render-info').inner_text()
+   assert page.locator('#render-info').evaluate("n=>n.classList.contains('plot-limit')")
+   page.locator('#ui-language').select_option('zh')
+   assert '绘图达到上限' in page.locator('#render-info').inner_text()
+   page.locator('#ui-language').select_option('en')
    page.locator('#export-open').click()
    assert page.locator('#export-options button').filter(has_text='SVG').is_disabled()
    assert page.locator('#export-options button').filter(has_text='JSON').is_enabled()

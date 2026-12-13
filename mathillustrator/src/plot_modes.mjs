@@ -73,7 +73,11 @@ export function remapCurveSliders(source,variables,sliderNames,mapping,destinati
   // The tokenizer records punctuation as its own value. Reject ambiguous
   // cross-project bindings instead of silently changing an expression.
   for(const entry of expected)if(entry[0]==='('||entry[0]===')')entry[1]=entry[0];
-  if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('Clipboard plot parameters have incompatible destination bindings.');
+  if(JSON.stringify(expected)!==JSON.stringify(actual)){
+   const index=expected.findIndex((entry,i)=>JSON.stringify(entry)!==JSON.stringify(actual[i]));
+   const token=actual[index]?.[1]??expected[index]?.[1];
+   throw Error(token===undefined?'Clipboard plot parameters have incompatible destination bindings.':`Cannot paste: ${token} has a different meaning in this project. Check the slider names.`);
+  }
  }
  return result;
 }

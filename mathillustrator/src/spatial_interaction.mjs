@@ -1,6 +1,6 @@
 import {spatialPlotParameterNames} from './plot3d.mjs?cut=round1206';
 import {spatialSolidArity} from './geometry3d_solids.mjs?cut=round1144';
-import {createDependencyGraph,sliderDependents,lockedObjectIds} from './dependency_graph.mjs?cut=round1144';
+import {createDependencyGraph,sliderDependents,lockedObjectIds,planarLockSources} from './dependency_graph.mjs?cut=round1144';
 import {spatialFormulaNames} from './algebra.mjs?cut=round1144';
 import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1144';
 // Inherited locks prevent direct edits, not mathematical recomputation.
@@ -121,45 +121,57 @@ export function spatialSelectionInventory(doc){return editorSelectionInventory(d
 export function invertedEditorSelection(doc,dimension,keys){
  const selected=new Set(keys);return [...editorSelectionInventory(doc,dimension)].filter(([key])=>!selected.has(key)).map(([,entry])=>entry);
 }
+// Direct spatial users of a shared slider, using the same formula semantics as deletion preflight.
+export function spatialSliderUsers(doc,name,removedPlots=new Set()){
+ const names=(doc.algebra?.sliders??[]).map(s=>s.name);
+ return [...(doc.scene3d?.geometry??[]).filter(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true).has(name)),...(doc.scene3d?.plots??[]).filter(p=>!removedPlots.has(p.id)&&spatialPlotParameterNames(p,names).has(name))];
+}
+export function spatialSliderDeletionReason(doc,name,removedPlots){
+ const users=spatialSliderUsers(doc,name,removedPlots);
+ return users.length?`Cannot delete ${name} — used by 3D objects: ${users.map(o=>o.name??String(o.id)).join(', ')}.`:null;
+}
 // Pure preflight: no document mutations, no partial result on a blocked edit.
 // Shared slider deletion protects dependent plots.
-export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
+export function spatialDeletionPlan(doc,keys,{externalPlanarLocks=[],onBlocked=()=>{}}={}){
  const inventory=spatialSelectionInventory(doc),geometry=doc.scene3d?.geometry??[],sliders=doc.algebra?.sliders??[],roots=new Set(),plots=new Set(),parameters=new Set(),planar=new Set();
  if(!keys.length)return null;
  for(const key of new Set(keys)){
-  const entry=inventory.get(key);if(!entry)return null;
+  const entry=inventory.get(key);if(!entry){onBlocked("The selection has changed. Select the objects again.");return null;}
   if(entry.kind==='geometry')roots.add(entry.id);
-  else if(entry.kind==='plot'){if(entry.item.locked)return null;plots.add(entry.id);}
-  else {if(entry.item.locked)return null;parameters.add(entry.id);}
+  else if(entry.kind==='plot'){if(entry.item.locked){onBlocked(`Unlock ${entry.item.name??entry.id} first`);return null;}plots.add(entry.id);}
+  else {if(entry.item.locked){onBlocked(`Unlock ${entry.item.name??entry.id} first`);return null;}parameters.add(entry.id);}
  }
  const scenePlots=doc.scene3d?.plots??[];
  for(const o of geometry)if(o.plotId!==undefined&&plots.has(o.plotId))roots.add(o.id);
  const targets=createDependencyGraph(geometry).descendants(roots),locked=spatialLockedIds(geometry,sliders,scenePlots);
- if([...targets].some(id=>locked.has(id)))return null;
+ if([...targets].some(id=>locked.has(id))){const names=new Set(geometry.filter(o=>targets.has(o.id)&&locked.has(o.id)).flatMap(o=>[...(o.locked?[o.name??o.id]:[]),...spatialLockSources(geometry,o.id,sliders,scenePlots)]));onBlocked(`Unlock ${[...names].join(", ")} first`);return null;}
  const planarDoc={...doc,objects:doc.objects??[]},planarLocks=lockedObjectIds(planarDoc,externalPlanarLocks);
  for(const name of parameters){
-  if((doc.scene3d?.plots??[]).some(p=>!plots.has(p.id)&&spatialPlotParameterNames(p,sliders.map(s=>s.name)).has(name)))return null;
-  if(geometry.some(o=>spatialFormulaNames([...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])],{},true).has(name)))return null;
-  for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id))return null;planar.add(id);}
+  const reason=spatialSliderDeletionReason(doc,name,plots);if(reason){onBlocked(reason);return null;}
+  for(const id of sliderDependents(planarDoc,name)){if(planarLocks.has(id)){onBlocked(planarDeletionLockReason(planarDoc,new Set([id]),planarLocks,externalPlanarLocks));return null;}planar.add(id);}
  }
  return {geometry:targets,plots,sliders:parameters,planar};
+}
+function planarDeletionLockReason(doc,targets,locked,external){
+ const names=new Set(doc.objects.filter(o=>targets.has(o.id)&&locked.has(o.id)).flatMap(o=>[...(o.locked?[o.name??o.id]:[]),...planarLockSources(doc,o.id,external)]));
+ return `Unlock ${[...names].join(', ')} first`;
 }
 // Planar geometry and shared sliders use one deletion transaction. Slider
 // preflight is shared with the spatial editor so a cross-dimensional dependent
 // or inherited lock cannot be bypassed by switching the active dimension.
-export function planarDeletionPlan(doc,keys,{externalPlanarLocks=[]}={}){
+export function planarDeletionPlan(doc,keys,{externalPlanarLocks=[],onBlocked=()=>{}}={}){
  const inventory=editorSelectionInventory(doc,2),roots=new Set(),sliderKeys=[];
  if(!keys.length)return null;
  for(const key of new Set(keys)){
-  const entry=inventory.get(key);if(!entry)return null;
+  const entry=inventory.get(key);if(!entry){onBlocked("The selection has changed. Select the objects again.");return null;}
   if(entry.kind==='slider')sliderKeys.push(key);else roots.add(entry.id);
  }
  const planarDoc={...doc,objects:doc.objects??[]},targets=createDependencyGraph(planarDoc.objects).descendants(roots);
- const parameterPlan=sliderKeys.length?spatialDeletionPlan(doc,sliderKeys,{externalPlanarLocks}):{planar:new Set(),sliders:new Set()};
+ const parameterPlan=sliderKeys.length?spatialDeletionPlan(doc,sliderKeys,{externalPlanarLocks,onBlocked}):{planar:new Set(),sliders:new Set()};
  if(!parameterPlan)return null;
  for(const id of parameterPlan.planar)targets.add(id);
  const locked=lockedObjectIds(planarDoc,externalPlanarLocks);
- if([...targets].some(id=>locked.has(id)))return null;
+ if([...targets].some(id=>locked.has(id))){onBlocked(planarDeletionLockReason(planarDoc,targets,locked,externalPlanarLocks));return null;}
  return {planar:targets,sliders:parameterPlan.sliders};
 }
 

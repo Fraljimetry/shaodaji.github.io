@@ -11,7 +11,9 @@ test('Round 200 bilingual runtime statuses including numeric render durations',(
   ['85 3D objects · rendering…','85 个三维对象 · 正在渲染…'],
   ['2 3D plots · rendering…','2 个三维图形 · 正在渲染…'],
   ['2 3D plots · 6220 ms · drag preview','2 个三维图形 · 6220 毫秒 · 拖动预览'],
-  ['3 3D plots · 4 ms · PLOT LIMIT: reduce detail/plots','3 个三维图形 · 4 毫秒 · 绘图限制：请降低精度或减少图形'],
+  ['3 3D plots · 4 ms · PLOT LIMIT: reduce Detail or hide plots','3 个三维图形 · 4 毫秒 · 绘图达到上限：请降低精度或隐藏部分图形'],
+  ['4 objects · 12.5 ms · PLOT LIMIT: zoom in or reduce Detail','4 个对象 · 12.5 毫秒 · 绘图达到上限：请放大视图或降低精度'],
+  ['3 3D objects · 4 ms · orbit preview · PLOT LIMIT: reduce Detail or hide plots','3 个三维对象 · 4 毫秒 · 旋转预览 · 绘图达到上限：请降低精度或隐藏部分图形'],
   ['33 objects · 82.4 ms','33 个对象 · 82.4 毫秒'],
  ];
  for(const [en,zh] of examples){assert.equal(translated(en,'zh'),zh);assert.equal(translated(en,'en'),en);}

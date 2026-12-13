@@ -559,6 +559,14 @@ const zh=Object.freeze({
  "Choose a distinct point.": "请选择不同的点。",
  "Choose a distinct second point.": "请选择另一个不同的点。",
  "Choose a visible constraint object from a non-edge-on view.": "请调整视角，使约束对象可见且不呈侧边投影，再选择该对象。",
+ "Select a visible object of the type required by this tool.": "请选择此工具所需类型的可见对象。",
+ "Cannot construct from these objects. Try different positions or objects.": "无法用这些对象完成构造。请调整位置或选择其他对象。",
+ "Rotate the 3D view so the object is visible and not edge-on, then select it.": "请旋转三维视图，使对象可见且不处于侧视位置，然后选择它。",
+ "Choose a point on another object whose movement changes the first point.": "请选择另一个对象上的点，移动该点应能改变第一个点。",
+ "Choose a point created on a plot using Point on object.": "请选择使用“对象上的点”工具在绘图上创建的点。",
+ "Enter 1, 2, 3 or 4 to choose a circle method.": "请输入 1、2、3 或 4 选择圆的构造方式。",
+ "Enter 1, 2 or 3 to choose a sphere method.": "请输入 1、2 或 3 选择球面的构造方式。",
+ "Enter a length greater than 0 and less than 1,000,000,000.": "请输入大于 0 且小于 1,000,000,000 的长度。",
  "Choose a visible eligible reference object.": "请选择可见且符合条件的参考对象。",
  "Choose noncollinear points.": "请选择不共线的点。",
  "Choose two straight objects or circles.": "请选择两个直线类对象或圆。",
@@ -773,6 +781,7 @@ const zh=Object.freeze({
  "Lock": "锁定",
  "Unlock": "解锁",
  "Delete": "删除",
+ "The selection has changed. Select the objects again.": "所选对象已变化，请重新选择。",
  "Unlock dependents before deleting.": "删除前请解锁依赖对象。",
  "Restore": "恢复",
  "Hidden": "隐藏对象",
@@ -1472,6 +1481,9 @@ const zh=Object.freeze({
  "Export current illustration": "导出当前插图",
  "Wait for 3D rendering to finish": "请等待三维渲染完成",
  "JPEG cannot preserve transparency; choose PNG, WebP or SVG.": "JPEG 不支持透明背景，请选择 PNG、WebP 或 SVG。",
+ "Set Raster width to 0 to choose Resolution.": "将位图宽度设为 0 后即可选择分辨率。",
+ "Choose Content under Image bounds to enable Crop padding.": "在图像范围中选择内容，即可设置裁剪边距。",
+ "Choose a finite Canvas size to enable Page bounds.": "请选择有限的画布尺寸，以启用页面范围。",
  "Raster width overrides resolution.": "位图宽度优先于分辨率。",
  "Crop padding requires Content bounds.": "裁剪边距仅适用于内容范围。",
  "tikz-cd is available only in 2D.": "tikz-cd 仅适用于二维。",
@@ -1530,8 +1542,8 @@ const zh=Object.freeze({
  "drag preview": "拖动预览",
  "orbit preview": "旋转预览",
  "rendering…": "正在渲染…",
- "PLOT LIMIT: zoom/adjust detail": "绘图限制：请缩放或调整精度",
- "PLOT LIMIT: reduce detail/plots": "绘图限制：请降低精度或减少图形",
+ "PLOT LIMIT: zoom in or reduce Detail": "绘图达到上限：请放大视图或降低精度",
+ "PLOT LIMIT: reduce Detail or hide plots": "绘图达到上限：请降低精度或隐藏部分图形",
  "objects": "个对象",
  "Autosave unavailable": "自动保存不可用",
  "Cannot read latest local project · autosave paused": "无法读取最新本地项目 · 自动保存已暂停",
@@ -1658,8 +1670,16 @@ const runtimeValidationPatterns=[
 
 export function translated(s,language='en',depth=0){
  if(language!=='zh'||depth>=16)return s;
+ const restoreCollision=/^Restore blocked: (.+) has an ID or name already used in this project\.$/.exec(s);
+ if(restoreCollision)return `无法恢复：${restoreCollision[1]} 的标识或名称已在此项目中使用。`;
+ const pasteConflict=/^Cannot paste: (.+) has a different meaning in this project\. Check the slider names\.$/.exec(s);
+ if(pasteConflict)return `无法粘贴：${pasteConflict[1]} 在此项目中的含义不同。请检查滑块名称。`;
+ const edgeOwner=/^This edge belongs to (.+)\. Edit that object to change the edge\.$/.exec(s);
+ if(edgeOwner)return `此边属于 ${edgeOwner[1]}。请编辑该对象以修改此边。`;
  const lockCause=/^(Locked by|Locked · Also locked by) (.+)$/.exec(s);
  if(lockCause)return (lockCause[1]==='Locked by'?'由以下对象锁定：':'已锁定 · 同时受以下对象锁定：')+lockCause[2];
+ const spatialSliderBlocked=/^Cannot delete (.+?) — used by 3D objects: (.+)\.$/.exec(s);
+ if(spatialSliderBlocked)return `无法删除 ${spatialSliderBlocked[1]}，以下三维对象正在使用它：${spatialSliderBlocked[2]}。`;
  const deletionBlocked=/^Deletion blocked by (.+)$/.exec(s);
  if(deletionBlocked)return '无法删除，受以下对象锁定：'+deletionBlocked[1];
  const unlockCause=/^Unlock (.+) first$/.exec(s);
@@ -1693,9 +1713,9 @@ export function translated(s,language='en',depth=0){
  if(destination)return `已使用目标项目的滑块粘贴：${destination[1]}`;
  const objectCount=/^(\d+) object\(s\)$/.exec(s);
  if(objectCount)return `${objectCount[1]} 个对象`;
- const status2d=/^(\d+) objects · ([\d.]+) ms(?: · (PLOT LIMIT: zoom\/adjust detail))?$/.exec(s);
+ const status2d=/^(\d+) objects · ([\d.]+) ms(?: · (PLOT LIMIT: zoom in or reduce Detail))?$/.exec(s);
  if(status2d)return `${status2d[1]} 个对象 · ${status2d[2]} 毫秒${status2d[3]?' · '+translated(status2d[3],language):''}`;
- const status3d=/^(\d+) 3D (plots|objects) · (rendering…|[\d.]+ ms)(?: · (drag preview|orbit preview))?(?: · (PLOT LIMIT: reduce detail\/plots))?$/.exec(s);
+ const status3d=/^(\d+) 3D (plots|objects) · (rendering…|[\d.]+ ms)(?: · (drag preview|orbit preview))?(?: · (PLOT LIMIT: reduce Detail or hide plots))?$/.exec(s);
  if(status3d)return `${status3d[1]} 个三维${status3d[2]==='objects'?'对象':'图形'} · ${status3d[3]==='rendering…'?translated(status3d[3],language):status3d[3].replace(' ms',' 毫秒')}${status3d[4]?' · '+translated(status3d[4],language):''}${status3d[5]?' · '+translated(status3d[5],language):''}`;
  const dynamic=/^(Unknown symbol near|Unsupported complex function|Unknown symbol|Unexpected operator|Unexpected token|Unknown construction reference|Unknown point|Unknown diagram node|Name already in use|Unsupported object type|Unsupported spatial constructor|Expected a spatial reference|Unknown function|Undefined parameter): (.+)$/.exec(s);
  if(dynamic){const prefixes={'Unknown symbol near':'附近存在未知符号','Unsupported complex function':'不支持的复数函数','Unknown symbol':'未知符号','Unexpected operator':'意外的运算符','Unexpected token':'意外的标记','Unknown construction reference':'未知的构造引用','Unknown point':'未知的点','Unknown diagram node':'未知的交换图节点','Name already in use':'名称已被使用','Unsupported object type':'不支持的对象类型','Unsupported spatial constructor':'不支持的空间构造函数','Expected a spatial reference':'需要空间对象引用','Unknown function':'未知函数','Undefined parameter':'未定义的参数'};return prefixes[dynamic[1]]+'：'+dynamic[2];}

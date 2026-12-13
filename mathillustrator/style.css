@@ -1473,3 +1473,8 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 @container (max-width:190px){
  #properties>.measurement-field{grid-template-columns:minmax(0,1fr);row-gap:4px;overflow-wrap:normal;word-break:normal}
 }
+
+/* Keep actionable feedback readable, including long object names. */
+.toast{overflow-wrap:anywhere}
+.canvas-footer #render-info.plot-limit{grid-column:1/-1;grid-row:2;max-width:100%;width:100%;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center}
+.canvas-footer:has(#retry-autosave:not([hidden])) #render-info.plot-limit{display:block}
