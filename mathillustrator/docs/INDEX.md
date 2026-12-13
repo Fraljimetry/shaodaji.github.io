@@ -1,6 +1,6 @@
 # Documentation index
 
-- [User tutorial](../tutorial.html) — current bilingual guide for ordinary users.
+- [Help](../help.html) — current bilingual documentation: [User Guide](../user-guide.html), [Expression Reference](../expression-reference.html), [Geometry Reference](../geometry-reference.html), [Properties Reference](../properties-reference.html), [Troubleshooting](../troubleshooting.html).
 - [Requirements](planning/USER_REQUIREMENTS.md), [contracts](quality/CONTRACTS.md), [capabilities](quality/CAPABILITY_MATRIX.md) and [feature catalog](planning/features.json) — product scope and behavior.
 - [Architecture](architecture/CURRENT_ARCHITECTURE.md) and [JSON schema](schemas/project-v1.schema.json) — implementation and persistence.
 - [Acceptance ledger](quality/PROGRESS.md), [open issues](quality/ISSUES.md), [verification](quality/VERIFICATION.md) and [local acceptance](quality/FINAL_LOCAL_ACCEPTANCE.md) — single current record for each purpose.

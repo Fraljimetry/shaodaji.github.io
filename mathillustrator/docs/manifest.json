@@ -12,6 +12,12 @@
   "current_entry_points": {
     "editor": "index.html",
     "tutorial": "tutorial.html",
+    "help": "help.html",
+    "user_guide": "user-guide.html",
+    "expression_reference": "expression-reference.html",
+    "geometry_reference": "geometry-reference.html",
+    "properties_reference": "properties-reference.html",
+    "troubleshooting": "troubleshooting.html",
     "controller": "src/app.mjs",
     "model": "src/model.mjs",
     "drawing": "src/geometry.mjs",

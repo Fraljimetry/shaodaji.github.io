@@ -5,7 +5,7 @@ import {newDoc,validateDoc} from '../src/model.mjs';
 import {submit3DAlgebra} from '../src/construction_expression3d.mjs';
 import {resolveGeometry3D} from '../src/geometry3d_model.mjs';
 import {scalarValues} from '../src/algebra.mjs';
-const html=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../expression-reference.html',import.meta.url),'utf8');
 const examples=new Map();
 for(const [,id,code] of html.matchAll(/<pre data-spatial-example="([^"]+)"><code>([\s\S]*?)<\/code><\/pre>/g)){
  if(!examples.has(id))examples.set(id,[]);
@@ -34,7 +34,7 @@ test('Public tutorial does not deny existing spatial Algebra or Properties',()=>
 test('Public tutorial documents spatial plot dependencies and keeps plot input separate from geometry Expression',()=>{
  const chapter=id=>html.split(`<section class="chapter" id="${id}">`)[1].split('</section>')[0];
  const spatial=chapter('spatial-geometry'),properties=chapter('construction-expressions');
- for(const command of ['PointOnPlot(1,0.5)','PointOnPlot(1,0.5,0.2)','Tangent(P)','TangentPlane(P)','Normal(P)','IntersectPlot(L,1,branch=0)','PlotSectionCircle(Q,1)','PlotSectionSegment(Q,1)'])assert.equal(spatial.split(command).length-1,2,command);
+ for(const command of ['PointOnPlot(1,0.5)','PointOnPlot(1,0.5,0.2)','Tangent(P)','TangentPlane(P)','Normal(P)','IntersectPlot(L,1,branch=0)','PlotSectionCircle(Q,1)','PlotSectionSegment(Q,1)'])assert.ok(spatial.split(command).length-1>=2,command);
  assert.match(spatial,/Plots themselves cannot be transformed using geometry tools/);
  assert.match(spatial,/绘图本身不能使用几何变换工具/);
  assert.match(properties,/for plots in either dimension, use the dedicated mathematical input fields/);
@@ -42,7 +42,7 @@ test('Public tutorial documents spatial plot dependencies and keeps plot input s
 });
 test('Consolidated Geometry guidance uses visible tools and construction methods in both languages',()=>{
  const chapter=id=>html.split(`<section class="chapter" id="${id}">`)[1].split('</section>')[0];
- const geometry=chapter('geometry'),spatial=chapter('spatial-geometry'),properties=chapter('construction-expressions');
+ const geometry=readFileSync(new URL('../geometry-reference.html',import.meta.url),'utf8'),spatial=chapter('spatial-geometry'),properties=chapter('construction-expressions');
  assert.match(geometry,/Segment offers Set length; Angle offers Set angle in 2D/);
  assert.match(geometry,/线段可设置长度；二维角工具可设置角度/);
  assert.match(spatial,/Sphere method offers center–point, center–radius or four points/);

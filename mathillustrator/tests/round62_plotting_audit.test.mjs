@@ -50,7 +50,7 @@ test('Round62: 3D camera, clipping and cancellation preserve finite complete out
  assert.equal(job.step(4).cancelled,true);
 });
 test('Round62: public tutorials do not instruct unsupported geometry command entry',()=>{
- const guide=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+ const guide=readFileSync(new URL('../expression-reference.html',import.meta.url),'utf8');
  assert.doesNotMatch(guide,/<pre>\s*A\s*=\s*\(0,\s*0\)/);
  assert.doesNotMatch(guide,/<h2[^>]*>[^<]*Programmatic constructions/);
  assert.match(guide,/2D plotting/);assert.match(guide,/二维绘图/);

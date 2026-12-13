@@ -1485,5 +1485,7 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 .expression-reference:hover{color:var(--ink)!important;background:var(--hover)}
 @media(max-width:700px), (pointer:coarse){.expression-reference{flex-basis:44px;width:44px;min-width:44px;height:44px}}
 
-.property-expression-reference{display:block;text-align:right;font-size:12px;color:var(--accent);margin:-3px 0 7px;overflow-wrap:anywhere}
-@media(max-width:700px),(pointer:coarse){.property-expression-reference{min-height:32px;display:flex;justify-content:flex-end;align-items:center}}
+.properties > .property-expression-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;margin-top:8px;min-width:0}
+.property-expression-reference{font-size:11px;color:var(--accent);text-align:right;line-height:1.25;overflow-wrap:anywhere}
+.properties > .field.property-expression-input{margin-top:4px!important}
+@media(max-width:700px),(pointer:coarse){.property-expression-reference{min-height:32px;display:flex;align-items:center;justify-content:flex-end}}

@@ -2,7 +2,7 @@
 
 Local-first static-browser mathematical illustration editor: semantic 2D/3D geometry, plots, diagrams, restricted programmable construction, bilingual UI, mathematical labels, native JSON projects and supported SVG/raster/TikZ-cd interchange. Not a general CAS. MathReader is independent.
 
-- [User tutorial](tutorial.html) — usage and examples.
+- [Help](help.html) — bilingual user guide, expression, geometry and properties references, and troubleshooting.
 - [Documentation index](docs/INDEX.md) — contracts, architecture, capabilities and historical archive.
 - [Historical acceptance ledger](docs/quality/PROGRESS.md) — prior verification evidence, not current certification.
 - [Local acceptance](docs/quality/FINAL_LOCAL_ACCEPTANCE.md) — actual browser matrix, endurance and remaining checks.

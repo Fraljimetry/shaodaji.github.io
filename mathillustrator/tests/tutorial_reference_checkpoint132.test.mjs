@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseCurveExpression,parseComplexExpression} from '../src/plot_modes.mjs';
-const html=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../expression-reference.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../src/plot_modes.mjs',import.meta.url),'utf8');
 const section=id=>html.split(`id="${id}">`)[1].split('</section>')[0];
 const realNames=[...source.split('const REAL_FUNCS={')[1].split('};')[0].split('mod:')[0].matchAll(/\b([a-z][a-z0-9]*):/g)].map(m=>m[1]).concat(['mod','clamp']);
@@ -19,7 +19,7 @@ test('real reference multi-argument examples match independent values',()=>{
  for(const [f,expected] of [['max(0,sin(x))',0],['min(x,0,2)',-2],['clamp(x,-1,1)',-1],['hypot(x,y)',Math.sqrt(13)],['atan2(y,x)',Math.atan2(3,-2)],['mod(x,3)',1],['round(-1.5)',-1]])assert.ok(Math.abs(parseCurveExpression(f,['x','y'])({x:-2,y:3})-expected)<1e-12,f);
 });
 test('spatial tutorial and keyboard reference agree on explicit slider copying',()=>{
- const spatial=section('spatial-geometry'), shortcuts=section('shortcuts');assert.equal((spatial.match(/href="#shortcuts"/g)||[]).length,2);assert.match(shortcuts,/Explicitly selected sliders are copied independently with new names/);assert.match(shortcuts,/显式选中的滑块会以新名称独立复制/);assert.match(shortcuts,/Unselected slider references remain bound to compatible destination sliders/);assert.match(shortcuts,/未选中的滑块仍绑定到目标文档中兼容的滑块/);assert.doesNotMatch(spatial+shortcuts,/not copied slider definitions|不复制滑块定义/);
+ const spatial=section('spatial-geometry'), shortcuts=readFileSync(new URL('../user-guide.html',import.meta.url),'utf8').split('id="shortcuts">')[1].split('</section>')[0];assert.equal((spatial.match(/href="user-guide.html#shortcuts"/g)||[]).length,2);assert.match(shortcuts,/Explicitly selected sliders are copied independently with new names/);assert.match(shortcuts,/显式选中的滑块会以新名称独立复制/);assert.match(shortcuts,/Unselected slider references remain bound to compatible destination sliders/);assert.match(shortcuts,/未选中的滑块仍绑定到目标文档中兼容的滑块/);assert.doesNotMatch(spatial+shortcuts,/not copied slider definitions|不复制滑块定义/);
 });
 
 test('both spatial tutorial languages describe shared planar singularity recovery',()=>{

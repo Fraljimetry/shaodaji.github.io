@@ -2980,9 +2980,14 @@ function parseSliderExpression(source){
 }
 function addConstructionReference(input,anchor='construction-expressions'){
  const link=document.createElement('a');link.className='property-expression-reference';
- link.href='tutorial.html?v=era05#'+anchor;link.target='_blank';link.rel='noopener';
+ link.href='expression-reference.html?v=dr07#'+anchor;link.target='_blank';link.rel='noopener';
  link.textContent=translated('Expression reference',uiPrefs.language);
- input.closest('label').after(link);
+ const field=input.closest('label');
+ const heading=document.createElement('span');heading.className='property-expression-heading';
+ const caption=document.createElement('span');caption.textContent=field.dataset.propertyLabel;
+ input.setAttribute('aria-label',field.dataset.propertyLabel);
+ field.firstChild.remove();heading.append(caption);field.before(heading);heading.append(link);
+ field.classList.add('property-expression-input');
 }
 function renderSliderProperties(root,item){
  const generation=documentGeneration,spatial=in3D();
@@ -5497,8 +5502,8 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
   if(focus)(find?algebraSearch:algebraEntry).focus();
   renderList({resetScroll:true});
  }
- $('algebra-reference').onclick=()=>window.open('tutorial.html?v=era05#'+(in3D()?'spatial-geometry':'algebra'),'_blank','noopener');
- $('plot-reference').onclick=()=>window.open('tutorial.html?v=era05#'+(['domainColoring','domain3d'].includes(plotMode.value)?'complex-functions':'syntax'),'_blank','noopener');
+ $('algebra-reference').onclick=()=>window.open('expression-reference.html?v=dr07#'+(in3D()?'spatial-geometry':'algebra'),'_blank','noopener');
+ $('plot-reference').onclick=()=>window.open('expression-reference.html?v=dr07#'+(['domainColoring','domain3d'].includes(plotMode.value)?'complex-functions':'syntax'),'_blank','noopener');
  inputToggle.onclick=()=>setObjectInputMode(objectInputMode==='algebra'?'find':'algebra');
  $('unified-algebra-form').onsubmit=e=>{
   e.preventDefault();if(!algebraEntry.value.trim())return;
@@ -5595,7 +5600,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  $('save').onclick=()=>{stopAutoOrbit();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),datedProjectName());};
  $('export-open').onclick=()=>{stopAutoOrbit();if(playingSliders.size){stopAllSliderPlayback();renderAlgebra();if(in3D())render3DList();renderProperties();}if(drag)cancelDrag();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();setupExport();$('export-menu').hidden=!$('export-menu').hidden;$('export-backdrop').hidden=$('export-menu').hidden;if($('export-menu').hidden)exportAbortToken++;else $('export-close').focus();};$('export-close').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
  $('export-backdrop').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
- $('help').onclick=()=>window.open('tutorial.html?v=era05','_blank','noopener');$('show-hidden').onchange=()=>renderList({resetScroll:true});
+ $('help').onclick=()=>window.open('help.html?v=dr07','_blank','noopener');$('show-hidden').onchange=()=>renderList({resetScroll:true});
  $('tikzcd-open').onclick=()=>{if(drag)cancelDrag();$('tikzcd-dialog').hidden=false;$('tikzcd-input').focus();};
  $('tikzcd-close').onclick=()=>{$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();};
  $('tikzcd-apply').onclick=()=>{try{const d=validateDoc(importTikzCd($('tikzcd-input').value));if(!localizedConfirm('Replace the current illustration with the imported diagram?'))return;const ok=update(()=>{doc=d;selected=null;});if(ok){$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();notice('Imported a semantic tikz-cd diagram.');}}catch(e){notice('Import failed: '+e.message);}};

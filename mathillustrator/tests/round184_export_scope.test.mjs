@@ -54,7 +54,7 @@ test('image export freshness includes projection, region and guide configuration
 });
 
 test('bilingual guide documents visible planar guides in image exports',()=>{
- const guide=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+ const guide=readFileSync(new URL('../user-guide.html',import.meta.url),'utf8');
  assert.ok(guide.includes('Visible 2D guides are exported'));
  assert.ok(guide.includes('二维可见辅助线会导出'));
  assert.ok(!guide.includes('The editing grid and axes do not become part of exports.'));

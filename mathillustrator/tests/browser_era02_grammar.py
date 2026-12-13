@@ -26,13 +26,13 @@ with sync_playwright() as pw:
             if page.locator('html').get_attribute('data-theme')!=theme: page.locator('#header-theme').click()
             page.locator('#ui-language').select_option(lang)
             link=page.locator('.property-expression-reference');assert link.inner_text()==('表达式参考' if lang=='zh' else 'Expression reference')
-            assert link.get_attribute('href').endswith('#construction-expressions')
+            assert link.get_attribute('href')=='expression-reference.html?v=dr07#construction-expressions'
             for width in (1440,768,390,320):
                 page.set_viewport_size({'width':width,'height':900})
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 if width<=700 and not page.evaluate("document.body.classList.contains('mobile-left-open')"): page.locator('#left-collapse').click()
                 link.scroll_into_view_if_needed()
-                r=link.bounding_box();assert r and r['x']>=0 and r['x']+r['width']<=width+1,(width,r)
+                r=link.bounding_box(); caption=link.locator('xpath=../span').bounding_box(); assert abs((r['y']+r['height']/2)-(caption['y']+caption['height']/2))<2,(width,r,caption); assert r and r['x']>=0 and r['x']+r['width']<=width+1,(width,r)
             page.set_viewport_size({'width':1440,'height':900})
     browser.close()
     print('ERA02 PASS: 16 guide and 48 property viewport/language cases')

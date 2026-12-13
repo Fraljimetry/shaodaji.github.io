@@ -14,7 +14,7 @@ test('AI reference and bilingual prompt carry current native contracts',()=>{
  assert.deepEqual(schema.$defs.spatialObject.properties.type.enum,GEOMETRY3D_TYPES);
  assert.deepEqual(schema.$defs.slider.properties.playMode.enum,SLIDER_PLAY_MODES);
  assert.equal(schema.properties.algebra.$ref,'#/$defs/algebra');
- assert.equal(read('tutorial.html').split(JSON.stringify(mini)).length,3);
+ assert.equal(read('user-guide.html').split(JSON.stringify(mini)).length,3);
 });
 for(const file of ['ai-project-minimal.json','ai-project-reference.json'])test(file+' resolves shared slider in both dimensions and roundtrips',()=>{
  const doc=validateDoc(JSON.parse(read('examples/'+file)));

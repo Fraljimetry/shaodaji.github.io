@@ -6,7 +6,7 @@ import {parseCurveExpression} from '../src/plot_modes.mjs';
 import {parseExpression,newDoc} from '../src/model.mjs';
 import {submit2DAlgebra} from '../src/construction_expression.mjs';
 import {sliderDependents} from '../src/dependency_graph.mjs';
-const html=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../user-guide.html',import.meta.url),'utf8')+readFileSync(new URL('../expression-reference.html',import.meta.url),'utf8')+readFileSync(new URL('../geometry-reference.html',import.meta.url),'utf8');
 test('Clipboard notifications localize counts without modifying names',()=>{
  const cases=[['Copied 2 selected object(s) and 3 defining dependency object(s).','已复制 2 个选中对象及 3 个定义依赖对象。'],['Cut 2 selected object(s) and 0 dependent object(s).','已剪切 2 个选中对象及 0 个依赖对象。'],['Duplicated 2 selected object(s) with 3 defining dependency object(s).','已创建副本 2 个选中对象及 3 个定义依赖对象。'],['Pasted 2 selected object(s) with 3 defining dependency object(s) in place.','已原位粘贴 2 个选中对象及 3 个定义依赖对象。'],['Pasted 1 selected object(s) with 0 defining dependency object(s).','已粘贴 1 个选中对象及 0 个定义依赖对象。'],['Pasted using destination sliders: Alpha, beta','已使用目标项目的滑块粘贴：Alpha, beta']];
  for(const [en,zh] of cases){assert.equal(translated(en,'zh'),zh);assert.equal(translated(en,'en'),en);}

@@ -31,7 +31,7 @@ with sync_playwright() as pw:
                     assert r['width']>= (44 if width<=700 else 28)-0.1,(width,selector,r)
                 page.locator('#unified-algebra-input').fill('A=(1,2)')
                 page.locator('#algebra-reference').click()
-                assert page.evaluate('window.reference')==['tutorial.html?v=era05#'+('spatial-geometry' if spatial else 'algebra'),'_blank','noopener']
+                assert page.evaluate('window.reference')==['expression-reference.html?v=dr07#'+('spatial-geometry' if spatial else 'algebra'),'_blank','noopener']
                 assert page.locator('#unified-algebra-input').input_value()=='A=(1,2)'
                 page.locator('#plot-mode').select_option('domain3d' if spatial else 'domainColoring')
                 page.locator('#plot-reference').click()
@@ -46,6 +46,6 @@ with sync_playwright() as pw:
                 print('OK',spatial,lang,width,flush=True)
     assert not errors,errors
     browser.close()
-    tutorial=(ROOT/'tutorial.html').read_text(encoding='utf8')
+    tutorial=(ROOT/'expression-reference.html').read_text(encoding='utf8')
     for anchor in ('spatial-geometry','algebra','complex-functions','syntax'):
         assert f'id="{anchor}"' in tutorial
