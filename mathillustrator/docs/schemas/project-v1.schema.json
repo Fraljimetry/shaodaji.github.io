@@ -619,12 +619,6 @@
             "bands"
           ]
         },
-        "startOpen": {
-          "type": "boolean"
-        },
-        "endOpen": {
-          "type": "boolean"
-        },
         "tMin": {
           "type": "number",
           "minimum": -1000000,
@@ -1417,22 +1411,6 @@
               "tMin",
               "tMax"
             ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "startOpen"
-                  ]
-                },
-                {
-                  "required": [
-                    "endOpen"
-                  ]
-                }
-              ]
-            }
           }
         },
         {

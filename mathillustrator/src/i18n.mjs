@@ -697,8 +697,6 @@ const zh=Object.freeze({
  "Enable fill": "启用填充",
  "Closed curve": "闭合曲线",
  "Use polar coordinates": "使用极坐标",
- "Open start": "起点不包含",
- "Open end": "终点不包含",
  "Points & measurements": "点与测量",
  "Lines & vectors": "线与向量",
  "Lines, vectors & angles": "线、向量与角",

@@ -1,4 +1,5 @@
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
+import {planarPlotAdmits} from './region_condition.mjs?cut=round1144';
+
 
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
 /** Round 55 deployment contract: generalCrossings is a required named export.
@@ -244,7 +245,7 @@ export function circlePolylineCrossings(circle,path){
 /** Exact analytic intersections where possible; sampled curves otherwise.
  * Shared by construction and dependency resolution so saved branches agree. */
 export function generalCrossings(first,second,resolver,count=160,{preserveBranches=false}={}){
- const roots=unrestrictedCrossings(first,second,resolver,count).map(p=>planarCarrierAdmits(first,p)&&planarCarrierAdmits(second,p)?p:null);
+ const roots=unrestrictedCrossings(first,second,resolver,count).map(p=>planarPlotAdmits(first,p)&&planarPlotAdmits(second,p)?p:null);
  return preserveBranches?roots:roots.filter(Boolean);
 }
 function unrestrictedCrossings(first,second,resolver,count){

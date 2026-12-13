@@ -1,4 +1,4 @@
-"""Actual inspector alignment for endpoint flags, 3D formulas and paired constraints."""
+"""Actual inspector alignment for parameter bounds, 3D formulas and paired constraints."""
 import json
 from playwright.sync_api import sync_playwright
 from browser_smoke import inline_html, launch_portable_browser
@@ -35,10 +35,10 @@ with sync_playwright() as pw:
             props.locator('input[type=checkbox][aria-label="Use polar coordinates"],input[type=checkbox][aria-label="使用极坐标"]').set_checked(polar)
             for lang,w in sizes():
                 grid=props.locator('.parametric-range-grid')
-                assert grid.locator(':scope > .check').count()==2
-                assert grid.evaluate('''e=>{const f=[...e.querySelectorAll(':scope>.field')],c=[...e.querySelectorAll(':scope>.check')];return f.every((x,i)=>Math.abs(x.getBoundingClientRect().x-c[i].getBoundingClientRect().x)<=1&&c[i].getBoundingClientRect().y>=x.getBoundingClientRect().bottom)&&e.scrollWidth<=e.clientWidth+1}'''),(polar,lang,w)
+                assert grid.locator(':scope > .check').count()==0
+                assert grid.evaluate("""e=>{const f=[...e.querySelectorAll(':scope>.field')].map(x=>x.getBoundingClientRect());return f.length===2&&Math.abs(f[0].y-f[1].y)<=1&&f[0].right<=f[1].left&&e.scrollWidth<=e.clientWidth+1}"""),(polar,lang,w)
                 count+=1
-        print('Endpoint checks:',count,flush=True)
+        print('Parameter bounds checks:',count,flush=True)
         def vector_alignment(kind,values):
             plot(kind,values)
             for lang,w in sizes():
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
                         f=props.locator(f'[data-property-label="{axis}({param})"]')
                         assert f.evaluate('e=>e.classList.contains("formula-expression-field")&&Math.abs(e.querySelector("input").getBoundingClientRect().width-e.getBoundingClientRect().width)<=1&&e.scrollWidth<=e.clientWidth+1'),(kind,mode,lang,w,axis)
                     count+=1
-        print('Endpoint + formula checks:',count,flush=True)
+        print('Parameter bounds + formula checks:',count,flush=True)
         a=p.locator('#unified-algebra-input')
         def add(s):a.fill(s);a.press('Enter')
         for s in ('A=(0,0,0)','B=(2,0,0)','C=(0,2,0)','Base=Plane(A,B,C)','Sph=Sphere(A,B)','Q=PointOnObject(Base,0.5,0.75)','R=PointOnObject(Sph,0,0,1)'):add(s)

@@ -1474,8 +1474,6 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 @media(max-width:700px),(pointer:coarse){.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > input[data-numeric-expression="true"],.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field > #export-width{height:44px;min-height:44px;}}
 
 /* Endpoint flags align with their corresponding parameter bounds. */
-.properties>.parametric-range-grid>.check{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.25;min-width:0;margin:0;white-space:normal;overflow-wrap:anywhere;align-self:start}
-.properties>.parametric-range-grid>.check>input{flex:0 0 12px;width:12px;height:12px;min-width:12px;margin:0;padding:0}
 /* Keep two-coordinate constraints aligned even when translated angle labels wrap. */
 .properties>.spatial-constraint-grid{align-items:stretch}
 .properties>.spatial-constraint-grid>.field{overflow-wrap:anywhere}

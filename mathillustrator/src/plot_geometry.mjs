@@ -167,44 +167,13 @@ function implicitPlotPoint(plot,seed,values){
  }
  return null;
 }
-/** Endpoint inclusion is a parameter-domain property, not a sampling tolerance.
- * Missing flags preserve the legacy closed interval. */
-export function planarParameterAdmitted(plot,t,lo,hi){
- return Number.isFinite(t)&&t>=lo&&t<=hi&&
-  !(plot.type==='parametric'&&((plot.startOpen===true&&t===lo)||(plot.endOpen===true&&t===hi)));
-}
-/** Membership of a computed carrier root. Unlike intrinsic parameter admission,
- * world-space roots require a roundoff tolerance at excluded endpoints. */
-export function planarCarrierAdmits(plot,point){
- if(!planarPlotAdmits(plot,point))return false;
- if(plot?.type!=='parametric'||(!plot.startOpen&&!plot.endOpen))return true;
- const carrier=recognizedPlotGeometry(plot);if(!carrier)return true;
- try{
-  const curve=intrinsicCurve(plot,{});if(!curve)return false;
-  const a=curve.fn(curve.lo),b=curve.fn(curve.hi);
-  const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=32*Number.EPSILON*Math.max(Number.MIN_VALUE,...p.map(Math.abs),...q.map(Math.abs),carrier.radius||carrier.length||0);
-  if(carrier.kind==='circle')return !(plot.startOpen&&plot.endOpen&&same(point,a));
-  return !(plot.startOpen&&same(point,a))&&!(plot.endOpen&&same(point,b));
- }catch{return false;}
-}
-/** Explicit endpoint decorations use mathematical evaluations, not clipped samples.
- * A legacy plot without either flag retains its original appearance. */
-export function planarEndpointMarkers(plot,values={}){
- if(plot.type!=='parametric'||(plot.startOpen===undefined&&plot.endOpen===undefined))return [];
- try{
-  const curve=intrinsicCurve(plot,values);if(!curve)return [];
-  const out=[];
-  for(const [t,open] of [[curve.lo,plot.startOpen===true],[curve.hi,plot.endOpen===true]]){
-   const point=curve.fn(t);if(planarPlotAdmits(plot,point))out.push({point,open});
-  }
-  // A coincident included endpoint takes precedence over an excluded endpoint.
-  if(out.length===2&&Math.hypot(...out[0].point.map((v,i)=>v-out[1].point[i]))<=32*Number.EPSILON*Math.max(1,...out.flatMap(m=>m.point.map(Math.abs))))return [{point:out[0].point,open:out.every(m=>m.open)}];
-  return out;
- }catch{return [];}
+/** Intrinsic parameter bounds are inclusive. */
+function planarParameterAdmitted(t,lo,hi){
+ return Number.isFinite(t)&&t>=lo&&t<=hi;
 }
 /** Evaluate a mathematical point even if its derivative vanishes. */
 export function planarPlotPoint(plot,parameter,values={}){
- try{if(plot.type==='implicit')return implicitPlotPoint(plot,parameter,values);const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(plot,parameter,curve.lo,curve.hi))return null;
+ try{if(plot.type==='implicit')return implicitPlotPoint(plot,parameter,values);const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(parameter,curve.lo,curve.hi))return null;
  const p=curve.fn(parameter);return planarPlotAdmits(plot,p)?p:null;}catch{return null;}
 }
 export function planarPlotDifferential(plot,parameter,values={}){
@@ -220,7 +189,7 @@ export function planarPlotDifferential(plot,parameter,values={}){
    d=[-gradient[1],gradient[0]];
   }else{
    if(!Number.isFinite(parameter))return null;
-   const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(plot,parameter,curve.lo,curve.hi))return null;
+   const curve=intrinsicCurve(plot,values);if(!curve||!planarParameterAdmitted(parameter,curve.lo,curve.hi))return null;
    const {fn,lo,hi}=curve;
    origin=fn(parameter);d=differentialSlope(fn,parameter,lo,hi);
   }
@@ -241,7 +210,7 @@ export function pickPlanarPlotParameter(plot,world,values={},preferred=null){
   const {fn,lo,hi}=curve,step=(hi-lo)/128;
   let best=null,error=Infinity;
   const score=t=>{const p=fn(t);return planarPlotAdmits(plot,p)?Math.hypot(p[0]-world[0],p[1]-world[1]):Infinity;};
-  const consider=t=>{if(!planarParameterAdmitted(plot,t,lo,hi))return;const d=score(t);if(!Number.isFinite(d))return;
+  const consider=t=>{if(!planarParameterAdmitted(t,lo,hi))return;const d=score(t);if(!Number.isFinite(d))return;
    if(d<error||(d===error&&Number.isFinite(preferred)&&Math.abs(t-preferred)<Math.abs(best-preferred))){best=t;error=d;}};
   if(Number.isFinite(preferred))consider(preferred);
   for(let i=0;i<=128;i++)consider(i===128?hi:lo+i*step);

@@ -1,6 +1,6 @@
 import {planarMeasurementTypes,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round1206';
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
-import {pickPlanarPlotParameter,planarEndpointMarkers} from './plot_geometry.mjs?cut=round1206';
+
+import {pickPlanarPlotParameter} from './plot_geometry.mjs?cut=round1206';
 import {compileSpatialPlotPoint,findSpatialPlotParameters,spatialPlotPointRanges,recognizeSpatialPlotCarrier} from './plot_geometry3d.mjs?cut=round1206';
 import {restoreDeletedEntry} from './trash_restore.mjs?cut=round1206';
 import {captureEditorClipboard,pasteEditorClipboard} from './mixed_clipboard.mjs?cut=round1206';
@@ -24,7 +24,7 @@ import {constructionExpression,displayCoordinate,applyConstructionExpression} fr
 import {captureObjectSelection,pasteObjectSelection} from './object_clipboard.mjs?cut=round1206';
 import {attachInputAssistant} from './input_assist.mjs?cut=round1144';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames,remapScalarNames} from './algebra.mjs?cut=round1144';
-import {compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1144';
+import {planarPlotAdmits,compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1144';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
 import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1206';
 import {toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1206';
@@ -1225,20 +1225,6 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   const {content:path,limited}=curveArtifact(o);
   if(limited)plotLimitedInScene=true;
   item=mk('path',{d:path,fill:'none'});
-  const endpoints=planarEndpointMarkers(o,functionSliderParameters(doc)).map(m=>({...m,screen:project(m.point)})).filter(m=>m.screen.every(Number.isFinite));
-  if(endpoints.length){
-   const shaft=item,r=Math.max(4,sty['stroke-width']*1.5),border=Math.max(1.2,sty['stroke-width']*.65);
-   item=el('g',{opacity:sty.opacity});shaft.removeAttribute('opacity');item.append(shaft);
-   const holes=endpoints.filter(m=>m.open);
-   if(holes.length){
-    const id='curve-endpoint-mask-'+o.id;
-    const mask=el('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:-r,y:-r,width:size.w+2*r,height:size.h+2*r,'mask-type':'luminance'});
-    mask.append(el('rect',{x:-r,y:-r,width:size.w+2*r,height:size.h+2*r,fill:'white'}));
-    for(const {screen:[cx,cy]} of holes)mask.append(el('circle',{cx,cy,r,fill:'black',stroke:'none'}));
-    const defs=el('defs');defs.append(mask);item.append(defs);shaft.setAttribute('mask',`url(#${id})`);
-   }
-   for(const {screen:[cx,cy],open} of endpoints)item.append(el('circle',{cx,cy,r,fill:open?'none':sty.stroke,stroke:sty.stroke,'stroke-width':border,'data-curve-endpoint':open?'open':'closed'}));
-  }
 
  }else if(o.type==='vectorField'){
   const region=o.region,condition=compileRegionCondition(o.regionCondition,2),options={density:o.density,normalized:o.normalized,maxEvaluations:doc.settings.plotBudget};
@@ -1282,7 +1268,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  if(item&&o.style.linePattern&&o.style.linePattern!=='solid'&&!pointObject&&!['freehand','morphism','text','node','domainColoring'].includes(o.type)){
   const dash=o.style.linePattern==='dashed'?'7 5':'2 5';
   const targets=['line','path','polyline','polygon','circle','ellipse'].includes(item.tagName.toLowerCase())?[item]:[...item.querySelectorAll('line,path,polyline,polygon,circle,ellipse')];
-  for(const target of targets)if(target.getAttribute('stroke')!=='none'&&!target.hasAttribute('data-curve-endpoint')&&!target.closest('defs'))target.setAttribute('stroke-dasharray',dash);
+  for(const target of targets)if(target.getAttribute('stroke')!=='none'&&!target.closest('defs'))target.setAttribute('stroke-dasharray',dash);
  }
  if(!item)return;finishRenderedObject(svg,item,o,isSel,sty.opacity);
  if(!exporting&&sty.opacity>0&&(['segment','arrow','line','ray','perpBisector','angleBisector','parallelThrough','perpendicularThrough','freehand','polyline','spline','function','parametric','implicit','vectorField','bezier','angle','morphism'].includes(o.type)||o.type==='transformCopy'&&geometricLine(o,resolver))){
@@ -3245,14 +3231,7 @@ function renderPropertiesContent(){
   field(root,'x(t)',xText,'text',v=>change('x',v));
   field(root,'y(t)',yText,'text',v=>change('y',v));
   }
-  const endpointGrid=parameterRanges(root,['tMin','tMax'],o,parse2DRegionBound,edit);
-  for(const [key,label] of [['startOpen','Open start'],['endOpen','Open end']]){
-   const row=document.createElement('label');row.className='check compact-property-check';
-   const check=document.createElement('input');check.type='checkbox';check.checked=o[key]===true;
-   check.setAttribute('aria-label',translated(label,uiPrefs.language));
-   check.onchange=()=>edit(live=>{live[key]=check.checked;});
-   row.append(check,document.createTextNode(' '+translated(label,uiPrefs.language)));endpointGrid.append(row);
-  }
+  parameterRanges(root,['tMin','tMax'],o,parse2DRegionBound,edit);
  }
  if(o.type==='implicit')field(root,'F(x, y)',o.expr,'text',v=>edit(live=>{parseImplicit(v,functionSliderParameters(doc));live.expr=v;}));
  if(o.type==='vectorField'){
@@ -4226,8 +4205,8 @@ function performConstructionTap(e,pt){
    const ok=update(()=>{
     const resolver=createResolver(doc);
     const roots=intersectCircles(resolver.circle(first),resolver.circle(candidate));
-    if(![roots.minus,roots.plus].some(p=>p&&[first,candidate].every(o=>planarCarrierAdmits(o,p))))throw Error('These circles do not intersect on their selected domains.');
-    for(const branch of roots.tangent?[-1]:[-1,1])if([first,candidate].every(o=>planarCarrierAdmits(o,branch===-1?roots.minus:roots.plus)))
+    if(![roots.minus,roots.plus].some(p=>p&&[first,candidate].every(o=>planarPlotAdmits(o,p))))throw Error('These circles do not intersect on their selected domains.');
+    for(const branch of roots.tangent?[-1]:[-1,1])if([first,candidate].every(o=>planarPlotAdmits(o,branch===-1?roots.minus:roots.plus)))
      selected=append(doc,{type:'circleCircleIntersection',refs:[first.id,candidate.id],branch}).id;
    });
    if(ok){clearDraft();afterOneConstruction();}scheduleRender();return;
@@ -4245,17 +4224,17 @@ function performConstructionTap(e,pt){
    const ok=update(()=>{
     const r=createResolver(doc);
     if(bothLines){
-     if(![first,candidate].every(o=>planarCarrierAdmits(o,intersectStraightLines(r.line(first),r.line(candidate)))))throw Error('These straight objects do not cross on their selected domains.');
+     if(![first,candidate].every(o=>planarPlotAdmits(o,intersectStraightLines(r.line(first),r.line(candidate)))))throw Error('These straight objects do not cross on their selected domains.');
      selected=append(doc,{type:'intersection',refs:[first.id,candidate.id]}).id;
     }else if(bothCircles){
      const roots=intersectCircles(r.circle(first),r.circle(candidate));
-     if(![roots.minus,roots.plus].some(p=>p&&[first,candidate].every(o=>planarCarrierAdmits(o,p))))throw Error('These circles do not cross on their selected domains.');
-     for(const branch of roots.tangent?[-1]:[-1,1])if([first,candidate].every(o=>planarCarrierAdmits(o,branch===-1?roots.minus:roots.plus)))
+     if(![roots.minus,roots.plus].some(p=>p&&[first,candidate].every(o=>planarPlotAdmits(o,p))))throw Error('These circles do not cross on their selected domains.');
+     for(const branch of roots.tangent?[-1]:[-1,1])if([first,candidate].every(o=>planarPlotAdmits(o,branch===-1?roots.minus:roots.plus)))
       selected=append(doc,{type:'circleCircleIntersection',refs:[first.id,candidate.id],branch}).id;
     }else if(lineObject&&circleObject&&lineObject.id!==circleObject.id){
      const roots=intersectLineCircle(r.line(lineObject),r.circle(circleObject));
      if(!roots.minus&&!roots.plus)throw Error('These objects have no intersection in their selected domains.');
-     const branches=(roots.tangent?[roots.minus?-1:1]:[-1,1]).filter(branch=>[lineObject,circleObject].every(o=>planarCarrierAdmits(o,branch===-1?roots.minus:roots.plus)));
+     const branches=(roots.tangent?[roots.minus?-1:1]:[-1,1]).filter(branch=>[lineObject,circleObject].every(o=>planarPlotAdmits(o,branch===-1?roots.minus:roots.plus)));
      if(!branches.length)throw Error('These objects have no intersection in their selected domains.');
      for(const branch of branches)selected=append(doc,{type:'circleIntersection',refs:[lineObject.id,circleObject.id],branch}).id;
     }else{
@@ -4273,7 +4252,7 @@ function performConstructionTap(e,pt){
    const first=draftReference;
    const ok=update(()=>{
     const r=createResolver(doc),a=r.line(first),b=r.line(clicked.id);
-    if(!a||!b||![get(doc,first),clicked].every(o=>planarCarrierAdmits(o,intersectStraightLines(a,b))))throw Error('No unique intersection: lines may be parallel or segments/rays may not cross.');
+    if(!a||!b||![get(doc,first),clicked].every(o=>planarPlotAdmits(o,intersectStraightLines(a,b))))throw Error('No unique intersection: lines may be parallel or segments/rays may not cross.');
     selected=append(doc,{type:'intersection',refs:[first,clicked.id]}).id;
    });
    if(ok){clearDraft();afterOneConstruction();}scheduleRender();return;

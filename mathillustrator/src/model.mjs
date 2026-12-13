@@ -1,5 +1,5 @@
 import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round1206';
-import {planarCarrierAdmits} from './plot_geometry.mjs?cut=round1206';
+
 import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
 import {clone} from './project_snapshot.mjs?cut=round1144';
 import {createDependencyGraph} from './dependency_graph.mjs?cut=round1144';
@@ -8,7 +8,7 @@ import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_n
 export {xmlTextSafe} from './object_naming.mjs?cut=round1144';
 import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1144';
 import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round1206';
-import {compileRegionCondition} from './region_condition.mjs?cut=round1144';
+import {planarPlotAdmits,compileRegionCondition} from './region_condition.mjs?cut=round1144';
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1206';
 import {newScene3D,validate3D} from './plot3d.mjs?cut=round1206';
@@ -537,7 +537,7 @@ export function createResolver(doc){
      const roots=intersectLineCircle(lines.get(obj.refs[0]),circle);
      p=obj.branch===-1?roots.minus:obj.branch===1?roots.plus:null;
     }
-    if(p&&!(obj.type==='pointOnObject'&&obj.constraintMode==='plotParameter')&&['pointOnObject','intersection','circleIntersection','circleCircleIntersection','generalIntersection','perpendicularFoot'].includes(obj.type)&&obj.refs.some(id=>!planarCarrierAdmits(objects.get(id),p)))p=null;
+    if(p&&!(obj.type==='pointOnObject'&&obj.constraintMode==='plotParameter')&&['pointOnObject','intersection','circleIntersection','circleCircleIntersection','generalIntersection','perpendicularFoot'].includes(obj.type)&&obj.refs.some(id=>!planarPlotAdmits(objects.get(id),p)))p=null;
     const recognized=recognizedPlotGeometry(obj);
     if(recognized?.kind==='line'){const len=Math.hypot(...recognized.d);lines.set(current,{...recognized,d:recognized.d.map(v=>v/len),length:recognized.length*len});}
     if(recognized?.kind==='circle')circles.set(current,{center:recognized.center,radius:recognized.radius});
@@ -551,7 +551,7 @@ export function createResolver(doc){
      }else if(obj.type==='tangentCircle'){
       const point=cache.get(obj.refs?.[0]),circle=circles.get(obj.refs?.[1]),tangents=circleTangents(point,circle);
       const candidate=tangents[tangents.length===1?0:obj.branch===1?1:0];
-      const target=planarCarrierAdmits(objects.get(obj.refs?.[1]),candidate)?candidate:null;
+      const target=planarPlotAdmits(objects.get(obj.refs?.[1]),candidate)?candidate:null;
       let d=target&&point?[target[0]-point[0],target[1]-point[1]]:null;
       // At on-circle tangency the contact foot equals the source point.
       // The tangent is the perpendicular of the radius, never a zero line.
@@ -776,7 +776,7 @@ export function command(doc,source){
   const refs=[first.id,second.id];
   const resolver=createResolver(doc);
   if(type==='intersection'){
-   if(!geometricLine(first,resolver)||!geometricLine(second,resolver)||!intersectStraightLines(resolver.line(first),resolver.line(second))||!([first,second].every(o=>planarCarrierAdmits(o,intersectStraightLines(resolver.line(first),resolver.line(second))))))throw Error('Choose two crossing straight objects.');
+   if(!geometricLine(first,resolver)||!geometricLine(second,resolver)||!intersectStraightLines(resolver.line(first),resolver.line(second))||!([first,second].every(o=>planarPlotAdmits(o,intersectStraightLines(resolver.line(first),resolver.line(second))))))throw Error('Choose two crossing straight objects.');
   }else if(!geometricPoint(first,resolver)||!geometricLine(second,resolver))throw Error('Choose a point and a valid straight object.');
   return append(doc,{type,refs});
  }
@@ -821,6 +821,8 @@ export function validateDoc(raw,{requireDefined=[]}={}){
  const ids=new Set(),names=new Set(),roleObjects=new Map(d.objects.map(o=>[o?.id,o]));let max=0;
  for(const o of d.objects){
   if(!o||typeof o!=='object'||typeof o.id!=='string'||!/^o[1-9]\d*$/.test(o.id)||ids.has(o.id)||!SUPPORTED.includes(o.type)||typeof o.name!=='string'||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH)throw Error('Invalid or repeated object ID/type/name.');
+  // Retire endpoint flags from older projects on import; all parameter bounds are inclusive.
+  delete o.startOpen;delete o.endOpen;
   if(!xmlTextSafe(o.name))throw Error('Object name contains characters illegal in SVG XML.');
   if(names.has(o.name))throw Error('Duplicate object name: '+o.name);
   if(typeof o.hidden!=='boolean'||typeof o.locked!=='boolean')throw Error('Invalid visibility or lock flag.');
@@ -872,7 +874,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   if(o.type==='regularPolygon'&&(!Number.isInteger(o.sides)||o.sides<3||o.sides>100))throw Error('Regular polygon sides must be 3–100.');
   if(['function','parametric'].includes(o.type)){if(o.region!==undefined)validatePlotRegion(o.region);compileRegionCondition(o.regionCondition,2);}
   if(o.type==='function'){if(typeof o.expr!=='string')throw Error('Invalid function expression.');parseExpression(o.expr,functionSliderParameters(d));}
- for(const key of ['startOpen','endOpen'])if(o[key]!==undefined&&(o.type!=='parametric'||typeof o[key]!=='boolean'))throw Error('Invalid curve endpoint flag.');
+
  if(o.type==='parametric'){
   if(typeof o.xExpr!=='string'||typeof o.yExpr!=='string')throw Error('Parametric curve requires x(u) and y(v).');
   parseParametric(o.xExpr,o.yExpr,o.parameter,functionSliderParameters(d));
