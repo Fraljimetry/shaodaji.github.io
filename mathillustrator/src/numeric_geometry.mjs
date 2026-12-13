@@ -51,3 +51,43 @@ export function focalEllipseParameters(p){
  if(!Number.isFinite(b)||b<=0||![cx,cy].every(Number.isFinite))return null;
  return {cx,cy,rx:a,ry:b,angle:Number.isFinite(dx)&&Number.isFinite(dy)?Math.atan2(dy,dx):Math.atan2(f2[1]/2-f1[1]/2,f2[0]/2-f1[0]/2)};
 }
+
+/** Shared analytic line/circle intersection for legacy and unified tools. */
+export function lineCircleRoots(line,circle){
+ const bounded=v=>Number.isFinite(v)&&Math.abs(v)<1e9;
+ const boundedPoint=p=>finitePoint(p)&&p.every(bounded);
+ const inside=(line,u)=>{
+  if(line.domain==='infinite')return true;
+  if(!Number.isFinite(u))return false;
+  const length=line.length;
+  if(line.domain==='segment'&&(!Number.isFinite(length)||length<0))return false;
+  const tolerance=8*Number.EPSILON*Math.max(Math.abs(u),line.domain==='segment'?Math.abs(length):0);
+  return u>=-tolerance&&(line.domain==='ray'||u<=length+tolerance);
+ };
+ const empty={minus:null,plus:null,tangent:false};
+ if(!line||!circle||!boundedPoint(line.a)||!boundedPoint(line.d)||!boundedPoint(circle.center)||
+    !bounded(circle.radius)||circle.radius<=0)return empty;
+ const unit=Math.hypot(...line.d);
+ if(Math.abs(unit-1)>1e-8)return empty;
+ const dx=line.d[0]/unit,dy=line.d[1]/unit;
+ const qx=line.a[0]-circle.center[0],qy=line.a[1]-circle.center[1];
+ const t=-(qx*dx+qy*dy);
+ const signedPerpendicular=qx*dy-qy*dx;
+ const perpendicular=Math.abs(signedPerpendicular);
+ if(!Number.isFinite(perpendicular)||perpendicular>circle.radius)return empty;
+ const gap=circle.radius-perpendicular;
+ const squared=gap*(circle.radius+perpendicular);
+ // Preserve ordinary rounding, but avoid zero/subnormal squared lengths.
+ const h=squared>=2**-1022?Math.sqrt(squared):Math.sqrt(gap)*Math.sqrt(circle.radius+perpendicular);
+ const tangent=gap===0;
+ // Reconstruct in the circle's local frame, not by subtracting a distant
+ // line origin from its large intersection parameter. The latter can erase
+ // both roots of a microscopic circle even when their coordinates are finite.
+ const point=offset=>{
+  if(!inside(line,t+offset))return null;
+  const p=[circle.center[0]+(signedPerpendicular*dy+offset*dx),
+   circle.center[1]+(-signedPerpendicular*dx+offset*dy)];
+  return boundedPoint(p)?p.map(v=>v===0?0:v):null;
+ };
+ return {minus:point(-h),plus:point(h),tangent};
+}

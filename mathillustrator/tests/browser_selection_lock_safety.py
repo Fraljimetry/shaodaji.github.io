@@ -48,14 +48,14 @@ def run():
             expect(field('Opacity')).to_have_attribute('readonly', '')
             before = planar('S')
             select_many([row('S'), row('T')])
-            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected · 1 locked')
+            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected · 1 editable · 1 locked')
             edit('Opacity', .35)
             assert planar('S') == before, 'bulk edit modified an inherited-locked segment'
             assert planar('T')['style']['opacity'] == .35
             page.locator('#undo').click()
             assert planar('T')['style']['opacity'] != .35
             select_many([row('S'), row('A')])
-            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected · 2 locked')
+            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected · 0 editable · 2 locked')
             expect(field('Opacity')).to_have_count(0)
             print('Inherited planar locks: individual, mixed and fully locked selections passed', flush=True)
 
@@ -64,7 +64,7 @@ def run():
             select_many([row('C'), row('T')])
             stale(.77)
             assert snap() == before, 'stale planar editor modified new bulk selection'
-            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected')
+            expect(page.locator('#properties .bulk-heading')).to_have_text('2 selected · 2 editable · 0 locked')
             print('Stale planar inspector rejected without losing selection', flush=True)
 
             page.locator('#scene3d-enable').check()

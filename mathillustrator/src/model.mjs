@@ -9,7 +9,7 @@ export {xmlTextSafe} from './object_naming.mjs?cut=round1144';
 import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round1144';
 import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round1206';
 import {planarPlotAdmits,compileRegionCondition} from './region_condition.mjs?cut=round1144';
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round1144';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1206';
 import {newScene3D,validate3D} from './plot3d.mjs?cut=round1206';
 import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1144';
@@ -400,29 +400,7 @@ export function circleGeometry(o,at){
  * squared radii. Small positive gaps are genuine secants, not tangencies.
  * Tangent line roots intentionally alias for legacy branch references.
  */
-export function intersectLineCircle(line,circle){
- const empty={minus:null,plus:null,tangent:false};
- if(!line||!circle||!safeCoord(line.a)||!safeCoord(line.d)||!safeCoord(circle.center)||
-    !finite(circle.radius)||circle.radius<=0)return empty;
- const [dx,dy]=line.d,unit=Math.hypot(dx,dy);
- if(Math.abs(unit-1)>1e-8)return empty;
- const qx=line.a[0]-circle.center[0],qy=line.a[1]-circle.center[1];
- const t=-(qx*dx+qy*dy);
- const perpendicular=Math.abs(qx*dy-qy*dx)/unit;
- if(!Number.isFinite(perpendicular)||perpendicular>circle.radius)return empty;
- const gap=circle.radius-perpendicular;
- const squared=gap*(circle.radius+perpendicular);
- // Preserve ordinary rounding, but avoid zero/subnormal squared lengths.
- const h=squared>=2**-1022?Math.sqrt(squared):Math.sqrt(gap)*Math.sqrt(circle.radius+perpendicular);
- const tangent=gap===0;
- const inside=u=>inStraightDomain(line,u);
- const point=u=>{
-  if(!inside(u))return null;
-  const p=[line.a[0]+u*dx,line.a[1]+u*dy];
-  return safeCoord(p)?p:null;
- };
- return {minus:point(t-h),plus:point(t+h),tangent};
-}
+export function intersectLineCircle(line,circle){return lineCircleRoots(line,circle);}
 
 /** Stable signed circle crossings. A nonzero separation is not coincident;
  * strict distance comparisons avoid erasing shallow intersections. Tangency

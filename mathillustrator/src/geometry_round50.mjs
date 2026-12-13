@@ -1,7 +1,7 @@
 import {planarPlotAdmits} from './region_condition.mjs?cut=round1144';
 
 
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters} from './numeric_geometry.mjs?cut=round1144';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round1144';
 /** Round 55 deployment contract: generalCrossings is a required named export.
  * Round 50 geometry primitives. Pure world-coordinate mathematics; no canvas/DOM.
  * Finite and singularity guards are deliberate: undefined geometry must never
@@ -294,14 +294,8 @@ function unrestrictedCrossings(first,second,resolver,count){
   return inside(la,t)&&inside(lb,u)?sorted([add(la.a,mul(la.d,t))]):[];
  }
  const lineCircle=(line,circle)=>{
-  const w=sub(line.a,circle.center),offset=-dot(w,line.d);
-  // Use perpendicular *distance*, not a squared-distance tolerance: a fixed
-  // discriminant allowance turns genuine small-circle near misses into roots.
-  const perpendicular=Math.abs(cross(w,line.d));
-  const tolerance=distanceEpsilon(...line.a,...circle.center,circle.radius);
-  if(perpendicular>circle.radius+tolerance)return [];
-  const delta=Math.sqrt(Math.max(0,(circle.radius-perpendicular)*(circle.radius+perpendicular)));
-  return unique([offset-delta,offset+delta].filter(t=>inside(line,t)).map(t=>add(line.a,mul(line.d,t))));
+  const {minus,plus}=lineCircleRoots(line,circle);
+  return unique([minus,plus]);
  };
  if(la&&cb)return lineCircle(la,cb);
  if(lb&&ca)return lineCircle(lb,ca);
