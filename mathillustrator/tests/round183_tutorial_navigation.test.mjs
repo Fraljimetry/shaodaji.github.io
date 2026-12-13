@@ -10,7 +10,7 @@ test('Round 183: tutorial offers nine bilingual chapter anchors',()=>{
  assert.match(html, /:root\[data-lang="zh"\] \.lang\.zh/);
 });
 test('Round 183: tutorial preserves function reference, shortcuts and left aligned tables',()=>{
- for(const x of ['sin cos tan','log10','conj','phi','Domain coloring','定义域着色','Use polar coordinates','V','H'])assert.ok(html.includes(x),x);
+ for(const x of ['sin cos tan','log10','conj','phi','Domain coloring','定义域着色','Coordinate system','V','H'])assert.ok(html.includes(x),x);
  assert.match(html,/th,td\{text-align:left/);
  assert.doesNotMatch(html,/[?&]example=|class="gallery"|Editable example projects|可编辑的示例项目/);
 });

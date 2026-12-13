@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         cmd(page,'cos(t)')
         edit_label('P')
         assert page.locator('#drawing .geometry-display-label[aria-label="P"]').count()==1
-        page.locator('#properties').get_by_label('Use polar coordinates').check()
+        page.locator('#properties [data-property-label="Coordinate system"] select').select_option('polar')
         assert page.locator('#drawing .geometry-display-label[aria-label="P"]').count()==1
         print("PASS parametric and polar",flush=True)
         # Curves that do not intersect the viewport must not invent a label.

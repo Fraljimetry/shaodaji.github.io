@@ -571,6 +571,7 @@ function synchronizeRelatedPropertyFields(){
   values[live.type==='function'?'f(x)':live.type==='implicit'?'F(x, y)':'F(z)']=live.expr;
  }
  if(live.type==='parametric'){
+  values['Coordinate system']=live.polar===true?'polar':'cartesian';
   if(live.polar)values['r(t)']=live.rExpr??'1';
   else{const sliders=Object.keys(functionSliderParameters(doc));
    values['x(t)']=renameCurveParameter(live.xExpr,live.parameter||'u','t',sliders);
@@ -3219,11 +3220,12 @@ function renderPropertiesContent(){
    const y=axis==='y'?value:toT(live.yExpr,'y',live.parameter);
    parseParametric(x,y,'t',functionSliderParameters(doc));live.xExpr=x;live.yExpr=y;live.parameter='t';
   });
-  const polarLabel=document.createElement('label');polarLabel.className='check compact-property-check';
-  const polarToggle=document.createElement('input');polarToggle.type='checkbox';polarToggle.checked=o.polar===true;
-  polarToggle.setAttribute('aria-label',translated('Use polar coordinates',uiPrefs.language));
-  polarToggle.onchange=()=>{if(edit(live=>{live.polar=polarToggle.checked;if(live.polar){live.rExpr??='1';}})!==false)renderProperties();};
-  polarLabel.append(polarToggle,document.createTextNode(' '+translated('Use polar coordinates',uiPrefs.language)));root.append(polarLabel);
+  const coordinateMode=o.polar===true?'polar':'cartesian';
+  propertyChoice(root,'Coordinate system',[['cartesian','Cartesian'],['polar','Polar']],coordinateMode,next=>{
+   if(next===coordinateMode)return true;
+   const result=edit(live=>{live.polar=next==='polar';if(live.polar)live.rExpr??='1';});
+   if(result!==false)renderProperties();return result;
+  });
   if(o.polar){
    field(root,'r(t)',o.rExpr??'1','text',v=>edit(live=>{r50ParseExpr(v,['t',...Object.keys(functionSliderParameters(doc)).filter(name=>name!=='t')]);live.rExpr=v;}));
 

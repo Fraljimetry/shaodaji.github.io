@@ -19,20 +19,20 @@ with sync_playwright() as pw:
     assert page.locator('#object-count').inner_text()=='1'
     print('before selecting',width,flush=True)
     page.locator('.object').first.click()
-    toggle=page.get_by_role('checkbox',name='Use polar coordinates')
-    assert not toggle.is_checked()
-    toggle.check()
+    toggle=page.locator('#properties [data-property-label="Coordinate system"] select')
+    assert toggle.input_value()=='cartesian'
+    toggle.select_option('polar')
     assert page.locator('#properties label').filter(has_text='r(t)').count()>0
     radius=page.locator('#properties label').filter(has_text='r(t)').locator('input').first
     radius.fill('2');radius.press('Enter')
-    assert toggle.is_checked()
+    assert toggle.input_value()=='polar'
     state=page.evaluate('JSON.parse(window.__round36Snapshot())')
     assert state['objects'][0]['polar'] is True and state['objects'][0]['rExpr']=='2',state['objects'][0]
     assert page.locator('#properties label').filter(has_text='r min').count()==0
     assert page.locator('#properties label').filter(has_text='r max').count()==0
     assert page.locator('#properties label').filter(has_text='t min').count()>0
     assert page.locator('#properties label').filter(has_text='t max').count()>0
-    toggle.uncheck()
+    toggle.select_option('cartesian')
     assert page.locator('#properties label').filter(has_text='x(t)').count()>0
     state=page.evaluate('JSON.parse(window.__round36Snapshot())')
     assert state['objects'][0]['polar'] is False and state['objects'][0]['xExpr']=='cos(t)' and state['objects'][0]['yExpr']=='sin(t)'

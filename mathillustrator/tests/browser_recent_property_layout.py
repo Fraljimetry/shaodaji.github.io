@@ -32,11 +32,14 @@ with sync_playwright() as pw:
         count=0
         plot('parametric',('cos(t)','sin(t)'))
         for polar in (False,True):
-            props.locator('input[type=checkbox][aria-label="Use polar coordinates"],input[type=checkbox][aria-label="使用极坐标"]').set_checked(polar)
+            props.locator('[data-property-label="Coordinate system"] select').select_option('polar' if polar else 'cartesian')
             for lang,w in sizes():
                 grid=props.locator('.parametric-range-grid')
                 assert grid.locator(':scope > .check').count()==0
                 assert grid.evaluate("""e=>{const f=[...e.querySelectorAll(':scope>.field')].map(x=>x.getBoundingClientRect());return f.length===2&&Math.abs(f[0].y-f[1].y)<=1&&f[0].right<=f[1].left&&e.scrollWidth<=e.clientWidth+1}"""),(polar,lang,w)
+                for axis in ('r' if polar else 'xy'):
+                    f=props.locator(f'[data-property-label="{axis}(t)"]')
+                    assert f.evaluate('e=>e.classList.contains("formula-expression-field")&&Math.abs(e.querySelector("input").getBoundingClientRect().width-e.getBoundingClientRect().width)<=1&&e.scrollWidth<=e.clientWidth+1')
                 count+=1
         print('Parameter bounds checks:',count,flush=True)
         def vector_alignment(kind,values):
