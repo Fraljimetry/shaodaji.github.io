@@ -644,7 +644,7 @@ function playbackTick(timestamp){
   const selected=doc.algebra?.sliders.find(s=>s.name===selectedSlider);
   const propertySlider=$('properties')?.querySelector('.slider-property-value-range');
   if(selected&&propertySlider&&document.activeElement!==propertySlider)propertySlider.value=String(selected.value);
-  synchronizeSliderExpression();synchronizeRelatedPropertyFields();scheduleRender();
+  synchronizeSliderExpression();synchronizeRelatedPropertyFields();scheduleRender(true);
  }
  if(playingSliders.size){
   if(membershipChanged){renderAlgebra();if(in3D())render3DList();}
@@ -2276,7 +2276,7 @@ function scheduleSceneWork(callback){
 }
 let sceneRenderEpoch=0,sceneRenderTimer=null,sceneRenderTask=null,sceneRenderPending=false,orbitRenderQueued=false;
 function cancelSceneRender(){
- sceneRenderPending=false;
+ sceneRenderPending=false;orbitRenderQueued=false;
  ++sceneRenderEpoch;
  if(sceneRenderTimer){sceneRenderTimer();sceneRenderTimer=null;}
  if(sceneRenderTask){sceneRenderTask.cancel();sceneRenderTask=null;}
@@ -2379,7 +2379,7 @@ function render(){
     svg.replaceChildren(staged);paintSpatialMarquee(svg);paintSpatialPlacement(svg);sceneRenderPending=false;
     if(!$('export-menu').hidden)setupExport();lastRender=performance.now()-start;
     setRenderInfo(`${snapshotObjectCount} 3D objects · ${Math.round(lastRender)} ms${interactive?(autoOrbit?' · orbit preview':' · drag preview'):''}${plotLimitedInScene?' · PLOT LIMIT: reduce Detail or hide plots':''}`);
-    if((cameraDrag||autoOrbit)&&orbitRenderQueued){orbitRenderQueued=false;scheduleRender();}
+    if(orbitRenderQueued){orbitRenderQueued=false;scheduleRender();}
    }
   };
   paint();
@@ -2401,10 +2401,10 @@ function render(){
  };
  compute();
 }
-function scheduleRender(){
- // Do not repeatedly discard expensive implicit-surface work while orbiting.
- // Finish a small, complete preview, then take the most recent camera pose.
- if(in3D()&&(cameraDrag||autoOrbit)&&sceneRenderPending){orbitRenderQueued=true;return;}
+function scheduleRender(fromPlayback=false){
+ // Finish pending animation frames before sampling the latest live state.
+ // Ordinary edits still invalidate the old snapshot.
+ if(in3D()&&(cameraDrag||autoOrbit||fromPlayback===true)&&sceneRenderPending){orbitRenderQueued=true;return;}
  if(!frame)frame=requestAnimationFrame(render);
 }
 function currentObject(o){return get(doc,o.id)===o;}
@@ -3507,9 +3507,9 @@ function autoOrbitTick(now){
  if(!autoOrbit)return;
  if(!in3D()||doc!==autoOrbit.document||document.hidden){stopAutoOrbit();return;}
  const elapsed=now-autoOrbit.started;
- // Do not cancel a pending scene repeatedly. Advance only when a complete
- // frame can be scheduled, so dense plots remain responsive.
- if(!sceneRenderPending&&!frame&&elapsed>0){
+ // Advance the live camera even when slider playback has queued a frame.
+ // scheduleRender coalesces requests without cancelling the pending snapshot.
+ if(elapsed>0){
   const options=doc.scene3d.options;
   options.yaw=((autoOrbit.yaw+elapsed*autoOrbitSpeed/1000+180)%360+360)%360-180;
   $('scene3d-yaw').value=String(Number(options.yaw.toFixed(2)));
