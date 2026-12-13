@@ -39,7 +39,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1206';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=round1206';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=era05';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
 import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1206';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1206';
@@ -2830,7 +2830,7 @@ function renderProperties3D(root){
     if(ok!==false&&spatial.type==='pointOnPlot'&&doc.scene3d.geometry.find(o=>o.id===spatial.id)?.plotId!==previous)renderProperties();
     return ok;
    });
-   input.classList.add('construction-expression-editor');input.dataset.spatialExpressionId=spatial.id;
+   input.classList.add('construction-expression-editor');input.dataset.spatialExpressionId=spatial.id;addConstructionReference(input);
    if(spatial.type==='point')expressionPrecision(input,{readExact:()=>{const live=doc.scene3d.geometry.find(o=>o.id===spatial.id);return live?spatialConstructionExpression(doc,live):null;},sync:synchronizeConstructionExpression});
    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();input.blur();}});
   }
@@ -2978,6 +2978,12 @@ function parseSliderExpression(source){
  const numbers=args.map(arg=>evaluateAlgebra(arg));
  return {min:numbers[0],max:numbers[1],step:numbers[2]??0.1,value:numbers[3]??numbers[0],playSpeed:numbers[4]??1,playMode:mode};
 }
+function addConstructionReference(input,anchor='construction-expressions'){
+ const link=document.createElement('a');link.className='property-expression-reference';
+ link.href='tutorial.html?v=era05#'+anchor;link.target='_blank';link.rel='noopener';
+ link.textContent=translated('Expression reference',uiPrefs.language);
+ input.closest('label').after(link);
+}
 function renderSliderProperties(root,item){
  const generation=documentGeneration,spatial=in3D();
  const edit=(fn,{rebase=false}={})=>{
@@ -3000,7 +3006,7 @@ function renderSliderProperties(root,item){
  const expressionInput=field(root,'Expression',sliderExpression(item),'text',value=>edit(live=>{
   Object.assign(live,parseSliderExpression(value));
  },{rebase:true}));
- expressionInput.classList.add('construction-expression-editor','slider-expression-editor');
+ expressionInput.classList.add('construction-expression-editor','slider-expression-editor');addConstructionReference(expressionInput,'slider-construction-parameters');
  const range=document.createElement('div');range.className='slider-range-grid';root.append(range);
  for(const [key,label] of [['min','Minimum'],['max','Maximum'],['step','Step'],['value','Value']])field(range,label,item[key],'number',v=>edit(live=>{live[key]=v;if(key!=='value')live.value=Math.max(live.min,Math.min(live.max,live.value));},{rebase:true}));
  const playback=document.createElement('div');playback.className='slider-playback-grid';root.append(playback);
@@ -3080,7 +3086,7 @@ function renderPropertiesContent(){
   if(definition===null)return;
   const algebraInput=field(root,'Expression',definition,'text',value=>edit(live=>applyConstructionExpression(doc,live.id,value)));
   algebraInput.classList.add('construction-expression-editor');
-  algebraInput.dataset.objectId=o.id;
+  algebraInput.dataset.objectId=o.id;addConstructionReference(algebraInput);
   if(['point','text','node'].includes(o.type)){
    // Focus exposes exact stored coordinates. Never write the rounded view back
    // merely because focus moved away; field() tracks the accepted value.
@@ -5483,7 +5489,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  function setObjectInputMode(mode,{focus=true}={}){
   objectInputMode=mode==='find'?'find':'algebra';
   const find=objectInputMode==='find';
-  algebraEntry.closest('form').hidden=find;algebraSearch.hidden=!find;
+  algebraEntry.closest('form').hidden=find;algebraSearch.hidden=!find;$('algebra-reference').hidden=find;
   searchIcon.toggleAttribute('hidden',!find);algebraIcon.toggleAttribute('hidden',find);
   inputToggle.setAttribute('aria-pressed',String(!find));
   const hint=translated(find?'Switch to Algebra input':'Switch to Find',uiPrefs.language);
@@ -5491,6 +5497,8 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
   if(focus)(find?algebraSearch:algebraEntry).focus();
   renderList({resetScroll:true});
  }
+ $('algebra-reference').onclick=()=>window.open('tutorial.html?v=era05#'+(in3D()?'spatial-geometry':'algebra'),'_blank','noopener');
+ $('plot-reference').onclick=()=>window.open('tutorial.html?v=era05#'+(['domainColoring','domain3d'].includes(plotMode.value)?'complex-functions':'syntax'),'_blank','noopener');
  inputToggle.onclick=()=>setObjectInputMode(objectInputMode==='algebra'?'find':'algebra');
  $('unified-algebra-form').onsubmit=e=>{
   e.preventDefault();if(!algebraEntry.value.trim())return;
@@ -5587,7 +5595,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  $('save').onclick=()=>{stopAutoOrbit();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),datedProjectName());};
  $('export-open').onclick=()=>{stopAutoOrbit();if(playingSliders.size){stopAllSliderPlayback();renderAlgebra();if(in3D())render3DList();renderProperties();}if(drag)cancelDrag();if(spatialGesture||cameraDrag||pinch?.mode3d)cancelSpatialInteraction();setupExport();$('export-menu').hidden=!$('export-menu').hidden;$('export-backdrop').hidden=$('export-menu').hidden;if($('export-menu').hidden)exportAbortToken++;else $('export-close').focus();};$('export-close').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
  $('export-backdrop').onclick=()=>{exportAbortToken++;$('export-menu').hidden=true;$('export-backdrop').hidden=true;$('export-open').focus();};
- $('help').onclick=()=>window.open('tutorial.html?v=339','_blank','noopener');$('show-hidden').onchange=()=>renderList({resetScroll:true});
+ $('help').onclick=()=>window.open('tutorial.html?v=era05','_blank','noopener');$('show-hidden').onchange=()=>renderList({resetScroll:true});
  $('tikzcd-open').onclick=()=>{if(drag)cancelDrag();$('tikzcd-dialog').hidden=false;$('tikzcd-input').focus();};
  $('tikzcd-close').onclick=()=>{$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();};
  $('tikzcd-apply').onclick=()=>{try{const d=validateDoc(importTikzCd($('tikzcd-input').value));if(!localizedConfirm('Replace the current illustration with the imported diagram?'))return;const ok=update(()=>{doc=d;selected=null;});if(ok){$('tikzcd-dialog').hidden=true;$('tikzcd-open').focus();notice('Imported a semantic tikz-cd diagram.');}}catch(e){notice('Import failed: '+e.message);}};
