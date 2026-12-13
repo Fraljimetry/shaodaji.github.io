@@ -39,7 +39,7 @@ import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1206';
 import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
-import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=era05';
+import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=reference01';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
 import {paintedCropBounds,rasterExportDimensions,pointCoordinatesCsv,tikzGeometryIssue,tikzPoint,imageExportState,isolatedRenderStatus,projectedArrow} from './export_fidelity.mjs?cut=round1206';
 import {nodeBox,layoutNodeLabel,plainNodeInkBox,boxEdgeToward} from './diagram_layout.mjs?cut=round1206';
@@ -2981,7 +2981,7 @@ function parseSliderExpression(source){
 function addConstructionReference(input,anchor='construction-expressions'){
  const link=document.createElement('a');link.className='property-expression-reference';
  link.href='expression-reference.html?v=dr07#'+anchor;link.target='_blank';link.rel='noopener';
- link.textContent=translated('Expression reference',uiPrefs.language);
+ link.textContent=translated('Reference',uiPrefs.language);
  const field=input.closest('label');
  const heading=document.createElement('span');heading.className='property-expression-heading';
  const caption=document.createElement('span');caption.textContent=field.dataset.propertyLabel;
@@ -5494,7 +5494,7 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
  function setObjectInputMode(mode,{focus=true}={}){
   objectInputMode=mode==='find'?'find':'algebra';
   const find=objectInputMode==='find';
-  algebraEntry.closest('form').hidden=find;algebraSearch.hidden=!find;$('algebra-reference').hidden=find;
+  algebraEntry.closest('form').hidden=find;algebraSearch.hidden=!find;
   searchIcon.toggleAttribute('hidden',!find);algebraIcon.toggleAttribute('hidden',find);
   inputToggle.setAttribute('aria-pressed',String(!find));
   const hint=translated(find?'Switch to Algebra input':'Switch to Find',uiPrefs.language);
@@ -5502,8 +5502,6 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
   if(focus)(find?algebraSearch:algebraEntry).focus();
   renderList({resetScroll:true});
  }
- $('algebra-reference').onclick=()=>window.open('expression-reference.html?v=dr07#'+(in3D()?'spatial-geometry':'algebra'),'_blank','noopener');
- $('plot-reference').onclick=()=>window.open('expression-reference.html?v=dr07#'+(['domainColoring','domain3d'].includes(plotMode.value)?'complex-functions':'syntax'),'_blank','noopener');
  inputToggle.onclick=()=>setObjectInputMode(objectInputMode==='algebra'?'find':'algebra');
  $('unified-algebra-form').onsubmit=e=>{
   e.preventDefault();if(!algebraEntry.value.trim())return;

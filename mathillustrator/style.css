@@ -1479,12 +1479,6 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 .canvas-footer #render-info.plot-limit{grid-column:1/-1;grid-row:2;max-width:100%;width:100%;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center}
 .canvas-footer:has(#retry-autosave:not([hidden])) #render-info.plot-limit{display:block}
 
-/* ERA01: contextual grammar access without consuming a full input row. */
-.expression-reference{display:grid;place-items:center;flex:0 0 28px;width:28px;min-width:28px;height:29px;padding:3px!important;color:var(--muted)!important;border:0;background:transparent}
-.expression-reference[hidden]{display:none!important}
-.expression-reference:hover{color:var(--ink)!important;background:var(--hover)}
-@media(max-width:700px), (pointer:coarse){.expression-reference{flex-basis:44px;width:44px;min-width:44px;height:44px}}
-
 .properties > .property-expression-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;margin-top:8px;min-width:0}
 .property-expression-reference{font-size:11px;color:var(--accent);text-align:right;line-height:1.25;overflow-wrap:anywhere}
 .properties > .field.property-expression-input{margin-top:4px!important}

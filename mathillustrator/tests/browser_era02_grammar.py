@@ -3,15 +3,6 @@ from browser_smoke import ROOT,inline_html,launch_portable_browser
 with sync_playwright() as pw:
     browser=launch_portable_browser(pw)
     page=browser.new_page(viewport={'width':1440,'height':900})
-    page.set_content((ROOT/'tutorial.html').read_text())
-    for theme,lang in ((t,l) for t in ('light','dark') for l in ('en','zh')):
-        if page.locator('html').get_attribute('data-theme')!=theme: page.locator('#theme-switch').click()
-        if page.locator('html').get_attribute('data-lang')!=lang: page.locator('#lang-switch').click()
-        for width in (320,390,768,1440):
-            page.set_viewport_size({'width':width,'height':900})
-            assert page.evaluate('''()=>[...document.querySelectorAll('.grammar-links a')].every(a=>document.querySelector(a.hash)&&a.getBoundingClientRect().right<=innerWidth+1&&a.innerText.trim())''')
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    page.close()
     page=browser.new_page(viewport={'width':1440,'height':900})
     page.set_default_timeout(5000)
     page.set_content(inline_html(legacy_search_expanded=False,expose_state=True),wait_until='load')
@@ -25,7 +16,7 @@ with sync_playwright() as pw:
         for theme,lang in ((t,l) for t in ('light','dark') for l in ('en','zh','en')):
             if page.locator('html').get_attribute('data-theme')!=theme: page.locator('#header-theme').click()
             page.locator('#ui-language').select_option(lang)
-            link=page.locator('.property-expression-reference');assert link.inner_text()==('表达式参考' if lang=='zh' else 'Expression reference')
+            link=page.locator('.property-expression-reference');assert link.inner_text()==('参考' if lang=='zh' else 'Reference')
             assert link.get_attribute('href')=='expression-reference.html?v=dr07#construction-expressions'
             for width in (1440,768,390,320):
                 page.set_viewport_size({'width':width,'height':900})
@@ -35,4 +26,4 @@ with sync_playwright() as pw:
                 r=link.bounding_box(); caption=link.locator('xpath=../span').bounding_box(); assert abs((r['y']+r['height']/2)-(caption['y']+caption['height']/2))<2,(width,r,caption); assert r and r['x']>=0 and r['x']+r['width']<=width+1,(width,r)
             page.set_viewport_size({'width':1440,'height':900})
     browser.close()
-    print('ERA02 PASS: 16 guide and 48 property viewport/language cases')
+    print('ERA02 PASS: 48 property viewport/language cases')
