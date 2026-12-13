@@ -1,3 +1,4 @@
+import {sampleBezier} from './bezier_closure.mjs';
 /** Model and renderer use precisely the same virtual corners. */
 export {regularPolygonVertices} from './model.mjs?cut=round1206';
 import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round1206';
@@ -486,8 +487,7 @@ export function nearestFreehandAttachment(point,objects,resolver,scale,maxPixels
    else {path=Array.from({length:73},(_,i)=>[cx+rx*Math.cos(i*Math.PI/36),cy+ry*Math.sin(i*Math.PI/36)]);closed=false;}
   }
   if(o.type==='bezier'&&pts.length===4){
-   const [a,b,c,d]=pts;
-   path=Array.from({length:65},(_,i)=>{const t=i/64,u=1-t;return [0,1].map(j=>u*u*u*a[j]+3*u*u*t*b[j]+3*u*t*t*c[j]+t*t*t*d[j]);});closed=false;
+   path=sampleBezier(pts,64,o.closed===true);closed=false;
   }
   if(o.type==='angle'&&pts.length===3){
    // The renderer paints only the circular angle arc, not the two defining

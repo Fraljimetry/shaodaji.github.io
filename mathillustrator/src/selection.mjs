@@ -55,7 +55,6 @@ export function planarAppearanceApplicable(o,property,lookup=()=>null){
 }
 export function compatibleObjects(objects,property,lookup=()=>null,lockedIds=new Set()){
  return objects.filter(o=>{
-  if(o.locked||lockedIds.has(o.id))return false;
   return planarAppearanceApplicable(o,property,lookup);
  });
 }
@@ -70,5 +69,5 @@ export function spatialAppearanceApplicable(type,property){
  return property==='stroke'||property==='opacity';
 }
 export function spatialCompatibleObjects(objects,property){
- return objects.filter(o=>!o.locked&&o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(['width','linePattern'].includes(property)&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
+ return objects.filter(o=>o.family!=='slider'&&(o.family==='plot'?(property==='opacity'||(property==='stroke'&&o.solidEnabled)||(['width','linePattern'].includes(property)&&!!o.widthMax)):spatialAppearanceApplicable(o.type,property)));
 }

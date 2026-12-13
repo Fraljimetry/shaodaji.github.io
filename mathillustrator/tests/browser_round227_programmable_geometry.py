@@ -38,9 +38,16 @@ def run():
 
    length=next(o for o in before['objects'] if o['type']=='fixedLength')
    page.locator('#objects [data-id="'+length['id']+'"]').click()
-   editor=page.locator('#properties').get_by_label('Length expression')
-   editor.fill('a+1');editor.press('Tab')
+   assert page.locator('#properties').get_by_label('Length expression',exact=True).count()==0
+   editor=page.locator('#properties').get_by_label('Expression',exact=True)
+   editor.fill('FixedLength(A,B,length=a+1)');editor.press('Tab')
    assert next(o for o in snap()['objects'] if o['id']==length['id'])['length']==2
+   angle=next(o for o in snap()['objects'] if o['type']=='fixedAngle')
+   page.locator('#objects [data-id="'+angle['id']+'"]').click()
+   assert page.locator('#properties').get_by_label('Angle (radians) expression',exact=True).count()==0
+   editor=page.locator('#properties').get_by_label('Expression',exact=True)
+   editor.fill('FixedAngle(A,B,angle=pi/(a+1))');editor.press('Tab')
+   assert abs(next(o for o in snap()['objects'] if o['id']==angle['id'])['angle']-1.5707963267948966)<1e-10
    page.locator('#scene3d-enable').check()
    assert page.locator('#drawing [data-slider-handle]').count()==0
    assert not errors,errors

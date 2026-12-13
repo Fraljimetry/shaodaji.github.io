@@ -48,11 +48,11 @@ with sync_playwright() as p:
   assert volume.locator('path').first.get_attribute('fill-opacity')=='.23'
   assert volume.locator('path').last.get_attribute('d')=='M1 8H16V23H1ZM1 8L7 2H22V17L16 23M16 8L22 2'
   field=page.locator('#export-width').locator('..')
-  assert field.get_attribute('title')=='Range: 0-16384; 0 = auto'
+  assert field.get_attribute('title')=='Range: 0–16384; 0 = auto'
   page.locator('#ui-language').select_option('zh')
-  assert field.get_attribute('title')=='范围：0-16384；0 为自动'
+  assert field.get_attribute('title')=='范围：0–16384；0 为自动'
   page.locator('#ui-language').select_option('en')
-  assert field.get_attribute('title')=='Range: 0-16384; 0 = auto'
+  assert field.get_attribute('title')=='Range: 0–16384; 0 = auto'
   assert not errors,errors
   print('ROUND57_CHROMIUM_PASS: unmarked inversion center, two distinct correctly inverse points, horizontal segment, no clipping')
  finally:b.close()

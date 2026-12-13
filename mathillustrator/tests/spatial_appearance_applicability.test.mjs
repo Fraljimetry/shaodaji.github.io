@@ -10,15 +10,15 @@ test('all spatial types distinguish point, line and label-only appearance in sin
   for(const [property,expected] of Object.entries({pointSize:points.has(type),pointShape:points.has(type),width:!points.has(type)&&!labels.has(type),linePattern:!points.has(type)&&!labels.has(type),stroke:true,opacity:true})){
    assert.equal(spatialAppearanceApplicable(type,property),expected,`${type}: ${property}`);
    assert.equal(spatialCompatibleObjects([item],property).length,Number(expected),`${type}: bulk ${property}`);
-   assert.equal(spatialCompatibleObjects([{...item,locked:true}],property).length,0);
+   assert.equal(spatialCompatibleObjects([{...item,locked:true}],property).length,Number(expected));
   }
  }
 });
 test('mixed spatial selection excludes nonvisual sliders and label-only widths',()=>{
  const items=[{family:'geometry',type:'volumeMeasurement'},{family:'geometry',type:'distanceMeasurement'},{family:'slider'},{family:'plot',solidEnabled:false,widthMax:12},{family:'plot',solidEnabled:true,locked:true}];
  assert.deepEqual(spatialCompatibleObjects(items,'width'),[items[1],items[3]]);
- assert.deepEqual(spatialCompatibleObjects(items,'stroke'),items.slice(0,2));
- assert.deepEqual(spatialCompatibleObjects(items,'opacity'),[items[0],items[1],items[3]]);
+ assert.deepEqual(spatialCompatibleObjects(items,'stroke'),[items[0],items[1],items[4]]);
+ assert.deepEqual(spatialCompatibleObjects(items,'opacity'),[items[0],items[1],items[3],items[4]]);
 });
 
 test('every spatial family has explicit fill applicability and lock-safe bulk filtering',()=>{
@@ -27,6 +27,6 @@ test('every spatial family has explicit fill applicability and lock-safe bulk fi
  assert.deepEqual(spatialCompatibleObjects(items,'fill').map(o=>o.type).sort(),[...fill].sort());
  for(const item of items){
   assert.equal(spatialAppearanceApplicable(item.type,'fill'),fill.has(item.type),item.type);
-  assert.deepEqual(spatialCompatibleObjects([{...item,locked:true}],'fill'),[]);
+  assert.equal(spatialCompatibleObjects([{...item,locked:true}],'fill').length,Number(fill.has(item.type)));
  }
 });

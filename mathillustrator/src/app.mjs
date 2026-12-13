@@ -1,3 +1,4 @@
+import {bezierClosure} from './bezier_closure.mjs';
 import {planarMeasurementTypes,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round1206';
 
 import {pickPlanarPlotParameter} from './plot_geometry.mjs?cut=round1206';
@@ -565,8 +566,7 @@ function synchronizeRelatedPropertyFields(){
   'Font size':live.fontSize||18,
   'Bend':live.bend??0,'Label position':live.labelT??.5,'Label distance (px)':live.labelDistance??17,
   'Label shift X (px)':live.labelDx??0,'Label shift Y (px)':live.labelDy??0,
-  'Density':live.density,'Transformation amount':live.measureExpr?.amount,
-  'Length expression':live.measureExpr?.length,'Angle (radians) expression':live.measureExpr?.angle};
+  'Density':live.density,'Transformation amount':live.measureExpr?.amount};
  if(live.type==='function'||live.type==='implicit'||live.type==='domainColoring'){
   values[live.type==='function'?'f(x)':live.type==='implicit'?'F(x, y)':'F(z)']=live.expr;
  }
@@ -1069,7 +1069,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  // excluded because they have their own independent pixel dimensions.
  const cullMargin=Math.max(28,(Number(o.style.width)||2)*2+12);
  if(coords&&['segment','arrow','polygon','polyline','bezier','angle'].includes(o.type)
-   &&bboxOutsideViewport(coords,size.w,size.h,cullMargin))return;
+   &&bboxOutsideViewport(o.type==='bezier'&&o.closed&&coords.length===4?[...coords,...bezierClosure(coords)]:coords,size.w,size.h,cullMargin))return;
  if(o.type==='circle'&&coords?.length===2&&circleOutsideViewport(coords[0],
     Math.hypot(coords[1][0]-coords[0][0],coords[1][1]-coords[0][1]),size.w,size.h,cullMargin))return;
  const mk=(tag,a)=>el(tag,{...sty,...a});let item=null;
@@ -1153,7 +1153,7 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
  }else if(['polygon','polyline'].includes(o.type)&&coords?.length>=2){item=mk(o.type==='polygon'?'polygon':'polyline',{points:coords.map(q=>q.join(',')).join(' '),...(o.type==='polygon'?shapeFillAttributes(o):{fill:'none'})});
  }else if(o.type==='regularPolygon'&&p.length===2&&p.every(Boolean)){const vertices=regularPolygonVertices(p[0],p[1],o.sides).map(project);if(bboxOutsideViewport(vertices,size.w,size.h,cullMargin))return;if(vertices.length)item=mk('polygon',{points:vertices.map(q=>q.join(',')).join(' '),...shapeFillAttributes(o)});
  }else if(o.type==='spline'&&coords?.length>=3){item=mk('path',{d:smoothCurveSvg(coords,!!o.closed),...(o.closed?shapeFillAttributes(o):{fill:'none'})});
- }else if(o.type==='bezier'&&coords?.length===4){item=mk('path',{d:`M${coords[0].join(' ')} C${coords[1].join(' ')},${coords[2].join(' ')},${coords[3].join(' ')}${o.closed?' Z':''}`,...(o.closed?shapeFillAttributes(o):{fill:'none'})});
+ }else if(o.type==='bezier'&&coords?.length===4){item=mk('path',{d:`M${coords[0].join(' ')} C${coords[1].join(' ')},${coords[2].join(' ')},${coords[3].join(' ')}${o.closed?' C'+bezierClosure(coords).slice(1).map(q=>q.join(' ')).join(',')+' Z':''}`,...(o.closed?shapeFillAttributes(o):{fill:'none'})});
  }else if(o.type==='angle'&&coords?.length===3){const [a,b,c]=coords,r=26,theta1=Math.atan2(a[1]-b[1],a[0]-b[0]),theta2=Math.atan2(c[1]-b[1],c[0]-b[0]);let delta=(theta2-theta1+Math.PI*2)%(Math.PI*2);if(delta>Math.PI)delta-=2*Math.PI;const start=[b[0]+r*Math.cos(theta1),b[1]+r*Math.sin(theta1)],end=[b[0]+r*Math.cos(theta1+delta),b[1]+r*Math.sin(theta1+delta)];item=mk('path',{d:`M${start.join(' ')} A${r} ${r} 0 0 ${delta>0?1:0} ${end.join(' ')}`,fill:'none'});
  }else if(o.type==='freehand'&&o.path?.length>1){
   const pathCoords=o.path.map(project);if(bboxOutsideViewport(pathCoords,size.w,size.h,cullMargin))return;
@@ -2735,14 +2735,14 @@ function planarBulkObjects(){
  return [...activeSelection().map(o=>({id:spatialSelectionKey('geometry',o.id),sourceId:o.id,family:'geometry',item:o,locked:locked.has(o.id),style:{...o.style,pointShape:o.style.pointShape??'solid',linePattern:o.style.linePattern??'solid'}})),...(doc.algebra?.sliders??[]).filter(s=>sliders.has(s.name)).map(s=>({id:spatialSelectionKey('slider',s.name),sourceId:s.name,family:'slider',locked:!!s.locked,style:{stroke:s.color??'#2563eb',opacity:s.opacity??1}}))];
 }
 function planarBulkCompatible(objects,property){
- const geometry=new Set(compatibleObjects(objects.filter(o=>o.family==='geometry'&&!o.locked).map(o=>o.item),property,id=>get(doc,id)).map(o=>o.id));
- return objects.filter(o=>!o.locked&&(o.family==='slider'?['stroke','opacity'].includes(property):geometry.has(o.sourceId)));
+ const geometry=new Set(compatibleObjects(objects.filter(o=>o.family==='geometry').map(o=>o.item),property,id=>get(doc,id)).map(o=>o.id));
+ return objects.filter(o=>o.family==='slider'?['stroke','opacity'].includes(property):geometry.has(o.sourceId));
 }
 function renderBulkProperties(root,objects,spatial=false){
  const compatible=spatial?spatialCompatibleObjects:planarBulkCompatible;
  const editable=objects.filter(o=>!o.locked),locked=objects.length-editable.length;
  const header=document.createElement('div');header.className='bulk-heading';
- header.setAttribute('role','status');header.textContent=uiPrefs.language==='zh'?`已选 ${objects.length} 个 · 可编辑 ${editable.length} 个 · 锁定 ${locked} 个`:`${objects.length} selected · ${editable.length} editable · ${locked} locked`;
+ header.setAttribute('role','status');header.textContent=uiPrefs.language==='zh'?`已选 ${objects.length} 个 · 未锁定 ${editable.length} 个 · 锁定 ${locked} 个`:`${objects.length} selected · ${editable.length} unlocked · ${locked} locked`;
  root.append(header);
  const generation=documentGeneration,ids=objects.map(o=>o.id);
  const inventory=()=>editorSelectionInventory(doc,spatial?3:2);
@@ -2765,7 +2765,7 @@ function renderBulkProperties(root,objects,spatial=false){
  }
  const invert=document.createElement('button');invert.type='button';invert.textContent=translated('Invert selection',uiPrefs.language);invert.onclick=()=>{try{assertSelection();invertEditorSelection();}catch(error){notice(error.message);}};actions.append(invert);
  root.append(actions);
- if(!editable.length)return;
+
  const edit=(property,value,bounds=null)=>update(()=>{
   if(bounds&&(!finite(value)||value<bounds.min||value>bounds.max))throw Error(`${bounds.label}: ${bounds.min}–${bounds.max}.`);
   const live=assertSelection(),targets=compatible(spatial?spatialBulkObjects():planarBulkObjects(),property);
@@ -2825,13 +2825,14 @@ function renderProperties3D(root){
  const spatial=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);
  if(spatial){
   const generation=documentGeneration;
-  const edit=fn=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!in3D()||mixedSpatialSelection()||spatialSelectionIds().length!==1||!live||spatialIsLocked(live.id))throw Error('Spatial object changed or locked.');clearDraft();fn(live);});
+  const edit=(fn,appearance=false)=>update(()=>{const live=doc.scene3d?.geometry?.find(o=>o.id===spatial.id);if(generation!==documentGeneration||spatialSelected?.document!==doc||spatialSelected.id!==spatial.id||!in3D()||mixedSpatialSelection()||spatialSelectionIds().length!==1||!live||(!appearance&&spatialIsLocked(live.id)))throw Error('Spatial object changed or locked.');clearDraft();fn(live);});
+  const editAppearance=fn=>edit(fn,true);
   propertyName(root,{...spatial,name:spatial.name||spatial.id},()=>doc.scene3d.geometry.map(o=>({...o,name:o.name||o.id})),edit);
   const labelKey=spatialPointType(spatial.type)?'pointLabel':'displayLabel',labelModeKey=labelKey+'Mode';
   const defaultLabel=spatialPointType(spatial.type)||spatialMeasurementTool(spatial.type)?spatial.name??'':'';
   labelEditor(root,{mode:spatial[labelModeKey]??'plain',value:spatial.showLabel===false?'':(spatial[labelKey]??defaultLabel),
-   changeMode:v=>edit(o=>{if(v==='latex'&&o.showLabel!==false&&o[labelKey])validateLatexInput(o[labelKey]);o[labelModeKey]=v;}),
-   changeValue:v=>edit(o=>{if(o[labelModeKey]==='latex'&&v)validateLatexInput(v);o[labelKey]=v;delete o.showLabel;})});
+   changeMode:v=>editAppearance(o=>{if(v==='latex'&&o.showLabel!==false&&o[labelKey])validateLatexInput(o[labelKey]);o[labelModeKey]=v;}),
+   changeValue:v=>editAppearance(o=>{if(o[labelModeKey]==='latex'&&v)validateLatexInput(v);o[labelKey]=v;delete o.showLabel;})});
   const definition=spatialConstructionExpression(doc,spatial,{fullPrecision:false});
   if(definition!==null){
    const input=field(root,'Expression',definition,'text',value=>{
@@ -2887,24 +2888,26 @@ function renderProperties3D(root){
   for(const [label,value] of spatialPropertyMeasurements(spatial.type,shape)){
    measurementField(root,label,value);
   }
-  if(spatialPointType(spatial.type))propertyChoice(root,'Point style',[['solid','Solid'],['empty','Empty'],['cross','Cross']],spatial.pointShape??'solid',v=>edit(o=>{o.pointShape=v;})).parentElement.classList.add('appearance-choice-field');
-  else if(spatialAppearanceApplicable(spatial.type,'linePattern'))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],spatial.linePattern??(spatialMeasurementTool(spatial.type)?'dashed':'solid'),v=>edit(o=>{o.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
+ if(spatial.type==='bezier'){const row=document.createElement('label');row.className='check compact-property-check';const check=document.createElement('input');check.type='checkbox';check.checked=shape?.closed===true;check.disabled=spatialIsLocked(spatial.id);check.setAttribute('aria-label','Closed curve');check.onchange=()=>{if(edit(live=>{live.closed=check.checked;})!==false)renderProperties();};row.append(check,document.createTextNode(' Closed curve'));root.append(row);}
+  if(spatialPointType(spatial.type))propertyChoice(root,'Point style',[['solid','Solid'],['empty','Empty'],['cross','Cross']],spatial.pointShape??'solid',v=>editAppearance(o=>{o.pointShape=v;})).parentElement.classList.add('appearance-choice-field');
+  else if(spatialAppearanceApplicable(spatial.type,'linePattern'))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],spatial.linePattern??(spatialMeasurementTool(spatial.type)?'dashed':'solid'),v=>editAppearance(o=>{o.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
   const {slot,finish}=appearanceGroup(root,{compact:!spatialFillable(spatial.type),legacyClass:spatialFillable(spatial.type)?'':'spatial-appearance-grid'});
-  colorControls(slot('stroke'),{label:'Stroke',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>edit(o=>{o.color=v;})});
-  if(spatialFillable(spatial.type))colorControls(slot('fill'),{label:'Fill',value:spatialFillColor(spatial,canvasForeground()),scope:'geometry3d',property:'fill',apply:v=>edit(o=>{o.fillColor=v;o.fillEnabled=true;})});
+  colorControls(slot('stroke'),{label:'Stroke',value:spatial.color??(isBlackCanvas()?'#ffffff':'#000000'),scope:'geometry3d',property:'color',apply:v=>editAppearance(o=>{o.color=v;})});
+  if(spatialFillable(spatial.type))colorControls(slot('fill'),{label:'Fill',value:spatialFillColor(spatial,canvasForeground()),scope:'geometry3d',property:'fill',apply:v=>editAppearance(o=>{o.fillColor=v;o.fillEnabled=true;})});
   const appearance=appearanceCapabilities({point:spatialPointType(spatial.type),opacity:true});
-  if(appearance.opacity)opacityControl(slot('opacity'),spatial.opacity??1,v=>edit(o=>{o.opacity=v;}));
-  if(appearance.size)field(slot('pointsize'),'Size',spatial.pointSize??4,'number',v=>edit(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
-  if(spatialAppearanceApplicable(spatial.type,'width'))widthControl(slot('width'),spatial.lineWidth??1.8,v=>edit(o=>{o.lineWidth=v;}),100);
+  if(appearance.opacity)opacityControl(slot('opacity'),spatial.opacity??1,v=>editAppearance(o=>{o.opacity=v;}));
+  if(appearance.size)field(slot('pointsize'),'Size',spatial.pointSize??4,'number',v=>editAppearance(o=>{o.pointSize=v;}),{min:1,max:100,step:1});
+  if(spatialAppearanceApplicable(spatial.type,'width'))widthControl(slot('width'),spatial.lineWidth??1.8,v=>editAppearance(o=>{o.lineWidth=v;}),100);
   finish();localizeUI(root,uiPrefs.language);return;
  }
  const selectedPlot=doc.scene3d?.plots.find(p=>p.id===selected3d);if(!selectedPlot)return;
  const generation=documentGeneration;
- const edit=fn=>update(()=>{const live=doc.scene3d?.plots.find(p=>p.id===selectedPlot.id);if(generation!==documentGeneration||!live||!in3D()||mixedSpatialSelection()||selected3d!==selectedPlot.id||live.locked)throw Error('3D plot changed or locked while editing.');fn(live);});
+ const edit=(fn,appearance=false)=>update(()=>{const live=doc.scene3d?.plots.find(p=>p.id===selectedPlot.id);if(generation!==documentGeneration||!live||!in3D()||mixedSpatialSelection()||selected3d!==selectedPlot.id||(!appearance&&live.locked))throw Error('3D plot changed or locked while editing.');fn(live);});
+ const editAppearance=fn=>edit(fn,true);
  propertyName(root,selectedPlot,()=>doc.scene3d.plots,edit);
  labelEditor(root,{mode:selectedPlot.displayLabelMode??'latex',value:selectedPlot.displayLabel??'',
-  changeMode:v=>edit(p=>{if(v==='latex'&&p.displayLabel)validateLatexInput(p.displayLabel);p.displayLabelMode=v;}),
-  changeValue:v=>edit(p=>{if((p.displayLabelMode??'latex')==='latex'&&v)validateLatexInput(v);p.displayLabel=v;})});
+  changeMode:v=>editAppearance(p=>{if(v==='latex'&&p.displayLabel)validateLatexInput(p.displayLabel);p.displayLabelMode=v;}),
+  changeValue:v=>editAppearance(p=>{if((p.displayLabelMode??'latex')==='latex'&&v)validateLatexInput(v);p.displayLabel=v;})});
  const parametric=['parametric3d','parametricCurve3d'].includes(selectedPlot.kind);
  const coordinateMode=selectedPlot.coordinateSystem??'cartesian';
  if(parametric)propertyChoice(root,'Coordinate system',[['cartesian','Cartesian'],['cylindrical','Cylindrical'],['spherical','Spherical']],coordinateMode,next=>{
@@ -2931,15 +2934,15 @@ function renderProperties3D(root){
    }
   });if(ok!==false)renderProperties();return ok;});
  }
- if(['parametricCurve3d','vector3d'].includes(selectedPlot.kind))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],selectedPlot.linePattern??'solid',v=>edit(p=>{p.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
- if(selectedPlot.kind==='domain3d'&&!selectedPlot.colorRange)propertyChoice(root,'Color scheme',[...DOMAIN_COLOR_SCHEMES,['solid','Single color']],selectedPlot.colorMode,value=>{const ok=edit(p=>{if(!plotState(p).paletteEnabled)throw Error('Disable Color range first.');p.colorMode=value;});if(ok!==false)renderProperties();return ok;},!plotState(selectedPlot).paletteEnabled);
- if(selectedPlot.kind!=='domain3d'||selectedPlot.colorRange)propertyChoice(root,'Color scheme',IMPLICIT_COLOR_SCHEMES,selectedPlot.rangePalette??'range',value=>edit(p=>{if(!p.colorRange)throw Error('Enable Color range first.');p.rangePalette=value;}),!selectedPlot.colorRange).parentElement.title=selectedPlot.colorRange?'':'Enable Color range first.';
+ if(['parametricCurve3d','vector3d'].includes(selectedPlot.kind))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],selectedPlot.linePattern??'solid',v=>editAppearance(p=>{p.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
+ if(selectedPlot.kind==='domain3d'&&!selectedPlot.colorRange)propertyChoice(root,'Color scheme',[...DOMAIN_COLOR_SCHEMES,['solid','Single color']],selectedPlot.colorMode,value=>{const ok=editAppearance(p=>{if(!plotState(p).paletteEnabled)throw Error('Disable Color range first.');p.colorMode=value;});if(ok!==false)renderProperties();return ok;},!plotState(selectedPlot).paletteEnabled);
+ if(selectedPlot.kind!=='domain3d'||selectedPlot.colorRange)propertyChoice(root,'Color scheme',IMPLICIT_COLOR_SCHEMES,selectedPlot.rangePalette??'range',value=>editAppearance(p=>{if(!p.colorRange)throw Error('Enable Color range first.');p.rangePalette=value;}),!selectedPlot.colorRange).parentElement.title=selectedPlot.colorRange?'':'Enable Color range first.';
  const {slot,finish}=appearanceGroup(root);
- const apply=v=>edit(p=>{if(!plotState(p).solidEnabled)throw Error('This color scheme uses automatic colors.');p.color=v;});
+ const apply=v=>editAppearance(p=>{if(!plotState(p).solidEnabled)throw Error('This color scheme uses automatic colors.');p.color=v;});
  colorControls(slot('stroke'),{label:plotCapability(selectedPlot).widthMax?'Stroke':'Fill',value:selectedPlot.color,scope:'plot3d',property:'color',disabled:!plotState(selectedPlot).solidEnabled,apply});
- opacityControl(slot('opacity'),selectedPlot.opacity,v=>edit(p=>{p.opacity=v;}));
- if(plotCapability(selectedPlot).widthMax)widthControl(slot('width'),selectedPlot.lineWidth??1.5,v=>edit(p=>{p.lineWidth=v;}),plotCapability(selectedPlot).widthMax);
- propertyCheck(slot('color-range'),'Color range',selectedPlot.colorRange,checked=>{const ok=edit(p=>{p.colorRange=checked;});if(ok!==false)renderProperties();return ok;});
+ opacityControl(slot('opacity'),selectedPlot.opacity,v=>editAppearance(p=>{p.opacity=v;}));
+ if(plotCapability(selectedPlot).widthMax)widthControl(slot('width'),selectedPlot.lineWidth??1.5,v=>editAppearance(p=>{p.lineWidth=v;}),plotCapability(selectedPlot).widthMax);
+ propertyCheck(slot('color-range'),'Color range',selectedPlot.colorRange,checked=>{const ok=editAppearance(p=>{p.colorRange=checked;});if(ok!==false)renderProperties();return ok;});
  finish();
  localizeUI(root,uiPrefs.language);
 }
@@ -3008,10 +3011,10 @@ function addConstructionReference(input,object,slider=false){
 }
 function renderSliderProperties(root,item){
  const generation=documentGeneration,spatial=in3D();
- const edit=(fn,{rebase=false}={})=>{
+ const edit=(fn,{rebase=false,appearance=false}={})=>{
   // Editing one slider must not terminate the independent playback of its peers.
   // Split the shared animation undo boundary at this ordinary document edit.
-  const ok=update(()=>{const live=doc.algebra?.sliders.find(s=>s.name===item.name);if(generation!==documentGeneration||!live||selectedSlider!==item.name||in3D()!==spatial||(spatial?mixedSpatialSelection():planarSelectionKeys().length>1)||live.locked)throw Error('Slider changed or locked.');fn(live);},{preservePlayback:true});
+  const ok=update(()=>{const live=doc.algebra?.sliders.find(s=>s.name===item.name);if(generation!==documentGeneration||!live||selectedSlider!==item.name||in3D()!==spatial||(spatial?mixedSpatialSelection():planarSelectionKeys().length>1)||(!appearance&&live.locked))throw Error('Slider changed or locked.');fn(live);},{preservePlayback:true});
   if(ok!==false&&rebase){const live=doc.algebra?.sliders.find(s=>s.name===selectedSlider);const state=playingSliders.get(live?.name);if(state){state.startValue=live.value;state.elapsed=0;}}
   return ok;
  };
@@ -3058,9 +3061,9 @@ function renderSliderProperties(root,item){
  // Spatial sliders have no canvas representation.
  if(in3D())return;
  const appearance=document.createElement('div');appearance.className='style-controls-grid stroke-only-grid slider-appearance-grid';appearance.setAttribute('role','group');appearance.setAttribute('aria-label','Slider appearance');root.append(appearance);
- const colorSlot=document.createElement('div');colorSlot.className='style-slot style-stroke';appearance.append(colorSlot);colorControls(colorSlot,{label:'Color',value:item.color??'#2563eb',scope:'slider',property:'stroke',apply:v=>edit(live=>{live.color=v;})});
- const opacitySlot=document.createElement('div');opacitySlot.className='style-slot style-opacity';appearance.append(opacitySlot);opacityControl(opacitySlot,item.opacity??1,v=>edit(live=>{live.opacity=v;}));
- const border=document.createElement('label');border.className='check';const borderInput=document.createElement('input');borderInput.type='checkbox';borderInput.checked=item.border!==false;borderInput.onchange=()=>edit(live=>{live.border=borderInput.checked;});const borderText=document.createElement('span');borderText.textContent='Show border';border.append(borderInput,borderText);border.classList.add('slider-border-control');opacitySlot.append(border);
+ const colorSlot=document.createElement('div');colorSlot.className='style-slot style-stroke';appearance.append(colorSlot);colorControls(colorSlot,{label:'Color',value:item.color??'#2563eb',scope:'slider',property:'stroke',apply:v=>edit(live=>{live.color=v;},{appearance:true})});
+ const opacitySlot=document.createElement('div');opacitySlot.className='style-slot style-opacity';appearance.append(opacitySlot);opacityControl(opacitySlot,item.opacity??1,v=>edit(live=>{live.opacity=v;},{appearance:true}));
+ const border=document.createElement('label');border.className='check';const borderInput=document.createElement('input');borderInput.type='checkbox';borderInput.checked=item.border!==false;borderInput.onchange=()=>edit(live=>{live.border=borderInput.checked;},{appearance:true});const borderText=document.createElement('span');borderText.textContent='Show border';border.append(borderInput,borderText);border.classList.add('slider-border-control');opacitySlot.append(border);
 }
 function renderProperties(){
  const root=$('properties');
@@ -3077,6 +3080,8 @@ function renderProperties(){
  }
  if(!locked)return;
  for(const control of root.querySelectorAll('input,select,textarea,button')){
+  const appearance=control.closest('.style-slot,.appearance-choice-field')||control.closest('[data-property-label="Color scheme"]')||(!selectedSlider&&control.closest('[data-property-label="Label"],[data-property-label="Label format"]')&&(in3D()||!['text','node','morphism'].includes((activeSelection()[0]||get(doc,selected))?.type)));
+  if(selectedSlider?control.closest('.slider-appearance-grid'):appearance)continue;
   if(control.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button])'))control.readOnly=true;
   else control.disabled=true;
  }
@@ -3096,10 +3101,11 @@ function renderPropertiesContent(){
  // replace the document and make the old object reference stale. Resolve by ID in
  // every transaction, preventing false-success edits that silently do nothing.
  const editorGeneration=documentGeneration;
- const edit=fn=>update(()=>{const live=get(doc,o.id);
-  if(editorGeneration!==documentGeneration||!live||live.type!==o.type||objectEffectivelyLocked(live.id)||in3D()||selected!==o.id||activeSelection().length!==1||selectedSlider)throw Error('Object changed while editing. Please reselect it.');
+ const edit=(fn,appearance=false)=>update(()=>{const live=get(doc,o.id);
+  if(editorGeneration!==documentGeneration||!live||live.type!==o.type||(!appearance&&objectEffectivelyLocked(live.id))||in3D()||selected!==o.id||activeSelection().length!==1||selectedSlider)throw Error('Object changed while editing. Please reselect it.');
   fn(live);
  });
+ const editAppearance=fn=>edit(fn,true);
  // Name is the first editable property for every selected geometry object.
  propertyName(root,o,()=>doc.objects,edit);
  // Identity and display label precede the name-free construction expression.
@@ -3120,15 +3126,15 @@ function renderPropertiesContent(){
  if(pointRole(o,id=>get(doc,id))||!['node','morphism','text'].includes(o.type)){
   const point=pointRole(o,id=>get(doc,id)),key=point?'pointLabel':'displayLabel',modeKey=key+'Mode';
   labelEditor(root,{mode:o[modeKey]||'plain',value:o[key]??(point?o.name:''),
-   changeMode:v=>edit(live=>{if(v==='latex'&&live[key])validateLatexInput(live[key]);live[modeKey]=v;}),
-   changeValue:v=>edit(live=>{if(live[modeKey]==='latex'&&v)validateLatexInput(v);live[key]=v;})});
+   changeMode:v=>editAppearance(live=>{if(v==='latex'&&live[key])validateLatexInput(live[key]);live[modeKey]=v;}),
+   changeValue:v=>editAppearance(live=>{if(live[modeKey]==='latex'&&v)validateLatexInput(v);live[key]=v;})});
  }
  if(['text','node','morphism'].includes(o.type))labelEditor(root,{mode:o.textMode||'plain',value:o.text,multiline:true,
   changeMode:v=>edit(live=>{if(v==='latex')validateLatexInput(live.text);live.textMode=v;}),
   changeValue:v=>edit(live=>{if(live.textMode==='latex')validateLatexInput(v);live.text=v;})});
  // Plots have dedicated mathematical inputs; retain constructor support outside Properties.
  if(!['function','parametric','implicit','vectorField','domainColoring'].includes(o.type))renderConstructionExpression();
- if(o.measureExpr){for(const [key,expression] of Object.entries(o.measureExpr).filter(([key])=>key!=='radius'))field(root,key==='amount'?'Transformation amount':key==='length'?'Length expression':'Angle (radians) expression',expression,'text',value=>edit(live=>bindMeasurement(doc,live,key,value)));}
+ if(o.measureExpr?.amount!==undefined)field(root,'Transformation amount',o.measureExpr.amount,'text',value=>edit(live=>bindMeasurement(doc,live,'amount',value)));
  if(o.type==='triangleCenter')propertyChoice(root,'Center',CENTER_KINDS.map(kind=>[kind,kind.startsWith('excenter')?'Excenter '+kind.at(-1):kind[0].toUpperCase()+kind.slice(1)]),o.centerKind,v=>edit(live=>{live.centerKind=v;}));
  if(['point','node','text'].includes(o.type)){
   const coords=coordinateGrid(root,2);for(let i=0;i<2;i++){
@@ -3178,7 +3184,7 @@ function renderPropertiesContent(){
   const shape=o.curveShape||'free';
   const grid=document.createElement('div');grid.className='freehand-shape-grid';root.append(grid);
   const buildChoice=(title,value,options,apply)=>{
-   const label=document.createElement('label');label.className='field';label.append(document.createTextNode(title));
+   const label=document.createElement('label');label.className='field';if(title==='Line style'||title==='Arrowheads')label.classList.add('appearance-choice-field');label.append(document.createTextNode(title));
    const select=document.createElement('select');select.setAttribute('aria-label',title);
    for(const [key,caption]of options){const option=document.createElement('option');option.value=key;option.textContent=translated(caption,uiPrefs.language);select.append(option);}
    select.value=value;select.onchange=()=>apply(select.value);label.append(select);grid.append(label);return select;
@@ -3201,19 +3207,19 @@ function renderPropertiesContent(){
   regularLabel.append(regularCheckbox,document.createTextNode(' Regular'));grid.append(regularLabel);
   const isShape=shape!=='free',line=o.curveLine||'solid';
   buildChoice('Line style',isShape&&!SHAPE_LINE_CHOICES.some(([v])=>v===line)?'solid':line,isShape?SHAPE_LINE_CHOICES:LINE_CHOICES,next=>{freehandLine=next;
-   if(edit(live=>{live.curveLine=next;})!==false)renderProperties();
+   if(editAppearance(live=>{live.curveLine=next;})!==false)renderProperties();
   });
   const heads=o.curveHeads||o.curveArrows||'none';
-  const headSelect=buildChoice('Arrowheads',isShape?'none':visibleArrowheads(line,FREE_CURVE_HEAD_CHOICES.some(([v])=>v===heads)?heads:'none'),FREE_CURVE_HEAD_CHOICES,next=>{freehandHeads=next;edit(live=>{live.curveHeads=next;});});
+  const headSelect=buildChoice('Arrowheads',isShape?'none':visibleArrowheads(line,FREE_CURVE_HEAD_CHOICES.some(([v])=>v===heads)?heads:'none'),FREE_CURVE_HEAD_CHOICES,next=>{freehandHeads=next;editAppearance(live=>{live.curveHeads=next;});});
   headSelect.disabled=isShape;
   headSelect.title=isShape?'Arrows are unavailable for ellipses and polygons.':'';
  }
  if(o.type==='morphism'){
   const appearance=inheritedMorphismAppearance(o);
   const morphStyleGrid=document.createElement('div');morphStyleGrid.className='compact-properties-grid';root.append(morphStyleGrid);
-  const morphChoice=(title,value,options,key)=>{const label=document.createElement('label');label.className='field';label.textContent=title;const choice=document.createElement('select');choice.setAttribute('aria-label',title);
+  const morphChoice=(title,value,options,key)=>{const label=document.createElement('label');label.className='field appearance-choice-field';label.textContent=title;const choice=document.createElement('select');choice.setAttribute('aria-label',title);
    for(const [id,caption] of options){const option=document.createElement('option');option.value=id;option.textContent=caption;choice.append(option);}
-   choice.value=value;choice.onchange=()=>{const next=choice.value;if(edit(live=>{live[key]=next;})===false)return;
+   choice.value=value;choice.onchange=()=>{const next=choice.value;if(editAppearance(live=>{live[key]=next;})===false)return;
     if(key==='morphismLine')renderProperties();
    };label.append(choice);morphStyleGrid.append(label);};
   morphChoice('Line style',appearance.line,LINE_CHOICES,'morphismLine');
@@ -3276,14 +3282,14 @@ function renderPropertiesContent(){
  // fill absent for ineligible types and preserve the existing field order.
  // Keep pattern/point shape on the same horizontal grid as Label format.
  // Freehand and morphisms retain their existing specialized Line style selectors.
- if(pointRole(o,id=>get(doc,id)))propertyChoice(root,'Point style',[['solid','Solid'],['empty','Empty'],['cross','Cross']],o.style.pointShape||'solid',v=>edit(live=>{live.style.pointShape=v;})).parentElement.classList.add('appearance-choice-field');
- else if(planarLinePatternApplicable(o,id=>get(doc,id)))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],o.style.linePattern||'solid',v=>edit(live=>{live.style.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
+ if(pointRole(o,id=>get(doc,id)))propertyChoice(root,'Point style',[['solid','Solid'],['empty','Empty'],['cross','Cross']],o.style.pointShape||'solid',v=>editAppearance(live=>{live.style.pointShape=v;})).parentElement.classList.add('appearance-choice-field');
+ else if(planarLinePatternApplicable(o,id=>get(doc,id)))propertyChoice(root,'Line style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']],o.style.linePattern||'solid',v=>editAppearance(live=>{live.style.linePattern=v;})).parentElement.classList.add('appearance-choice-field');
  if(o.type==='domainColoring'){
-  propertyChoice(root,'Color scheme',DOMAIN_COLOR_SCHEMES,o.colorMode||'phase-modulus',v=>edit(live=>{live.colorMode=v;}));
+  propertyChoice(root,'Color scheme',DOMAIN_COLOR_SCHEMES,o.colorMode||'phase-modulus',v=>editAppearance(live=>{live.colorMode=v;}));
   field(root,'Resolution',o.resolution??768,'number',v=>edit(live=>{live.resolution=v;}),{min:MIN_RASTER_RESOLUTION,max:MAX_DOMAIN_RESOLUTION,step:1});
  }
  if(o.type==='implicit'){
-  propertyChoice(root,'Color scheme',[...IMPLICIT_COLOR_SCHEMES,...(o.colorMode==='heat'?[['heat','Heat map (legacy)']]:[])],o.colorMode||'range',v=>edit(live=>{if(!plotState(live).paletteEnabled)throw Error('Enable Color range first.');live.colorMode=v;}),!plotState(o).paletteEnabled).parentElement.title=plotState(o).paletteEnabled?'':'Enable Color range first.';
+  propertyChoice(root,'Color scheme',[...IMPLICIT_COLOR_SCHEMES,...(o.colorMode==='heat'?[['heat','Heat map (legacy)']]:[])],o.colorMode||'range',v=>editAppearance(live=>{if(!plotState(live).paletteEnabled)throw Error('Enable Color range first.');live.colorMode=v;}),!plotState(o).paletteEnabled).parentElement.title=plotState(o).paletteEnabled?'':'Enable Color range first.';
   const resolution=field(root,'Resolution',o.resolution??768,'number',v=>edit(live=>{if(!plotState(live).paletteEnabled)throw Error('Enable Color range first.');live.resolution=v;}),{min:MIN_RASTER_RESOLUTION,max:MAX_DOMAIN_RESOLUTION,step:1});resolution.disabled=!plotState(o).paletteEnabled;if(resolution.disabled)resolution.parentElement.title=resolution.title='Enable Color range first.';
  }
  const {slot:styleSlot,finish:finishAppearance}=appearanceGroup(root);
@@ -3291,18 +3297,18 @@ function renderPropertiesContent(){
  const appearance=appearanceCapabilities({point:!!pointRole(o,id=>get(doc,id)),raster:rasterFill,fill:planarAppearanceApplicable(o,'fill',id=>get(doc,id)),opacity:true,range:!!plotCapability(o).range});
  const supportsRange=appearance.range;
  const colorProperty=rasterFill?'fill':'stroke',strokeSlot=styleSlot('stroke');
- const {picker,swatches}=colorControls(strokeSlot,{label:rasterFill?'Fill':'Stroke',value:o.style[colorProperty],scope:'object',property:colorProperty,disabled:!plotState(o).solidEnabled,apply:v=>edit(live=>{if(!plotState(live).solidEnabled)throw Error('This color scheme uses automatic colors.');live.style[colorProperty]=v;})});
+ const {picker,swatches}=colorControls(strokeSlot,{label:rasterFill?'Fill':'Stroke',value:o.style[colorProperty],scope:'object',property:colorProperty,disabled:!plotState(o).solidEnabled,apply:v=>editAppearance(live=>{if(!plotState(live).solidEnabled)throw Error('This color scheme uses automatic colors.');live.style[colorProperty]=v;})});
  if(appearance.fill){
   const fillSlot=styleSlot('fill');
-  colorControls(fillSlot,{label:'Fill',value:o.style.fill,scope:'object',property:'fill',apply:v=>edit(live=>{live.style.fill=v;if(live.type!=='node'){live.style.fillEnabled=true;if(live.type==='ellipse')live.ellipseFilled=true;}})});
+  colorControls(fillSlot,{label:'Fill',value:o.style.fill,scope:'object',property:'fill',apply:v=>editAppearance(live=>{live.style.fill=v;if(live.type!=='node'){live.style.fillEnabled=true;if(live.type==='ellipse')live.ellipseFilled=true;}})});
   // Fill enable defaults are configured by shape type under New object style.
  }
- opacityControl(styleSlot('opacity'),o.style.opacity,v=>edit(live=>{live.style.opacity=v;}));
- if(planarAppearanceApplicable(o,'width',id=>get(doc,id)))widthControl(styleSlot('width'),o.style.width,v=>edit(live=>{live.style.width=v;}),100);
+ opacityControl(styleSlot('opacity'),o.style.opacity,v=>editAppearance(live=>{live.style.opacity=v;}));
+ if(planarAppearanceApplicable(o,'width',id=>get(doc,id)))widthControl(styleSlot('width'),o.style.width,v=>editAppearance(live=>{live.style.width=v;}),100);
  if(supportsRange){
-  propertyCheck(styleSlot('color-range'),'Color range',o.colorRange,checked=>{const ok=edit(live=>{live.colorRange=checked;});if(ok!==false){if(o.type==='implicit')renderProperties();else{picker.disabled=checked;picker.parentElement.title=swatches.title=translated(checked?'This color scheme uses automatic colors.':'',uiPrefs.language);for(const button of swatches.querySelectorAll('button'))button.disabled=checked;}}return ok;});
+  propertyCheck(styleSlot('color-range'),'Color range',o.colorRange,checked=>{const ok=editAppearance(live=>{live.colorRange=checked;});if(ok!==false){if(o.type==='implicit')renderProperties();else{picker.disabled=checked;picker.parentElement.title=swatches.title=translated(checked?'This color scheme uses automatic colors.':'',uiPrefs.language);for(const button of swatches.querySelectorAll('button'))button.disabled=checked;}}return ok;});
  }
- if(appearance.size)field(styleSlot('pointsize'),'Size',o.style.pointSize??doc.settings.pointSize,'number',v=>edit(live=>{if(!finite(v)||v<1||v>100)throw Error('Point size must be 1–100.');live.style.pointSize=v;}),{step:1,min:1,max:100});
+ if(appearance.size)field(styleSlot('pointsize'),'Size',o.style.pointSize??doc.settings.pointSize,'number',v=>editAppearance(live=>{if(!finite(v)||v<1||v>100)throw Error('Point size must be 1–100.');live.style.pointSize=v;}),{step:1,min:1,max:100});
  finishAppearance();
  localizeUI(root,uiPrefs.language);
  const actions=document.createElement('div');actions.className='props-actions';
@@ -3578,28 +3584,27 @@ function syncExportSettingHints(){
 // An existing document's per-type defaults remain untouched for JSON compatibility.
 function syncSelectedObjectFillControls(){
  const checkbox=$('new-fill-enabled');if(!checkbox)return;
- if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);checkbox.disabled=mixedSpatialSelection()||spatialSelectionIds().length>1||!o||spatialIsLocked(o.id)||!spatialFillable(o.type);checkbox.checked=!!o&&spatialFillEnabled(o);checkbox.title=translated(!o||mixedSpatialSelection()||spatialSelectionIds().length>1||!spatialFillable(o.type)?'Select one closed fillable object to change its fill.':spatialIsLocked(o.id)?lockExplanation(o,true):'',uiPrefs.language);checkbox.closest('label').title=checkbox.title;return;}
+ if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);checkbox.disabled=mixedSpatialSelection()||spatialSelectionIds().length>1||!o||!spatialFillable(o.type);checkbox.checked=!!o&&spatialFillEnabled(o);checkbox.title=translated(!o||mixedSpatialSelection()||spatialSelectionIds().length>1||!spatialFillable(o.type)?'Select one closed fillable object to change its fill.':'',uiPrefs.language);checkbox.closest('label').title=checkbox.title;return;}
  const objects=activeSelection();
  const o=!in3D()&&!selectedSlider&&objects.length===1?objects[0]:null;
  const eligible=!!o&&fillableClosedShape(o,{object:id=>get(doc,id)});
- checkbox.disabled=!eligible||objectEffectivelyLocked(o.id);
+ checkbox.disabled=!eligible;
  checkbox.checked=eligible?shapeFillEnabled(o):false;
  checkbox.title=translated(!eligible?'Select one closed fillable object to change its fill.':
-  checkbox.disabled?lockExplanation(o,false):'',uiPrefs.language);checkbox.closest('label').title=checkbox.title;
+  '',uiPrefs.language);checkbox.closest('label').title=checkbox.title;
 }
 function setupSettings(){
  const fillEnabled=$('new-fill-enabled');
  if(fillEnabled)fillEnabled.onchange=()=>{
-  if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);if(!mixedSpatialSelection()&&spatialSelectionIds().length===1&&o&&!spatialIsLocked(o.id)&&spatialFillable(o.type))update(()=>{o.fillEnabled=fillEnabled.checked;});syncSelectedObjectFillControls();return;}
+  if(in3D()){const o=spatialSelected?.document===doc&&doc.scene3d?.geometry?.find(o=>o.id===spatialSelected.id);if(!mixedSpatialSelection()&&spatialSelectionIds().length===1&&o&&spatialFillable(o.type))update(()=>{o.fillEnabled=fillEnabled.checked;});syncSelectedObjectFillControls();return;}
   const objects=activeSelection(),o=!in3D()&&!selectedSlider&&objects.length===1?objects[0]:null;
-  if(!o||!fillableClosedShape(o,{object:id=>get(doc,id)})||objectEffectivelyLocked(o.id)){
+  if(!o||!fillableClosedShape(o,{object:id=>get(doc,id)})){
    syncSelectedObjectFillControls();return;
   }
   const enabled=fillEnabled.checked;
   if(!update(()=>{
    const live=get(doc,o.id);
    if(!live)throw Error('The selection has changed. Select the objects again.');
-   if(objectEffectivelyLocked(o.id))throw Error(lockExplanation(live,false));
    live.style.fillEnabled=enabled;
    if(live.type==='ellipse')live.ellipseFilled=enabled;
   }))syncSelectedObjectFillControls();
@@ -4930,7 +4935,7 @@ function asTikz(){
   }else if(o.type==='regularPolygon'&&p.length===2&&p.every(Boolean)){
    const vertices=regularPolygonVertices(p[0],p[1],o.sides);if(vertices.length)lines.push(`\\draw[${style},${fillOpts.slice(1)}] ${vertices.map(texPoint).join(' -- ')} -- cycle;`);
   }else if(o.type==='bezier'&&p.length===4&&p.every(Boolean)){
-   lines.push(`\\draw[${style}${o.closed?fillOpts:''}] ${texPoint(p[0])} .. controls ${texPoint(p[1])} and ${texPoint(p[2])} .. ${texPoint(p[3])}${o.closed?' -- cycle':''};`);
+   lines.push(`\\draw[${style}${o.closed?fillOpts:''}] ${texPoint(p[0])} .. controls ${texPoint(p[1])} and ${texPoint(p[2])} .. ${texPoint(p[3])}${o.closed?` .. controls ${texPoint(bezierClosure(p)[1])} and ${texPoint(bezierClosure(p)[2])} .. ${texPoint(p[0])} -- cycle`:''};`);
   }else if(o.type==='angle'&&p.length===3&&p.every(Boolean)){
    // TikZ pic angle annotation: 3-point geometry is preserved but physical screen radius is approximated.
    const [a,b,c]=p,r=26/48,one=Math.atan2(a[1]-b[1],a[0]-b[0]),two=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=(two-one+Math.PI*2)%(Math.PI*2);if(d>Math.PI)d-=2*Math.PI;

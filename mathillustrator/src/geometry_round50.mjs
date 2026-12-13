@@ -1,3 +1,4 @@
+import {bezierSegments,sampleBezier} from './bezier_closure.mjs';
 import {planarPlotAdmits} from './region_condition.mjs?cut=round1144';
 
 
@@ -330,8 +331,14 @@ function unrestrictedCrossings(first,second,resolver,count){
   // tracked continuously; this remains an explicit follow-up audit item.
   return roots.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
  };
- if(la&&second.type==='bezier')return bezierLineCrossings(resolver.points(second),la);
- if(lb&&first.type==='bezier')return bezierLineCrossings(resolver.points(first),lb);
+ const closedBezierLineCrossings=(o,line)=>{
+  const p=resolver.points(o);if(p.length!==4||!p.every(coord))return [];
+  if(o.closed!==true)return bezierLineCrossings(p,line);
+  const roots=bezierSegments(p,true).flatMap(segment=>bezierLineCrossings(segment,line));
+  return roots.filter((p,i)=>!roots.slice(0,i).some(q=>norm(sub(p,q))<=distanceEpsilon(...p,...q))).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ };
+ if(la&&second.type==='bezier')return closedBezierLineCrossings(second,la);
+ if(lb&&first.type==='bezier')return closedBezierLineCrossings(first,lb);
  if(la)return curveAgainstLine(second,la);
  if(lb)return curveAgainstLine(first,lb);
  const edgeTypes=new Set(['polyline','polygon','regularPolygon','rectangle','parallelogram']);
@@ -477,7 +484,7 @@ export function r50SourceShape(o,resolver,count=120,pathCache=null){if(!o)return
  }
  if(o.type==='bezier'){
   const p=resolver.points(o);if(p.length!==4||!p.every(coord))return [];
-  return Array.from({length:count+1},(_,i)=>{const t=i/count,s=1-t;return add(add(mul(p[0],s*s*s),mul(p[1],3*s*s*t)),add(mul(p[2],3*s*t*t),mul(p[3],t*t*t)));});
+  return sampleBezier(p,count,o.closed===true);
  }
  // Match the renderer's Catmull–Rom spline, not its control polygon.
  // A transformed spline must follow the visible cubic curves (including the

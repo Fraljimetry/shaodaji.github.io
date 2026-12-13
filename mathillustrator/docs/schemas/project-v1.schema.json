@@ -2696,6 +2696,9 @@
             "maxLength": 400
           }
         },
+        "closed": {
+          "type": "boolean"
+        },
         "refs": {
           "type": "array",
           "minItems": 1,

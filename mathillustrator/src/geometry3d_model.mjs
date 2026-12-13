@@ -99,6 +99,7 @@ export function validateGeometry3D(objects,dependencyNames=null,values={}){
  for(const o of objects){
   if(!o||!validId(o.id)||ids.has(o.id)||!GEOMETRY3D_TYPES.includes(o.type))throw Error('Invalid spatial geometry object.');
   ids.add(o.id);
+  if(o.closed!==undefined&&(o.type!=='bezier'||typeof o.closed!=='boolean'))throw Error('Invalid spatial Bézier closure flag.');
   if(o.type==='triangleCenter'?!SPATIAL_CENTER_KINDS.includes(o.centerKind):o.centerKind!==undefined)throw Error('Invalid triangle center kind.');
   if(o.solidKind!==undefined&&(o.type!=='regularSolid'||o.transform!==undefined||!['tetrahedron','cube','octahedron','dodecahedron','icosahedron'].includes(o.solidKind)))throw Error('Invalid regular solid kind.');
   if(o.name!==undefined&&(!xmlTextSafe(o.name)||!o.name.trim()||o.name.length>MAX_OBJECT_NAME_LENGTH))throw Error('Invalid spatial object name.');
@@ -191,7 +192,7 @@ export function resolveGeometry3D(objects,values={},dependencyNames=null,plots=[
      if(['circularArc','ellipse','parabola','hyperbola'].includes(o.type))result=spatialConic(o.type,points);
      else if((Object.hasOwn(spatialSolidArity,o.type)||['triangle','polygon','plane','circle','sphere','polyline','bezier','spline','closedSpline'].includes(o.type)))result=resolveSpatialConstruction(o.type,points);
      else {const [a,b]=points,delta=b.map((v,i)=>v-a[i]),length=Math.hypot(...delta);if(length)result={a,b,d:delta.map(v=>v/length),length,domain:o.type==='line'?'infinite':o.type==='ray'?'ray':'segment'};}
-     if(result)result={...result,definingPoints:points};
+     if(result)result={...result,definingPoints:points,...(o.type==='bezier'?{closed:o.closed??shape.closed??false}:{})};
     }
    }
    resolved.set(id,result);continue;
@@ -256,7 +257,7 @@ export function resolveGeometry3D(objects,values={},dependencyNames=null,plots=[
   if(o.type==='polygon'&&o.sides!==undefined){resolved.set(id,spatialRegularPolygon(points,o.sides));continue;}
   if(o.type==='segment'&&o.length!==undefined){const delta=b.map((v,i)=>v-a[i]),n=Math.hypot(...delta);const d=n?delta.map(v=>v/n):null,end=d&&a.map((v,i)=>v+d[i]*o.length);resolved.set(id,end&&safeCoord3D(end)&&end.some((v,i)=>v!==a[i])?{a:[...a],b:end,d,length:o.length,domain:'segment',definingPoints:[[...a],end]}:null);continue;}
   if(['circularArc','ellipse','parabola','hyperbola'].includes(o.type)){resolved.set(id,spatialConic(o.type,points));continue;}
-  if((Object.hasOwn(spatialSolidArity,o.type)||['triangle','polygon','plane','circle','sphere','polyline','bezier','spline','closedSpline'].includes(o.type))){resolved.set(id,resolveSpatialConstruction(o.type,points,o.solidKind));continue;}
+  if((Object.hasOwn(spatialSolidArity,o.type)||['triangle','polygon','plane','circle','sphere','polyline','bezier','spline','closedSpline'].includes(o.type))){const shape=resolveSpatialConstruction(o.type,points,o.solidKind);resolved.set(id,shape&&o.type==='bezier'?{...shape,closed:o.closed===true}:shape);continue;}
   if(o.type==='angleMeasurement'){
    const value=spatialAngle(a,b,points[2]);
    resolved.set(id,value===null?null:{value});continue;

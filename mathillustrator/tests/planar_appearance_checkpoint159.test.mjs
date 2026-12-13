@@ -8,7 +8,7 @@ test('all planar types share single and bulk appearance eligibility',()=>{
    const o={id:'o',type,colorRange};
    for(const property of ['stroke','fill','width','opacity','pointSize','pointShape','linePattern']){
     assert.equal(compatibleObjects([o],property).length,Number(planarAppearanceApplicable(o,property)),`${type} ${property}`);
-    assert.equal(compatibleObjects([{...o,locked:true}],property).length,0);
+    assert.equal(compatibleObjects([{...o,locked:true}],property).length,Number(planarAppearanceApplicable(o,property)));
    }
   }
  }

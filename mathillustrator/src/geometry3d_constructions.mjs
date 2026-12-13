@@ -1,3 +1,4 @@
+import {bezierSegments} from './bezier_closure.mjs';
 import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round1144';
 import {spatialSolid,spatialSolidArity,curvedSolidPaths} from './geometry3d_solids.mjs?cut=round1144';
 // Pure spatial construction kernels and world-space outlines.
@@ -176,7 +177,7 @@ export function spatialConstructionPaths(type,shape,bounds,camera){
   const p=shape.definingPoints,n=p.length;
   if(type==='polyline')return [p.map(v=>[...v])];
   const cubic=(a,b,c,d,t)=>a.map((v,i)=>{const u=1-t;return u*u*u*v+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i];});
-  if(type==='bezier')return [sampled(t=>cubic(...p,t),0,1,32)];
+  if(type==='bezier')return [bezierSegments(p,shape.closed===true).flatMap((segment,i)=>sampled(t=>cubic(...segment,t),0,1,32).slice(i?1:0))];
   const closed=type==='closedSpline',at=i=>p[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))],path=[];
   for(let i=0;i<(closed?n:n-1);i++){
    const a=at(i),d=at(i+1),b=add(a,scale(sub(d,at(i-1)),1/6)),c=sub(d,scale(sub(at(i+2),a),1/6));

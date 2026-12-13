@@ -17,7 +17,16 @@ with sync_playwright() as pw:
         def check():
             expect(page.locator('#properties .construction-expression-editor')).to_have_count(1)
             expect(page.locator('#properties .construction-expression-editor')).to_have_attribute('readonly','')
-            assert page.locator('#properties input:not([readonly]):not([disabled]),#properties select:not([disabled]),#properties button:not([disabled])').count()==0
+            expect(page.locator('#properties [data-property-label="Name"] input')).to_have_attribute('readonly','')
+            opacity=page.locator('#properties [data-property-label="Opacity"] input')
+            expect(opacity).to_be_editable()
+            opacity.fill('0.42');opacity.press('Tab')
+            expect(opacity).to_have_value('0.42')
+            state=json.loads(page.evaluate('window.__round36Snapshot()'))
+            if page.locator('#scene3d-enable').is_checked():
+                assert any(o.get('opacity')==0.42 for o in state['scene3d']['geometry'])
+            else:
+                assert any(o.get('style',{}).get('opacity')==0.42 for o in state['objects'])
         load();page.locator(f'#objects [data-id="{a["id"]}"] .object-label').click();check()
         page.locator('#scene3d-enable').check()
         doc=json.loads(page.evaluate('window.__round36Snapshot()'))
