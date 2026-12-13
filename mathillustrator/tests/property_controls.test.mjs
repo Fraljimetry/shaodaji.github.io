@@ -4,7 +4,8 @@ import {createPropertyControls,numericExpression,rangeHint,appearanceCapabilitie
 
 class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.listeners={};this.attributes={};this.classList={contains:()=>false,add:()=>{}};}
- append(...children){this.children.push(...children);}
+ append(...children){this.children.push(...children);for(const child of children)if(child instanceof Element)child.parentElement=this;}
+ closest(tag){return this.tagName===tag?this:this.parentElement?.closest(tag);}
  setAttribute(key,value){this.attributes[key]=value;}
  addEventListener(key,fn){const previous=this.listeners[key];this.listeners[key]=previous?(event)=>{previous(event);fn(event);}:fn;}
 }
@@ -107,4 +108,25 @@ test('idle precision fields compact synchronized values but retain full precisio
  const {controls,root}=fixture();let commits=0;const input=controls.field(root,'Parameter',1,'number',()=>{commits++;},{precision:true});
  input.listeners['properties-synced']({detail:{value:String(Math.PI)}});assert.equal(input.value,'3.141593');
  input.listeners.focus();assert.equal(input.value,String(Math.PI));input.onchange();assert.equal(commits,0);
+});
+
+test('planar drawing region starts unbounded, commits partial bounds and clears independently',()=>{
+ const {controls,root,messages}=fixture();const edits=[];
+ controls.drawingRegion(root,{}, {dimension:2,parseBound:numericExpression,commit:v=>edits.push(v)});
+ const inputs=root.children[0].children.slice(0,4).map(label=>label.children[0]);
+ const enter={key:'Enter',isComposing:false,preventDefault(){},stopPropagation(){}};
+ assert.deepEqual(inputs.map(i=>i.value),['','','','']);
+ assert.deepEqual(inputs.map(i=>i.placeholder),['−∞','+∞','−∞','+∞']);
+ inputs[0].value='-2*pi';inputs[0].listeners.keydown(enter);assert.deepEqual(edits.at(-1),{xMin:-2*Math.PI});
+ inputs[1].value='-10';inputs[1].listeners.keydown(enter);assert.equal(messages.length,1);assert.equal(inputs[1].value,'');
+ inputs[3].value='4';inputs[3].listeners.keydown(enter);assert.deepEqual(edits.at(-1),{xMin:-2*Math.PI,yMax:4});
+ inputs[0].value='';inputs[0].listeners.keydown(enter);assert.deepEqual(edits.at(-1),{yMax:4});
+ inputs[3].value='';inputs[3].listeners.keydown(enter);assert.deepEqual(edits.at(-1),{});
+ const radius=root.children[0].children[4].children[0].children[0];radius.value='2';radius.listeners.keydown(enter);assert.deepEqual(edits.at(-1),{xMin:-2,xMax:2,yMin:-2,yMax:2});
+});
+test('spatial drawing region and parameter intervals still reject blank bounds',()=>{
+ const {controls,root,messages}=fixture();const edits=[];
+ controls.drawingRegion(root,{xMin:-1,xMax:1,yMin:-1,yMax:1,zMin:-1,zMax:1},{dimension:3,parseBound:numericExpression,commit:v=>edits.push(v)});
+ const input=root.children[0].children[0].children[0];input.value='';input.listeners.keydown({key:'Enter',isComposing:false,preventDefault(){},stopPropagation(){}});
+ assert.equal(input.value,'-1');assert.equal(edits.length,0);assert.equal(messages.length,1);
 });

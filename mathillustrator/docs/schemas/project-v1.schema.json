@@ -557,12 +557,6 @@
         },
         "region": {
           "type": "object",
-          "required": [
-            "xMin",
-            "xMax",
-            "yMin",
-            "yMax"
-          ],
           "additionalProperties": false,
           "properties": {
             "xMin": {
@@ -585,7 +579,8 @@
               "minimum": -1000000,
               "maximum": 1000000
             }
-          }
+          },
+          "description": "Optional planar coordinate bounds; omitted coordinates are unrestricted. Supplied bounds must be finite; runtime validates ascending pairs."
         },
         "density": {
           "type": "integer",
@@ -1425,7 +1420,6 @@
             "required": [
               "xExpr",
               "yExpr",
-              "region",
               "density",
               "normalized"
             ]
@@ -1441,28 +1435,7 @@
           },
           "then": {
             "required": [
-              "expr",
-              "region"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "implicit"
-              },
-              "colorRange": {
-                "const": true
-              }
-            },
-            "required": [
-              "colorRange"
-            ]
-          },
-          "then": {
-            "required": [
-              "region"
+              "expr"
             ]
           }
         },

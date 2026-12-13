@@ -1330,6 +1330,7 @@ const zh=Object.freeze({
  "Enter a positive half-range to set ±R along every axis.": "输入正半宽 R，把每个坐标轴设为 ±R。",
  "Strict condition, e.g. x^2+y^2<4. Press Enter to apply; empty means unrestricted.": "例如 x^2+y^2<4；按 Enter 应用，留空则无限制。",
  "Double-click this label to fill symmetric ranges for all axes; Enter to redraw.": "双击标签设置所有坐标轴的对称范围；按 Enter 重绘。",
+ "Leave empty for no bound. Press Enter to apply.": "留空表示无边界。按 Enter 应用。",
  "Finite arithmetic expression; min must be less than max.": "请输入有限算术表达式；下界必须小于上界。",
  "Finite expression; min must be less than max.": "请输入有限表达式；下界必须小于上界。",
  "This color scheme uses automatic colors.": "此配色方案使用自动颜色。",

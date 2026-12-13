@@ -273,6 +273,29 @@ export function validatePlotRegion(r){
  if(!r||typeof r!=='object'||!['xMin','xMax','yMin','yMax'].every(k=>valid(r[k])&&Math.abs(r[k])<=1e6)||r.xMin>=r.xMax||r.yMin>=r.yMax)throw Error('Region needs ascending finite x and y ranges within ±1,000,000.');
  return r;
 }
+/** Stored planar restrictions omit unbounded coordinates; samplers still require finite boxes. */
+export function validatePlanarBounds(bounds){
+ if(bounds===undefined)return bounds;
+ if(!bounds||typeof bounds!=='object'||Array.isArray(bounds))throw Error('Invalid planar bounds.');
+ for(const key of ['xMin','xMax','yMin','yMax']){
+  const value=bounds[key];
+  if(value!==undefined&&(!valid(value)||Math.abs(value)>1e6))throw Error('Planar bounds must be finite within ±1,000,000 or omitted.');
+ }
+ for(const axis of ['x','y'])if(bounds[axis+'Min']!==undefined&&bounds[axis+'Max']!==undefined&&bounds[axis+'Min']>=bounds[axis+'Max'])throw Error('Planar bounds must be ascending.');
+ return bounds;
+}
+/** Intersect stored restrictions with a finite sampling window; null means no visible area. */
+export function resolvePlanarSamplingRegion(bounds,window){
+ validatePlanarBounds(bounds);validatePlotRegion(window);
+ const region={};
+ for(const axis of ['x','y']){
+  const lo=axis+'Min',hi=axis+'Max';
+  region[lo]=Math.max(window[lo],bounds?.[lo]??-Infinity);
+  region[hi]=Math.min(window[hi],bounds?.[hi]??Infinity);
+  if(region[lo]>=region[hi])return null;
+ }
+ return region;
+}
 /** Finite region, uniform world-space samples. Invisible/undefined vectors leave gaps. */
 export function sampleVectorField(fn,region,{density=12,normalized=false,maxEvaluations=80000}={}){
  validatePlotRegion(region);

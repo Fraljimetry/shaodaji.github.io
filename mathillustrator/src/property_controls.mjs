@@ -131,12 +131,18 @@ function vectorOptions(root,object,edit,max){
  propertyCheck(pair,'Normalize lengths',object.normalized,v=>edit(live=>{live.normalized=v;}));
  field(pair,'Density',object.density,'number',v=>edit(live=>{live.density=v;}),{min:3,max,step:1});
 }
-function boundsFields(container,keys,bounds){
- const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};input.inputMode='text';input.dataset.acceptedBound=String(bounds[key]);inputs[key]=input;}return inputs;
+function boundsFields(container,keys,bounds,optional=false){
+ const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:optional?'Leave empty for no bound. Press Enter to apply.':'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};input.inputMode='text';input.dataset.acceptedBound=String(bounds[key]??'');if(optional)input.placeholder=key.endsWith('Min')?'−∞':'+∞';inputs[key]=input;}return inputs;
 }
-function commitBounds(inputs,parseBound,commit){
- try{const values=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,parseBound(input.value)]));for(const key of Object.keys(values).filter(k=>k.endsWith('Min')))if(!(values[key]<values[key.replace(/Min$/,'Max')]))throw Error('Finite arithmetic expression; min must be less than max.');if(Object.entries(values).every(([key,value])=>value===Number(inputs[key].dataset.acceptedBound))){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}if(commit(values)===false){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]);input.dataset.acceptedBound=input.value;}}
- catch(error){notice(error.message);for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;}
+function commitBounds(inputs,parseBound,commit,optional=false){
+ const restore=()=>{for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;};
+ try{
+  const values={};for(const [key,input] of Object.entries(inputs)){if(optional&&!input.value.trim())continue;values[key]=parseBound(input.value);}
+  for(const key of Object.keys(values).filter(k=>k.endsWith('Min'))){const max=values[key.replace(/Min$/,'Max')];if(max!==undefined&&!(values[key]<max))throw Error('Finite arithmetic expression; min must be less than max.');}
+  const unchanged=Object.entries(inputs).every(([key,input])=>values[key]=== (input.dataset.acceptedBound===''?undefined:Number(input.dataset.acceptedBound)));
+  if(unchanged||commit(values)===false){restore();return;}
+  for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]??'');input.dataset.acceptedBound=input.value;}
+ }catch(error){notice(error.message);restore();}
 }
 function parameterRanges(root,keys,object,parseBound,edit){
  const grid=document.createElement('div');grid.className='parametric-range-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Parameter ranges');root.append(grid);
@@ -146,8 +152,8 @@ function parameterRanges(root,keys,object,parseBound,edit){
 }
 function drawingRegion(root,bounds,{dimension,parseBound,commit,conditionValue,conditionCommit,disabled=false}){
  const block=document.createElement('div');block.className='plot-region-editor';block.setAttribute('role','group');block.setAttribute('aria-label','Drawing region');
- const keys=(dimension===3?['x','y','z']:['x','y']).flatMap(axis=>[axis+'Min',axis+'Max']);const inputs=boundsFields(block,keys,bounds);
- installPlotRegionKeys(block,inputs,()=>commitBounds(inputs,parseBound,commit),{dimension,parseBound,conditionValue,conditionCommit});
+ const keys=(dimension===3?['x','y','z']:['x','y']).flatMap(axis=>[axis+'Min',axis+'Max']);const inputs=boundsFields(block,keys,bounds,dimension===2);
+ installPlotRegionKeys(block,inputs,()=>commitBounds(inputs,parseBound,commit,dimension===2),{dimension,parseBound,conditionValue,conditionCommit});
  if(disabled)for(const input of block.querySelectorAll('input'))input.disabled=true;root.append(block);
 }
 function colorControls(slot,{label,value,scope,property,disabled,apply}){

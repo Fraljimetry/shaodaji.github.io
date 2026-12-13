@@ -88,8 +88,8 @@ export function segmentInRegion(condition,start,end){
 
 /** Conservative clipping of sampled planar polylines. No bridge across rejected probes. */
 export function restrictPlanarSegments(segments,unproject,bounds,condition){
- if(!bounds&&!condition)return segments;
- const inside=p=>{const [x,y]=unproject(...p);return Number.isFinite(x)&&Number.isFinite(y)&&(!bounds||(x>=bounds.xMin&&x<=bounds.xMax&&y>=bounds.yMin&&y<=bounds.yMax))&&inRegion(condition,x,y);};
+ if(!condition&&!['xMin','xMax','yMin','yMax'].some(k=>bounds?.[k]!==undefined))return segments;
+ const inside=p=>{const [x,y]=unproject(...p);return Number.isFinite(x)&&Number.isFinite(y)&&(!bounds||(x>=(bounds.xMin??-Infinity)&&x<=(bounds.xMax??Infinity)&&y>=(bounds.yMin??-Infinity)&&y<=(bounds.yMax??Infinity)))&&inRegion(condition,x,y);};
  const out=[];for(const segment of segments){let run=[];const flush=()=>{if(run.length>1)out.push(run);run=[];};
  for(let i=1;i<segment.length;i++){const a=segment[i-1],b=segment[i];
  // Subdivide only when a restriction is active, retaining the original
@@ -104,6 +104,6 @@ export function planarPlotAdmits(plot,point){
  if(!point||!point.every(Number.isFinite))return false;
  if(!['function','parametric','implicit'].includes(plot?.type))return true;
  const [x,y]=point,b=plot.region;
- if(b&&(x<b.xMin||x>b.xMax||y<b.yMin||y>b.yMax))return false;
+ if(b&&(x<(b.xMin??-Infinity)||x>(b.xMax??Infinity)||y<(b.yMin??-Infinity)||y>(b.yMax??Infinity)))return false;
  return inRegion(compileRegionCondition(plot.regionCondition,2),x,y);
 }

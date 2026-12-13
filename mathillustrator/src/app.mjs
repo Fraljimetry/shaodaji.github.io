@@ -37,7 +37,7 @@ import {clipRay,smoothCurveSvg,freehandCurveSvg,smoothPath,closeFreehandStroke,n
 import {importTikzCd,exportTikzCd} from './diagram.mjs?cut=round1206';
 import {sampleExplicitPlot,plotPath} from './plot.mjs?cut=round1144';
 import {newScene3D,add3DPlot,parse3D,project3DScene,create3DProjectionTask,set3DFixRegion,parse3DRangeExpression,rampColor,makeCamera,scene3DBounds,spatialPlotParameterNames,remapSpatialPlot} from './plot3d.mjs?cut=round1206';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression,renameCurveParameter,validatePlotRegion,validatePlanarBounds,resolvePlanarSamplingRegion,sampleVectorField,sampleDomainColors,MAX_DOMAIN_RESOLUTION,MAX_DOMAIN_PIXELS,sampleParametricPlot,sampleImplicitPlot,sampleImplicitColors,DOMAIN_COLOR_SCHEMES,IMPLICIT_COLOR_SCHEMES} from './plot_modes.mjs?cut=round1144';
 import {mathReady,mathMetrics,renderLatexSvg,validateLatexInput,automaticMathLabel,pointLabelRenderMode,newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round1144';
 import {localizeUI,translated,translatedGeneratedPlotName,translatedInputHint} from './i18n.mjs?cut=reference01';
 import {compareAndWrite,coordinateSave} from './storage.mjs?cut=round1144';
@@ -861,7 +861,8 @@ function geometryLabelAnchor(o,resolver){
   return visibleLabelAnchor([path.map(p=>p?.length===2?project(p):null)]);
  }
  if(o.type==='vectorField'||isRasterPlot(o)){
-  const a=project([o.region.xMin,o.region.yMax]),b=project([o.region.xMax,o.region.yMin]);
+  const region=planarRenderRegion(o);if(!region)return null;
+  const a=project([region.xMin,region.yMax]),b=project([region.xMax,region.yMin]);
   const left=Math.max(0,a[0]),right=Math.min(size.w,b[0]),top=Math.max(0,a[1]),bottom=Math.min(size.h,b[1]);
   return left<=right&&top<=bottom?[(left+right)/2,(top+bottom)/2]:null;
  }
@@ -1005,6 +1006,12 @@ function rasterPlotUri(result){
 function rasterRegionImage(region,uri,opacity){
  const a=project([region.xMin,region.yMax]),b=project([region.xMax,region.yMin]);
  return el('image',{x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1],href:uri,opacity,preserveAspectRatio:'none'});
+}
+function planarRenderRegion(o){
+ const b=o.region;
+ // Preserve the sampling grid and color normalization of existing fully bounded plots.
+ if(b&&["xMin","xMax","yMin","yMax"].every(k=>Number.isFinite(b[k])))return b;
+ return resolvePlanarSamplingRegion(b,visiblePlotRegion());
 }
 function visiblePlotRegion(){
  const a=unproject(0,size.h),b=unproject(size.w,0);
@@ -1213,7 +1220,8 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    }
   }
  }else if(o.type==='implicit'&&o.colorRange===true){
-  const region=o.region,parameters=functionSliderParameters(doc),condition=compileRegionCondition(o.regionCondition,2);
+  const region=planarRenderRegion(o);if(!region)return;
+  const parameters=functionSliderParameters(doc),condition=compileRegionCondition(o.regionCondition,2);
   const key=plotArtifactKey(o,parameters,doc.settings,view,size,MAX_DOMAIN_PIXELS);
   const {content:uri,limited}=plotCache.get(key,()=>{
    const result=sampleImplicitColors(parseImplicit(o.expr,parameters),region,{resolution:o.resolution??768,mode:o.colorMode??'range',maxEvaluations:MAX_DOMAIN_PIXELS,includes:(x,y)=>inRegion(condition,x,y)});
@@ -1228,7 +1236,8 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
   item=mk('path',{d:path,fill:'none'});
 
  }else if(o.type==='vectorField'){
-  const region=o.region,condition=compileRegionCondition(o.regionCondition,2),options={density:o.density,normalized:o.normalized,maxEvaluations:doc.settings.plotBudget};
+  const region=planarRenderRegion(o);if(!region)return;
+  const condition=compileRegionCondition(o.regionCondition,2),options={density:o.density,normalized:o.normalized,maxEvaluations:doc.settings.plotBudget};
   const result=sampleVectorField(parseVectorField(o.xExpr,o.yExpr,functionSliderParameters(doc)),region,options);
   if(result.limited)plotLimitedInScene=true;
   const colored=o.colorRange===true,pattern=o.style.linePattern;
@@ -1250,7 +1259,8 @@ function renderObject(svg,o,resolver,exporting=false,labelPositions=null,morphis
    item.append(shaft,el('polygon',{class:'field-arrowhead',points:[b,arrow.left,arrow.right].map(p=>p.join(',')).join(' '),fill:color,stroke:'none','pointer-events':'none'}));
   }
  }else if(o.type==='domainColoring'){
-  const region=o.region,condition=compileRegionCondition(o.regionCondition,2),key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
+  const region=planarRenderRegion(o);if(!region)return;
+  const condition=compileRegionCondition(o.regionCondition,2),key=plotArtifactKey(o,functionSliderParameters(doc),doc.settings,view,size,MAX_DOMAIN_PIXELS);
   const {content:uri,limited}=plotCache.get(key,()=>{
    const result=sampleDomainColors(parseComplexExpression(o.expr,functionSliderParameters(doc)),region,{resolution:o.resolution??768,mode:o.colorMode??'phase-modulus',maxEvaluations:MAX_DOMAIN_PIXELS});
    if(result.limited)return {content:'',limited:true};
@@ -3255,7 +3265,7 @@ function renderPropertiesContent(){
   field(root,'F(z)',o.expr,'text',v=>edit(live=>{parseComplexExpression(v,functionSliderParameters(doc));live.expr=v;}));
  }
  if(plotCapability(o).region){
-  drawingRegion(root,o.region??visiblePlotRegion(),{dimension:2,parseBound:parse2DRegionBound,disabled:!plotState(o).regionEnabled,conditionValue:o.regionCondition,commit:region=>edit(live=>{live.region=validatePlotRegion(region);}),conditionCommit:value=>edit(live=>{live.regionCondition=value;})});
+  drawingRegion(root,o.region??{},{dimension:2,parseBound:parse2DRegionBound,disabled:!plotState(o).regionEnabled,conditionValue:o.regionCondition,commit:region=>edit(live=>{live.region=validatePlanarBounds(region);}),conditionCommit:value=>edit(live=>{live.regionCondition=value;})});
  }
 
  if(o.type==='vectorField')vectorOptions(root,o,edit,plotCapability(o).densityMax);
@@ -3290,7 +3300,7 @@ function renderPropertiesContent(){
  opacityControl(styleSlot('opacity'),o.style.opacity,v=>edit(live=>{live.style.opacity=v;}));
  if(planarAppearanceApplicable(o,'width',id=>get(doc,id)))widthControl(styleSlot('width'),o.style.width,v=>edit(live=>{live.style.width=v;}),100);
  if(supportsRange){
-  propertyCheck(styleSlot('color-range'),'Color range',o.colorRange,checked=>{const ok=edit(live=>{if(live.type==='implicit'&&checked&&!live.region)live.region=validatePlotRegion(visiblePlotRegion());live.colorRange=checked;});if(ok!==false){if(o.type==='implicit')renderProperties();else{picker.disabled=checked;picker.parentElement.title=swatches.title=translated(checked?'This color scheme uses automatic colors.':'',uiPrefs.language);for(const button of swatches.querySelectorAll('button'))button.disabled=checked;}}return ok;});
+  propertyCheck(styleSlot('color-range'),'Color range',o.colorRange,checked=>{const ok=edit(live=>{live.colorRange=checked;});if(ok!==false){if(o.type==='implicit')renderProperties();else{picker.disabled=checked;picker.parentElement.title=swatches.title=translated(checked?'This color scheme uses automatic colors.':'',uiPrefs.language);for(const button of swatches.querySelectorAll('button'))button.disabled=checked;}}return ok;});
  }
  if(appearance.size)field(styleSlot('pointsize'),'Size',o.style.pointSize??doc.settings.pointSize,'number',v=>edit(live=>{if(!finite(v)||v<1||v>100)throw Error('Point size must be 1–100.');live.style.pointSize=v;}),{step:1,min:1,max:100});
  finishAppearance();
@@ -5532,12 +5542,12 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
    else if(mode==='implicit'){parseImplicit(value,functionSliderParameters(doc));curve=append(doc,{type:'implicit',expr:value});}
    else if(mode==='vectorField'||mode==='domainColoring'){
     if(mode==='vectorField')parseVectorField(value,y,functionSliderParameters(doc));else parseComplexExpression(value,functionSliderParameters(doc));
-    // The first region is a snapshot of the visible canvas, not a moving viewport.
+    // The viewport determines initial raster resolution, not stored spatial restrictions.
     const region=validatePlotRegion(visiblePlotRegion());
     if(mode==='domainColoring'&&doc.settings.plotBudget<1000000){doc.settings.plotBudget=1000000;raisedDomainBudget=true;}
     const aspect=(region.yMax-region.yMin)/(region.xMax-region.xMin);
     const resolution=mode==='domainColoring'?Math.min(768,Math.max(32,Math.floor(Math.sqrt(900000/aspect)/16)*16)):0;
-    curve=mode==='vectorField'?append(doc,{type:mode,xExpr:value,yExpr:y,region,density:12,normalized:false}):append(doc,{type:mode,expr:value,region,resolution,colorMode:'phase-modulus'});
+    curve=mode==='vectorField'?append(doc,{type:mode,xExpr:value,yExpr:y,density:12,normalized:false}):append(doc,{type:mode,expr:value,resolution,colorMode:'phase-modulus'});
    }else{
     const construction=/^(?:[A-Za-z][A-Za-z0-9_]*\s*=\s*\(|[A-Za-z][A-Za-z0-9_]*\s*\(x\)\s*=|(?:Segment|Arrow|Line|Circle|Ellipse|Rectangle|Parallelogram|Polygon|Polyline|Bezier|Angle|AngleBisector|Midpoint|Divide|Parallel|Perpendicular|Intersect|RegularPolygon|Morphism)\s*\()/i;
     if(construction.test(value))curve=command(doc,value);

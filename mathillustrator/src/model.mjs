@@ -12,7 +12,7 @@ import {planarPlotAdmits,compileRegionCondition} from './region_condition.mjs?cu
 import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round1144';
 import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round1206';
 import {newScene3D,validate3D} from './plot3d.mjs?cut=round1206';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlotRegion} from './plot_modes.mjs?cut=round1144';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlanarBounds} from './plot_modes.mjs?cut=round1144';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -850,7 +850,7 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   if(o.edgeOf!==undefined&&(o.type!=='segment'||typeof o.edgeOf!=='string'||!/^o[1-9]\d*$/.test(o.edgeOf)))throw Error('Invalid polygon edge owner.');
   if(o.edgeIndex!==undefined&&(o.type!=='segment'||!o.edgeOf||!Number.isInteger(o.edgeIndex)||o.edgeIndex<0||o.edgeIndex>99))throw Error('Invalid derived edge index.');
   if(o.type==='regularPolygon'&&(!Number.isInteger(o.sides)||o.sides<3||o.sides>100))throw Error('Regular polygon sides must be 3–100.');
-  if(['function','parametric'].includes(o.type)){if(o.region!==undefined)validatePlotRegion(o.region);compileRegionCondition(o.regionCondition,2);}
+  if(['function','parametric'].includes(o.type)){if(o.region!==undefined)validatePlanarBounds(o.region);compileRegionCondition(o.regionCondition,2);}
   if(o.type==='function'){if(typeof o.expr!=='string')throw Error('Invalid function expression.');parseExpression(o.expr,functionSliderParameters(d));}
 
  if(o.type==='parametric'){
@@ -869,11 +869,11 @@ export function validateDoc(raw,{requireDefined=[]}={}){
   if(o.colorRange!==undefined&&typeof o.colorRange!=='boolean')throw Error('Invalid implicit color range.');
   if(o.colorMode!==undefined&&!validPlotPalette(o))throw Error('Invalid implicit color scheme.');
   if(o.resolution!==undefined&&!validRasterResolution(o.resolution))throw Error('Invalid implicit resolution.');
-  if(o.colorRange===true||o.region!==undefined)validatePlotRegion(o.region);
+  validatePlanarBounds(o.region);
   compileRegionCondition(o.regionCondition,2);
  }
  if(['vectorField','domainColoring'].includes(o.type)){
-  validatePlotRegion(o.region);
+  validatePlanarBounds(o.region);
   compileRegionCondition(o.regionCondition,2);
   if(o.type==='vectorField'){
    if(typeof o.xExpr!=='string'||typeof o.yExpr!=='string')throw Error('Vector field requires two components.');

@@ -52,9 +52,11 @@ export function planarSamplingParameters(plot,parameters){
 /** Explicit sampling dependencies; appearance and selection are not sampling inputs. */
 export function plotArtifactKey(plot,parameters,settings,view,size,pixelBudget){
  parameters=planarSamplingParameters(plot,parameters);
+ const bounds=Object.fromEntries(['xMin','xMax','yMin','yMax'].filter(k=>plot.region?.[k]!==undefined).map(k=>[k,plot.region[k]]));
  if(plot.type==='domainColoring'||(plot.type==='implicit'&&plot.colorRange===true))return samplingKey([
-  plot.type==='implicit'?'implicit-color-range':'domainColoring',plot.expr,plot.region,plot.resolution??768,
-  plot.colorMode??(plot.type==='implicit'?'range':'phase-modulus'),plot.regionCondition||'',parameters,pixelBudget]);
- return samplingKey([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,plot.region,plot.regionCondition||'',
+  plot.type==='implicit'?'implicit-color-range':'domainColoring',plot.expr,bounds,plot.resolution??768,
+  plot.colorMode??(plot.type==='implicit'?'range':'phase-modulus'),plot.regionCondition||'',parameters,pixelBudget,
+  ['xMin','xMax','yMin','yMax'].every(k=>Number.isFinite(plot.region?.[k]))?null:[view.cx,view.cy,view.scale,size.w,size.h]]);
+ return samplingKey([plot.type,plot.expr,plot.xExpr,plot.yExpr,plot.parameter,plot.tMin,plot.tMax,plot.polar,plot.rExpr,bounds,plot.regionCondition||'',
   parameters,settings.plotQuality,settings.plotBudget,settings.implicitGrid,view.cx,view.cy,view.scale,size.w,size.h]);
 }
