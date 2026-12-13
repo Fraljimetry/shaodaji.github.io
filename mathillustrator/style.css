@@ -1387,6 +1387,8 @@ html.three-d .interface-check-grid .settings-2d-only{display:none!important;}
 .properties .shared-stroke-appearance .field{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;min-height:30px;margin:0;font-size:11px}
 .properties .shared-stroke-appearance input[type=color]{box-sizing:border-box;width:39px;min-width:39px;max-width:39px;height:29px;min-height:29px;padding:2px;margin:0}
 .properties .shared-stroke-appearance .color-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:min(100%,116px);margin:5px auto 0}
+/* Balance the two-row stroke palette against opacity, width and color range. */
+.properties .shared-stroke-appearance:has(>.shared-appearance-numbers>.style-opacity):has(>.shared-appearance-numbers>.style-width):has(>.shared-appearance-numbers>.style-color-range) > .style-stroke .color-swatches{margin-top:14px}
 .properties .shared-stroke-appearance .color-swatch{width:100%;min-width:0;max-width:20px;height:auto;min-height:0;aspect-ratio:1;justify-self:center}
 .properties .shared-appearance-numbers .field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,56px)}
 .properties .shared-appearance-numbers input[data-numeric-expression="true"]{box-sizing:border-box;width:100%;min-width:0;max-width:56px;height:29px;min-height:29px;margin:0;padding:4px 5px;text-align:right;font-variant-numeric:tabular-nums}
