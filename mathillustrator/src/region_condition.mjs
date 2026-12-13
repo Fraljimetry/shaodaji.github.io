@@ -60,7 +60,7 @@ export function clipConditionTriangle(triangle,condition){
   const [a,b,c]=t,ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);
   const probes=[ab,bc,ca],z=probes.map(p=>condition(...p));
   const all=[...values,...z],finite=all.every(Number.isFinite),scale=Math.max(...all.filter(Number.isFinite).map(Math.abs),Number.MIN_VALUE);
-  const norm=all.map(v=>v/scale),error=finite?Math.max(...z.map((v,i)=>Math.abs(norm[3+i]-(norm[i]+norm[(i+1)%3])*.5))):Infinity;
+  const norm=all.map(v=>v/scale),error=finite?Math.max(...z.map((_,i)=>Math.abs(norm[3+i]-(norm[i]+norm[(i+1)%3])*.5))):Infinity;
   const inside=all.map(v=>v>0),same=inside.every(v=>v===inside[0]);
   if(finite&&error<1e-12){out.push(...clipLinearTriangle(t,condition));return;}
   if(same&&finite&&Math.min(...norm.map(Math.abs))>error*4){if(inside[0])out.push(t);return;}

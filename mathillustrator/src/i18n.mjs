@@ -1563,7 +1563,6 @@ const zh=Object.freeze({
  "Value": "数值",
  "Show border": "显示边框",
  "Locked — unlock in the three-dot menu.": "已锁定 — 请在三点菜单中解锁。",
- "Locked (including dependencies)": "已锁定（包括依赖关系）",
  "Transformation amount": "变换参数",
  "Length expression": "长度表达式",
  "Angle (radians) expression": "角度（弧度）表达式",

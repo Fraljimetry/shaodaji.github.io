@@ -163,7 +163,6 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .object-tools{justify-content:flex-start}
 .object-tools #object-search-toggle{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:4px;min-width:30px}
 .object-tools #object-search{flex:1 1 90px;min-width:0;max-width:none;width:auto;margin:0}
-.object-tools label{margin-left:auto}
 .objects .object .object-menu-toggle{flex:0 0 28px;width:28px;height:30px;padding:0;display:grid;place-items:center;border-radius:5px;font-size:20px;line-height:1}
 .object-action-menu{position:fixed;z-index:40;display:grid;gap:2px;min-width:156px;padding:5px;background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:0 12px 35px #0003;border-radius:8px}
 .object-action-menu button{width:100%;border:0;display:block;text-align:left;padding:9px 10px;font-size:12px}
@@ -311,9 +310,6 @@ html[data-theme="dark"]{--accent:#81b8ec;--hover:#294967}
 .properties .style-controls-grid .style-width{grid-area:3 / 1 / 4 / 2}
 .properties .style-controls-grid .style-opacity{grid-area:3 / 2 / 4 / 3}
 .properties .style-controls-grid .style-pointsize{grid-area:4 / 1 / 5 / 2}
-.properties .style-controls-grid:not(:has(.style-fill)) .style-width{grid-area:2 / 1 / 3 / 2}
-.properties .style-controls-grid:not(:has(.style-fill)) .style-opacity{grid-area:2 / 2 / 3 / 3}
-.properties .style-controls-grid:not(:has(.style-fill)) .style-pointsize{grid-area:3 / 1 / 4 / 2}
 .properties .style-controls-grid .color-swatches{display:flex;flex-wrap:nowrap;gap:4px}
 @media(min-width:701px) and (pointer:fine), (min-width:701px) and (pointer:none), (min-width:1201px) and (hover:hover) and (pointer:fine){body>.floating-panel>.panelhead #left-collapse,body>.floating-panel>.panelhead #right-collapse{display:none}}
 
@@ -1476,3 +1472,18 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 .rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field > #export-width {margin:0;padding:4px 5px;}
 @media(max-width:360px){.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field:has(>#export-width){column-gap:6px;}}
 @media(max-width:700px),(pointer:coarse){.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .compact-settings-grid > .field > input[data-numeric-expression="true"],.rightpanel .settings-sections .controls :is(.section-body,.spatial-settings-subsection) > .field > #export-width{height:44px;min-height:44px;}}
+
+/* Endpoint flags align with their corresponding parameter bounds. */
+.properties>.parametric-range-grid>.check{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.25;min-width:0;margin:0;white-space:normal;overflow-wrap:anywhere;align-self:start}
+.properties>.parametric-range-grid>.check>input{flex:0 0 12px;width:12px;height:12px;min-width:12px;margin:0;padding:0}
+/* Keep two-coordinate constraints aligned even when translated angle labels wrap. */
+.properties>.spatial-constraint-grid{align-items:stretch}
+.properties>.spatial-constraint-grid>.field{overflow-wrap:anywhere}
+.properties>.spatial-constraint-grid>.field>input{margin-top:auto}
+
+/* LC02: measurement captions must not overlap their read-only values when
+   the inspector is narrowed. Keep the usual shared tracks at normal widths. */
+#properties{container-type:inline-size}
+@container (max-width:190px){
+ #properties>.measurement-field{grid-template-columns:minmax(0,1fr);row-gap:4px;overflow-wrap:normal;word-break:normal}
+}

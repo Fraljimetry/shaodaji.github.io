@@ -378,15 +378,13 @@ function normalizeLoadedBackground(){
  // Explicit saved colors are project data, even when they match the background.
 }
 function syncBackgroundButtons(){
- for(const id of ['background']){
-  const button=$(id);button.value=doc.settings.background;
-  button.style.setProperty('--canvas-swatch',doc.settings.background);
-  button.setAttribute('aria-pressed',String(isBlackCanvas()));
- }
+ const button=$('background');button.value=doc.settings.background;
+ button.style.setProperty('--canvas-swatch',doc.settings.background);
+ button.setAttribute('aria-pressed',String(isBlackCanvas()));
 }
 const in3D=()=>doc.settings.plot3dEnabled===true;
 let uiPrefs={language:'en',font:'system',autoPan:true,autoSpatialNavigation:false,selectionPreview:true,fast3DOrbit:true,sections:[],geometryGroups:[],spatialGeometryGroups:[],collapsed:{}};
-const {field, propertyChoice, propertyCheck, propertyName, lockedProperties, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl, appearanceGroup, labelEditor, coordinateGrid, coordinateInput, measurementField, expressionPrecision}=createPropertyControls({document,language:()=>uiPrefs.language,notice,appendColorSwatches});
+const {field, propertyChoice, propertyCheck, propertyName, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl, appearanceGroup, labelEditor, coordinateGrid, coordinateInput, measurementField, expressionPrecision}=createPropertyControls({document,language:()=>uiPrefs.language,notice,appendColorSwatches});
 function localizedConfirm(message){return window.confirm(translated(message,uiPrefs.language));}
 function localizedPrompt(message,initial){return window.prompt(translated(message,uiPrefs.language),initial);}
 function notice(msg){const e=$('toast');e.textContent=translated(msg,uiPrefs.language);e.classList.add('visible');clearTimeout(notice.timer);notice.timer=setTimeout(()=>e.classList.remove('visible'),3400);}
@@ -2872,17 +2870,20 @@ function renderProperties3D(root){
   }
   if(spatial.type==='triangleCenter'&&!spatial.transform)propertyChoice(root,'Center',SPATIAL_CENTER_KINDS.map(kind=>[kind,kind.startsWith('excenter')?'Excenter '+kind.at(-1):kind[0].toUpperCase()+kind.slice(1)]),spatial.centerKind,v=>edit(o=>{o.centerKind=v;}));
   if(spatialParameterizedTool(spatial.transform??spatial.type)&&spatial.transformParameterExpr===undefined)field(root,(spatial.transform??spatial.type)==='rotatedPoint'?'Angle (rad)':'Scale factor',spatial.transformParameter,'number',v=>edit(o=>{o.transformParameter=v;}),{precision:true});
+  const constraintFields=values=>{if(values.length!==2)return root;const group=document.createElement('div');group.className='compact-numeric-grid spatial-constraint-grid';root.append(group);return group;};
   if(spatial.type==='pointOnPlot'){const parent=doc.scene3d.plots.find(p=>p.id===spatial.plotId),labels=spatialPlotConstraintLabels(parent);
    measurementField(root,'Plot ID',spatial.plotId).value=String(spatial.plotId);
-   for(const [i,value] of spatial.parameters.entries())field(root,labels[i],value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!compileSpatialPlotPoint(doc.scene3d.plots.find(plot=>plot.id===o.plotId),spatialScalarValues())?.(p))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});
+   const fields=constraintFields(spatial.parameters);
+   for(const [i,value] of spatial.parameters.entries())field(fields,labels[i],value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!compileSpatialPlotPoint(doc.scene3d.plots.find(plot=>plot.id===o.plotId),spatialScalarValues())?.(p))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});
   }
   if(spatial.type==='pointOnObject'){
    const parent=doc.scene3d.geometry.find(o=>o.id===spatial.refs[0]);
    if(spatialSphereType(parent?.type)){
     const angles=sphereConstraintAngles(spatial.parameters);
-    for(const [i,value] of angles.entries())field(root,['Azimuth (rad)','Elevation (rad)'][i],value,'number',v=>edit(o=>{const a=sphereConstraintAngles(o.parameters);a[i]=v;const p=sphereConstraintDirection(...a);if(!p)throw Error('Invalid spherical angles.');o.parameters=p;}),{precision:true});
+    const fields=constraintFields(angles);
+    for(const [i,value] of angles.entries())field(fields,['Azimuth (rad)','Elevation (rad)'][i],value,'number',v=>edit(o=>{const a=sphereConstraintAngles(o.parameters);a[i]=v;const p=sphereConstraintDirection(...a);if(!p)throw Error('Invalid spherical angles.');o.parameters=p;}),{precision:true});
    }
-   else for(const [i,value] of spatial.parameters.entries())field(root,['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});
+   else {const fields=constraintFields(spatial.parameters);for(const [i,value] of spatial.parameters.entries())field(fields,['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle'].includes(parent?.type)?'Angle (rad)':spatialPlaneType(parent?.type)?['U','V'][i]:'Parameter',value,'number',v=>edit(o=>{const p=[...o.parameters];p[i]=v;if(!validSpatialConstraint(parent.type,p,o.frameNormal))throw Error('Invalid constraint parameter.');o.parameters=p;}),{precision:true});}
   }
   if(spatial.type==='polygon'&&!spatial.transform&&spatial.sides!==undefined)field(root,'Number of sides',spatial.sides,'number',v=>edit(o=>{if(!Number.isInteger(v)||v<3||v>100)throw Error('Regular polygon sides must be 3–100.');o.sides=v;}),{step:1,min:3,max:100});
   if(spatial.type==='regularSolid'&&!spatial.transform)propertyChoice(root,'Solid type',[['tetrahedron','Tetrahedron'],['cube','Cube'],['octahedron','Octahedron'],['dodecahedron','Dodecahedron'],['icosahedron','Icosahedron']],spatial.solidKind??'icosahedron',v=>edit(o=>{o.solidKind=v;}));
@@ -3244,13 +3245,13 @@ function renderPropertiesContent(){
   field(root,'x(t)',xText,'text',v=>change('x',v));
   field(root,'y(t)',yText,'text',v=>change('y',v));
   }
-  parameterRanges(root,['tMin','tMax'],o,parse2DRegionBound,edit);
+  const endpointGrid=parameterRanges(root,['tMin','tMax'],o,parse2DRegionBound,edit);
   for(const [key,label] of [['startOpen','Open start'],['endOpen','Open end']]){
    const row=document.createElement('label');row.className='check compact-property-check';
    const check=document.createElement('input');check.type='checkbox';check.checked=o[key]===true;
    check.setAttribute('aria-label',translated(label,uiPrefs.language));
    check.onchange=()=>edit(live=>{live[key]=check.checked;});
-   row.append(check,document.createTextNode(' '+translated(label,uiPrefs.language)));root.append(row);
+   row.append(check,document.createTextNode(' '+translated(label,uiPrefs.language)));endpointGrid.append(row);
   }
  }
  if(o.type==='implicit')field(root,'F(x, y)',o.expr,'text',v=>edit(live=>{parseImplicit(v,functionSliderParameters(doc));live.expr=v;}));
@@ -4179,7 +4180,6 @@ function appendFixedAngle(a,pt,value){
 }
 function performConstructionTap(e,pt){
  if(planarMeasurementTypes.includes(tool)){
-  const r=createResolver(doc);
   if(tool==='distanceMeasurement'){
    if(!draftStart){draftStart=pt;scheduleRender();return;}
    const start=draftStart;

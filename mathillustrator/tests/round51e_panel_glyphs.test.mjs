@@ -19,7 +19,10 @@ test('R51E: Objects and Tools reuse one SVG factory with identical viewBox and p
 test('R51E: transformation variants and closed splines choose the actual corresponding tool',()=>{
  for(const pair of ['reflect:\'reflection\'','rotate:\'rotation\'','translate:\'translation\'','dilate:\'dilation\'','invert:\'circleInversion\''])
   assert.ok(app.includes(pair),pair);
- assert.match(app,/if\(o\.type==='spline'&&o\.closed===true\)return 'closedSpline'/);
+ // FGC merges closed spline creation into the approved Spline tool.
+ assert.match(app,/const planarObjectGlyphAliases=Object\.freeze\(\{[^}]*closedSpline:'spline'/);
+ assert.match(app,/const type=planarObjectGlyphAliases\[o\.type\]\?\?o\.type;/);
+ assert.doesNotMatch(app,/if\(o\.type==='spline'&&o\.closed===true\)return 'closedSpline'/);
  assert.match(app,/PLOTTING_GLYPHS=Object\.freeze/);
  assert.doesNotMatch(app,/const SECTION_OBJECT_GLYPHS=/);
 });

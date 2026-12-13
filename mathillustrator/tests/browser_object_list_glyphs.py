@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         html = inline_html(expose_state=True)
         hook = 'window.__round36Snapshot=()=>JSON.stringify(doc);'
         assert html.count(hook) == 1
-        html = html.replace(hook, hook + 'window.__listGlyph=(type,spatial)=>spatial?spatialGlyphSvg(spatialObjectGlyphAliases[type]??type):toolGlyphSvg(objectGlyphTool({type}));')
+        html = html.replace(hook, hook + 'window.__listGlyph=(type,spatial,closed=false)=>spatial?spatialGlyphSvg(spatialObjectGlyphAliases[type]??type):toolGlyphSvg(objectGlyphTool({type,closed}));')
         page.set_content(html, wait_until='load')
         for dim, attr in [('planar','data-tool-choice'),('spatial','data-spatial-tool')]:
             if dim == 'spatial': page.locator('#scene3d-enable').check()
@@ -23,6 +23,9 @@ with sync_playwright() as pw:
             for typ,target in mappings.items():
                 assert page.evaluate('''([typ,target,attr,spatial])=>{const el=document.createElement('div');el.innerHTML=window.__listGlyph(typ,spatial);return el.firstElementChild.outerHTML===document.querySelector(`[${attr}="${target}"] svg`).outerHTML}''',[typ,target,attr,dim=='spatial']), (dim,typ,target)
             print(dim, len(mappings), 'legacy glyph mappings match toolbar exactly', flush=True)
+        page.locator('#scene3d-enable').uncheck()
+        assert page.evaluate("""()=>{const el=document.createElement('div');el.innerHTML=window.__listGlyph('spline',false,true);return el.firstElementChild.outerHTML===document.querySelector('[data-tool-choice=\"spline\"] svg').outerHTML}"""), 'Closed planar spline must use approved Spline glyph'
+        page.locator('#scene3d-enable').check()
         doc=json.loads(page.evaluate('window.__round36Snapshot()'))
         doc['scene3d']['geometry']=[{'id':f'p{i}','type':'point','xyz':p} for i,p in enumerate([[-3,0,0],[3,0,0],[0,0,0],[0,0,2]])]+[{'id':'l1','type':'segment','refs':['p0','p1']},{'id':'s1','type':'sphere','refs':['p2','p3']},{'id':'x1','type':'lineSphereIntersection','refs':['l1','s1'],'branch':0}]
         page.locator('#open-file').set_input_files({'name':'legacy.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})

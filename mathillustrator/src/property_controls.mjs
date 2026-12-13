@@ -2,7 +2,7 @@ import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round1
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
 import {compileRegionCondition} from './region_condition.mjs?cut=round1144';
 import {parse3DRangeExpression} from './plot3d.mjs?cut=round1206';
-import {localizeUI,translated} from './i18n.mjs?cut=round1206';
+import {translated} from './i18n.mjs?cut=round1206';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
@@ -38,7 +38,7 @@ export function createPropertyControls({document,language,notice,appendColorSwat
 function field(parent,label,value,type,onChange,opts={}){
  const wrap=document.createElement('label');wrap.className='field'+(type==='multiline'?' multiline-field':'');
  // Formula editors have their own inline layout; names and arbitrary text keep their existing layout.
- if(type==='text'&&parent.classList.contains('properties')&&(/^(?:Expression|.* expression|Transformation amount)$/i.test(label)||/^(?:f\(x\)|F\(x, y\)|F\(z\)|[rxy]\(t\)|[XY]\(x, y\)|f\(x, y\)|[xyz]\(u, v\)|F\(x, y, z\)|[XYZ]\(x, y, z\))$/.test(label)))wrap.classList.add('formula-expression-field');
+ if(type==='text'&&parent.classList.contains('properties')&&(/^(?:Expression|.* expression|Transformation amount)$/i.test(label)||/^(?:f\(x\)|F\(x, y\)|F\(z\)|[rxy]\(t\)|[XY]\(x, y\)|f\(x, y\)|[xyzrθρφ]\(u, v\)|[zθρφ]\(t\)|F\(x, y, z\)|[XYZ]\(x, y, z\))$/.test(label)))wrap.classList.add('formula-expression-field');
  wrap.textContent=label;wrap.dataset.propertyLabel=label;
  const input=document.createElement(type==='multiline'?'textarea':'input');
  if(type!=='multiline')input.type=type==='number'?'text':type;else{input.rows=3;input.spellcheck=false;input.setAttribute('aria-label',label);}
@@ -126,9 +126,6 @@ function propertyCheck(root,label,value,change){
 function propertyName(root,object,objects,edit){
  return field(root,'Name',object.name,'text',v=>edit(live=>{const name=v.trim();if(!name||name.length>MAX_OBJECT_NAME_LENGTH||!xmlTextSafe(name)||objects().some(a=>a.id!==live.id&&a.name===name))throw Error('Object names must be unique and nonempty.');live.name=name;}));
 }
-function lockedProperties(root,object,dependent=false){
- field(root,'Name',object.name,'text',()=>false).disabled=true;const note=document.createElement('p');note.className='subtle';note.textContent=dependent?'Locked (including dependencies)':'Locked';root.append(note);localizeUI(root,language());
-}
 function vectorOptions(root,object,edit,max){
  const pair=document.createElement('div');pair.className='property-check-number-pair';root.append(pair);
  propertyCheck(pair,'Normalize lengths',object.normalized,v=>edit(live=>{live.normalized=v;}));
@@ -138,13 +135,14 @@ function boundsFields(container,keys,bounds){
  const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};input.inputMode='text';input.dataset.acceptedBound=String(bounds[key]);inputs[key]=input;}return inputs;
 }
 function commitBounds(inputs,parseBound,commit){
- try{const values=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,parseBound(input.value)]));for(const key of Object.keys(values).filter(k=>k.endsWith('Min')))if(!(values[key]<values[key.replace(/Min$/,'Max')]))throw Error('Finite arithmetic expression; min must be less than max.');if(Object.entries(values).every(([key,value])=>value===Number(inputs[key].dataset.acceptedBound))){for(const [key,input] of Object.entries(inputs))input.value=input.dataset.acceptedBound;return;}if(commit(values)===false){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]);input.dataset.acceptedBound=input.value;}}
+ try{const values=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,parseBound(input.value)]));for(const key of Object.keys(values).filter(k=>k.endsWith('Min')))if(!(values[key]<values[key.replace(/Min$/,'Max')]))throw Error('Finite arithmetic expression; min must be less than max.');if(Object.entries(values).every(([key,value])=>value===Number(inputs[key].dataset.acceptedBound))){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}if(commit(values)===false){for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;return;}for(const [key,input] of Object.entries(inputs)){input.value=String(values[key]);input.dataset.acceptedBound=input.value;}}
  catch(error){notice(error.message);for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;}
 }
 function parameterRanges(root,keys,object,parseBound,edit){
  const grid=document.createElement('div');grid.className='parametric-range-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Parameter ranges');root.append(grid);
  const inputs=boundsFields(grid,keys,object);const commit=()=>commitBounds(inputs,parseBound,values=>edit(live=>Object.assign(live,values)));
  for(const input of Object.values(inputs))input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();commit();}});
+ return grid;
 }
 function drawingRegion(root,bounds,{dimension,parseBound,commit,conditionValue,conditionCommit,disabled=false}){
  const block=document.createElement('div');block.className='plot-region-editor';block.setAttribute('role','group');block.setAttribute('aria-label','Drawing region');
@@ -215,5 +213,5 @@ function measurementField(root,label,value){
 }
 function opacityControl(slot,value,apply){return field(slot,'Opacity',value,'number',apply,{min:0,max:1,step:.05});}
 function widthControl(slot,value,apply,max){return field(slot,'Width',value,'number',apply,{min:.1,max,step:.5});}
- return {field, propertyChoice, propertyCheck, propertyName, lockedProperties, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl, appearanceGroup, labelEditor, coordinateGrid, coordinateInput, measurementField, expressionPrecision};
+ return {field, propertyChoice, propertyCheck, propertyName, vectorOptions, parameterRanges, drawingRegion, colorControls, opacityControl, widthControl, appearanceGroup, labelEditor, coordinateGrid, coordinateInput, measurementField, expressionPrecision};
 }
