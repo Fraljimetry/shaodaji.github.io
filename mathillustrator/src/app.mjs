@@ -26,7 +26,7 @@ import {attachInputAssistant} from './input_assist.mjs?cut=round1144';
 import {createSlider,evaluateAlgebra,recalculateAlgebra,bindMeasurement,validSliderName,splitAlgebraArguments,SLIDER_PLAY_MODES,sliderPlaybackValue,scalarValues,spatialFormulaNames,remapScalarNames} from './algebra.mjs?cut=round1144';
 import {planarPlotAdmits,compileRegionCondition,inRegion,segmentInRegion,restrictPlanarSegments} from './region_condition.mjs?cut=round1144';
 import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round1144';
-import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round1206';
+import {r50Shape,r50SourceShape,projectToCurve,generalCrossings,circleTangents,CENTER_KINDS} from './geometry_round50.mjs?cut=round1206';
 import {toggleIds,windowSelection,commonValue,compatibleObjects,planarFillable,planarLinePatternApplicable,planarAppearanceApplicable,spatialAppearanceApplicable,spatialCompatibleObjects} from './selection.mjs?cut=round1206';
 import {planarPropertyMeasurements,planarAnnotationMeasurement,planarMeasurementLabel} from './geometry_measurements.mjs?cut=round1206';
 import {reorderVisible,shiftVisible} from './object_order.mjs?cut=round1144';
@@ -3102,11 +3102,7 @@ function renderPropertiesContent(){
  // Plots have dedicated mathematical inputs; retain constructor support outside Properties.
  if(!['function','parametric','implicit','vectorField','domainColoring'].includes(o.type))renderConstructionExpression();
  if(o.measureExpr){for(const [key,expression] of Object.entries(o.measureExpr).filter(([key])=>key!=='radius'))field(root,key==='amount'?'Transformation amount':key==='length'?'Length expression':'Angle (radians) expression',expression,'text',value=>edit(live=>bindMeasurement(doc,live,key,value)));}
- if(o.type==='triangleCenter'){
-  const label=document.createElement('label');label.className='field';label.textContent='Center';const pick=document.createElement('select');
-  for(const kind of ['centroid','circumcenter','incenter','orthocenter','excenterA','excenterB','excenterC']){const opt=document.createElement('option');opt.value=kind;opt.textContent=kind.startsWith('excenter')?'Excenter '+kind.at(-1):kind[0].toUpperCase()+kind.slice(1);pick.append(opt);}
-  pick.value=o.centerKind;pick.onchange=()=>edit(live=>{live.centerKind=pick.value;});label.append(pick);root.append(label);
- }
+ if(o.type==='triangleCenter')propertyChoice(root,'Center',CENTER_KINDS.map(kind=>[kind,kind.startsWith('excenter')?'Excenter '+kind.at(-1):kind[0].toUpperCase()+kind.slice(1)]),o.centerKind,v=>edit(live=>{live.centerKind=v;}));
  if(['point','node','text'].includes(o.type)){
   const coords=coordinateGrid(root,2);for(let i=0;i<2;i++){
    const read=()=>{const live=get(doc,o.id);return live?.xyExpr?.[i]??live?.xy?.[i]??o.xy[i];};
@@ -3143,9 +3139,7 @@ function renderPropertiesContent(){
   }
  }
  if(['text','node','morphism'].includes(o.type)&&o.textMode!=='latex'){
-  const family=document.createElement('label');family.className='field';family.textContent='Font';family.dataset.propertyLabel='Font';const pick=document.createElement('select');
-  for(const [value,label] of [['Georgia, serif','Serif'],['Arial, sans-serif','Sans-serif'],['Consolas, monospace','Monospace'],['Verdana, sans-serif','Verdana'],['Trebuchet MS, sans-serif','Trebuchet'],['Palatino Linotype, serif','Palatino'],['Times New Roman, serif','Times']]){const option=document.createElement('option');option.value=value;option.textContent=label;pick.append(option);}
-  pick.value=o.fontFamily||(['text'].includes(o.type)?'Arial, sans-serif':'Georgia, serif');pick.onchange=()=>edit(live=>live.fontFamily=pick.value);family.append(pick);root.append(family);
+  propertyChoice(root,'Font', [['Georgia, serif','Serif'],['Arial, sans-serif','Sans-serif'],['Consolas, monospace','Monospace'],['Verdana, sans-serif','Verdana'],['Trebuchet MS, sans-serif','Trebuchet'],['Palatino Linotype, serif','Palatino'],['Times New Roman, serif','Times']],o.fontFamily||(o.type==='text'?'Arial, sans-serif':'Georgia, serif'),v=>edit(live=>{live.fontFamily=v;}));
  }
  if(['text','node'].includes(o.type)){
   const row=o.type==='node'?document.createElement('div'):root;

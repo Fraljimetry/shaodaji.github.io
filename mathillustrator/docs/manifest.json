@@ -26,7 +26,6 @@
     "labels": "src/math_labels.mjs",
     "locale": "src/i18n.mjs",
     "local_math_vendor": "vendor/mathjax-tex-svg.js",
-    "extended_reference": "docs/reference/tutorial-extended.html",
     "living_user_requirements": "docs/planning/USER_REQUIREMENTS.md",
     "object_actions_regression": "tests/browser_object_menu_current.py",
     "root_showcase_regression": "tests/site_root_showcase_current.py",

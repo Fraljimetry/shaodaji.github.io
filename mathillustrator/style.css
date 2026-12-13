@@ -676,7 +676,7 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 /* Measurements have precisely the standard Properties input width and height.
    Read-only values are presented as selectable text, not editable state. */
 .properties>.measurement-field>.measurement-value {
- display:block;flex:0 0 53%;width:53%;max-width:53%;height:32px;
+ display:block;flex:0 0 53%;height:32px;
  min-width:0;box-sizing:border-box;padding:6px 7px;border:1px solid var(--border);
  border-radius:6px;background:var(--subtle);color:var(--ink);font:inherit;
  font-size:12px;font-variant-numeric:tabular-nums;text-align:left;cursor:text;
@@ -796,11 +796,9 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
  .properties > .compact-properties-grid > .field{font-size:10.5px}
 }
 
-/* Round 149: place brief numeric values next to their labels, not on the
-   opposite side of the inspector. Full-width expressions and text are exempt. */
+/* Numeric property rows retain the shared inspector alignment. */
 .properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) {
- display:grid;grid-template-columns:max-content minmax(64px,100px);
- justify-content:start;column-gap:10px;max-width:100%;
+ display:grid;max-width:100%;
 }
 .properties > .field:has(> input[data-numeric-expression="true"]):not(.measurement-field) > input[data-numeric-expression="true"] {
  width:100%;max-width:100%;min-width:0;justify-self:start;
@@ -822,16 +820,6 @@ html:not(.three-d) .interface-check-grid .settings-3d{display:none!important}
 .properties > .field > input[type=text]:not([readonly]):not([data-numeric-expression="true"]) {
  width:100%;max-width:100%;min-width:0;
 }
-
-/* Round 150: point Size belongs below the right-hand Opacity/Width stack.
-   Keep the left palette clear and use the same label/value proportions. */
-
-
-
-
-/* Anchor the input to the same x-coordinate as Opacity and Width. */
-
-
 
 /* Round 152: align short Displayed label editors with selectors and numeric values.
    Full-width mathematical expressions and Name remain unchanged. */

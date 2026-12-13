@@ -43,4 +43,4 @@ For current behavior use `../manifest.json`, `../planning/features.json`, `../ar
 
 Historical reports and package inventories identical to archived copies (ignoring line endings) are retained only in the archive. Active regression scripts remain in place. Historical inventory checks are not current-release acceptance checks.
 
-The CP214 historical originals use lossless solid XZ compression (`quality-history-through-cp214.tar.xz`); all 59 original member paths and bytes are preserved, together with the later archived V4 evidence and Round 508–515 reports. Inspect with `tar -tf` or extract outside the live project with `tar -xf`. Historical manifests refer to the original ZIP and remain dated evidence, not current inventory.
+The CP214 historical originals and archived round reports remain in the original source archive, outside the active distribution.

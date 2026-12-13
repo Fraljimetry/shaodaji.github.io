@@ -10,4 +10,4 @@ Current truth: [features](features.json), [issues](../quality/KNOWN_ISSUES.md), 
 
 ---
 
-Original roadmap and prior release gates: [Historical originals](../history/quality-history-through-cp214.tar.xz) (exact pre-compaction bytes; original paths inside archive).
+Original roadmap and prior release gates: Historical originals (retained in the original source archive, outside the active distribution) (exact pre-compaction bytes; original paths inside archive).

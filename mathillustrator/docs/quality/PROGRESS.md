@@ -66,4 +66,4 @@
 | 12E Final overlay | PARTIAL | Exact CP186 reconstruction verified; original R949 unavailable; hosted matching release not certified. |
 
 For executable closure requirements see [FINAL_LOCAL_ACCEPTANCE.md](FINAL_LOCAL_ACCEPTANCE.md). For evidence see [VERIFICATION.md](VERIFICATION.md).
-[Historical originals](../history/quality-history-through-cp214.tar.xz) (exact pre-compaction bytes; original paths inside archive).
+Historical originals (retained in the original source archive, outside the active distribution) (exact pre-compaction bytes; original paths inside archive).

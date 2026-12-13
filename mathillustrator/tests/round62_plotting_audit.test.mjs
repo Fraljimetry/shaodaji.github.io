@@ -51,11 +51,8 @@ test('Round62: 3D camera, clipping and cancellation preserve finite complete out
 });
 test('Round62: public tutorials do not instruct unsupported geometry command entry',()=>{
  const guide=readFileSync(new URL('../tutorial.html',import.meta.url),'utf8');
- const archive=readFileSync(new URL('../docs/reference/tutorial-extended.html',import.meta.url),'utf8');
- for(const source of [guide,archive]){
-  assert.doesNotMatch(source,/<pre>\s*A\s*=\s*\(0,\s*0\)/);
-  assert.doesNotMatch(source,/<h2[^>]*>[^<]*Programmatic constructions/);
- }
+ assert.doesNotMatch(guide,/<pre>\s*A\s*=\s*\(0,\s*0\)/);
+ assert.doesNotMatch(guide,/<h2[^>]*>[^<]*Programmatic constructions/);
  assert.match(guide,/2D plotting/);assert.match(guide,/二维绘图/);
  assert.doesNotMatch(guide,/Redraw region<\/strong>/);
 });
