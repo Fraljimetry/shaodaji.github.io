@@ -130,3 +130,13 @@ test('spatial drawing region and parameter intervals still reject blank bounds',
  const input=root.children[0].children[0].children[0];input.value='';input.listeners.keydown({key:'Enter',isComposing:false,preventDefault(){},stopPropagation(){}});
  assert.equal(input.value,'-1');assert.equal(edits.length,0);assert.equal(messages.length,1);
 });
+
+test('ML08: arithmetic fields request a full keyboard without text correction',()=>{
+ const {controls,root}=fixture();
+ const field=controls.field(root,'Parameter',1,'number',()=>true);
+ const coordinate=controls.coordinateInput(root,'x',{read:()=>1,format:String,expression:true});
+ for(const input of [field,coordinate]){
+  assert.equal(input.inputMode,'text');assert.equal(input.spellcheck,false);
+  for(const key of ['autocapitalize','autocorrect','autocomplete'])assert.equal(input.attributes[key],'off');
+ }
+});

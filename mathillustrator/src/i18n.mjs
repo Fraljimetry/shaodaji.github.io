@@ -1,4 +1,4 @@
-import {formatAutomaticName} from './object_naming.mjs?cut=round7572149471015661751354731984';
+import {formatAutomaticName} from './object_naming.mjs?cut=round18497050877321458283297104793';
 /** Scoped editor UI translation, never modifies mathematical object text or exported project data. */
 // Canonical exact UI messages: one entry per English source string.
 const inputHintZh=Object.freeze({

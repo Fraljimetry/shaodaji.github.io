@@ -172,7 +172,15 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
  const assist=document.createElement('div');assist.className='input-assist-status';assist.setAttribute('aria-live','polite');assist.hidden=true;
  shell.insertAdjacentElement('afterend',assist);
  let suggestions=[],index=0,composing=false;
+ const mobile=matchMedia('(max-width:700px), (pointer:coarse)');
+ const viewport=window.visualViewport;
+ function track(open){
+  const method=open?'addEventListener':'removeEventListener';
+  viewport?.[method]('resize',place);viewport?.[method]('scroll',place);
+  window[method]('resize',place);window[method]('scroll',place,true);
+ }
  function place(){
+  if(!input.isConnected){track(false);return;}
   const fieldFont=getComputedStyle(input);
   shell.style.fontFamily=fieldFont.fontFamily;
   shell.style.fontSize=fieldFont.fontSize;
@@ -184,9 +192,30 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
   const left=Math.max(0,Math.min(input.offsetLeft,parentWidth-width));
   shell.style.left=`${left}px`;shell.style.width=`${width}px`;
   assist.style.left=`${left}px`;assist.style.maxWidth=`${width}px`;
+  shell.style.position='';shell.style.top='';shell.style.maxHeight='';
+  assist.style.position='';assist.style.top='';
+  if(mobile.matches&&!shell.hidden&&input.getClientRects().length){
+   const rect=input.getBoundingClientRect();
+   const v=viewport&&Math.abs(viewport.scale-1)<.01?viewport:null;
+   const top=(v?.offsetTop??0)+4,bottom=(v?.offsetTop??0)+(v?.height??innerHeight)-4;
+   const leftEdge=(v?.offsetLeft??0)+4,rightEdge=(v?.offsetLeft??0)+(v?.width??innerWidth)-4;
+   const below=Math.max(0,bottom-rect.bottom-3),above=Math.max(0,rect.top-top-3);
+   const desired=Math.min(190,shell.scrollHeight+2);
+   const up=below<desired&&above>below;
+   const available=up?above:below;
+   shell.style.position='fixed';shell.style.width=`${Math.min(rect.width,rightEdge-leftEdge)}px`;
+   shell.style.left=`${Math.max(leftEdge,Math.min(rect.left,rightEdge-shell.offsetWidth))}px`;
+   shell.style.maxHeight=`${Math.min(190,available)}px`;
+   shell.style.top=`${up?Math.max(top,rect.top-3-shell.offsetHeight):rect.bottom+3}px`;
+   if(!assist.hidden){
+    assist.style.position='fixed';assist.style.left=shell.style.left;
+    assist.style.top=`${Math.max(top,Math.min(bottom-assist.offsetHeight,up?rect.bottom+3:rect.top-3-assist.offsetHeight))}px`;
+   }
+   return;
+  }
   if(!shell.hidden)assist.style.top=`${shell.offsetTop+shell.offsetHeight+4}px`;
  }
- function close(){shell.hidden=true;assist.style.top='';input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
+ function close(){track(false);shell.hidden=true;assist.style.position='';assist.style.top='';input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
  function show({force=false}={}){
   if(composing||input.disabled||input.hidden||!input.isConnected){close();assist.hidden=true;return;}
   const caret=input.selectionStart??input.value.length;
@@ -204,6 +233,7 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
    option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>accept(i));shell.append(option);
   });
   shell.hidden=false;
+  track(true);
   place();
   input.setAttribute('aria-expanded','true');input.setAttribute('aria-activedescendant',`${shell.id}-${index}`);
  }

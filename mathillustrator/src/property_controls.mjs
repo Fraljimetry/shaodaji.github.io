@@ -1,8 +1,8 @@
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round7572149471015661751354731984';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round7572149471015661751354731984';
-import {compileRegionCondition} from './region_condition.mjs?cut=round7572149471015661751354731984';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round7572149471015661751354731984';
-import {translated} from './i18n.mjs?cut=round7572149471015661751354731984';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round18497050877321458283297104793';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round18497050877321458283297104793';
+import {compileRegionCondition} from './region_condition.mjs?cut=round18497050877321458283297104793';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round18497050877321458283297104793';
+import {translated} from './i18n.mjs?cut=round18497050877321458283297104793';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
@@ -33,6 +33,13 @@ export function formatMeasurement(value){
  return Number.isFinite(value)?String(Number(value.toPrecision(7))):'—';
 }
 
+// Arithmetic fields need letters, minus, operators and parentheses on mobile.
+export function configureMathInput(input){
+ input.inputMode='text';input.setAttribute('autocapitalize','off');
+ input.setAttribute('autocorrect','off');input.setAttribute('autocomplete','off');
+ input.spellcheck=false;return input;
+}
+
 // DOM controls depend on injected UI services, never on application document state.
 export function createPropertyControls({document,language,notice,appendColorSwatches}){
 function field(parent,label,value,type,onChange,opts={}){
@@ -42,7 +49,7 @@ function field(parent,label,value,type,onChange,opts={}){
  wrap.textContent=label;wrap.dataset.propertyLabel=label;
  const input=document.createElement(type==='multiline'?'textarea':'input');
  if(type!=='multiline')input.type=type==='number'?'text':type;else{input.rows=3;input.spellcheck=false;input.setAttribute('aria-label',label);}
- input.value=String(value??'');if(type==='number'){input.inputMode='decimal';input.dataset.numericExpression='true';}if(opts.step)input.step=opts.step;
+ input.value=String(value??'');if(type==='number'){configureMathInput(input);input.dataset.numericExpression='true';}if(wrap.classList.contains('formula-expression-field'))configureMathInput(input);if(opts.step)input.step=opts.step;
  if(opts.min!==undefined)input.min=opts.min;
  if(opts.max!==undefined)input.max=opts.max;
  const hint=rangeHint(opts);if(hint){wrap.title=translated(hint,language());input.title=translated(hint,language());}
@@ -75,9 +82,9 @@ function field(parent,label,value,type,onChange,opts={}){
 function installCenteredRegionEditor(container,inputs,commit,parseBound,conditionValue,conditionCommit,dimension){
  const row=document.createElement('div');row.className='region-extras';
  const label=document.createElement('label');label.className='field';label.dataset.propertyLabel='Centered half-range';label.textContent='Centered half-range';
- const radius=document.createElement('input');radius.type='text';radius.placeholder='4pi';radius.setAttribute('aria-label','Centered half-range');radius.title='Enter a positive half-range to set ±R along every axis.';
+ const radius=document.createElement('input');radius.type='text';configureMathInput(radius);radius.placeholder='4pi';radius.setAttribute('aria-label','Centered half-range');radius.title='Enter a positive half-range to set ±R along every axis.';
  const conditionLabel=document.createElement('label');conditionLabel.className='field';conditionLabel.dataset.propertyLabel='Region inequality';conditionLabel.textContent='Region inequality';
- const region=document.createElement('input');region.type='text';region.value=conditionValue||'';region.placeholder=dimension===3?'x^2+y^2+z^2<16':'x^2+y^2<16';
+ const region=document.createElement('input');region.type='text';configureMathInput(region);region.value=conditionValue||'';region.placeholder=dimension===3?'x^2+y^2+z^2<16':'x^2+y^2<16';
  region.setAttribute('aria-label','Region inequality');region.title='Strict condition, e.g. x^2+y^2<4. Press Enter to apply; empty means unrestricted.';
  function useRadius(){
   let value;try{value=parseBound(radius.value);}catch(err){notice(err.message);return;}
@@ -132,7 +139,7 @@ function vectorOptions(root,object,edit,max){
  field(pair,'Density',object.density,'number',v=>edit(live=>{live.density=v;}),{min:3,max,step:1});
 }
 function boundsFields(container,keys,bounds,optional=false){
- const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:optional?'Leave empty for no bound. Press Enter to apply.':'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};input.inputMode='text';input.dataset.acceptedBound=String(bounds[key]??'');if(optional)input.placeholder=key.endsWith('Min')?'−∞':'+∞';inputs[key]=input;}return inputs;
+ const inputs={};for(const key of keys){const label=key.replace(/Min$/,' min').replace(/Max$/,' max');const input=field(container,label,bounds[key],'text',()=>true,{hint:optional?'Leave empty for no bound. Press Enter to apply.':'Finite arithmetic expression; min must be less than max.'});input.onchange=()=>{};configureMathInput(input);input.dataset.acceptedBound=String(bounds[key]??'');if(optional)input.placeholder=key.endsWith('Min')?'−∞':'+∞';inputs[key]=input;}return inputs;
 }
 function commitBounds(inputs,parseBound,commit,optional=false){
  const restore=()=>{for(const input of Object.values(inputs))input.value=input.dataset.acceptedBound;};
@@ -196,7 +203,7 @@ function coordinateGrid(root,dimension){
 }
 function coordinateInput(grid,axis,{read,format,editable=true,expression=false}){
  const row=document.createElement('label');row.textContent=axis;
- const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.dataset.numericExpression=String(!expression);
+ const input=document.createElement('input');input.type='text';configureMathInput(input);input.dataset.numericExpression=String(!expression);
  input.setAttribute('aria-label',axis.toUpperCase()+' coordinate'+(expression?' or expression':''));
  input.value=format(read());input.disabled=!editable;
  input.addEventListener('focus',()=>{input.value=String(read());});

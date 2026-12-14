@@ -78,3 +78,28 @@ html:has(.ref-search){scroll-padding-top:0}
 
 /* Inline geometry signatures, including cloned search results. */
 .tool-syntax{list-style:none;padding:0;margin:6px 0}.tool-syntax li{margin:4px 0;min-width:0}.tool-syntax code,.ref-result .tool-syntax code{white-space:normal;overflow-wrap:anywhere}.tool-arguments{overflow-wrap:anywhere}
+
+/* ML12: a collapsed mobile chapter index; desktop retains its sidebar. */
+.mobile-index-toggle{display:none}.mobile-index-content{min-width:0}
+@media(max-width:900px){
+ .layout>.nav:has(.mobile-index-toggle){display:block;min-width:0;padding:0 0 8px;overflow:visible}
+ .mobile-index-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--paper);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+ .mobile-index-toggle[aria-expanded="true"]>span[aria-hidden]{transform:rotate(180deg)}
+ .mobile-index-content{max-height:min(45vh,420px);overflow-y:auto;overscroll-behavior-y:contain;padding:6px 0}
+ .mobile-index-content>.nav-title{display:none}
+ .mobile-index-content a{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ .mobile-index-content .nav-group+.nav-group{border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+}
+
+/* ML13: keep localized header controls and reference actions touch-accessible. */
+@media(max-width:900px){
+ .head-actions>a,.head-actions>button{min-width:44px;justify-content:center}
+ .ref-copy{min-height:44px;min-width:44px;margin-block:4px;vertical-align:middle}
+ .guide-filter input,.ref-search input{min-height:44px;font-size:16px}
+ .grammar-links a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:360px){
+ .head-inner{gap:4px;padding-inline:8px}
+ .head-actions{gap:3px}
+ .head-actions>a,.head-actions>button{padding-inline:4px;white-space:nowrap}
+}

@@ -1498,3 +1498,30 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
  .tex-panel .export-heading,#export-menu .export-heading{position:sticky;top:0;z-index:2;background:var(--surface)}
  #export-menu{max-height:max(0px,calc(var(--mi-visible-height,100dvh) - var(--appbar-height,58px) - max(8px,env(safe-area-inset-bottom))))}
 }
+
+/* Round 1218 ML10: retain full touch targets for slider playback and editing. */
+@media(max-width:700px), (pointer:coarse){
+ .objects .object[data-slider],#algebra-list .algebra-object-row[data-slider]{height:54px;min-height:54px;max-height:54px}
+ .object[data-slider] .slider-play-toggle,#algebra-list .algebra-object-row .slider-play-toggle{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;touch-action:manipulation}
+ .properties .slider-property-value-range{min-height:44px;touch-action:pan-y}
+ .properties .slider-playback-grid > .field > :is(input,select),
+ .properties .slider-range-grid > .field > input{height:44px;min-height:44px}
+}
+
+/* Round 1218 ML11: when the keyboard constrains the drawer, use its outer
+   scrollport for properties instead of a tiny nested inspector scrollport. */
+@media(max-width:700px), (pointer:coarse){
+ html.mobile-keyboard-open body.mobile-left-open .leftpanel{scroll-padding-top:54px;scroll-padding-bottom:8px}
+ html.mobile-keyboard-open body.mobile-left-open .leftpanel>.properties-dock{flex:0 0 auto;max-height:none;min-height:0}
+ html.mobile-keyboard-open body.mobile-left-open .properties-dock .properties{flex:none;overflow:visible}
+ html.mobile-keyboard-open body.mobile-left-open .leftpanel>.objects{flex:0 0 auto;max-height:120px}
+ html.mobile-keyboard-open body.mobile-left-open .leftpanel.algebra-open #algebra-panel{flex:0 0 auto;overflow:visible}
+ html.mobile-keyboard-open body.mobile-left-open #algebra-list{flex:0 0 auto;max-height:120px}
+}
+
+/* Round 1218 ML15: recovery actions remain reachable in short mobile viewports. */
+@media(max-width:700px), (pointer:coarse){
+ .conflict-banner:not([hidden]){width:min(480px,calc(100vw - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));max-width:none;bottom:max(8px,env(safe-area-inset-bottom));max-height:calc(var(--mi-visible-height,100dvh) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;align-content:start;overflow-wrap:anywhere;padding:10px}
+ html.mobile-keyboard-open .conflict-banner:not([hidden]){bottom:auto;top:max(8px,env(safe-area-inset-top))}
+ .conflict-banner button{min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+}
