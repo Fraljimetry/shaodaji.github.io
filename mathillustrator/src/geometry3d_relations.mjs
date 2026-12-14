@@ -1,6 +1,6 @@
-import {sub,dot,cross,norm} from './spatial_vector.mjs?cut=round1144';
+import {sub,dot,cross,norm} from './spatial_vector.mjs?cut=round21530837480661241897950508057';
 // Pure Euclidean relation kernels; no document or camera state.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round1144';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round21530837480661241897950508057';
 const at=(a,d,t)=>a.map((v,i)=>v+d[i]*t);
 const unit=a=>{const n=norm(a);return n>0&&Number.isFinite(n)?a.map(v=>v/n):null;};
 const EPS=1e-10;

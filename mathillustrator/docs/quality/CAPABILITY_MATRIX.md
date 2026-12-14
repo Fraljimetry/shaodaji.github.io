@@ -1,5 +1,7 @@
 # Capability matrix — CP81
 
+Current project round: **1218 (maintenance)**. See [round record](../quality/MAINTENANCE_ROUND.md) for numbering and scope. Historical round and checkpoint references retain their original meaning.
+
 Scope: runtime type inventory and appearance applicability, not exhaustive mathematical or rendered validation. Planar roles below are base cases; transformCopy inherits source roles; closed freehand/spline/bezier can gain fill. Planar node has specialized fill handling. Plot modes have dynamic raster/solid/range controls; table is the default state. Spatial reference measurements have no rendered line, unlike distance/angle. Spatial sliders have no canvas representation. Legacy width values on reference measurements remain accepted for compatibility.
 
 | Planar type | Point role | Base fill | Line pattern |
@@ -163,4 +165,4 @@ Classification concerns supported product contracts, not a claim that every rend
 
 
 
-Historical checkpoint evidence: Historical originals (retained in the original source archive, outside the active distribution) (exact pre-compaction bytes; original paths inside archive).
+Historical checkpoint evidence: the historical archive `docs/history/quality-history-through-cp214.tar.xz` (original paths inside archive).

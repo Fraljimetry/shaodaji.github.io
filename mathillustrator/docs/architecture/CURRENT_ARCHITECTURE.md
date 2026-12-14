@@ -1,5 +1,7 @@
 # MathIllustrator — Current architecture
 
+Current project round: **1218 (maintenance)**. See [round record](../quality/MAINTENANCE_ROUND.md) for numbering and scope. Historical round and checkpoint references retain their original meaning.
+
 A1–A8 established this ownership map, supplementing the v1 schema, mathematical implementations and tutorial. Reuse owners; do not duplicate their rules.
 
 ## Ownership and dependency direction

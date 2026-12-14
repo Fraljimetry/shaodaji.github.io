@@ -1,12 +1,12 @@
 # Spatial geometry design
 
-## Current maintenance contracts (Round 1020)
+## Current maintenance contracts (Round 1218)
 
-- The 45-tool palette is distinct from the 51 persisted spatial types, including legacy representations. Keep legacy readers and stable object IDs; do not add tools merely to expose internal types.
+- The frozen 53-tool spatial palette is distinct from persisted spatial types, including legacy representations. Keep legacy readers and stable object IDs; do not add tools merely to expose internal types.
 - The geometry model owns relation arity and dispatch; the solid registry owns solid arity and rigid-drag eligibility. Consumers should use these definitions instead of maintaining parallel type lists.
 - New objects require applicable lifecycle coverage (dependency closure, locking, appearance, serialization and programmable input), plus independent mathematical invariants. Undefined geometry retains its semantic type and can recover when parents change.
 - Keep equivalent 2D/3D controls consistent while respecting dimensional differences. Test actual toolbar scale and compact property layouts; update obsolete assertions without weakening current design contracts.
-- Refresh changed module URLs and their transitive importers together. Distinguish model tests, browser execution, mobile emulation and physical-device verification. Firefox/WebKit and physical-device acceptance are not established by Chromium results.
+- Regenerate content-derived asset URLs and the release manifest using the existing asset-versioning utility; verify them with the release gate. Distinguish model tests, browser execution, mobile emulation and physical-device verification. Firefox/WebKit and physical-device acceptance are not established by Chromium results.
 
 ## Historical implementation notes
 

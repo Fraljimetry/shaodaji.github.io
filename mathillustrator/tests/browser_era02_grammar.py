@@ -1,3 +1,4 @@
+import re
 from playwright.sync_api import sync_playwright
 from browser_smoke import ROOT,inline_html,launch_portable_browser
 with sync_playwright() as pw:
@@ -16,7 +17,7 @@ with sync_playwright() as pw:
             if page.locator('html').get_attribute('data-theme')!=theme: page.locator('#header-theme').click()
             page.locator('#ui-language').select_option(lang)
             link=page.locator('.property-expression-reference');assert link.inner_text()==('参考' if lang=='zh' else 'Reference')
-            assert link.get_attribute('href')=='geometry-reference.html?v=inline-geometry-1#'+('spatial' if spatial else 'planar')+'-point-tool'
+            assert link.get_attribute('href')=='geometry-reference.html?v='+re.search(r'app\.mjs\?cut=(round\d+)', (ROOT/'index.html').read_text(encoding='utf8')).group(1)+'#'+('spatial' if spatial else 'planar')+'-point-tool'
             for width in (1440,768,390,320):
                 page.set_viewport_size({'width':width,'height':900})
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")

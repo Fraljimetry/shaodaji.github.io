@@ -1,4 +1,4 @@
-import {pointRole,isObjectVisible} from './model.mjs?cut=round1206';
+import {pointRole,isObjectVisible} from './model.mjs?cut=round21530837480661241897950508057';
 /** Screen-space grid for point and midpoint picking/snapping.
  * Built lazily from a settled document/viewport. The caller invalidates after
  * any committed mutation, undo/import or pan/zoom. Never use to decide which

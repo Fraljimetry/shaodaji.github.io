@@ -7,6 +7,8 @@ Missing prerequisites => INCOMPLETE; failed executed check => FAIL. Always write
 import argparse
 import datetime as dt
 import json
+import hashlib
+from urllib.parse import urljoin, quote
 import os
 from pathlib import Path
 import shutil
@@ -61,9 +63,12 @@ def command_specs(profile, cases):
     if not node:
         node = 'node'
     checks = [
+        ('asset-version', [py, 'tests/verification/asset_version.py'], 60, 'python'),
         ('module-syntax', [node, 'tests/verification/check_syntax.mjs'], 60, 'node'),
         ('python-test-syntax', [py, 'tests/verification/check_python_syntax.py'], 60, 'python'),
         ('verification-self-tests', [py, '-m', 'unittest', 'tests/verification/test_release_gate.py', '-q'], 90, 'python'),
+        ('startup-module-linking', [node, '--experimental-vm-modules', 'tests/startup_stale_module_graph.mjs'], 60, 'node'),
+        ('browser-native-http-startup', [py, 'tests/browser_startup_integrity.py'], 90, 'browser'),
         ('node-regressions', [node, '--test', '--test-concurrency=2', 'tests/*.test.mjs'], 900, 'node'),
         ('math-properties', [node, 'tests/verification/run_kernel_properties.mjs', '--seed=1511506142', f'--cases={cases}'], 240, 'node'),
         ('browser-startup', [py, 'tests/browser_smoke.py'], 90, 'browser'),
@@ -392,6 +397,35 @@ def run_check(name, argv, timeout, kind, env, *, cwd=ROOT):
                     elapsedSeconds=round(time.monotonic()-begin,3))
 
 
+def verify_hosted_assets(request, url, manifest):
+    """Compare deployed bytes to the locally trusted manifest, not a remote claim."""
+    base = urljoin(url, './')
+    failures = []
+    for path, expected in manifest['files'].items():
+        # Match the versioned browser request for code/styles; check other assets
+        # at their ordinary URLs, as used by the application.
+        asset = urljoin(base, quote(path, safe='/'))
+        if path.endswith(('.mjs', '.js', '.css')):
+            asset += '?cut=' + manifest['release']
+        try:
+            response = request.get(asset, timeout=15000, max_redirects=0)
+            try:
+                if response.status != 200:
+                    failures.append(f'{path}: HTTP {response.status}')
+                elif hashlib.sha256(response.body()).hexdigest() != expected:
+                    failures.append(f'{path}: SHA256 mismatch')
+                elif path.endswith(('.mjs', '.js', '.css')):
+                    mime = response.headers.get('content-type', '').split(';')[0].strip().lower()
+                    allowed = {'text/css'} if path.endswith('.css') else {'text/javascript', 'application/javascript', 'application/ecmascript', 'text/ecmascript', 'application/x-javascript'}
+                    if mime not in allowed:
+                        failures.append(f'{path}: invalid MIME {mime!r}')
+            finally:
+                response.dispose()
+        except Exception as exc:
+            failures.append(f'{path}: {exc}')
+    return failures
+
+
 def hosted_check(url):
     """Verify deployed app actually initializes; never claim hosted validation without URL."""
     if not url:
@@ -406,13 +440,23 @@ def hosted_check(url):
             try:
                 page = browser.new_page()
                 errors = []
+                manifest = json.loads((ROOT / 'release-manifest.json').read_text(encoding='utf8'))
+                failures = verify_hosted_assets(page.request, url, manifest)
+                if failures:
+                    raise AssertionError('Deployment integrity: ' + '; '.join(failures))
+                page.on('requestfailed', lambda req: errors.append(req.url + ': ' + str(req.failure)))
+                page.on('response', lambda res: errors.append(f'{res.status}: {res.url}') if res.status >= 400 else None)
                 page.on('pageerror', lambda exc: errors.append(str(exc)))
                 response = page.goto(url, wait_until='domcontentloaded', timeout=30000)
-                page.locator('#drawing').wait_for(state='attached', timeout=20000)
+                page.locator('#basic-tools button[data-tool-choice]').first.wait_for(state='attached', timeout=20000)
                 page.locator('#command').wait_for(state='visible', timeout=20000)
-                page.wait_for_timeout(1000)
-                if not response or response.status >= 400 or errors:
+                page.wait_for_timeout(4500)
+                if page.locator('#mathillustrator-startup-error').count():
+                    raise AssertionError('Startup error banner visible')
+                if not response or response.status != 200 or errors:
                     raise AssertionError(f'HTTP {response.status if response else "none"}; JS errors {errors}')
+                if hashlib.sha256(response.body()).hexdigest() != manifest['files']['index.html']:
+                    raise AssertionError('Hosted entry page SHA256 mismatch')
                 return dict(name='hosted-smoke', status='PASS', url=url,
                             elapsedSeconds=round(time.monotonic()-begin,3))
             finally:

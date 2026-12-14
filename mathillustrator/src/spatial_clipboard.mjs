@@ -1,8 +1,8 @@
-import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round1144';
-import {validate3D,remapSpatialPlot,spatialPlotParameterNames} from './plot3d.mjs?cut=round1206';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round1206';
-import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round1144';
-import {clone} from './project_snapshot.mjs?cut=round1144';
+import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round21530837480661241897950508057';
+import {validate3D,remapSpatialPlot,spatialPlotParameterNames} from './plot3d.mjs?cut=round21530837480661241897950508057';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round21530837480661241897950508057';
+import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round21530837480661241897950508057';
+import {clone} from './project_snapshot.mjs?cut=round21530837480661241897950508057';
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])];
 export function captureSpatialSelection(doc,ids){
  const {graph}=validateGeometry3D(doc.scene3d?.geometry??[]);

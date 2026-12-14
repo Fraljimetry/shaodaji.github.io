@@ -1,9 +1,9 @@
 {
   "project": "MathIllustrator",
-  "release": "Round 515 (maintenance development)",
-  "runtime_baseline": "Round 501",
-  "revision": "maintenance documentation reconciliation, historical inventory safety and verification closeout",
-  "date": "2026-12-06",
+  "release": "Round 1218 (maintenance)",
+  "runtime_baseline": "Round 1218 candidate; hosted release unverified",
+  "revision": "Unified maintenance round: label defaults, startup integrity, release consolidation and documentation reconciliation",
+  "date": "2026-12-13",
   "site_path": "mathillustrator/",
   "independent_from": [
     "mathreader/"
@@ -55,10 +55,13 @@
     "known_issues": "docs/quality/KNOWN_ISSUES.md",
     "roadmap": "docs/planning/ROADMAP.md",
     "baseline_inventory": "tests/verification/baseline_inventory.json",
-    "latest_runtime_verification": "docs/quality/ROUND508_LOCAL_VERIFICATION.md",
+    "latest_runtime_verification": "docs/quality/VERIFICATION.md",
     "legacy_history_manager": "tests/manage_history.py",
     "legacy_package_inventory": "docs/quality/package-files.json",
-    "maintenance_closeout": "docs/quality/ROUND515_MAINTENANCE_CLOSEOUT.md"
+    "maintenance_closeout": "docs/quality/MAINTENANCE_ROUND.md",
+    "asset_manifest": "release-manifest.json",
+    "historical_chronology": "docs/history/CHRONOLOGY.md",
+    "historical_round_evidence": "docs/history/round-evidence.json"
   },
   "data_contract": {
     "name": "mathillustrator-project",
@@ -99,8 +102,8 @@
     "editor_mark": "assets/pencil-mark.svg",
     "tools_cover_connected": "assets/pencil-cover.svg"
   },
-  "development_round": 515,
-  "delivered_round": 501,
+  "development_round": 1218,
+  "delivered_round": 1218,
   "legacy_release_metadata": {
     "release": "properties-inspector-layout-round-16",
     "runtime_baseline": "Cut 25 / v0.26.0",
@@ -110,5 +113,15 @@
     "root_homepage_available": true
   },
   "deployment_integration": "Root website pages absent from uploaded archive; current hosted integration unverified.",
-  "legacy_inventory_status": "Historical Round 16 inventory; not a current-tree checksum list. Legacy mutating history commands blocked; archive-verify is read-only."
+  "legacy_inventory_status": "Historical Round 16 inventory; not a current-tree checksum list. Legacy mutating history commands blocked; archive-verify is read-only.",
+  "historical_round_metadata": {
+    "release": "Round 515 (maintenance development)",
+    "runtime_baseline": "Round 501",
+    "revision": "maintenance documentation reconciliation, historical inventory safety and verification closeout",
+    "date": "2026-12-06",
+    "development_round": 515,
+    "delivered_round": 501
+  },
+  "round_status": "Runtime overlay delivered through RIC05; historical reconciliation not yet delivered; hosted acceptance unverified",
+  "numbering_basis": "Recovered R1217 development closeout; all subsequent maintenance batches grouped as R1218; next distinct project round R1219"
 }

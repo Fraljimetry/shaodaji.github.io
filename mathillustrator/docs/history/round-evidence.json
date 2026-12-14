@@ -1,0 +1,2991 @@
+{
+  "description": "Evidence index, not a release ledger. Paths after ! are archive members. A filename identifies a historical claim, not acceptance.",
+  "archives": {
+    "release-history.zip": {
+      "members": 179,
+      "sha256": "12f60bdb4a38b459363a9b66f4cb727684c7b89ef141599be453362ee852ba80"
+    },
+    "round-reports.zip": {
+      "members": 86,
+      "sha256": "673ebd259965a2146cf2e3a4dd0bb30c929ea040e219d1007546b9ba7a85d109"
+    },
+    "quality-history-through-cp214.tar.xz": {
+      "members": 69,
+      "sha256": "300ce1b55e43a82146cd47b556ffcb8a461053a1dbe4791fe6022537554ecd79"
+    }
+  },
+  "rounds": {
+    "19": {
+      "regression": [
+        "tests/browser_round19.py",
+        "tests/round19_focal_snap.test.mjs"
+      ]
+    },
+    "20": {
+      "regression": [
+        "tests/browser_round20_compact.py"
+      ]
+    },
+    "21": {
+      "regression": [
+        "tests/browser_round21_selection.py",
+        "tests/round21_selection.test.mjs"
+      ]
+    },
+    "22": {
+      "regression": [
+        "tests/browser_round22_docked_ui.py",
+        "tests/round22_docked_smoothing.test.mjs"
+      ]
+    },
+    "23": {
+      "regression": [
+        "tests/browser_round23_geometry.py",
+        "tests/round23_geometry.test.mjs"
+      ]
+    },
+    "24": {
+      "regression": [
+        "tests/browser_round24_ellipse_ui.py",
+        "tests/round24_ellipse_ui.test.mjs"
+      ]
+    },
+    "25": {
+      "regression": [
+        "tests/browser_round25_dynamic_lines.py",
+        "tests/round25_dynamic_lines.test.mjs"
+      ]
+    },
+    "26": {
+      "regression": [
+        "tests/browser_round26_closure_circle.py",
+        "tests/round26_freehand_circle_intersections.test.mjs"
+      ]
+    },
+    "27": {
+      "regression": [
+        "tests/browser_round27_ui_snap_circles.py",
+        "tests/round27_snapping_circle_circle.test.mjs"
+      ]
+    },
+    "28": {
+      "regression": [
+        "tests/browser_round28_quality.py",
+        "tests/round28_polygons_snap.test.mjs"
+      ]
+    },
+    "29": {
+      "regression": [
+        "tests/browser_round29_diagram.py",
+        "tests/round29_diagram_quality.test.mjs"
+      ]
+    },
+    "30": {
+      "regression": [
+        "tests/browser_round30_ui_diagram.py",
+        "tests/round30_ui_diagram.test.mjs"
+      ]
+    },
+    "31": {
+      "regression": [
+        "tests/browser_round31_label_hook.py"
+      ]
+    },
+    "32": {
+      "regression": [
+        "tests/browser_round32_dynamic_label.py",
+        "tests/round32_dynamic_sides.test.mjs"
+      ]
+    },
+    "33": {
+      "regression": [
+        "tests/browser_round33_visual_dependency.py",
+        "tests/fixtures/round33_tool_icons.json",
+        "tests/round33_style_dependency.test.mjs"
+      ]
+    },
+    "34": {
+      "regression": [
+        "tests/browser_round34_arrows_shortcuts_dense.py",
+        "tests/fixtures/round34_dense_scene.json",
+        "tests/round34_arrows_shortcuts_stress.test.mjs"
+      ]
+    },
+    "35": {
+      "regression": [
+        "tests/browser_round35_oblique_geometry.py",
+        "tests/round35_oblique_geometry.test.mjs"
+      ]
+    },
+    "36": {
+      "regression": [
+        "tests/browser_round36_complex_plot.py",
+        "tests/browser_round36_plotting.py",
+        "tests/round36_plot_modes.test.mjs"
+      ]
+    },
+    "37": {
+      "regression": [
+        "tests/browser_round37_icons_colors.py",
+        "tests/round37_icons_palette.test.mjs"
+      ]
+    },
+    "38": {
+      "regression": [
+        "tests/browser_round38_plot_fields.py",
+        "tests/browser_round38_stress.py",
+        "tests/round38_plot_fields.test.mjs"
+      ]
+    },
+    "39": {
+      "regression": [
+        "tests/browser_round39_3d.py",
+        "tests/round39_3d_cpu.test.mjs"
+      ]
+    },
+    "40": {
+      "regression": [
+        "tests/browser_round40_2d_backdrop.py",
+        "tests/browser_round40_3d_domain.py",
+        "tests/round40_complex_3d.test.mjs"
+      ]
+    },
+    "41": {
+      "regression": [
+        "tests/browser_round41_3d_pipeline.py",
+        "tests/round41_3d_pipeline.test.mjs"
+      ]
+    },
+    "42": {
+      "regression": [
+        "tests/browser_round42_http_startup.py",
+        "tests/browser_round42_multisurface.py",
+        "tests/round42_multisurface.test.mjs"
+      ]
+    },
+    "43": {
+      "regression": [
+        "tests/browser_round43_temp3_3d.py",
+        "tests/round43_3d_regression.test.mjs"
+      ]
+    },
+    "44": {
+      "regression": [
+        "tests/browser_round44_diagram_layout.py",
+        "tests/round44_diagram_styles.test.mjs"
+      ]
+    },
+    "45": {
+      "regression": [
+        "tests/browser_round45_3d_interaction.py",
+        "tests/browser_round45_3d_trash_storage.py",
+        "tests/round45_3d_orbit.test.mjs"
+      ]
+    },
+    "46": {
+      "regression": [
+        "tests/browser_round46_color_layout.py",
+        "tests/round46_color_layout.test.mjs"
+      ]
+    },
+    "47": {
+      "regression": [
+        "tests/browser_round47_implicit_detail.py",
+        "tests/browser_round47_order_geometry.py",
+        "tests/round47_implicit_reorder_geometry.test.mjs"
+      ]
+    },
+    "48": {
+      "regression": [
+        "tests/browser_round48_http_startup.py",
+        "tests/browser_round48_lighting_layout.py",
+        "tests/round48_lighting_vector_width.test.mjs"
+      ]
+    },
+    "49": {
+      "regression": [
+        "tests/browser_round49_layout_geometry.py",
+        "tests/round49_foot_style.test.mjs"
+      ]
+    },
+    "50": {
+      "regression": [
+        "tests/browser_round50_geometry.py",
+        "tests/round50_geometry.test.mjs"
+      ]
+    },
+    "51": {
+      "regression": [
+        "tests/browser_round51_temp4.py",
+        "tests/round51_measurements.test.mjs"
+      ]
+    },
+    "52": {
+      "regression": [
+        "tests/browser_round52_diagram.py",
+        "tests/browser_round52_routing.py",
+        "tests/round52_diagram.test.mjs"
+      ]
+    },
+    "53": {
+      "regression": [
+        "tests/round53_startup_entry.test.mjs"
+      ]
+    },
+    "54": {
+      "regression": [
+        "tests/round54_module_graph.test.mjs"
+      ]
+    },
+    "55": {
+      "regression": [
+        "tests/round55_geometry_contract.test.mjs"
+      ]
+    },
+    "56": {
+      "regression": [
+        "tests/round56_direct_only.test.mjs"
+      ]
+    },
+    "57": {
+      "regression": [
+        "tests/browser_round57_inversion_glyph.py",
+        "tests/round57_inversion_glyph.test.mjs"
+      ]
+    },
+    "58": {
+      "regression": [
+        "tests/browser_round58_arrow_styles.py",
+        "tests/round58_diagram_arrow_styles.test.mjs"
+      ]
+    },
+    "59": {
+      "regression": [
+        "tests/round59_geometry_diagram_audit.test.mjs"
+      ]
+    },
+    "60": {
+      "regression": [
+        "tests/browser_round60_freehand.py",
+        "tests/round60_freehand_heads.test.mjs"
+      ]
+    },
+    "61": {
+      "regression": [
+        "tests/round61_morphism_tikz.test.mjs"
+      ]
+    },
+    "62": {
+      "regression": [
+        "tests/browser_round62_plotting.py",
+        "tests/round62_plotting_audit.test.mjs"
+      ]
+    },
+    "63": {
+      "regression": [
+        "tests/browser_round63_headless_styles.py",
+        "tests/round63_headless_styles.test.mjs"
+      ]
+    },
+    "64": {
+      "regression": [
+        "tests/browser_round64_locus.py"
+      ]
+    },
+    "65": {
+      "regression": [
+        "tests/browser_round65_dilation_locus.py"
+      ]
+    },
+    "66": {
+      "regression": [
+        "tests/browser_round66_point_dependencies.py",
+        "tests/round66_point_roles.test.mjs"
+      ]
+    },
+    "67": {
+      "regression": [
+        "tests/browser_round67_diagram_snap.py"
+      ]
+    },
+    "68": {
+      "regression": [
+        "tests/browser_round68_geometry_diagram_hierarchy.py",
+        "tests/round68_geometry_diagram_hierarchy.test.mjs"
+      ]
+    },
+    "69": {
+      "regression": [
+        "tests/browser_round69_2d_sweep.py",
+        "tests/round69_2d_sweep.test.mjs"
+      ]
+    },
+    "70": {
+      "regression": [
+        "tests/browser_round70_3d_sweep.py",
+        "tests/round70_3d_sweep.test.mjs"
+      ]
+    },
+    "71": {
+      "regression": [
+        "tests/browser_round71_2d_fit_selection.py",
+        "tests/round71_2d_view_selection.test.mjs"
+      ]
+    },
+    "72": {
+      "regression": [
+        "tests/round72_points_lines.pending.mjs",
+        "tests/round72_points_lines_browser.pending.py"
+      ],
+      "report": [
+        "docs/quality/ROUND72_POINTS_LINES_BUG_AUDIT.md"
+      ]
+    },
+    "73": {
+      "regression": [
+        "tests/browser_round73_analytic_intersections.py",
+        "tests/round73_analytic_intersections.test.mjs"
+      ]
+    },
+    "74": {
+      "regression": [
+        "tests/browser_round74_points_lines_repairs.py",
+        "tests/round74_points_lines_repairs.test.mjs"
+      ]
+    },
+    "75": {
+      "regression": [
+        "tests/browser_round75_priority_repairs.py",
+        "tests/round75_followup.pending.mjs",
+        "tests/round75_priority_repairs.test.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND75_POINTS_LINES_FOLLOWUP_BUG_AUDIT.md"
+      ]
+    },
+    "76": {
+      "regression": [
+        "tests/browser_round76_remaining_points_lines.py",
+        "tests/round76_remaining_points_lines.test.mjs"
+      ]
+    },
+    "77": {
+      "regression": [
+        "tests/round77_circles_conics.pending.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND77_CIRCLES_CONICS_BUG_AUDIT.md"
+      ]
+    },
+    "78": {
+      "regression": [
+        "tests/round78_circle_intersections.test.mjs"
+      ]
+    },
+    "79": {
+      "regression": [
+        "tests/round79_circle_scale_collinearity.test.mjs"
+      ]
+    },
+    "80": {
+      "regression": [
+        "tests/round80_hyperbola_construction.test.mjs"
+      ]
+    },
+    "81": {
+      "regression": [
+        "tests/round81_cross_section_audit.pending.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND81_CROSS_SECTION_AUDIT.md"
+      ]
+    },
+    "82": {
+      "regression": [
+        "tests/round82_cross_section_repairs.test.mjs"
+      ]
+    },
+    "83": {
+      "regression": [
+        "tests/round83_intersection_followup.pending.mjs",
+        "tests/round83_intersection_repairs.test.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND83_INTERSECTION_FOLLOWUP.md"
+      ]
+    },
+    "84": {
+      "regression": [
+        "tests/round84_intersection_boundary.pending.mjs",
+        "tests/round84_intersection_boundary.test.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND84_INTERSECTION_BOUNDARY_AUDIT.md"
+      ]
+    },
+    "85": {
+      "regression": [
+        "tests/round85_cross_section_followup.pending.mjs",
+        "tests/round85_precision_repairs.test.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND85_FOLLOWUP_AUDIT.md"
+      ]
+    },
+    "86": {
+      "regression": [
+        "tests/round86_degenerate_shapes.pending.mjs",
+        "tests/round86_verification_framework.test.mjs"
+      ],
+      "report": [
+        "docs/quality/ROUND86_DEGENERATE_SHAPES_AUDIT.md"
+      ]
+    },
+    "87": {
+      "regression": [
+        "tests/round87_degenerate_shapes.test.mjs"
+      ]
+    },
+    "91": {
+      "regression": [
+        "tests/browser_round91_history.py"
+      ]
+    },
+    "92": {
+      "regression": [
+        "tests/browser_round92_history.py"
+      ]
+    },
+    "93": {
+      "regression": [
+        "tests/browser_round93_interaction.py"
+      ]
+    },
+    "94": {
+      "regression": [
+        "tests/browser_round94_pointer_multiselect.py"
+      ]
+    },
+    "95": {
+      "regression": [
+        "tests/browser_round95_touch_marquee.py"
+      ]
+    },
+    "102": {
+      "regression": [
+        "tests/browser_round102_seeded_interactions.py"
+      ]
+    },
+    "103": {
+      "regression": [
+        "tests/browser_round103_performance.py"
+      ]
+    },
+    "104": {
+      "regression": [
+        "tests/browser_round104_churn.py"
+      ]
+    },
+    "106": {
+      "regression": [
+        "tests/browser_round106_3d_lifecycle.py"
+      ]
+    },
+    "107": {
+      "regression": [
+        "tests/browser_round107_3d_export.py"
+      ]
+    },
+    "108": {
+      "regression": [
+        "tests/browser_round108_export_fidelity.py"
+      ]
+    },
+    "109": {
+      "regression": [
+        "tests/browser_round109_export_interruptions.py"
+      ]
+    },
+    "112": {
+      "regression": [
+        "tests/round112_verification_gate.test.mjs"
+      ]
+    },
+    "114": {
+      "regression": [
+        "tests/round114_cached_sampling.test.mjs"
+      ]
+    },
+    "115": {
+      "regression": [
+        "tests/round115_implicit_pruning.test.mjs"
+      ]
+    },
+    "116": {
+      "regression": [
+        "tests/round116_implicit_fast_reject.test.mjs"
+      ]
+    },
+    "118": {
+      "regression": [
+        "tests/round118_gpu_expression.test.mjs"
+      ]
+    },
+    "119": {
+      "regression": [
+        "tests/browser_round119_gpu_numeric.py",
+        "tests/round119_gpu_probe.test.mjs"
+      ]
+    },
+    "120": {
+      "regression": [
+        "tests/round120_gpu_numeric_edge.test.mjs"
+      ]
+    },
+    "121": {
+      "regression": [
+        "tests/round121_gpu_numeric_hardening.test.mjs"
+      ]
+    },
+    "122": {
+      "regression": [
+        "tests/round122_gpu_batch.test.mjs"
+      ]
+    },
+    "123": {
+      "regression": [
+        "tests/round123_streamed_3d_mesh.test.mjs"
+      ]
+    },
+    "124": {
+      "regression": [
+        "tests/browser_round124_tangent_circle_scale.py",
+        "tests/round124_tangent_circle_glyph_scale.test.mjs"
+      ]
+    },
+    "125": {
+      "regression": [
+        "tests/round125_scheduling_reliability.test.mjs",
+        "tests/verification/benchmark_round125_3d.mjs"
+      ]
+    },
+    "126": {
+      "regression": [
+        "tests/browser_round126_high_resolution.py",
+        "tests/round126_high_resolution.test.mjs"
+      ]
+    },
+    "127": {
+      "regression": [
+        "tests/browser_round127_dense_raster.py"
+      ]
+    },
+    "128": {
+      "regression": [
+        "tests/browser_round128_centered_regions.py"
+      ]
+    },
+    "130": {
+      "regression": [
+        "tests/browser_round130_strict_region.py",
+        "tests/round130_strict_region.test.mjs"
+      ]
+    },
+    "131": {
+      "regression": [
+        "tests/browser_round131_glyphs.py"
+      ]
+    },
+    "132": {
+      "regression": [
+        "tests/browser_round132_scope_glyph.py"
+      ]
+    },
+    "133": {
+      "regression": [
+        "tests/browser_round133_raster_kernel.py",
+        "tests/round133_thresholds.test.mjs"
+      ]
+    },
+    "135": {
+      "regression": [
+        "tests/browser_round135_controls.py"
+      ]
+    },
+    "136": {
+      "regression": [
+        "tests/browser_round136_stateful.py"
+      ]
+    },
+    "137": {
+      "regression": [
+        "tests/browser_round137_functions.py",
+        "tests/round137_math_functions.test.mjs"
+      ]
+    },
+    "138": {
+      "regression": [
+        "tests/browser_round138_i18n.py"
+      ]
+    },
+    "139": {
+      "regression": [
+        "tests/browser_round139_region_language.py"
+      ]
+    },
+    "142": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/PERFORMANCE_AUDIT_ROUND142.md"
+      ]
+    },
+    "143": {
+      "regression": [
+        "tests/browser_round143_stability.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/STABILITY_AUDIT_ROUND143.md"
+      ]
+    },
+    "144": {
+      "regression": [
+        "tests/browser_round144_extended_stability.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/STABILITY_AUDIT_ROUND144.md"
+      ]
+    },
+    "145": {
+      "regression": [
+        "tests/browser_round145_plot_geometry.py",
+        "tests/round145_plot_semantics.test.mjs"
+      ]
+    },
+    "146": {
+      "regression": [
+        "tests/browser_round146_freehand_shapes.py",
+        "tests/round146_freehand_shapes.test.mjs"
+      ]
+    },
+    "147": {
+      "regression": [
+        "tests/browser_round147_shape_interop.py",
+        "tests/round147_shape_interop.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND147_COMPACT_LAYOUT_AUDIT.md"
+      ]
+    },
+    "148": {
+      "regression": [
+        "tests/browser_round148_compact.py",
+        "tests/browser_round148_localization_audit.py",
+        "tests/browser_round148_morphism_layout.py"
+      ]
+    },
+    "149": {
+      "regression": [
+        "tests/browser_round149_inspector.py"
+      ]
+    },
+    "150": {
+      "regression": [
+        "tests/browser_round150_size.py"
+      ]
+    },
+    "151": {
+      "regression": [
+        "tests/browser_round151_predraw.py"
+      ]
+    },
+    "152": {
+      "regression": [
+        "tests/browser_round152_alignment.py"
+      ]
+    },
+    "153": {
+      "regression": [
+        "tests/browser_round153_morphism.py",
+        "tests/browser_round153_pairs.py"
+      ]
+    },
+    "155": {
+      "regression": [
+        "tests/browser_round155_expression_alignment.py"
+      ]
+    },
+    "156": {
+      "regression": [
+        "tests/browser_round156_plot_settings.py"
+      ]
+    },
+    "158": {
+      "regression": [
+        "tests/browser_round158_point_labels.py"
+      ]
+    },
+    "159": {
+      "regression": [
+        "tests/browser_round159_export_check_row.py"
+      ]
+    },
+    "160": {
+      "regression": [
+        "tests/browser_round160_export_column_alignment.py"
+      ]
+    },
+    "161": {
+      "regression": [
+        "tests/browser_round161_numeric_constants.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND161_TRANSLATION_AUDIT.md"
+      ]
+    },
+    "162": {
+      "regression": [
+        "tests/browser_round162_inline_coordinates.py"
+      ]
+    },
+    "163": {
+      "regression": [
+        "tests/browser_round163_language_sweep.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND163_I18N_AUDIT.md"
+      ]
+    },
+    "164": {
+      "regression": [
+        "tests/browser_round164_display_audit.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND164_DISPLAY_AUDIT.md"
+      ]
+    },
+    "165": {
+      "regression": [
+        "tests/browser_round165_display_states.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND165_DISPLAY_CERTIFICATION.md"
+      ]
+    },
+    "166": {
+      "regression": [
+        "tests/browser_round166_plot_geometry_constants.py",
+        "tests/round166_plot_geometry_constants.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND166_PLOTTING_GEOMETRY_AUDIT.md"
+      ]
+    },
+    "167": {
+      "regression": [
+        "tests/browser_round167_point_over_line.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND167_GEOMETRY_PICKING.md"
+      ]
+    },
+    "168": {
+      "regression": [
+        "tests/browser_round168_hover_drag.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND168_HOVER_FREECURVE.md"
+      ]
+    },
+    "169": {
+      "regression": [
+        "tests/browser_round169_polar_label.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND169_POLAR_LABEL.md"
+      ]
+    },
+    "170": {
+      "regression": [
+        "tests/browser_round170_selection_preview.py"
+      ]
+    },
+    "171": {
+      "regression": [
+        "tests/browser_round171_background_transparency.py"
+      ]
+    },
+    "172": {
+      "regression": [
+        "tests/browser_round172_universal_geometry_pick.py",
+        "tests/round172_geometry_picking.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND172_GEOMETRY_PICK_AUDIT.md"
+      ]
+    },
+    "173": {
+      "regression": [
+        "tests/browser_round173_phi.py",
+        "tests/round173_phi_graphing_audit.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND173_CONSTANTS_GRAPHING_AUDIT.md"
+      ]
+    },
+    "174": {
+      "regression": [
+        "tests/browser_round174_i18n_runtime.py",
+        "tests/round174_runtime_i18n.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND174_I18N_AUDIT.md"
+      ]
+    },
+    "175": {
+      "regression": [
+        "tests/browser_round175_ui_options_i18n.py",
+        "tests/round175_ui_options_i18n.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND175_UI_TRANSLATION_AUDIT.md"
+      ]
+    },
+    "176": {
+      "regression": [
+        "tests/browser_round176_i18n_surface.py",
+        "tests/round176_implicit_mesh_holes.test.mjs"
+      ]
+    },
+    "177": {
+      "regression": [
+        "tests/browser_round177_properties_i18n.py",
+        "tests/browser_round177_translation_closure.py",
+        "tests/round177_i18n_coverage.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND177_TRANSLATION_CLOSURE.md"
+      ]
+    },
+    "178": {
+      "regression": [
+        "tests/browser_round178_vector_order.py"
+      ]
+    },
+    "179": {
+      "regression": [
+        "tests/browser_round179_gallery.py",
+        "tests/round179_gallery.test.mjs"
+      ]
+    },
+    "180": {
+      "regression": [
+        "tests/browser_round180_tutorial_headers.py"
+      ]
+    },
+    "181": {
+      "regression": [
+        "tests/round181_tutorial_no_gallery.test.mjs"
+      ]
+    },
+    "182": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND182_FINAL_HARDENING.md"
+      ]
+    },
+    "183": {
+      "regression": [
+        "tests/round183_tutorial_navigation.test.mjs"
+      ]
+    },
+    "184": {
+      "regression": [
+        "tests/round184_export_scope.test.mjs"
+      ]
+    },
+    "185": {
+      "regression": [
+        "tests/round185_cleanup.test.mjs"
+      ]
+    },
+    "186": {
+      "regression": [
+        "tests/round186_maintenance.test.mjs"
+      ]
+    },
+    "187": {
+      "regression": [
+        "tests/browser_round187_tikzcd_export.py",
+        "tests/round187_tikzcd_arrow_coverage.test.mjs"
+      ]
+    },
+    "191": {
+      "regression": [
+        "tests/browser_round191_arrow_parity.py"
+      ]
+    },
+    "192": {
+      "regression": [
+        "tests/browser_round192_compact_labels.py",
+        "tests/round192_compact_labels.test.mjs"
+      ]
+    },
+    "193": {
+      "regression": [
+        "tests/browser_round193_label_clearance.py",
+        "tests/round193_label_clearance.test.mjs"
+      ]
+    },
+    "194": {
+      "regression": [
+        "tests/browser_round194_interface.py"
+      ]
+    },
+    "195": {
+      "regression": [
+        "tests/browser_round195_fix_region.py",
+        "tests/round195_fix_region.test.mjs"
+      ]
+    },
+    "196": {
+      "regression": [
+        "tests/browser_round196_layout_aware_tikz.py",
+        "tests/fixtures/round196_complex_diagram.json",
+        "tests/round196_layout_aware_tikz.test.mjs"
+      ]
+    },
+    "198": {
+      "regression": [
+        "tests/browser_round198_extreme.py",
+        "tests/browser_round198_reimport.py",
+        "tests/fixtures/round198_geometry.json",
+        "tests/fixtures/round198_plot2d.json",
+        "tests/fixtures/round198_plot3d.json",
+        "tests/round198_extreme_plot_geometry.test.mjs"
+      ]
+    },
+    "199": {
+      "regression": [
+        "tests/browser_round199_imo_geometry.py",
+        "tests/round199_imo_geometry.test.mjs"
+      ]
+    },
+    "200": {
+      "regression": [
+        "tests/browser_round200_runtime_translation.py",
+        "tests/round200_runtime_translation.test.mjs"
+      ]
+    },
+    "201": {
+      "regression": [
+        "tests/browser_round201_translation_completeness.py",
+        "tests/round201_translation_completeness.test.mjs",
+        "tests/round201_translation_keys.json"
+      ]
+    },
+    "202": {
+      "regression": [
+        "tests/browser_round202_resilience.py",
+        "tests/round202_storage_readback.test.mjs"
+      ]
+    },
+    "204": {
+      "regression": [
+        "tests/browser_round204_dynamic_imo.py",
+        "tests/browser_round204_real_origin.py",
+        "tests/round204_dynamic_imo.test.mjs"
+      ]
+    },
+    "205": {
+      "regression": [
+        "tests/browser_round205_3d_performance.py",
+        "tests/round205_projection_parity.test.mjs"
+      ]
+    },
+    "206": {
+      "regression": [
+        "tests/round206_implicit_parity.test.mjs"
+      ]
+    },
+    "207": {
+      "regression": [
+        "tests/round207_implicit_assembly.test.mjs"
+      ]
+    },
+    "208": {
+      "regression": [
+        "tests/round208_implicit_refinement.test.mjs"
+      ]
+    },
+    "209": {
+      "regression": [
+        "tests/round209_3d_evaluation_fidelity.test.mjs",
+        "tests/verification/benchmark_round209_expression.mjs"
+      ]
+    },
+    "210": {
+      "regression": [
+        "tests/round210_projection_closeout.test.mjs"
+      ]
+    },
+    "212": {
+      "regression": [
+        "tests/browser_round212_exact_raster.py",
+        "tests/browser_round212_implicit_scheduler.py"
+      ]
+    },
+    "213": {
+      "regression": [
+        "tests/browser_round213_scheduler.py"
+      ]
+    },
+    "216": {
+      "regression": [
+        "tests/browser_round216_camera_benchmark.py"
+      ]
+    },
+    "217": {
+      "regression": [
+        "tests/browser_round217_performance_fixture.py"
+      ]
+    },
+    "218": {
+      "regression": [
+        "tests/browser_round218_paint_diagnostic.py"
+      ]
+    },
+    "219": {
+      "regression": [
+        "tests/browser_round219_responsiveness.py"
+      ]
+    },
+    "220": {
+      "regression": [
+        "tests/browser_round220_stage_diagnostic.py"
+      ]
+    },
+    "221": {
+      "regression": [
+        "tests/round221_cooperative_depth_sort.test.mjs"
+      ]
+    },
+    "222": {
+      "regression": [
+        "tests/browser_round222_final_comparison.py"
+      ]
+    },
+    "224": {
+      "regression": [
+        "tests/browser_round224_cross_mode_isolation.py"
+      ]
+    },
+    "226": {
+      "regression": [
+        "tests/browser_round226_slider_algebra.py",
+        "tests/round226_algebra.test.mjs"
+      ]
+    },
+    "227": {
+      "regression": [
+        "tests/browser_round227_programmable_geometry.py",
+        "tests/round227_programmable_geometry.test.mjs"
+      ]
+    },
+    "228": {
+      "regression": [
+        "tests/browser_round228_algebra_ui.py"
+      ]
+    },
+    "229": {
+      "regression": [
+        "tests/browser_round229_properties.py"
+      ]
+    },
+    "230": {
+      "regression": [
+        "tests/browser_round230_formula_consistency.py",
+        "tests/round230_formula_consistency.test.mjs"
+      ]
+    },
+    "231": {
+      "regression": [
+        "tests/browser_round231_slider_compact.py"
+      ]
+    },
+    "232": {
+      "regression": [
+        "tests/browser_round232_parity.py",
+        "tests/round232_named_constructions.test.mjs"
+      ]
+    },
+    "233": {
+      "regression": [
+        "tests/browser_round233_slider_position.py"
+      ]
+    },
+    "234": {
+      "regression": [
+        "tests/browser_round234_slider_playback.py",
+        "tests/round234_slider_playback.test.mjs"
+      ]
+    },
+    "235": {
+      "regression": [
+        "tests/browser_round235_slider_layout_snap.py"
+      ]
+    },
+    "236": {
+      "regression": [
+        "tests/browser_round236_algebra_rows.py"
+      ]
+    },
+    "237": {
+      "regression": [
+        "tests/browser_round237_unified_objects.py"
+      ]
+    },
+    "238": {
+      "regression": [
+        "tests/browser_round238_unified_algebra.py",
+        "tests/round238_algebra_extensibility.test.mjs"
+      ]
+    },
+    "239": {
+      "regression": [
+        "tests/browser_round239_slider_checkbox_alignment.py"
+      ]
+    },
+    "240": {
+      "regression": [
+        "tests/browser_round240_algebra_parity.py"
+      ]
+    },
+    "242": {
+      "regression": [
+        "tests/browser_round242_input_parity.py"
+      ]
+    },
+    "243": {
+      "regression": [
+        "tests/browser_round243_glyph_toggle.py",
+        "tests/round243_algebra_benchmark.mjs",
+        "tests/round243_algebra_consistency.test.mjs"
+      ]
+    },
+    "245": {
+      "regression": [
+        "tests/browser_round245_slider_guide.py"
+      ]
+    },
+    "246": {
+      "regression": [
+        "tests/browser_round246_input_assist.py",
+        "tests/round246_input_assist.test.mjs"
+      ]
+    },
+    "247": {
+      "regression": [
+        "tests/browser_round247_smart_input_parity.py"
+      ]
+    },
+    "248": {
+      "regression": [
+        "tests/browser_round248_editor.py",
+        "tests/round248_editor.test.mjs"
+      ]
+    },
+    "249": {
+      "regression": [
+        "tests/browser_round249_input_parity.py",
+        "tests/round249_input_parity.test.mjs"
+      ]
+    },
+    "250": {
+      "regression": [
+        "tests/browser_round250_dropdown_visual_parity.py",
+        "tests/browser_round250_editor_interactions.py",
+        "tests/browser_round250_final_stabilization.py",
+        "tests/browser_round250_suggestion_typography.py",
+        "tests/round250_final_stabilization.test.mjs"
+      ]
+    },
+    "251": {
+      "regression": [
+        "tests/browser_round251_construction_properties.py",
+        "tests/round251_construction_expression.test.mjs"
+      ]
+    },
+    "252": {
+      "regression": [
+        "tests/browser_round252_semantic_properties.py",
+        "tests/round252_semantic_coverage.test.mjs"
+      ]
+    },
+    "253": {
+      "regression": [
+        "tests/browser_round253_expression_rename.py"
+      ]
+    },
+    "254": {
+      "regression": [
+        "tests/round254_algebra_integration.test.mjs"
+      ]
+    },
+    "255": {
+      "regression": [
+        "tests/round255_name_free_expression.test.mjs"
+      ]
+    },
+    "256": {
+      "regression": [
+        "tests/browser_round256_expression_order.py"
+      ]
+    },
+    "257": {
+      "regression": [
+        "tests/browser_round257_slider_expression.py"
+      ]
+    },
+    "258": {
+      "regression": [
+        "tests/browser_round258_programmatic_geometry.py",
+        "tests/round258_programmatic_geometry.test.mjs"
+      ]
+    },
+    "259": {
+      "regression": [
+        "tests/browser_round259_coordinate_expression.py",
+        "tests/browser_round259_field_synchronization.py"
+      ]
+    },
+    "261": {
+      "regression": [
+        "tests/browser_round261_concurrent_sliders.py"
+      ]
+    },
+    "262": {
+      "regression": [
+        "tests/browser_round262_lock_sync.py"
+      ]
+    },
+    "263": {
+      "regression": [
+        "tests/browser_round263_translation.py",
+        "tests/round263_translation_regression.test.mjs"
+      ]
+    },
+    "264": {
+      "regression": [
+        "tests/browser_round264_slider_construction.py",
+        "tests/round264_slider_construction.test.mjs"
+      ]
+    },
+    "265": {
+      "regression": [
+        "tests/browser_round265_function_slider.py",
+        "tests/round265_function_slider.test.mjs"
+      ]
+    },
+    "266": {
+      "regression": [
+        "tests/browser_round266_plot_slider_selection.py",
+        "tests/round266_plot_slider_parity.test.mjs"
+      ]
+    },
+    "267": {
+      "regression": [
+        "tests/browser_round267_plot_styles.py",
+        "tests/browser_round267_style_guide.py",
+        "tests/round267_geometry_appearance.test.mjs"
+      ]
+    },
+    "268": {
+      "regression": [
+        "tests/browser_round268_closed_fill.py",
+        "tests/round268_closed_fill.test.mjs"
+      ]
+    },
+    "269": {
+      "regression": [
+        "tests/browser_round269_slider_edit_playback.py"
+      ]
+    },
+    "270": {
+      "regression": [
+        "tests/browser_round270_fill_defaults.py",
+        "tests/round270_fill_defaults.test.mjs"
+      ]
+    },
+    "271": {
+      "regression": [
+        "tests/round271_partial_style.test.mjs"
+      ]
+    },
+    "274": {
+      "regression": [
+        "tests/browser_round274_selected_fill.py"
+      ]
+    },
+    "275": {
+      "regression": [
+        "tests/browser_round275_precision.py",
+        "tests/round275_display_precision.test.mjs"
+      ]
+    },
+    "276": {
+      "regression": [
+        "tests/browser_round276_alignment.py"
+      ]
+    },
+    "278": {
+      "regression": [
+        "tests/browser_round278_numeric_parity.py",
+        "tests/round278_display_precision_parity.test.mjs"
+      ]
+    },
+    "279": {
+      "regression": [
+        "tests/browser_round279_field_sync.py"
+      ]
+    },
+    "280": {
+      "regression": [
+        "tests/browser_round280_implicit_lattice_zero.py",
+        "tests/fixtures/round280_implicit_surface3.json",
+        "tests/round280_implicit_lattice_zero.test.mjs"
+      ]
+    },
+    "281": {
+      "regression": [
+        "tests/browser_round281_complex_implicit.py",
+        "tests/round281_complex_implicit_mesh.test.mjs"
+      ]
+    },
+    "284": {
+      "regression": [
+        "tests/browser_round284_small_faces.py",
+        "tests/round284_scale_aware_implicit_faces.test.mjs"
+      ]
+    },
+    "285": {
+      "regression": [
+        "tests/browser_round285_geometry_atlas.py"
+      ]
+    },
+    "286": {
+      "regression": [
+        "tests/browser_round286_atlas_interactions.py"
+      ]
+    },
+    "287": {
+      "regression": [
+        "tests/browser_round287_atlas_export_fidelity.py",
+        "tests/round287_atlas_mathematical_consistency.test.mjs"
+      ]
+    },
+    "288": {
+      "regression": [
+        "tests/browser_round288_atlas_extended_soak.py"
+      ]
+    },
+    "289": {
+      "regression": [
+        "tests/browser_round289_unnamed_2d_constructor.py",
+        "tests/round289_unnamed_2d_constructor.test.mjs"
+      ]
+    },
+    "290": {
+      "regression": [
+        "tests/browser_round290_algebra_unnamed_matrix.py",
+        "tests/round290_algebra_unnamed_matrix.test.mjs"
+      ]
+    },
+    "292": {
+      "regression": [
+        "tests/browser_round292_transform_object_matrix.py",
+        "tests/round292_transform_object_matrix.test.mjs"
+      ]
+    },
+    "293": {
+      "regression": [
+        "tests/browser_round293_object_clipboard.py",
+        "tests/round293_object_clipboard.test.mjs"
+      ]
+    },
+    "294": {
+      "regression": [
+        "tests/browser_round294_clipboard_polish.py",
+        "tests/round294_clipboard_polish.test.mjs"
+      ]
+    },
+    "295": {
+      "regression": [
+        "tests/browser_round295_editing_consistency.py"
+      ]
+    },
+    "334": {
+      "regression": [
+        "tests/browser_round334_camera_clipping.py",
+        "tests/round334_camera_clipping.test.mjs"
+      ]
+    },
+    "335": {
+      "regression": [
+        "tests/browser_round335_trash_dependencies.py"
+      ]
+    },
+    "339": {
+      "regression": [
+        "tests/browser_round339_auto_orbit.py"
+      ]
+    },
+    "345": {
+      "regression": [
+        "tests/browser_round345_footer_center.py"
+      ]
+    },
+    "386": {
+      "regression": [
+        "tests/round386_complex_stability.test.mjs"
+      ]
+    },
+    "387": {
+      "regression": [
+        "tests/round387_recovery.test.mjs"
+      ]
+    },
+    "395": {
+      "regression": [
+        "tests/round395_sampling_recovery.test.mjs"
+      ]
+    },
+    "399": {
+      "regression": [
+        "tests/round399_surface_contrast.test.mjs"
+      ]
+    },
+    "401": {
+      "regression": [
+        "tests/browser_round401_pinch.py"
+      ]
+    },
+    "403": {
+      "regression": [
+        "tests/browser_round403_responsive.py"
+      ]
+    },
+    "404": {
+      "regression": [
+        "tests/browser_round404_gesture_lifecycle.py"
+      ]
+    },
+    "405": {
+      "regression": [
+        "tests/browser_round405_touch_controls.py"
+      ]
+    },
+    "406": {
+      "regression": [
+        "tests/browser_round406_mobile_exports.py"
+      ]
+    },
+    "409": {
+      "regression": [
+        "tests/browser_round409_vector_tips.py"
+      ]
+    },
+    "410": {
+      "regression": [
+        "tests/round410_field_tips.test.mjs"
+      ]
+    },
+    "411": {
+      "regression": [
+        "tests/browser_round411_shape_glyphs.py",
+        "tests/round411_shape_glyphs.test.mjs"
+      ]
+    },
+    "412": {
+      "regression": [
+        "tests/browser_round412_surface_shading.py"
+      ]
+    },
+    "413": {
+      "regression": [
+        "tests/browser_round413_background.py"
+      ]
+    },
+    "414": {
+      "regression": [
+        "tests/browser_round414_background_matrix.py"
+      ]
+    },
+    "417": {
+      "regression": [
+        "tests/round417_mesh.test.mjs"
+      ]
+    },
+    "420": {
+      "regression": [
+        "tests/browser_round420_cube_label.py"
+      ]
+    },
+    "421": {
+      "regression": [
+        "tests/browser_round421_closed_spline_glyph.py",
+        "tests/round421_closed_spline_glyph.test.mjs"
+      ]
+    },
+    "422": {
+      "regression": [
+        "tests/browser_round422_polyline_glyph.py",
+        "tests/round422_polyline_glyph.test.mjs"
+      ]
+    },
+    "423": {
+      "regression": [
+        "tests/round423_fixed_angle_glyph.test.mjs"
+      ]
+    },
+    "424": {
+      "regression": [
+        "tests/round424_morphism_glyph.test.mjs"
+      ]
+    },
+    "425": {
+      "regression": [
+        "tests/round425_locus_glyph.test.mjs"
+      ]
+    },
+    "426": {
+      "regression": [
+        "tests/browser_round426_slider_glyph.py",
+        "tests/round426_slider_glyph.test.mjs"
+      ]
+    },
+    "427": {
+      "regression": [
+        "tests/browser_round427_angle_glyph.py"
+      ]
+    },
+    "428": {
+      "regression": [
+        "tests/browser_round428_mobile_layout.py"
+      ]
+    },
+    "429": {
+      "regression": [
+        "tests/browser_round429_mobile_edges.py"
+      ]
+    },
+    "431": {
+      "regression": [
+        "tests/browser_round431_glyphs.py",
+        "tests/round431_glyphs.test.mjs"
+      ]
+    },
+    "432": {
+      "regression": [
+        "tests/browser_round432_export_guides.py"
+      ]
+    },
+    "433": {
+      "regression": [
+        "tests/browser_round433_labels.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND433_LABEL_AUDIT.md"
+      ]
+    },
+    "434": {
+      "regression": [
+        "tests/browser_round434_cache.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND434_PLOT_CACHE.md"
+      ]
+    },
+    "435": {
+      "regression": [
+        "tests/browser_round435_labels.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND435_LABEL_PERFORMANCE.md"
+      ]
+    },
+    "436": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND436_POINT_RENDERING.md"
+      ]
+    },
+    "437": {
+      "regression": [
+        "tests/round437_projection_benchmark.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND437_PROJECTION.md"
+      ]
+    },
+    "438": {
+      "regression": [
+        "tests/browser_round438_math_cache.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND438_MATH_CACHE.md"
+      ]
+    },
+    "439": {
+      "regression": [
+        "tests/browser_round439_sustained.py"
+      ]
+    },
+    "440": {
+      "regression": [
+        "tests/browser_round440_layout.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND440_LAYOUT.md"
+      ]
+    },
+    "441": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND441_INCREMENTAL_SVG.md"
+      ]
+    },
+    "442": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND442_NODE_CREATION.md"
+      ]
+    },
+    "443": {
+      "regression": [
+        "tests/browser_round443_guides.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND443_GUIDE_CACHE.md"
+      ]
+    },
+    "444": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND444_CLASSIFICATION.md"
+      ]
+    },
+    "445": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND445_GEOMETRIC_RESOLUTION.md"
+      ]
+    },
+    "446": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND446_DEPENDENCY_RESOLUTION.md"
+      ]
+    },
+    "447": {
+      "regression": [
+        "tests/round447_algebra_tokens.test.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND447_ALGEBRA_TOKEN_CACHE.md"
+      ]
+    },
+    "448": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND448_EXPLICIT_SAMPLING.md"
+      ]
+    },
+    "449": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND449_IMPLICIT_SAMPLING.md"
+      ]
+    },
+    "450": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND450_PARAMETRIC_SAMPLING.md"
+      ]
+    },
+    "451": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND451_VECTOR_SAMPLING.md"
+      ]
+    },
+    "452": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND452_DOMAIN_COLORING.md"
+      ]
+    },
+    "453": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND453_SCALAR_COLOR.md"
+      ]
+    },
+    "454": {
+      "regression": [
+        "tests/benchmark_round454_raster.mjs"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND454_RASTER_BUFFER.md"
+      ]
+    },
+    "455": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND455_RASTER_COORDINATES.md"
+      ]
+    },
+    "456": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND456_RASTER_COLOR_FUNCTION.md"
+      ]
+    },
+    "457": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND457_RASTER_PALETTE.md"
+      ]
+    },
+    "458": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND458_RASTER_INTERPOLATION.md"
+      ]
+    },
+    "459": {
+      "regression": [
+        "tests/browser_round459_export_memory.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND459_EXPORT_MEMORY.md"
+      ]
+    },
+    "460": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND460_COMPATIBILITY.md"
+      ]
+    },
+    "461": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND461_FINAL_CERTIFICATION.md"
+      ]
+    },
+    "462": {
+      "regression": [
+        "tests/browser_round462_construction.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND462_COMPLEX_CONSTRUCTION.md"
+      ]
+    },
+    "463": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND463_EXTENDED_CONSTRUCTION.md"
+      ]
+    },
+    "464": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND464_REMAINING_CONSTRUCTION.md"
+      ]
+    },
+    "465": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND465_OVERLAP_AUDIT.md"
+      ]
+    },
+    "466": {
+      "regression": [
+        "tests/browser_round466_overlap_drag.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND466_OVERLAP_SELECTION.md"
+      ]
+    },
+    "467": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND467_MOBILE_AUDIT.md"
+      ]
+    },
+    "468": {
+      "regression": [
+        "tests/browser_round468_touch_overlap.py"
+      ]
+    },
+    "469": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND469_MOBILE_OVERLAP.md"
+      ]
+    },
+    "470": {
+      "regression": [
+        "tests/browser_round470_mobile_workflow.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND470_471_MOBILE_WORKFLOW.md"
+      ]
+    },
+    "471": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND470_471_MOBILE_WORKFLOW.md"
+      ]
+    },
+    "472": {
+      "regression": [
+        "tests/browser_round472_473_mobile_selection.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND472_MOBILE_DRAG.md"
+      ]
+    },
+    "473": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND473_MOBILE_MARQUEE.md"
+      ]
+    },
+    "474": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND474_MOBILE_GESTURES.md"
+      ]
+    },
+    "475": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND475_MOBILE_CAMERA.md"
+      ]
+    },
+    "476": {
+      "regression": [
+        "tests/browser_round476_477_mobile_input.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND476_MOBILE_OBJECT_LIST.md"
+      ]
+    },
+    "477": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND477_MOBILE_INPUT.md"
+      ]
+    },
+    "478": {
+      "regression": [
+        "tests/browser_round478_479_mobile_slider_orientation.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND478_MOBILE_SLIDER.md"
+      ]
+    },
+    "479": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND479_MOBILE_ORIENTATION.md"
+      ]
+    },
+    "480": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND480_MOBILE_DIALOGS.md"
+      ]
+    },
+    "481": {
+      "regression": [
+        "tests/browser_round481_mobile_import.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND481_MOBILE_FILES.md"
+      ]
+    },
+    "482": {
+      "regression": [
+        "tests/browser_round482_mobile_performance.py"
+      ],
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND482_MOBILE_PERFORMANCE.md"
+      ]
+    },
+    "483": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND483_WEBKIT.md"
+      ]
+    },
+    "484": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND484_FIREFOX.md"
+      ]
+    },
+    "485": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND485_MOBILE_CLOSEOUT.md",
+        "docs/history/round-reports.zip!docs/quality/ROUND485_OVERLAY_SCOPE.md"
+      ]
+    },
+    "486": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND486_CLEANUP.md"
+      ]
+    },
+    "487": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND487_CLEANUP.md"
+      ]
+    },
+    "488": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND488_CLEANUP.md"
+      ]
+    },
+    "489": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND489_TEST_CONTRACTS.md"
+      ]
+    },
+    "490": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND490_FIXTURE_CLEANUP.md"
+      ]
+    },
+    "491": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND491_REPETITION_CLEANUP.md"
+      ]
+    },
+    "492": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND492_FINAL_VERIFICATION.md",
+        "docs/history/round-reports.zip!docs/quality/ROUND492_REPETITION_CLEANUP.md"
+      ]
+    },
+    "494": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND494_REPORT_COMPACTION.md"
+      ]
+    },
+    "495": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND495_REQUIREMENTS_AUDIT.md"
+      ]
+    },
+    "496": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND496_KNOWN_ISSUES_AUDIT.md"
+      ]
+    },
+    "497": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND497_BROWSER_LAUNCH.md"
+      ]
+    },
+    "498": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND498_SHARED_SNAPSHOT.md"
+      ]
+    },
+    "499": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND499_JSON_COMPACTION.md"
+      ]
+    },
+    "500": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND500_NONCRITICAL_REDUNDANCY.md"
+      ]
+    },
+    "501": {
+      "report": [
+        "docs/history/round-reports.zip!docs/quality/ROUND501_FINAL_VERIFICATION.md"
+      ]
+    },
+    "508": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND508_LOCAL_VERIFICATION.md"
+      ]
+    },
+    "509": {
+      "regression": [
+        "tests/browser_round509_current_contracts.py"
+      ],
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND509_510_VERIFICATION.md"
+      ]
+    },
+    "510": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND509_510_VERIFICATION.md"
+      ]
+    },
+    "511": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND511_512_VERIFICATION.md"
+      ]
+    },
+    "512": {
+      "regression": [
+        "tests/browser_round512_http.py"
+      ],
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND511_512_VERIFICATION.md"
+      ]
+    },
+    "513": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND513_514_VERIFICATION.md"
+      ]
+    },
+    "514": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND513_514_VERIFICATION.md"
+      ]
+    },
+    "515": {
+      "report": [
+        "docs/history/quality-history-through-cp214.tar.xz!mathillustrator/docs/quality/ROUND515_MAINTENANCE_CLOSEOUT.md"
+      ]
+    },
+    "520": {
+      "regression": [
+        "tests/browser_round520_visibility.py"
+      ]
+    },
+    "522": {
+      "regression": [
+        "tests/round522_geometry3d_model.test.mjs"
+      ]
+    },
+    "523": {
+      "regression": [
+        "tests/round523_geometry3d_plane.test.mjs"
+      ]
+    },
+    "524": {
+      "regression": [
+        "tests/browser_round524_spatial_points.py"
+      ]
+    },
+    "525": {
+      "regression": [
+        "tests/browser_round525_spatial_linear.py",
+        "tests/round525_spatial_linear.test.mjs"
+      ]
+    },
+    "526": {
+      "regression": [
+        "tests/browser_round526_spatial_persistence.py"
+      ]
+    },
+    "527": {
+      "regression": [
+        "tests/browser_round527_spatial_preview.py"
+      ]
+    },
+    "530": {
+      "regression": [
+        "tests/browser_round530_midpoint.py"
+      ]
+    },
+    "534": {
+      "regression": [
+        "tests/browser_round534_spatial_properties.py"
+      ]
+    },
+    "537": {
+      "regression": [
+        "tests/browser_round537_spatial_style.py"
+      ]
+    },
+    "540": {
+      "regression": [
+        "tests/browser_round540_spatial_touch.py"
+      ]
+    },
+    "546": {
+      "regression": [
+        "tests/round546_spatial_constructions.test.mjs"
+      ]
+    },
+    "552": {
+      "regression": [
+        "tests/round552_spatial_paths.test.mjs"
+      ]
+    },
+    "557": {
+      "regression": [
+        "tests/browser_round557_spatial_shapes.py"
+      ]
+    },
+    "560": {
+      "regression": [
+        "tests/browser_round560_spatial_fill.py"
+      ]
+    },
+    "561": {
+      "regression": [
+        "tests/round561_sphere_silhouette.test.mjs"
+      ]
+    },
+    "562": {
+      "regression": [
+        "tests/round562_spatial_depth.test.mjs"
+      ]
+    },
+    "568": {
+      "regression": [
+        "tests/round568_spatial_constraints.test.mjs"
+      ]
+    },
+    "569": {
+      "regression": [
+        "tests/round569_spatial_constraint_model.test.mjs"
+      ]
+    },
+    "572": {
+      "regression": [
+        "tests/round572_spatial_pointer_constraints.test.mjs"
+      ]
+    },
+    "573": {
+      "regression": [
+        "tests/browser_round573_spatial_constraints.py"
+      ]
+    },
+    "575": {
+      "regression": [
+        "tests/round575_spatial_constraint_interiors.test.mjs"
+      ]
+    },
+    "576": {
+      "regression": [
+        "tests/browser_round576_spatial_constraint_surfaces.py"
+      ]
+    },
+    "579": {
+      "regression": [
+        "tests/round579_spatial_relations.test.mjs"
+      ]
+    },
+    "580": {
+      "regression": [
+        "tests/round580_spatial_relation_model.test.mjs"
+      ]
+    },
+    "585": {
+      "regression": [
+        "tests/browser_round585_spatial_relations.py"
+      ]
+    },
+    "590": {
+      "regression": [
+        "tests/round590_spatial_curved_intersections.test.mjs"
+      ]
+    },
+    "592": {
+      "regression": [
+        "tests/round592_spatial_intersection_model.test.mjs"
+      ]
+    },
+    "601": {
+      "regression": [
+        "tests/browser_round601_spatial_measurements.py",
+        "tests/round601_spatial_measurements.test.mjs"
+      ]
+    },
+    "610": {
+      "regression": [
+        "tests/round610_spatial_transforms.test.mjs"
+      ]
+    },
+    "620": {
+      "regression": [
+        "tests/browser_round620_spatial_transforms.py",
+        "tests/round620_spatial_interactive_candidates.test.mjs"
+      ]
+    },
+    "630": {
+      "regression": [
+        "tests/browser_round630_whole_transforms.py",
+        "tests/round630_spatial_whole_transforms.test.mjs"
+      ]
+    },
+    "632": {
+      "regression": [
+        "tests/round632_spatial_derived_transforms.test.mjs"
+      ]
+    },
+    "641": {
+      "regression": [
+        "tests/browser_round641_spatial_glyphs.py"
+      ]
+    },
+    "642": {
+      "regression": [
+        "tests/round642_spatial_new_relations.test.mjs"
+      ]
+    },
+    "644": {
+      "regression": [
+        "tests/round644_spatial_extended_model.test.mjs"
+      ]
+    },
+    "646": {
+      "regression": [
+        "tests/round646_spatial_solids.test.mjs"
+      ]
+    },
+    "647": {
+      "regression": [
+        "tests/round647_spatial_solid_model.test.mjs"
+      ]
+    },
+    "648": {
+      "regression": [
+        "tests/round648_curved_solids.test.mjs"
+      ]
+    },
+    "649": {
+      "regression": [
+        "tests/round649_reference_measurements.test.mjs"
+      ]
+    },
+    "650": {
+      "regression": [
+        "tests/round650_spatial_operations.test.mjs"
+      ]
+    },
+    "651": {
+      "regression": [
+        "tests/browser_round651_curved_sections.py",
+        "tests/round651_curved_sections.test.mjs"
+      ]
+    },
+    "652": {
+      "regression": [
+        "tests/round652_spatial_historical.test.mjs"
+      ]
+    },
+    "653": {
+      "regression": [
+        "tests/browser_round653_spatial_typography.py"
+      ]
+    },
+    "654": {
+      "regression": [
+        "tests/browser_round654_spatial_overlap.py"
+      ]
+    },
+    "655": {
+      "regression": [
+        "tests/browser_round655_spatial_face_picking.py",
+        "tests/round655_spatial_face_picking.test.mjs"
+      ]
+    },
+    "656": {
+      "regression": [
+        "tests/browser_round656_spatial_snap.py"
+      ]
+    },
+    "658": {
+      "regression": [
+        "tests/round658_spatial_lifecycle.test.mjs"
+      ]
+    },
+    "691": {
+      "regression": [
+        "tests/round691_spatial_input.test.mjs"
+      ]
+    },
+    "692": {
+      "regression": [
+        "tests/browser_round692_spatial_expression.py",
+        "tests/round692_spatial_expression_edit.test.mjs"
+      ]
+    },
+    "693": {
+      "regression": [
+        "tests/browser_round693_spatial_sliders.py",
+        "tests/round693_spatial_sliders.test.mjs"
+      ]
+    },
+    "694": {
+      "regression": [
+        "tests/browser_round694_spatial_derived_input.py",
+        "tests/round694_spatial_derived_input.test.mjs"
+      ]
+    },
+    "695": {
+      "regression": [
+        "tests/round695_spatial_transform_input.test.mjs"
+      ]
+    },
+    "696": {
+      "regression": [
+        "tests/round696_spatial_transform_parameters.test.mjs"
+      ]
+    },
+    "697": {
+      "regression": [
+        "tests/round697_spatial_clipboard.test.mjs"
+      ]
+    },
+    "698": {
+      "regression": [
+        "tests/browser_round698_spatial_input_layout.py",
+        "tests/round698_spatial_assistance.test.mjs"
+      ]
+    },
+    "702": {
+      "regression": [
+        "tests/round702_spatial_input_contract.test.mjs"
+      ]
+    },
+    "705": {
+      "regression": [
+        "tests/round705_scalar_atomicity.test.mjs"
+      ]
+    },
+    "706": {
+      "regression": [
+        "tests/browser_round706_spatial_clipboard.py"
+      ]
+    },
+    "711": {
+      "regression": [
+        "tests/browser_round711_project_switch.py"
+      ]
+    },
+    "714": {
+      "regression": [
+        "tests/round714_spatial_stability.test.mjs"
+      ]
+    },
+    "717": {
+      "regression": [
+        "tests/round717_curved_section_precision.test.mjs"
+      ]
+    },
+    "720": {
+      "regression": [
+        "tests/browser_round720_point_touch.py"
+      ]
+    },
+    "723": {
+      "regression": [
+        "tests/verification/benchmark_round723_spatial_cache.mjs"
+      ]
+    },
+    "726": {
+      "regression": [
+        "tests/browser_round726_export_playback.py"
+      ]
+    },
+    "732": {
+      "regression": [
+        "tests/browser_round732_spatial_notation.py"
+      ]
+    },
+    "735": {
+      "regression": [
+        "tests/browser_round735_spatial_properties.py"
+      ]
+    },
+    "738": {
+      "regression": [
+        "tests/browser_round738_spatial_label_edges.py"
+      ]
+    },
+    "741": {
+      "regression": [
+        "tests/browser_round741_spatial_math_style.py"
+      ]
+    },
+    "744": {
+      "regression": [
+        "tests/browser_round744_raster_typography.py"
+      ]
+    },
+    "747": {
+      "regression": [
+        "tests/browser_round747_tutorial_examples.py",
+        "tests/round747_tutorial_spatial.test.mjs"
+      ]
+    },
+    "750": {
+      "regression": [
+        "tests/browser_round750_tutorial_navigation.py",
+        "tests/round750_tutorial_planar.test.mjs"
+      ]
+    },
+    "753": {
+      "regression": [
+        "tests/round753_elliptical_section.test.mjs"
+      ]
+    },
+    "756": {
+      "regression": [
+        "tests/browser_round756_spatial_sustained.py"
+      ]
+    },
+    "798": {
+      "regression": [
+        "tests/browser_round798_portable_mobile.py"
+      ]
+    },
+    "801": {
+      "regression": [
+        "tests/browser_round801_mobile_algebra.py"
+      ]
+    },
+    "804": {
+      "regression": [
+        "tests/browser_round804_mobile_viewport.py"
+      ]
+    },
+    "807": {
+      "regression": [
+        "tests/browser_round807_mobile_typography.py"
+      ]
+    },
+    "810": {
+      "regression": [
+        "tests/browser_round810_mobile_workflow.py"
+      ]
+    },
+    "813": {
+      "regression": [
+        "tests/browser_round813_mobile_export.py"
+      ]
+    },
+    "825": {
+      "regression": [
+        "tests/browser_round825_settings_groups.py"
+      ]
+    },
+    "826": {
+      "regression": [
+        "tests/browser_round826_solid_glyphs.py"
+      ]
+    },
+    "827": {
+      "regression": [
+        "tests/browser_round827_glyph_settings.py",
+        "tests/browser_round827_property_audit.py",
+        "tests/round827_build_property_audit.mjs"
+      ]
+    },
+    "828": {
+      "regression": [
+        "tests/browser_round828_glyph_refinements.py"
+      ]
+    },
+    "829": {
+      "regression": [
+        "tests/browser_round829_spatial_properties.py"
+      ]
+    },
+    "830": {
+      "regression": [
+        "tests/browser_round830_shared_properties.py"
+      ]
+    },
+    "832": {
+      "regression": [
+        "tests/browser_round832_geometry_headings.py"
+      ]
+    },
+    "833": {
+      "regression": [
+        "tests/round833_spatial_labels.test.mjs"
+      ]
+    },
+    "834": {
+      "regression": [
+        "tests/browser_round834_spatial_latex.py"
+      ]
+    },
+    "836": {
+      "regression": [
+        "tests/browser_round836_coordinate_contract.py"
+      ]
+    },
+    "837": {
+      "regression": [
+        "tests/browser_round837_shared_plot_appearance.py"
+      ]
+    },
+    "839": {
+      "regression": [
+        "tests/browser_round839_property_parity.py"
+      ]
+    },
+    "840": {
+      "regression": [
+        "tests/round840_intersection_dispatch.test.mjs"
+      ]
+    },
+    "841": {
+      "regression": [
+        "tests/browser_round841_unified_intersections.py"
+      ]
+    },
+    "842": {
+      "regression": [
+        "tests/browser_round842_intersection_curves.py"
+      ]
+    },
+    "843": {
+      "regression": [
+        "tests/browser_round843_mixed_intersections.py"
+      ]
+    },
+    "848": {
+      "regression": [
+        "tests/browser_round848_measurement_labels.py"
+      ]
+    },
+    "856": {
+      "regression": [
+        "tests/browser_round856_spatial_opacity.py"
+      ]
+    },
+    "859": {
+      "regression": [
+        "tests/browser_round859_spatial_fill.py",
+        "tests/round859_spatial_fill.test.mjs"
+      ]
+    },
+    "861": {
+      "regression": [
+        "tests/browser_round861_spatial_styles.py",
+        "tests/round861_spatial_styles.test.mjs"
+      ]
+    },
+    "863": {
+      "regression": [
+        "tests/round863_spatial_interaction.test.mjs"
+      ]
+    },
+    "864": {
+      "regression": [
+        "tests/browser_round864_spatial_rigid_drag.py"
+      ]
+    },
+    "867": {
+      "regression": [
+        "tests/browser_round867_spatial_management.py"
+      ]
+    },
+    "868": {
+      "regression": [
+        "tests/browser_round868_spatial_group.py"
+      ]
+    },
+    "870": {
+      "regression": [
+        "tests/browser_round870_bulk_styles.py"
+      ]
+    },
+    "872": {
+      "regression": [
+        "tests/browser_round872_label_drag.py"
+      ]
+    },
+    "874": {
+      "regression": [
+        "tests/browser_round874_spatial_marquee.py"
+      ]
+    },
+    "875": {
+      "regression": [
+        "tests/round875_spatial_snap.test.mjs"
+      ]
+    },
+    "881": {
+      "regression": [
+        "tests/round881_spatial_presentation.test.mjs"
+      ]
+    },
+    "882": {
+      "regression": [
+        "tests/browser_round882_settings_contract.py"
+      ]
+    },
+    "883": {
+      "regression": [
+        "tests/browser_round883_slider_inspector.py"
+      ]
+    },
+    "884": {
+      "regression": [
+        "tests/browser_round884_spatial_list.py"
+      ]
+    },
+    "885": {
+      "regression": [
+        "tests/browser_round885_spatial_lifecycle.py"
+      ]
+    },
+    "886": {
+      "regression": [
+        "tests/browser_round886_slider_completion.py"
+      ]
+    },
+    "888": {
+      "regression": [
+        "tests/round888_cross_dimension_dependencies.test.mjs"
+      ]
+    },
+    "889": {
+      "regression": [
+        "tests/browser_round889_spatial_shortcuts.py",
+        "tests/round889_spatial_shortcuts.test.mjs"
+      ]
+    },
+    "890": {
+      "regression": [
+        "tests/browser_round890_pointer_completion.py"
+      ]
+    },
+    "891": {
+      "regression": [
+        "tests/browser_round891_touch_marquee.py"
+      ]
+    },
+    "892": {
+      "regression": [
+        "tests/browser_round892_spatial_sections.py"
+      ]
+    },
+    "893": {
+      "regression": [
+        "tests/browser_round893_inspector_layout.py"
+      ]
+    },
+    "895": {
+      "regression": [
+        "tests/browser_round895_inspector_overflow.py"
+      ]
+    },
+    "896": {
+      "regression": [
+        "tests/browser_round896_palette_symmetry.py"
+      ]
+    },
+    "897": {
+      "regression": [
+        "tests/browser_round897_checkbox_alignment.py"
+      ]
+    },
+    "898": {
+      "regression": [
+        "tests/browser_round898_spatial_basic.py"
+      ]
+    },
+    "899": {
+      "regression": [
+        "tests/browser_round899_spatial_search.py"
+      ]
+    },
+    "904": {
+      "regression": [
+        "tests/browser_round904_label_format.py"
+      ]
+    },
+    "905": {
+      "regression": [
+        "tests/browser_round905_spatial_collision.py",
+        "tests/round905_label_layout.test.mjs"
+      ]
+    },
+    "908": {
+      "regression": [
+        "tests/browser_round908_label_orbit.py"
+      ]
+    },
+    "916": {
+      "regression": [
+        "tests/browser_round916_chinese_ui.py"
+      ]
+    },
+    "925": {
+      "regression": [
+        "tests/browser_round925_locked_inspector.py"
+      ]
+    },
+    "933": {
+      "regression": [
+        "tests/browser_round933_mixed_selection.py"
+      ]
+    },
+    "1040": {
+      "regression": [
+        "tests/browser_round1040_consistency.py"
+      ]
+    },
+    "1042": {
+      "regression": [
+        "tests/browser_round1042_consistency.py"
+      ]
+    },
+    "1045": {
+      "regression": [
+        "tests/round1045_spatial_constructor_coverage.test.mjs"
+      ]
+    },
+    "1048": {
+      "regression": [
+        "tests/browser_round1048_expression_completeness.py"
+      ]
+    },
+    "1049": {
+      "regression": [
+        "tests/round1049_curve3d_contract.test.mjs"
+      ]
+    },
+    "1050": {
+      "regression": [
+        "tests/round1050_curve3d_sampling.test.mjs"
+      ]
+    },
+    "1051": {
+      "regression": [
+        "tests/browser_round1051_curve3d.py"
+      ]
+    },
+    "1054": {
+      "regression": [
+        "tests/browser_round1054_spatial_coordinates.py",
+        "tests/round1054_spatial_coordinates.test.mjs"
+      ]
+    },
+    "1055": {
+      "regression": [
+        "tests/round1055_spatial_plot_sliders.test.mjs"
+      ]
+    },
+    "1056": {
+      "regression": [
+        "tests/round1056_spatial_plot_labels.test.mjs"
+      ]
+    },
+    "1057": {
+      "regression": [
+        "tests/round1057_spatial_plot_picking.test.mjs"
+      ]
+    },
+    "1058": {
+      "regression": [
+        "tests/browser_round1058_spatial_palette_export.py",
+        "tests/round1058_spatial_range_palette.test.mjs"
+      ]
+    },
+    "1060": {
+      "regression": [
+        "tests/browser_round1060_spatial_plot_lifecycle.py"
+      ]
+    },
+    "1061": {
+      "regression": [
+        "tests/browser_round1061_plot_property_order.py"
+      ]
+    },
+    "1064": {
+      "regression": [
+        "tests/round1064_plot_geometry_reference.test.mjs"
+      ]
+    },
+    "1065": {
+      "regression": [
+        "tests/round1065_plot_carriers.test.mjs"
+      ]
+    },
+    "1066": {
+      "regression": [
+        "tests/browser_round1066_plot_constraints.py",
+        "tests/round1066_plot_constraints.test.mjs"
+      ]
+    },
+    "1067": {
+      "regression": [
+        "tests/round1067_plot_differential.test.mjs"
+      ]
+    },
+    "1068": {
+      "regression": [
+        "tests/round1068_line_plot_intersection.test.mjs"
+      ]
+    },
+    "1069": {
+      "regression": [
+        "tests/round1069_persisted_plot_intersection.test.mjs"
+      ]
+    },
+    "1071": {
+      "regression": [
+        "tests/browser_round1071_plot_intersection_order.py",
+        "tests/round1071_plane_plot_section.test.mjs"
+      ]
+    },
+    "1072": {
+      "regression": [
+        "tests/round1072_persisted_plot_section.test.mjs"
+      ]
+    },
+    "1077": {
+      "regression": [
+        "tests/browser_round1077_plot_geometry_interaction.py"
+      ]
+    },
+    "1099": {
+      "regression": [
+        "tests/browser_round1099_live_measurements.py"
+      ]
+    },
+    "1100": {
+      "regression": [
+        "tests/round1100_distance_carriers.test.mjs"
+      ]
+    },
+    "1101": {
+      "regression": [
+        "tests/round1101_measurement_roles.test.mjs"
+      ]
+    },
+    "1102": {
+      "regression": [
+        "tests/round1102_radius_sphere.test.mjs"
+      ]
+    },
+    "1103": {
+      "regression": [
+        "tests/round1103_radius_circle.test.mjs"
+      ]
+    },
+    "1104": {
+      "regression": [
+        "tests/round1104_slider_sphere.test.mjs"
+      ]
+    },
+    "1105": {
+      "regression": [
+        "tests/round1105_segment_division.test.mjs"
+      ]
+    },
+    "1106": {
+      "regression": [
+        "tests/round1106_slider_division.test.mjs"
+      ]
+    },
+    "1107": {
+      "regression": [
+        "tests/round1107_triangle_centers.test.mjs"
+      ]
+    },
+    "1108": {
+      "regression": [
+        "tests/round1108_planar_region.test.mjs"
+      ]
+    },
+    "1109": {
+      "regression": [
+        "tests/round1109_planar_domain.test.mjs"
+      ]
+    },
+    "1117": {
+      "regression": [
+        "tests/browser_round1117_triangle_centers.py"
+      ]
+    },
+    "1118": {
+      "regression": [
+        "tests/round1118_spatial_elementary.test.mjs"
+      ]
+    },
+    "1120": {
+      "regression": [
+        "tests/round1120_planar_differential.test.mjs"
+      ]
+    },
+    "1121": {
+      "regression": [
+        "tests/round1121_intrinsic_planar_point.test.mjs"
+      ]
+    },
+    "1122": {
+      "regression": [
+        "tests/round1122_planar_tangent_normal.test.mjs"
+      ]
+    },
+    "1125": {
+      "regression": [
+        "tests/round1125_implicit_plot_point.test.mjs"
+      ]
+    },
+    "1127": {
+      "regression": [
+        "tests/round1127_planar_endpoints.test.mjs"
+      ]
+    },
+    "1141": {
+      "regression": [
+        "tests/round1141_right_handed_camera.test.mjs"
+      ]
+    },
+    "1143": {
+      "regression": [
+        "tests/browser_round1143_spatial_differential_tools.py",
+        "tests/round1143_spatial_differential_tools.test.mjs"
+      ]
+    },
+    "1147": {
+      "regression": [
+        "tests/browser_round1147_page_export.py"
+      ]
+    },
+    "1151": {
+      "regression": [
+        "tests/round1151_planar_annotations.test.mjs"
+      ]
+    },
+    "1154": {
+      "regression": [
+        "tests/round1154_spatial_quadrilaterals.test.mjs"
+      ]
+    },
+    "1155": {
+      "regression": [
+        "tests/round1155_spatial_oriented_circles.test.mjs"
+      ]
+    },
+    "1157": {
+      "regression": [
+        "tests/round1157_spatial_conics.test.mjs"
+      ]
+    },
+    "1160": {
+      "regression": [
+        "tests/round1160_spatial_curves.test.mjs"
+      ]
+    },
+    "1197": {
+      "regression": [
+        "tests/round1197_projection_oracle.test.mjs"
+      ]
+    },
+    "1201": {
+      "regression": [
+        "tests/browser_round1201_glyph_styles.py"
+      ]
+    },
+    "1202": {
+      "regression": [
+        "tests/browser_round1202_glyph_styles.py"
+      ]
+    },
+    "1206": {
+      "regression": [
+        "tests/fixtures/round1206_legacy_tool_icons.json"
+      ]
+    },
+    "1208": {
+      "regression": [
+        "tests/round1208_projection_world_oracle.test.mjs"
+      ]
+    },
+    "1209": {
+      "regression": [
+        "tests/round1209_domain_vector_oracle.test.mjs"
+      ]
+    },
+    "1210": {
+      "regression": [
+        "tests/round1210_mixed_projection_oracle.test.mjs"
+      ]
+    }
+  }
+}

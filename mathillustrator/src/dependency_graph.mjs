@@ -1,4 +1,4 @@
-import {curveParameterNames} from './plot_modes.mjs?cut=round1144';
+import {curveParameterNames} from './plot_modes.mjs?cut=round21530837480661241897950508057';
 /** Shared structural dependency traversal. Ownership edges are explicitly
  * optional: they affect deletion, clipboard and locks, not geometry resolution. */
 export function objectDependencies(object,{ownership=true}={}){

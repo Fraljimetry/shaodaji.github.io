@@ -43,4 +43,4 @@ For current behavior use `../manifest.json`, `../planning/features.json`, `../ar
 
 Historical reports and package inventories identical to archived copies (ignoring line endings) are retained only in the archive. Active regression scripts remain in place. Historical inventory checks are not current-release acceptance checks.
 
-The CP214 historical originals and archived round reports remain in the original source archive, outside the active distribution.
+The CP214 historical originals and archived round reports are present here in `quality-history-through-cp214.tar.xz` and `round-reports.zip`. See [reconstructed chronology](CHRONOLOGY.md) and [round evidence index](round-evidence.json). The old R507 disposition above is historical.

@@ -2,3 +2,7 @@
 __pycache__/
 *.py[cod]
 _audit_browser_results.json
+
+# Generated release reports
+/tests/verification/release_gate_result.json
+/tests/verification/release_gate_result_evidence.json

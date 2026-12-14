@@ -1,5 +1,7 @@
 # V4 finite release-closure handoff (CP214 + local verification tooling)
 
+Current project round: **1218 (maintenance)**. See [round record](../quality/MAINTENANCE_ROUND.md) for numbering and scope. Historical round and checkpoint references retain their original meaning.
+
 The 60-package scope is unchanged: 44 complete, 14 partial, 2 pending.
 This is a verification handoff, not comprehensive acceptance. Base: the supplied
 `mathillustrator(20261211-010538).zip` (CP186). Production changes are those

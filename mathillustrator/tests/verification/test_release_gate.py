@@ -52,6 +52,96 @@ class GateContractTests(unittest.TestCase):
             self.assertEqual(len(tests), 1)
             self.assertIn('tests/verification/test_release_gate.py', tests[0])
 
+    def test_native_startup_checks_are_required_in_every_profile(self):
+        for profile in ('quick', 'local', 'release'):
+            checks = {name: (argv, kind) for name, argv, _, kind in gate.command_specs(profile, 1200)}
+            self.assertEqual(checks['asset-version'][0][-1], 'tests/verification/asset_version.py')
+            argv, kind = checks['startup-module-linking']
+            self.assertEqual(kind, 'node')
+            self.assertIn('--experimental-vm-modules', argv)
+            self.assertEqual(argv[-1], 'tests/startup_stale_module_graph.mjs')
+            argv, kind = checks['browser-native-http-startup']
+            self.assertEqual(kind, 'browser')
+            self.assertEqual(argv[-1], 'tests/browser_startup_integrity.py')
+
+    def test_asset_version_is_deterministic_and_detects_edits(self):
+        asset_spec = importlib.util.spec_from_file_location('asset_version', HERE / 'asset_version.py')
+        asset = importlib.util.module_from_spec(asset_spec)
+        asset_spec.loader.exec_module(asset)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            entry = root / 'src/app.mjs'
+            entry.write_text("import './leaf.mjs?cut=old';", encoding='utf8')
+            leaf = root / 'src/leaf.mjs'
+            leaf.write_text('export const x=1;', encoding='utf8')
+            (root / 'index.html').write_text('<script src="./src/app.mjs?cut=old"></script>', encoding='utf8')
+            token, changes = asset.plan(root)
+            self.assertEqual(len(changes), 2)
+            for path, data in changes.items():
+                path.write_bytes(data.encode('utf8'))
+            self.assertEqual(asset.plan(root), (token, {}))
+            leaf.write_text('export const x=2;', encoding='utf8')
+            updated, stale = asset.plan(root)
+            self.assertNotEqual(token, updated)
+            self.assertEqual(len(stale), 2)
+            self.assertIn('cut='+token, entry.read_text())
+
+    def test_asset_version_rejects_missing_module_before_write(self):
+        asset_spec = importlib.util.spec_from_file_location('asset_version', HERE / 'asset_version.py')
+        asset = importlib.util.module_from_spec(asset_spec)
+        asset_spec.loader.exec_module(asset)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            entry = root / 'src/app.mjs'
+            original = "import './missing.mjs?cut=old';"
+            entry.write_text(original, encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'missing or unsafe module'):
+                asset.plan(root)
+            self.assertEqual(entry.read_text(), original)
+
+    def test_hosted_assets_reject_missing_stale_and_wrong_mime(self):
+        import hashlib
+        payload = b'export const x=1;'
+        manifest = {'release': 'round123', 'files': {'src/app.mjs': hashlib.sha256(payload).hexdigest()}}
+        for status, body, mime, expected in (
+            (200, payload, 'text/javascript; charset=utf-8', ''),
+            (404, b'', 'text/html', 'HTTP 404'),
+            (200, b'old', 'text/javascript', 'SHA256 mismatch'),
+            (200, payload, 'text/html', 'invalid MIME'),
+            (302, b'', 'text/html', 'HTTP 302'),
+        ):
+            with self.subTest(status=status, body=body, mime=mime):
+                response = mock.Mock(status=status, headers={'content-type': mime})
+                response.body.return_value = body
+                request = mock.Mock()
+                request.get.return_value = response
+                result = gate.verify_hosted_assets(request, 'https://example.invalid/mathillustrator/', manifest)
+                self.assertEqual(bool(result), bool(expected))
+                if expected:
+                    self.assertIn(expected, result[0])
+                request.get.assert_called_once_with('https://example.invalid/mathillustrator/src/app.mjs?cut=round123', timeout=15000, max_redirects=0)
+                response.dispose.assert_called_once()
+
+    def test_manifest_tracks_exact_bytes_and_gallery(self):
+        asset_spec = importlib.util.spec_from_file_location('asset_version', HERE / 'asset_version.py')
+        asset = importlib.util.module_from_spec(asset_spec)
+        asset_spec.loader.exec_module(asset)
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'examples').mkdir()
+            gallery = root / 'examples/gallery-test.json'
+            gallery.write_bytes(b'{}')
+            before = asset.release_manifest(root)
+            self.assertEqual(before['files']['examples/gallery-test.json'], hashlib.sha256(b'{}').hexdigest())
+            gallery.write_bytes(b'{ }')
+            after = asset.release_manifest(root)
+            self.assertNotEqual(before['release'], after['release'])
+            gallery.unlink()
+            self.assertNotIn('examples/gallery-test.json', asset.release_manifest(root)['files'])
+
     def test_recent_bug_browser_workflows_are_selected_by_profile(self):
         expected_common = {
             'browser-recent-input-assist': 'tests/browser_round246_input_assist.py',

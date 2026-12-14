@@ -1,6 +1,10 @@
-# MathIllustrator — Verification engine user guide (Round 112)
+# MathIllustrator — Verification engine user guide (Round 1218)
 
 The verification engine is a developer script, **not** a website toolbar feature. Run commands from the `mathillustrator` directory on Windows, macOS or Linux with Node, Python and Playwright installed. Quick checks need Chromium; local and release checks also require Firefox and WebKit.
+
+## Asset versioning and release integrity
+
+After changing shipped runtime content, run `python tests/verification/asset_version.py --write` once before packaging. Run `python tests/verification/asset_version.py` to validate without modifying files. Never assign cache tokens manually. The generator derives a deterministic token and refreshes `release-manifest.json`; include all changed runtime files and that manifest in the release. The manifest describes the complete deployed runtime, not just the overlay. The hosted gate compares deployed bytes against the trusted local manifest, checks MIME types and verifies actual browser initialization. Keep the local manifest from the intended release; do not replace it with an unverified server copy.
 
 ## One command, three profiles
 
@@ -60,6 +64,6 @@ if ($LASTEXITCODE -ne 0) { throw "Compatibility gate failed or incomplete" }
 ```
 
 On Linux, install the required system dependencies using Playwright's documented `install --with-deps` workflow where permitted. If downloads fail, retain the real error and provision the matching Playwright browser builds on an authorized connected host. Do not substitute arbitrary binaries for the Playwright Firefox or WebKit builds. The launch probe above checks bundled engines; the gate also supports the explicit Chromium path override. Narrow viewport and synthetic touch/keyboard checks do not certify physical Android Firefox or iOS Safari.
-- The local gate uses isolated browser HTML harnesses, which test real browser JS behavior but not the public web server, CDN or caching. Hosted mode checks HTTPS navigation, application DOM initialization, and page errors. Manual production spot-checks of 2D/3D creation, SVG/PNG/JSON, import and saved-project reload still add value.
+- All profiles require native HTTP startup in addition to isolated browser HTML harnesses, deterministic asset verification and stale-module linking regressions. Local HTTP does not certify the public web server or CDN. Hosted mode verifies resource hashes, MIME types, HTTPS navigation, application DOM initialization, and page errors. Manual production spot-checks of 2D/3D creation, SVG/PNG/JSON, import and saved-project reload still add value.
 - The gate produces only its JSON result; no application changes or Git commits.
 - A newly failing invariant should be entered in `BUG_REGISTER_AND_DEBUG_ROUTE.md` with a reproduction and a permanent regression. Do not increase catalog counts as a proxy for quality.

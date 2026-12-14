@@ -1,5 +1,7 @@
 # Acceptance ledger — CP214 + local handoff
 
+Current project round: **1218 (maintenance)**. See [round record](../quality/MAINTENANCE_ROUND.md) for numbering and scope. Historical round and checkpoint references retain their original meaning.
+
 **44 complete / 14 partial / 2 pending (73.3%).** No package status changed during documentation compaction. COMPLETE means the previously accepted local scope, not global certification.
 
 | Package | Status | Evidence or remaining requirement |
@@ -66,4 +68,4 @@
 | 12E Final overlay | PARTIAL | Exact CP186 reconstruction verified; original R949 unavailable; hosted matching release not certified. |
 
 For executable closure requirements see [FINAL_LOCAL_ACCEPTANCE.md](FINAL_LOCAL_ACCEPTANCE.md). For evidence see [VERIFICATION.md](VERIFICATION.md).
-Historical originals (retained in the original source archive, outside the active distribution) (exact pre-compaction bytes; original paths inside archive).
+the historical archive `docs/history/quality-history-through-cp214.tar.xz` (original paths inside archive).

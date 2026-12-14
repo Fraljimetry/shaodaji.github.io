@@ -1,5 +1,7 @@
 # Glyph design policy (GD03)
 
+Current project round: **1218 (maintenance)**. See [round record](../quality/MAINTENANCE_ROUND.md) for numbering and scope. Historical round and checkpoint references retain their original meaning.
+
 Geometry is frozen at 43 planar and 53 spatial tools. Changes must address a concrete mathematical, semantic or usability defect, not aesthetic preference. Preserve approved coordinates, paths, slopes, proportions, stroke widths, fills, point markers and order unless the defect specifically requires a change. Share glyph definitions across dimensions when the mathematical distinction does not require separate imagery.
 
 ## Visual hierarchy

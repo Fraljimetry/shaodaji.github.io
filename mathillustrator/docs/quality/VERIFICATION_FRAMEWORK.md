@@ -1,6 +1,6 @@
 # MathIllustrator Verification Framework — authoritative living plan
 
-**Started:** Round 86. **Current:** Round 112 (executable release-gate orchestration). Records verification architecture and exit gates without replacing the cumulative [bug register](BUG_REGISTER_AND_DEBUG_ROUTE.md), [test report](TEST_REPORT_CURRENT.md), or [requirements](../planning/USER_REQUIREMENTS.md).
+**Started:** Round 86. **Historical milestone:** Round 112 (executable release-gate orchestration). **Current:** Round 1218; see [round record](MAINTENANCE_ROUND.md). Records verification architecture and exit gates without replacing the cumulative [bug register](BUG_REGISTER_AND_DEBUG_ROUTE.md), [test report](TEST_REPORT_CURRENT.md), or [requirements](../planning/USER_REQUIREMENTS.md).
 
 ## Purpose and evidence rules
 

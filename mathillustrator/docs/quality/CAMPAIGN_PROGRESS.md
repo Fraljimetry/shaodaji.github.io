@@ -1,5 +1,5 @@
-# Campaign continuity
+# Campaign continuity — Round 1218
 
-Use [PROGRESS.md](PROGRESS.md) as the sole status ledger. The production checkpoint is CP214; the local handoff adds test tooling only. The compact overlay preserves that exact runtime and all tests. No new acceptance is claimed.
+All maintenance steps through RIC05 are one project round. See [canonical round record](MAINTENANCE_ROUND.md). The [PROGRESS.md](PROGRESS.md) ledger is historical acceptance evidence; CP214 is not the current runtime. No new acceptance is claimed.
 
-Historical checkpoint narratives through CP214 are preserved in Historical originals (retained in the original source archive, outside the active distribution) (exact pre-compaction bytes; original paths inside archive). Do not append repeated checkpoint summaries to multiple files.
+Historical checkpoint narratives through CP214 are preserved in the historical archive `docs/history/quality-history-through-cp214.tar.xz` (original paths inside archive). Do not append repeated checkpoint summaries to multiple files.
