@@ -135,10 +135,7 @@ export function add3DPlot(scene,kind,inputs,bounds=scene.options.fixRegion===tru
  const name=formatAutomaticName(base,id,convention);
  if(scene.plots.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Name already in use: '+name);
  const plot={id,kind,name,a,b,c,bounds:{...bounds},color:'#000000',opacity:1,hidden:false,locked:false,colorRange:false};
- const stem={surface3d:'f',implicit3d:'F',parametricCurve3d:'\\gamma',parametric3d:'S',vector3d:'\\mathbf{V}',domain3d:'g'}[kind];
- const used=new Set([...scene.plots,...(scene.geometry??[])].flatMap(o=>[o.displayLabel,o.pointLabel]).filter(Boolean).map(v=>v.replace(/_\{(\d+)\}/g,'_$1')));
- let n=1;while(used.has(`${stem}_${n}`))n++;
- plot.displayLabel=`${stem}_${n<10?n:`{${n}}`}`;plot.displayLabelMode='latex';
+ plot.displayLabelMode='latex';
  if(kind==='parametric3d')Object.assign(plot,{uMin:0,uMax:2*Math.PI,vMin:0,vMax:2*Math.PI});
  if(kind==='parametricCurve3d')Object.assign(plot,{tMin:0,tMax:6*Math.PI,lineWidth:1.5});
  if(kind==='vector3d')Object.assign(plot,{density:5,normalized:true,lineWidth:1.5});

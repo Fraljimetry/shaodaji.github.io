@@ -239,7 +239,7 @@ export function append(doc,obj){
   if(o.pointLabel===undefined&&o.pointLabelMode==='latex')o.pointLabel=newPointLabel(doc.objects,obj.name);
  }else if(!['text','node','morphism'].includes(obj.type)){
   if(o.displayLabelMode===undefined)o.displayLabelMode='latex';
-  if(o.displayLabel===undefined&&o.displayLabelMode==='latex'){const label=newGeometryLabel(doc.objects,o.type,obj.name,o);if(label!==undefined)o.displayLabel=label;}
+  if((o.type==='angle'||planarMeasurementTypes.includes(o.type))&&o.displayLabel===undefined&&o.displayLabelMode==='latex'){const label=newGeometryLabel(doc.objects,o.type,obj.name,o);if(label!==undefined)o.displayLabel=label;}
  }
  if(['text','node','morphism'].includes(obj.type)&&o.textMode===undefined)o.textMode='latex';
  if(obj.type==='morphism'){if(o.labelAvoid===undefined)o.labelAvoid=true;if(o.routing===undefined)o.routing='direct';if(o.labelDistance===undefined)o.labelDistance=10;}

@@ -1811,7 +1811,7 @@ function newSpatialAppearance(o){
  if(!o.name&&(doc.scene3d.geometry??[]).some(item=>item.id!==o.id&&(item.name??item.id).toLowerCase()===name.toLowerCase()))throw Error('Name already in use: '+name);
  const point=spatialPointType(o.type);
  const label=point&&o.pointLabel===undefined&&(o.pointLabelMode??'latex')==='latex'?{pointLabel:newPointLabel((doc.scene3d.geometry??[]).filter(item=>item.id!==o.id),o.name)}:{};
- const display=!point&&o.displayLabel===undefined&&(o.displayLabelMode??'latex')==='latex'?newGeometryLabel((doc.scene3d.geometry??[]).filter(item=>item.id!==o.id),o.type,o.name):undefined;
+ const display=spatialMeasurementTool(o.type)&&o.displayLabel===undefined&&(o.displayLabelMode??'latex')==='latex'?newGeometryLabel((doc.scene3d.geometry??[]).filter(item=>item.id!==o.id),o.type,o.name):undefined;
  return {...(display===undefined?{}:{displayLabel:display}),...(point?{pointLabelMode:'latex'}:{displayLabelMode:'latex'}),...o,...label,name,color:o.color??settings.stroke,...(spatialFillable(o.type)?{fillColor:o.fillColor??settings.fill,fillEnabled:o.fillEnabled??(['plotSectionCircle','circle','planeSphereCircle','sphereSphereCircle','sphere','circumsphere'].includes(o.type)?defaultFillForType(settings,'circle'):o.type==='polygon'?defaultFillForType(settings,'polygon'):spatialFillEnabled(o))}:{}),opacity:o.opacity??Number(settings.opacity),...(spatialPointType(o.type)?{pointSize:o.pointSize??Number(settings.pointSize)}:{lineWidth:o.lineWidth??Number(settings.width)})};
 }
 function commitSpatialShape(radius=null){
