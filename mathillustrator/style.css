@@ -1467,3 +1467,34 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 .property-expression-reference{font-size:11px;color:var(--accent);text-align:right;line-height:1.25;overflow-wrap:anywhere}
 .properties > .field.property-expression-input{margin-top:4px!important}
 @media(max-width:700px),(pointer:coarse){.property-expression-reference{min-height:32px;display:flex;align-items:center;justify-content:flex-end}}
+
+/* Round 1218 mobile maintenance: compact chrome and reachable controls. */
+@media(min-width:386px) and (max-width:700px) and (min-height:501px){
+ .appbar{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .appbar .brand{grid-column:span 5}
+}
+@media(min-width:336px) and (max-width:385px) and (min-height:501px){
+ .appbar{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .appbar .brand{grid-column:span 4;font-size:13px}
+ .header-actions .header-language-control{grid-column:span 1;padding:0}
+ .header-actions .header-language-control .header-globe{display:none}
+}
+@media(min-width:336px) and (max-width:380px){
+ .stage-actions{top:3px;left:max(50px,calc(env(safe-area-inset-left) + 50px));right:max(50px,calc(env(safe-area-inset-right) + 50px))}
+ .stage-actions>div{gap:2px}
+ .stage-actions button{padding-inline:3px}
+}
+@media(max-width:700px), (pointer:coarse){
+ .canvas-footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .canvas-footer .save-feedback{grid-column:1;justify-self:start;text-align:left}
+ .canvas-footer #render-info{grid-column:2;max-width:100%}
+ .canvas-footer:has(#retry-autosave:not([hidden])) .save-feedback{grid-column:1/-1}
+ body.mobile-left-open .leftpanel>.panelhead,body.mobile-right-open .rightpanel>.panelhead{position:sticky;top:0;z-index:4;background:var(--surface);flex-shrink:0}
+ .workspace .toolgroup h3,.workspace .controls h3{white-space:normal;overflow-wrap:anywhere;min-width:0}
+ .properties .color-swatches{grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:wrap}
+ .properties .color-swatches .color-swatch{min-width:24px;min-height:24px;max-width:32px;height:auto;aspect-ratio:1}
+ .properties input[type=color],.properties .property-expression-reference{min-height:44px}
+ .rightpanel .controls .check{min-height:44px;display:flex;align-items:center;gap:5px}
+ .tex-panel .export-heading,#export-menu .export-heading{position:sticky;top:0;z-index:2;background:var(--surface)}
+ #export-menu{max-height:max(0px,calc(var(--mi-visible-height,100dvh) - var(--appbar-height,58px) - max(8px,env(safe-area-inset-bottom))))}
+}

@@ -16,3 +16,7 @@ All rows belong to the same project round. RIC identifiers and other internal ba
 Historical identifiers (including R515/R501 metadata, CP214, legacy Cuts and test filenames) retain their original provenance. The current round supersedes their use as current release names, not their historical evidence. New maintenance batches do not increment the project round individually. Advance the project round only when a distinct round is explicitly opened.
 
 Development work is closed. Hosted deployment recovery, native HTTP browser startup, full regression, extended memory stability and Firefox/WebKit/physical mobile certification remain unverified. See [verification](VERIFICATION.md) and [issues](ISSUES.md). No deployment is implied by this round number.
+
+### Mobile layout maintenance (ML01–ML06)
+
+The reconstructed incremental delivery improves portrait header packing, canvas controls and footer, drawer headings, property touch controls and dialog bounds. It preserves the existing round and regenerates deterministic runtime URLs and the release manifest. Fresh evidence: Chromium compact header/control matrix 22/22, existing responsive matrix 32/32, simulated visual viewport and mobile export tests passed. These are emulated checks, not physical-device certification. Earlier working copies and their detailed test evidence were unavailable during reconstruction; no claim of identical reconstruction or full regression is made.

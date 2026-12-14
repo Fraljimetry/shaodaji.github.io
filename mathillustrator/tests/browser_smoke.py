@@ -62,9 +62,8 @@ def inline_html(*,legacy_search_expanded=True,expose_state=False):
     html=(ROOT/'index.html').read_text(encoding='utf8')
     html,replaced=re.subn(r'<link rel="stylesheet" href="\./style\.css[^"]*">',lambda _: '<style>'+(ROOT/'style.css').read_text(encoding='utf8')+'</style>',html,count=1)
     assert replaced==1, 'Missing application stylesheet in browser fixture'
-    vendor='<script defer src="./vendor/mathjax-tex-svg.js"></script>'
-    assert html.count(vendor)==1, 'Missing MathJax script in browser fixture'
-    html=html.replace(vendor, '<script>'+(ROOT/'vendor/mathjax-tex-svg.js').read_text(encoding='utf8')+'</script>')
+    html,replaced=re.subn(r'<script defer src="\./vendor/mathjax-tex-svg\.js(?:\?[^"]+)?"></script>',lambda _: '<script>'+(ROOT/'vendor/mathjax-tex-svg.js').read_text(encoding='utf8')+'</script>',html,count=1)
+    assert replaced==1, 'Missing MathJax script in browser fixture'
     import_map='<script type="importmap">'+json.dumps({'imports':imports})+'</script>'
     html,replaced=re.subn(r'<script type="module" src="\./src/app\.mjs(?:\?[^"]+)?"></script>',lambda _: import_map+'<script type="module">'+app+'</script>',html)
     assert replaced==1, 'Inline Chromium fixture must execute the real current application module'

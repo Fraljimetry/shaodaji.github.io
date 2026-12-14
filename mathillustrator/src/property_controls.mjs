@@ -1,8 +1,8 @@
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round21530837480661241897950508057';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round21530837480661241897950508057';
-import {compileRegionCondition} from './region_condition.mjs?cut=round21530837480661241897950508057';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round21530837480661241897950508057';
-import {translated} from './i18n.mjs?cut=round21530837480661241897950508057';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round7572149471015661751354731984';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round7572149471015661751354731984';
+import {compileRegionCondition} from './region_condition.mjs?cut=round7572149471015661751354731984';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round7572149471015661751354731984';
+import {translated} from './i18n.mjs?cut=round7572149471015661751354731984';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){

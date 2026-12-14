@@ -2,7 +2,7 @@
  * No production 3D mesh path calls this module. No CPU fallback is disguised
  * as GPU execution. The caller must check status before using values.
  */
-import {compileRestrictedGPUImplicit} from './gpu_expression3d.mjs?cut=round21530837480661241897950508057';
+import {compileRestrictedGPUImplicit} from './gpu_expression3d.mjs?cut=round7572149471015661751354731984';
 
 export const MAX_GPU_PROBE_POINTS = 256;
 export const MAX_GPU_PROBE_BATCH_POINTS = 4096;

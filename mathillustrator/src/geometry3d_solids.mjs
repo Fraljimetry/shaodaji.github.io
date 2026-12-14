@@ -1,5 +1,5 @@
-import {convexPolytope,regularSolid} from './geometry3d_polytope.mjs?cut=round21530837480661241897950508057';
-import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round21530837480661241897950508057';
+import {convexPolytope,regularSolid} from './geometry3d_polytope.mjs?cut=round7572149471015661751354731984';
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round7572149471015661751354731984';
 // Finite polyhedra, with explicit point-based construction contracts.
 const EPS=1e-10;
 const roundoff=32*Number.EPSILON;

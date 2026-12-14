@@ -122,8 +122,8 @@ export function recognizedPlotGeometry(o){
 
 // RF03: mathematical differential at an intrinsic parameter (or an implicit
 // curve point). Rendering samples are deliberately not accepted as input.
-import {parseCurveExpression,parseParametric,parseImplicit,curveExpressionTokens} from './plot_modes.mjs?cut=round21530837480661241897950508057';
-import {planarPlotAdmits} from './region_condition.mjs?cut=round21530837480661241897950508057';
+import {parseCurveExpression,parseParametric,parseImplicit,curveExpressionTokens} from './plot_modes.mjs?cut=round7572149471015661751354731984';
+import {planarPlotAdmits} from './region_condition.mjs?cut=round7572149471015661751354731984';
 function differentialSlope(fn,t,lo=-Infinity,hi=Infinity){
  const p=fn(t),h=Math.min(1e-5*Math.max(1,Math.abs(t)),(hi-lo)/16);
  if(!p?.every(Number.isFinite)||!(h>0)||t+h===t)return null;

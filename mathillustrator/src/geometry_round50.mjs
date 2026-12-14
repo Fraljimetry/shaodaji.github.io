@@ -1,8 +1,8 @@
-import {bezierSegments,sampleBezier} from './bezier_closure.mjs?cut=round21530837480661241897950508057';
-import {planarPlotAdmits} from './region_condition.mjs?cut=round21530837480661241897950508057';
+import {bezierSegments,sampleBezier} from './bezier_closure.mjs?cut=round7572149471015661751354731984';
+import {planarPlotAdmits} from './region_condition.mjs?cut=round7572149471015661751354731984';
 
 
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round21530837480661241897950508057';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round7572149471015661751354731984';
 /** Round 55 deployment contract: generalCrossings is a required named export.
  * Round 50 geometry primitives. Pure world-coordinate mathematics; no canvas/DOM.
  * Finite and singularity guards are deliberate: undefined geometry must never

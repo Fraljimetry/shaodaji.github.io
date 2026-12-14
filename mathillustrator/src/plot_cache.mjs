@@ -1,4 +1,4 @@
-import {curveParameterNames} from './plot_modes.mjs?cut=round21530837480661241897950508057';
+import {curveParameterNames} from './plot_modes.mjs?cut=round7572149471015661751354731984';
 /** Weighted LRU shared by rendering artifacts and world meshes. */
 export function createWeightedCache({maxEntries,maxWeight,weight}){
  if(!Number.isSafeInteger(maxEntries)||maxEntries<0||!Number.isSafeInteger(maxWeight)||maxWeight<0)
