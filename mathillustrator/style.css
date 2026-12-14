@@ -1525,3 +1525,7 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
  html.mobile-keyboard-open .conflict-banner:not([hidden]){bottom:auto;top:max(8px,env(safe-area-inset-top))}
  .conflict-banner button{min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
 }
+
+/* Round 1218: mobile expression suggestions escape scrolling drawer clipping. */
+.input-assist-popup.input-assist-mobile{position:fixed;min-width:0;max-width:none;z-index:100;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto}
+.input-assist-mobile .input-assist-option{font:inherit;letter-spacing:inherit;min-height:44px;padding:12px 7px;touch-action:pan-y}

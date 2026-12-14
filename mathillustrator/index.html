@@ -6,7 +6,7 @@
   <title>MathIllustrator · Mathematical illustration</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
-  <link rel="stylesheet" href="./style.css?cut=round18497050877321458283297104793">
+  <link rel="stylesheet" href="./style.css?cut=round48182592770965313038240614751">
 </head>
 <body>
   <a class="skip-link" href="#drawing">Skip to canvas</a>
@@ -122,7 +122,7 @@
   <div id="export-menu" class="export-menu" hidden role="dialog" aria-modal="true" aria-label="Export illustration"><div class="export-heading">Export illustration <button id="export-close" aria-label="Close export options">×</button></div><div id="export-options" class="export-options"></div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>window.MathJax={svg:{fontCache:'local'},tex:{packages:['base','ams']},startup:{typeset:false}};</script>
-  <script defer src="./vendor/mathjax-tex-svg.js?cut=round18497050877321458283297104793"></script>
+  <script defer src="./vendor/mathjax-tex-svg.js?cut=round48182592770965313038240614751"></script>
   <script>
   // Real browser imports can fail before any module code executes, leaving an
   // apparently empty tool panel. Show an actionable error without touching data.
@@ -146,6 +146,6 @@
     },4000));
   })();
   </script>
-  <script type="module" src="./src/app.mjs?cut=round18497050877321458283297104793"></script>
+  <script type="module" src="./src/app.mjs?cut=round48182592770965313038240614751"></script>
 </body>
 </html>

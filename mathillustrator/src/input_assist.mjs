@@ -180,7 +180,7 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
   window[method]('resize',place);window[method]('scroll',place,true);
  }
  function place(){
-  if(!input.isConnected){track(false);return;}
+  if(!input.isConnected){close();assist.remove();shell.remove();return;}
   const fieldFont=getComputedStyle(input);
   shell.style.fontFamily=fieldFont.fontFamily;
   shell.style.fontSize=fieldFont.fontSize;
@@ -195,6 +195,9 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
   shell.style.position='';shell.style.top='';shell.style.maxHeight='';
   assist.style.position='';assist.style.top='';
   if(mobile.matches&&!shell.hidden&&input.getClientRects().length){
+   // Escape drawer clipping and use one viewport coordinate system.
+   if(shell.parentElement!==document.body)document.body.append(shell);
+   shell.classList.add('input-assist-mobile');
    const rect=input.getBoundingClientRect();
    const v=viewport&&Math.abs(viewport.scale-1)<.01?viewport:null;
    const top=(v?.offsetTop??0)+4,bottom=(v?.offsetTop??0)+(v?.height??innerHeight)-4;
@@ -206,16 +209,24 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
    shell.style.position='fixed';shell.style.width=`${Math.min(rect.width,rightEdge-leftEdge)}px`;
    shell.style.left=`${Math.max(leftEdge,Math.min(rect.left,rightEdge-shell.offsetWidth))}px`;
    shell.style.maxHeight=`${Math.min(190,available)}px`;
-   shell.style.top=`${up?Math.max(top,rect.top-3-shell.offsetHeight):rect.bottom+3}px`;
+   const targetTop=up?rect.top-3-shell.offsetHeight:rect.bottom+3;
+   shell.style.top=`${targetTop}px`;
+   // Safari can offset fixed elements while panning to a focused input.
+   // Measure the actual box in the same coordinates as the input.
+   const actual=shell.getBoundingClientRect();
+   shell.style.top=`${targetTop+(targetTop-actual.top)}px`;
+   const targetLeft=Math.max(leftEdge,Math.min(rect.left,rightEdge-shell.offsetWidth));
+   shell.style.left=`${targetLeft+(targetLeft-actual.left)}px`;
    if(!assist.hidden){
     assist.style.position='fixed';assist.style.left=shell.style.left;
     assist.style.top=`${Math.max(top,Math.min(bottom-assist.offsetHeight,up?rect.bottom+3:rect.top-3-assist.offsetHeight))}px`;
    }
    return;
   }
+  if(shell.parentElement!==input.parentElement&&input.isConnected){input.insertAdjacentElement('afterend',shell);shell.classList.remove('input-assist-mobile');}
   if(!shell.hidden)assist.style.top=`${shell.offsetTop+shell.offsetHeight+4}px`;
  }
- function close(){track(false);shell.hidden=true;assist.style.position='';assist.style.top='';input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
+ function close(){track(false);shell.hidden=true;if(input.isConnected&&shell.parentElement!==input.parentElement)input.insertAdjacentElement('afterend',shell);shell.classList.remove('input-assist-mobile');assist.style.position='';assist.style.top='';input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
  function show({force=false}={}){
   if(composing||input.disabled||input.hidden||!input.isConnected){close();assist.hidden=true;return;}
   const caret=input.selectionStart??input.value.length;
@@ -230,7 +241,14 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
   suggestions.forEach((item,i)=>{
    const option=document.createElement('div');option.className='input-assist-option';option.setAttribute('role','option');option.id=`${shell.id}-${i}`;
    option.textContent=item.label;option.title=item.label;option.dataset.selected=String(i===index);
-   option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>accept(i));shell.append(option);
+   option.addEventListener('pointerdown',e=>e.preventDefault());
+   // Touch selection must not depend on Safari synthesizing a click after focus changes.
+   let touch=null;
+   option.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touch=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null;},{passive:true});
+   option.addEventListener('touchmove',e=>{const t=Array.from(e.changedTouches).find(t=>t.identifier===touch?.id);if(t&&Math.hypot(t.clientX-touch.x,t.clientY-touch.y)>8)touch=null;},{passive:true});
+   option.addEventListener('touchcancel',()=>{touch=null;});
+   option.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(t=>t.identifier===touch?.id);const tap=t&&Math.hypot(t.clientX-touch.x,t.clientY-touch.y)<=8;touch=null;if(tap&&!shell.hidden){e.preventDefault();accept(i);}},{passive:false});
+   option.addEventListener('click',()=>{if(!shell.hidden)accept(i);});shell.append(option);
   });
   shell.hidden=false;
   track(true);

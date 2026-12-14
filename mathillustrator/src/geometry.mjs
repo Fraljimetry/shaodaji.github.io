@@ -1,8 +1,8 @@
-import {sampleBezier} from './bezier_closure.mjs?cut=round18497050877321458283297104793';
+import {sampleBezier} from './bezier_closure.mjs?cut=round48182592770965313038240614751';
 /** Model and renderer use precisely the same virtual corners. */
-export {regularPolygonVertices} from './model.mjs?cut=round18497050877321458283297104793';
-import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round18497050877321458283297104793';
-import {r50SourceShape} from './geometry_round50.mjs?cut=round18497050877321458283297104793';
+export {regularPolygonVertices} from './model.mjs?cut=round48182592770965313038240614751';
+import {regularPolygonVertices,shapeVerticesFromPoints,isObjectVisible,geometricPoint,geometricCircle,geometricLine} from './model.mjs?cut=round48182592770965313038240614751';
+import {r50SourceShape} from './geometry_round50.mjs?cut=round48182592770965313038240614751';
 /** Pure geometry helpers for canvas rendering and regression tests. */
 export function smoothPath(raw,mode,scale=50){
  if(!Array.isArray(raw)||raw.length<3||mode==='off')return raw;
@@ -220,8 +220,8 @@ export function fitSceneView(doc,resolver,size){
 }
 
 // Do not duplicate font metrics or create a render/geometry import cycle.
-import {focalEllipse,circumcircle} from './model.mjs?cut=round18497050877321458283297104793';
-import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round18497050877321458283297104793';
+import {focalEllipse,circumcircle} from './model.mjs?cut=round48182592770965313038240614751';
+import {nodeBox as nodeBoxForFit} from './diagram_layout.mjs?cut=round48182592770965313038240614751';
 
 /** Conservative screen-space rejection for bounded SVG primitives.
  * Return false on malformed/nonfinite data: culling must never make an object

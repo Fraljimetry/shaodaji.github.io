@@ -1,8 +1,8 @@
-import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round18497050877321458283297104793';
-import {validate3D,remapSpatialPlot,spatialPlotParameterNames} from './plot3d.mjs?cut=round18497050877321458283297104793';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round18497050877321458283297104793';
-import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round18497050877321458283297104793';
-import {clone} from './project_snapshot.mjs?cut=round18497050877321458283297104793';
+import {captureDependencySnapshot} from './clipboard_snapshot.mjs?cut=round48182592770965313038240614751';
+import {validate3D,remapSpatialPlot,spatialPlotParameterNames} from './plot3d.mjs?cut=round48182592770965313038240614751';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round48182592770965313038240614751';
+import {scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round48182592770965313038240614751';
+import {clone} from './project_snapshot.mjs?cut=round48182592770965313038240614751';
 const formulas=o=>[...(o.xyzExpr??[]),...(o.transformParameterExpr===undefined?[]:[o.transformParameterExpr]),...(o.radiusExpr===undefined?[]:[o.radiusExpr]),...(o.fractionExpr===undefined?[]:[o.fractionExpr])];
 export function captureSpatialSelection(doc,ids){
  const {graph}=validateGeometry3D(doc.scene3d?.geometry??[]);

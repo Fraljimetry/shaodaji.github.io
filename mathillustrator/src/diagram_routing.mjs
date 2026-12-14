@@ -3,7 +3,7 @@
  * obstacle-free two-turn corridor exists, keep a visibly warned direct path
  * rather than silently claiming the route was corrected.
  */
-import {edgeBetweenBoxes} from './diagram_layout.mjs?cut=round18497050877321458283297104793';
+import {edgeBetweenBoxes} from './diagram_layout.mjs?cut=round48182592770965313038240614751';
 const CLEARANCE=10;
 function finitePoint(p){return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);}
 export function boxRect(center,box,margin=0){

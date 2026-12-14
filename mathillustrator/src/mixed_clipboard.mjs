@@ -1,8 +1,8 @@
-import {remapSpatialPlot} from './plot3d.mjs?cut=round18497050877321458283297104793';
-import {clone,validateDoc} from './model.mjs?cut=round18497050877321458283297104793';
-import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round18497050877321458283297104793';
-import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round18497050877321458283297104793';
-import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round18497050877321458283297104793';
+import {remapSpatialPlot} from './plot3d.mjs?cut=round48182592770965313038240614751';
+import {clone,validateDoc} from './model.mjs?cut=round48182592770965313038240614751';
+import {validSliderName,recalculateAlgebra,validateAlgebra,remapScalarNames} from './algebra.mjs?cut=round48182592770965313038240614751';
+import {captureObjectSelection,pasteObjectSelection,remapPlanar} from './object_clipboard.mjs?cut=round48182592770965313038240614751';
+import {captureSpatialMixedSelection,pasteSpatialMixedSelection} from './spatial_clipboard.mjs?cut=round48182592770965313038240614751';
 
 // Explicitly selected sliders get independent identities. Nonselected sliders
 // retain the established destination-binding semantics. No project schema change.
