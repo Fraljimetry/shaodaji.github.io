@@ -1,6 +1,6 @@
 // Fetch parts in parallel; import one ordered module to preserve lexical scope and initialization.
 
-const VERSION = '499';
+const VERSION = '500';
 const PARTS = [
   'js/00-core.js',
   'js/10-formula-ocr.js',
@@ -16,8 +16,17 @@ const PARTS = [
 
 async function fetchPart(path) {
   const url = new URL(`${path}?v=${VERSION}`, import.meta.url);
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new Error(`Could not request MathReader source part: ${path}`, { cause: error });
+  }
   if (!response.ok) throw new Error(`Could not load MathReader source part: ${path} (${response.status})`);
+  const type = response.headers.get('content-type') || '';
+  if (!/^(?:text|application)\/(?:javascript|ecmascript)(?:;|$)/i.test(type)) {
+    throw new Error(`Unexpected MathReader source type: ${path} (${type || 'missing'})`);
+  }
   return response.text();
 }
 
@@ -35,6 +44,7 @@ async function startMathReader() {
 
 startMathReader().catch((error) => {
   console.error('MathReader failed to start.', error);
+  window.dispatchEvent(new CustomEvent('mathreader:startup-error', { detail: String(error.message || error) }));
   const banner = document.getElementById('error-banner');
   if (banner) {
     const zh = document.documentElement.dataset.lang === 'zh';

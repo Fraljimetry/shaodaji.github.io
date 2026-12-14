@@ -7,7 +7,7 @@
   <title>MathReader · User guide</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
-  <link rel="stylesheet" href="tutorial.css?v=499">
+  <link rel="stylesheet" href="tutorial.css?v=500">
 </head>
 <body>
   <a class="skip" href="#guide"><span class="lang en">Skip to instructions</span><span class="lang zh">跳到使用指南</span></a>
@@ -196,6 +196,8 @@
       </section>
 
       <section id="troubleshooting"><h2><span class="lang en">Troubleshooting</span><span class="lang zh">常见问题</span></h2>
+<p class="lang en"><strong>Reader fails to start:</strong> Choose Reload on the startup screen. If the problem persists, report the displayed error. Clearing browser storage is not required.</p>
+<p class="lang zh"><strong>阅读器启动失败：</strong>在启动页面点击“重新载入”。若仍无法打开，请报告页面显示的错误，无需清除浏览器存储。</p>
 <p class="lang en"><strong>Linked PDF unavailable:</strong> Open the exact target PDF, confirm it is cached, then relink it.</p>
 <p class="lang zh"><strong>关联 PDF 无法打开：</strong>重新打开目标 PDF，确认缓存后重新关联。</p><p class="lang en"><strong>Missing index entries:</strong> See <a href="#contents">Mathematical indexes</a> and <a href="#scans">Scanned PDFs</a>.</p>
 <p class="lang zh"><strong>索引遗漏：</strong>参见<a href="#contents">数学索引</a>和<a href="#scans">扫描版 PDF</a>。</p><p class="lang en"><strong>Formula recognition fails:</strong> See <a href="#formula">Formula → LaTeX</a> for engine reset, crop and review.</p>

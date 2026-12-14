@@ -102,9 +102,9 @@ def inline_shell_browser(page, source: Path, mathjax_js: Path | None):
     PDF-loading, IndexedDB persistence, PDF.js, or Texify acceptance check.
     """
     html=(source/'index.html').read_text(encoding='utf8')
-    html=re.sub(r'<script defer src="https://cdn\.jsdelivr\.net/npm/mathjax@3/es5/tex-chtml\.js"></script>', '', html)
-    html=re.sub(r'<script type="module" src="mathreader\.js\?v=\d+"></script>', '', html)
-    html=re.sub(r'<link rel="stylesheet" href="mathreader\.css\?v=\d+">', '', html)
+    html=re.sub(r'<script async src="https://cdn\.jsdelivr\.net/npm/mathjax@3/es5/tex-chtml\.js"></script>', '', html)
+    html=re.sub(r'<script type="module" id="reader-bootstrap" src="mathreader\.js\?v=\d+"></script>', '', html)
+    html=re.sub(r'<link rel="stylesheet" id="reader-stylesheet" href="mathreader\.css\?v=\d+">', '', html)
     page.set_content(html)
     page.add_style_tag(content=(source/'mathreader.css').read_text(encoding='utf8'))
     if mathjax_js and mathjax_js.is_file():
@@ -116,7 +116,7 @@ def inline_shell_browser(page, source: Path, mathjax_js: Path | None):
     assembled+='\n'+(source/'regression_tools/p0_browser_probe.js').read_text(encoding='utf8')
     page.evaluate("""async (src) => {
         const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
-        try { await import(url); }
+        try { await import(url); window.dispatchEvent(new CustomEvent('mathreader:ready')); }
         finally { URL.revokeObjectURL(url); }
     }""", assembled)
 

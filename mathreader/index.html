@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-lang="en">
+<html lang="en" data-theme="light" data-lang="en" data-reader-startup="pending">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,15 @@
   <meta name="theme-color" content="#fbfaf7">
   <title>MathReader | Shaoda Ji</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="mathreader.css?v=498">
+  <style>
+    html[data-reader-startup] { overflow: hidden; }
+    html[data-reader-startup] body > :not(#reader-startup):not(script),
+    html[data-reader-startup] body > :not(#reader-startup):not(script) * { visibility: hidden !important; }
+    #reader-startup { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-content: center; padding: 24px; background: #fbfaf7; color: #172533; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+    html[data-theme="dark"] #reader-startup { background: #18212a; color: #e4e9ee; }
+    #reader-startup[hidden] { display: none; }
+    #reader-startup button { justify-self: center; font: inherit; padding: 6px 16px; }
+  </style>
   <script>(function(){const root=document.documentElement;function read(key){try{return localStorage.getItem(key)}catch{return null}}function legacy(key,field){try{return JSON.parse(read(key)||'{}')[field]}catch{return null}}function resolve(kind){const valid=kind==='theme'?['light','dark']:['en','zh'];const key='shaoda-'+kind;const current=read(key);if(valid.includes(current))return current;const candidates=kind==='theme'?[legacy('mathillustrator-ui-v1','theme'),...['theme','site-theme','shaodaji-theme','shaodaji_theme'].map(k=>read(k)?.replace(/^"|"$/g,'').toLowerCase())]:[legacy('mathillustrator-layout-v1','language')];const old=candidates.find(v=>valid.includes(v));if(old){try{localStorage.setItem(key,old)}catch{}return old}return kind==='theme'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':kind==='theme'?'light':'en'}window.readSuitePreference=resolve;root.dataset.theme=resolve('theme');root.dataset.lang=resolve('language');root.lang=root.dataset.lang==='zh'?'zh-CN':'en';})();</script>
   <script>
     window.MathJax = {
@@ -15,7 +23,7 @@
       options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
     };
   </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
   <style>
     #page-note {
@@ -63,6 +71,11 @@
   </style>
 </head>
 <body>
+  <div id="reader-startup" role="status" aria-live="polite">
+    <p id="reader-startup-message">Loading MathReader…</p>
+    <button type="button" id="reader-startup-retry" hidden>Reload</button>
+    <noscript>MathReader requires JavaScript. Please enable it and reload.</noscript>
+  </div>
   <a class="skip-link" href="#reader-stage" data-en="Skip to reader" data-zh="跳到阅读器">Skip to reader</a>
 
   <header class="app-header">
@@ -601,6 +614,45 @@
     <div><strong data-en="Drop PDF to open" data-zh="松开以打开 PDF">Drop PDF to open</strong><span data-en="The file will stay on this device." data-zh="文件仅保留在本设备。">The file will stay on this device.</span></div>
   </div>
 
-  <script type="module" src="mathreader.js?v=499"></script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const panel = document.getElementById('reader-startup');
+      const message = document.getElementById('reader-startup-message');
+      const retry = document.getElementById('reader-startup-retry');
+      const zh = root.dataset.lang === 'zh';
+      let timer;
+      let ready = false;
+      const fail = (reason, detail = '') => {
+        if (ready) return;
+        clearTimeout(timer);
+        message.textContent = detail ? `${reason} (${detail})` : reason;
+        retry.hidden = false;
+      };
+      const failed = zh ? 'MathReader 启动失败。请重新载入页面。' : 'MathReader could not start. Please reload the page.';
+      const cssFailed = zh ? 'MathReader 样式未正确加载。请重新载入页面。' : 'MathReader styles did not load correctly. Please reload the page.';
+      message.textContent = zh ? '正在加载 MathReader…' : 'Loading MathReader…';
+      retry.textContent = zh ? '重新载入' : 'Reload';
+      retry.addEventListener('click', () => location.reload());
+      window.addEventListener('mathreader:ready', () => {
+        if (getComputedStyle(root).getPropertyValue('--mathreader-css-release').trim() !== '500') {
+          fail(cssFailed);
+          return;
+        }
+        ready = true;
+        clearTimeout(timer);
+        panel.hidden = true;
+        root.removeAttribute('data-reader-startup');
+      });
+      window.addEventListener('mathreader:startup-error', event => fail(failed, event.detail));
+      document.addEventListener('error', event => {
+        if (event.target?.id === 'reader-bootstrap') fail(failed, 'mathreader.js');
+        if (event.target?.id === 'reader-stylesheet') fail(cssFailed, 'mathreader.css');
+      }, true);
+      timer = setTimeout(() => fail(zh ? 'MathReader 加载超时。请重新载入页面。' : 'MathReader startup timed out. Please reload the page.'), 20000);
+    })();
+  </script>
+  <link rel="stylesheet" id="reader-stylesheet" href="mathreader.css?v=500">
+  <script type="module" id="reader-bootstrap" src="mathreader.js?v=500"></script>
 </body>
 </html>
