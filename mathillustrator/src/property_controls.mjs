@@ -1,8 +1,8 @@
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round48182592770965313038240614751';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round48182592770965313038240614751';
-import {compileRegionCondition} from './region_condition.mjs?cut=round48182592770965313038240614751';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round48182592770965313038240614751';
-import {translated} from './i18n.mjs?cut=round48182592770965313038240614751';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round71059057401118319315072415390';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round71059057401118319315072415390';
+import {compileRegionCondition} from './region_condition.mjs?cut=round71059057401118319315072415390';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round71059057401118319315072415390';
+import {translated} from './i18n.mjs?cut=round71059057401118319315072415390';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
@@ -40,6 +40,116 @@ export function configureMathInput(input){
  input.spellcheck=false;return input;
 }
 
+// Native mobile selection handles cannot reliably reach horizontally clipped text.
+// Keep the same single-line editor and move its real selection without committing.
+export function moveExpressionCaret(input, direction){
+ if(input.disabled||input.readOnly)return;
+ const start=input.selectionStart??0,end=input.selectionEnd??start,length=input.value.length;
+ const pos=direction==='start'?0:direction==='end'?length:direction==='left'?Math.max(0,start-(start===end?1:0)):Math.min(length,end+(start===end?1:0));
+ input.focus({preventScroll:true});input.setSelectionRange(pos,pos);
+ if(pos===0){input.scrollLeft=0;if(input.tagName==='TEXTAREA')input.scrollTop=0;}
+ if(pos===length){input.scrollLeft=input.scrollWidth;if(input.tagName==='TEXTAREA')input.scrollTop=input.scrollHeight;}
+ input.dispatchEvent(new Event('expression-caret-change'));
+}
+// Preserve the original editor and its native change/commit lifecycle.
+export function insertExpressionSymbol(input,symbol){
+ if(input.disabled||input.readOnly||!symbol)return;
+ const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+ input.focus({preventScroll:true});
+ input.setRangeText(symbol,start,end,'end');
+ if(input.selectionEnd===input.value.length)input.scrollLeft=input.scrollWidth;
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+export function addExpressionCaretControls(document,wrap,inputs,language){
+ const fields=Array.isArray(inputs)?inputs:[inputs];let input=fields[0];
+ for(const field of fields)field.addEventListener('focus',()=>{input=field;});
+ const toolbar=document.createElement('div');toolbar.className='expression-caret-controls';
+ const preview=document.createElement('div');preview.className='expression-full-preview';preview.hidden=true;
+ let expanded=false,symbolsExpanded=false;
+ // The expanded editor is an isolated draft; only Apply copies into the
+ // original control. Properties must not commit during the focus transfer.
+ const dialog=document.createElement('dialog');dialog.className='expression-edit-dialog';
+ const editor=configureMathInput(document.createElement('textarea'));editor.rows=4;
+ const editorTools=document.createElement('div');editorTools.className='expression-edit-tools';
+ const heading=document.createElement('h3'),actionsRow=document.createElement('div');actionsRow.className='expression-edit-actions';
+ const apply=document.createElement('button'),cancel=document.createElement('button');apply.type=cancel.type='button';
+ const edit=document.createElement('button');edit.type='button';edit.className='expression-edit-open';
+ let editing=null,originalSelection=null;
+ const view=document.defaultView;
+ const syncEditorViewport=()=>{
+  const vv=view?.visualViewport;
+  dialog.classList.toggle('expression-edit-short-wide',!!vv&&Math.abs(vv.scale-1)<=.01&&vv.height<240&&vv.width>=500);
+  if(!vv||Math.abs(vv.scale-1)>.01){for(const key of ['top','left','width','height'])dialog.style.removeProperty('--editor-'+key);return;}
+  for(const [key,value] of Object.entries({top:vv.offsetTop,left:vv.offsetLeft,width:vv.width,height:vv.height}))dialog.style.setProperty('--editor-'+key,`${value}px`);
+ };
+ const trackEditorViewport=(on)=>{const method=on?'addEventListener':'removeEventListener';view?.visualViewport?.[method]('resize',syncEditorViewport);view?.visualViewport?.[method]('scroll',syncEditorViewport);view?.[method]('resize',syncEditorViewport);};
+ const labelEditor=()=>{heading.textContent=translated('Edit full expression',language());editor.setAttribute('aria-label',heading.textContent);dialog.setAttribute('aria-label',heading.textContent);edit.textContent=translated('Edit formula',language());edit.setAttribute('aria-label',heading.textContent);apply.textContent=translated('Apply expression',language());cancel.textContent=translated('Cancel',language());};
+ labelEditor();for(const field of fields)field.addEventListener('focus',labelEditor);
+ const finish=(accept)=>{
+  if(!editing)return;const field=editing;editing=null;
+  const start=editor.selectionStart,end=editor.selectionEnd;
+  if(accept){field.value=editor.value.replace(/\r?\n/g,' ');}
+  trackEditorViewport(false);dialog.close();dialog.remove();field.focus({preventScroll:true});
+  if(accept)field.setSelectionRange(start,end);else if(originalSelection)field.setSelectionRange(...originalSelection);
+  originalSelection=null;delete field.dataset.expandedExpressionEditing;
+  if(accept)field.dispatchEvent(new Event('input',{bubbles:true}));
+  refresh();
+ };
+ const openEditor=()=>{
+  if(input.disabled||input.readOnly||editing)return;
+  editing=input;input.dataset.expandedExpressionEditing='true';editor.value=input.value;
+  const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+  originalSelection=[start,end];document.body.append(dialog);syncEditorViewport();trackEditorViewport(true);dialog.showModal();editor.focus({preventScroll:true});editor.setSelectionRange(start,end);
+ };
+ apply.addEventListener('click',()=>finish(true));cancel.addEventListener('click',()=>finish(false));
+ dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+ actionsRow.append(cancel,apply);dialog.append(heading,editor,editorTools,actionsRow);
+
+ const refresh=()=>{preview.textContent=input.value;preview.hidden=!expanded;};
+ for(const field of fields){field.addEventListener('input',refresh);field.addEventListener('focus',refresh);field.addEventListener('properties-synced',refresh);}
+ const symbolButtons=[];
+ const toggleSymbols=()=>{symbolsExpanded=!symbolsExpanded;for(const button of symbolButtons)button.hidden=!symbolsExpanded;symbolToggle.setAttribute('aria-expanded',String(symbolsExpanded));};
+ const symbolToggle=document.createElement('button');symbolToggle.type='button';symbolToggle.className='expression-symbol-toggle';symbolToggle.textContent='±';symbolToggle.setAttribute('aria-expanded','false');
+ const localizeSymbols=()=>{const label=translated('Show or hide mathematical symbols',language());symbolToggle.setAttribute('aria-label',label);symbolToggle.title=label;};localizeSymbols();for(const field of fields)field.addEventListener('focus',localizeSymbols);
+ function bindTap(button,activate){
+  button.addEventListener('pointerdown',e=>e.preventDefault());
+  button.addEventListener('mousedown',e=>e.preventDefault());
+  let touch=null;
+  button.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touch=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null;if(touch)e.preventDefault();},{passive:false});
+  button.addEventListener('touchcancel',()=>{touch=null;});
+  button.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(t=>t.identifier===touch?.id);const tap=t&&Math.hypot(t.clientX-touch.x,t.clientY-touch.y)<=8;touch=null;if(tap){e.preventDefault();activate();}},{passive:false});
+  button.addEventListener('click',activate);
+ }
+ // The modal has its own selection and collapsed symbol shortcuts.
+ const modalSymbols=[];
+ const modalToggle=document.createElement('button');modalToggle.type='button';modalToggle.textContent='±';modalToggle.setAttribute('aria-expanded','false');
+ const setModalSymbols=visible=>{modalToggle.setAttribute('aria-expanded',String(visible));for(const b of modalSymbols)b.hidden=!visible;};
+ for(const [direction,glyph,label] of [['start','|←','Move caret to start'],['left','←','Move caret left'],['right','→','Move caret right'],['end','→|','Move caret to end']]){
+  const b=document.createElement('button');b.type='button';b.textContent=glyph;
+  const localize=()=>{b.setAttribute('aria-label',translated(label,language()));b.title=translated(label,language());};localize();for(const field of fields)field.addEventListener('focus',localize);
+  bindTap(b,()=>moveExpressionCaret(editor,direction));editorTools.append(b);
+ }
+ const localizeModalToggle=()=>{const label=translated('Show or hide mathematical symbols',language());modalToggle.setAttribute('aria-label',label);modalToggle.title=label;};localizeModalToggle();for(const field of fields)field.addEventListener('focus',localizeModalToggle);
+ bindTap(modalToggle,()=>setModalSymbols(modalToggle.getAttribute('aria-expanded')!=='true'));editorTools.append(modalToggle);
+ for(const glyph of ['(',')','+','-','*','/','^']){const b=document.createElement('button');b.type='button';b.textContent=glyph;b.hidden=true;modalSymbols.push(b);bindTap(b,()=>insertExpressionSymbol(editor,glyph));editorTools.append(b);}
+ for(const field of fields)field.addEventListener('focus',()=>setModalSymbols(false));
+ bindTap(edit,openEditor);bindTap(symbolToggle,toggleSymbols);
+ const actions=[['start','|←','Move caret to start'],['left','←','Move caret left'],['right','→','Move caret right'],['end','→|','Move caret to end'],['preview','≡','Show or hide full expression'],...['(',')','+','-','*','/','^'].map(symbol=>['symbol',symbol,symbol])];
+ for(const [direction,glyph,label] of actions){
+  const button=document.createElement('button');button.type='button';button.textContent=glyph;
+  const localize=()=>{button.setAttribute('aria-label',translated(label,language()));button.title=translated(label,language());};localize();
+  for(const field of fields)field.addEventListener('focus',localize);
+  if(direction==='symbol'){button.classList.add('expression-symbol');button.hidden=true;symbolButtons.push(button);}
+  if(direction==='preview'){button.classList.add('expression-preview-toggle');button.setAttribute('aria-expanded','false');}
+  const activate=()=>{if(direction==='preview'){expanded=!expanded;button.setAttribute('aria-expanded',String(expanded));refresh();}else if(direction==='symbol'){insertExpressionSymbol(input,glyph);refresh();}else moveExpressionCaret(input,direction);};
+  bindTap(button,activate);
+  if(direction==='preview')toolbar.append(edit,symbolToggle);
+  toolbar.append(button);
+ }
+ toolbar.append(preview);
+ wrap.after(toolbar);
+}
+
 // DOM controls depend on injected UI services, never on application document state.
 export function createPropertyControls({document,language,notice,appendColorSwatches}){
 function field(parent,label,value,type,onChange,opts={}){
@@ -56,6 +166,7 @@ function field(parent,label,value,type,onChange,opts={}){
  let accepted=input.value;
  input.addEventListener('properties-synced',event=>{accepted=event.detail.value;});
  input.onchange=()=>{
+  if(input.dataset.expandedExpressionEditing)return;
   if(type==='number'&&!input.value.trim()){notice('Numeric value is required.');input.value=accepted;return;}
   const next=input.value;
   // A blur after an already committed change must not rebuild Properties or
@@ -67,6 +178,9 @@ function field(parent,label,value,type,onChange,opts={}){
   if(onChange(parsed)===false)input.value=accepted;
   else{accepted=type==='number'?String(parsed):next;input.value=accepted;}
  };
+ // setRangeText changes the draft but may not cause native change on blur.
+ // Reuse the same accepted-value guard and validation for symbol-only edits.
+ if(wrap.classList.contains('formula-expression-field'))input.addEventListener('blur',()=>{if(input.value!==accepted)input.onchange();});
  if(type==='number'&&opts.precision){
   const compact=()=>{input.value=formatMeasurement(Number(accepted));};
   compact();
@@ -74,7 +188,9 @@ function field(parent,label,value,type,onChange,opts={}){
   input.addEventListener('properties-synced',()=>{if(document.activeElement!==input)compact();});
   input.addEventListener('blur',()=>queueMicrotask(()=>{if(document.activeElement!==input)compact();}));
  }
- wrap.append(input);parent.append(wrap);return input;
+ wrap.append(input);parent.append(wrap);
+ if(wrap.classList.contains('formula-expression-field'))addExpressionCaretControls(document,wrap,input,language);
+ return input;
 }
 // Bound editors accept the same strict arithmetic grammar as plot formulas.
 // A centered region is defined by one positive half-width and never stored as

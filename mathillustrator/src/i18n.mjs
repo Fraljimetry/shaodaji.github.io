@@ -1,4 +1,4 @@
-import {formatAutomaticName} from './object_naming.mjs?cut=round48182592770965313038240614751';
+import {formatAutomaticName} from './object_naming.mjs?cut=round71059057401118319315072415390';
 /** Scoped editor UI translation, never modifies mathematical object text or exported project data. */
 // Canonical exact UI messages: one entry per English source string.
 const inputHintZh=Object.freeze({
@@ -1674,6 +1674,8 @@ const runtimeValidationPatterns=[
 
 export function translated(s,language='en',depth=0){
  if(language!=='zh'||depth>=16)return s;
+ const caretLabels={'Edit formula':'编辑公式','Show or hide mathematical symbols':'显示或隐藏数学符号','Edit full expression':'编辑完整表达式','Apply expression':'应用表达式','Move caret to start':'移至开头','Move caret left':'光标左移','Move caret right':'光标右移','Move caret to end':'移至末尾','Show or hide full expression':'显示或隐藏完整表达式'};
+ if(Object.hasOwn(caretLabels,s))return caretLabels[s];
  const restoreCollision=/^Restore blocked: (.+) has an ID or name already used in this project\.$/.exec(s);
  if(restoreCollision)return `无法恢复：${restoreCollision[1]} 的标识或名称已在此项目中使用。`;
  const pasteConflict=/^Cannot paste: (.+) has a different meaning in this project\. Check the slider names\.$/.exec(s);

@@ -3,7 +3,7 @@
  * bounds for arrow endpoints and fit-to-view; this does not typeset LaTeX.
  */
 const MAX_TEXT_WIDTH=308, MAX_BOX_WIDTH=340, CACHE_LIMIT=256;
-import {createWeightedCache} from './plot_cache.mjs?cut=round48182592770965313038240614751';
+import {createWeightedCache} from './plot_cache.mjs?cut=round71059057401118319315072415390';
 const cache=createWeightedCache({maxEntries:CACHE_LIMIT,maxWeight:256_000,weight:layout=>layout.lines.reduce((n,line)=>n+line.length+1,0)});
 function glyphAdvance(ch,size){
  if(ch===' ')return size*.33;

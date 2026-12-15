@@ -1,9 +1,9 @@
-import {planarMeasurementCommands} from './planar_measurement_types.mjs?cut=round48182592770965313038240614751';
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round48182592770965313038240614751';
-import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round48182592770965313038240614751';
-import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round48182592770965313038240614751';
-import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round48182592770965313038240614751';
-import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round48182592770965313038240614751';
+import {planarMeasurementCommands} from './planar_measurement_types.mjs?cut=round71059057401118319315072415390';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round71059057401118319315072415390';
+import {clone,command,parseExpression,validateDoc,append,byName,createResolver,geometricPoint,geometricLine,geometricCircle,affected,addPoint,functionSliderParameters} from './model.mjs?cut=round71059057401118319315072415390';
+import {splitAlgebraArguments,evaluateAlgebra,bindMeasurement,createSlider,algebraPoint,SLIDER_PLAY_MODES,spatialFormulaNames} from './algebra.mjs?cut=round71059057401118319315072415390';
+import {r50SourceShape,generalCrossings,circleTangents} from './geometry_round50.mjs?cut=round71059057401118319315072415390';
+import {parseParametric,parseImplicit,parseVectorField,parseComplexExpression} from './plot_modes.mjs?cut=round71059057401118319315072415390';
 
 // Every reference is printed from its persistent ID, never a stored name.
 // Syntax for non-command tools is an editable semantic constructor; it does

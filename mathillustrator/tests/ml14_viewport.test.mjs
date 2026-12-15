@@ -28,7 +28,14 @@ test('pinch zoom, viewport restoration and desktop transition clear constraint',
  f.viewport.height=300;f.fire(f.window,'resize');assert.equal(f.height(),'300px');f.mobile.matches=false;f.fire(f.mobile,'change');assert.equal(f.height(),undefined);
 });
 test('focus change and orientation resize recompute constraint',()=>{
- const f=fixture();f.document.activeElement={matches:()=>false};f.fire(f.document,'focusout');assert.equal(f.height(),undefined);
+ const f=fixture();f.document.activeElement={matches:()=>false};f.fire(f.document,'focusout');assert.equal(f.height(),'350px');
+ f.viewport.height=844;f.fire(f.viewport,'resize');assert.equal(f.height(),undefined);
  f.document.activeElement={matches:()=>true};f.window.innerHeight=390;f.viewport.height=240;f.fire(f.document,'focusin');assert.equal(f.height(),'240px');
  f.viewport.height=390;f.fire(f.window,'resize');assert.equal(f.height(),undefined);
+});
+
+test('focus transfer retains constraint and recovered viewport clears without blur',()=>{
+ const f=fixture();f.document.activeElement=null;f.fire(f.document,'focusout');assert.equal(f.height(),'350px');
+ f.document.activeElement={matches:()=>true};f.fire(f.document,'focusin');assert.equal(f.height(),'350px');
+ f.viewport.height=844;f.fire(f.viewport,'resize');assert.equal(f.height(),undefined);
 });

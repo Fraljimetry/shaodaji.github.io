@@ -1,4 +1,4 @@
-import {formatAutomaticName} from './object_naming.mjs?cut=round48182592770965313038240614751';
+import {formatAutomaticName} from './object_naming.mjs?cut=round71059057401118319315072415390';
 
 /** Spatial presentation aliases: preserve internal constructor types and stored names. */
 export function spatialAutomaticName(type,id,convention){

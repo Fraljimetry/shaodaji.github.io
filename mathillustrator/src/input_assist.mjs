@@ -171,13 +171,19 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
  input.insertAdjacentElement('afterend',shell);
  const assist=document.createElement('div');assist.className='input-assist-status';assist.setAttribute('aria-live','polite');assist.hidden=true;
  shell.insertAdjacentElement('afterend',assist);
- let suggestions=[],index=0,composing=false;
+ let suggestions=[],index=0,composing=false,shownSelection=null,placementFrame=0;
  const mobile=matchMedia('(max-width:700px), (pointer:coarse)');
  const viewport=window.visualViewport;
+ function schedulePlace(){
+  if(placementFrame)return;
+  placementFrame=requestAnimationFrame(()=>{placementFrame=0;if(!shell.hidden)place();});
+ }
  function track(open){
   const method=open?'addEventListener':'removeEventListener';
   viewport?.[method]('resize',place);viewport?.[method]('scroll',place);
   window[method]('resize',place);window[method]('scroll',place,true);
+  viewport?.[method]('resize',schedulePlace);viewport?.[method]('scroll',schedulePlace);window[method]('scroll',schedulePlace,true);
+  if(!open&&placementFrame){cancelAnimationFrame(placementFrame);placementFrame=0;}
  }
  function place(){
   if(!input.isConnected){close();assist.remove();shell.remove();return;}
@@ -202,14 +208,18 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
    const v=viewport&&Math.abs(viewport.scale-1)<.01?viewport:null;
    const top=(v?.offsetTop??0)+4,bottom=(v?.offsetTop??0)+(v?.height??innerHeight)-4;
    const leftEdge=(v?.offsetLeft??0)+4,rightEdge=(v?.offsetLeft??0)+(v?.width??innerWidth)-4;
-   const below=Math.max(0,bottom-rect.bottom-3),above=Math.max(0,rect.top-top-3);
+   const toolbar=(input.closest('#command-form')||input.closest('#object-entry-tools'))?.nextElementSibling;
+   const tools=toolbar?.classList.contains('expression-caret-controls')&&toolbar.getClientRects().length?toolbar.getBoundingClientRect():null;
+   // Prefer the gap above the field or below the visible toolbar, not its buttons.
+   const lower=tools&&tools.top>=rect.bottom-1?Math.max(rect.bottom,tools.bottom):rect.bottom;
+   const below=Math.max(0,bottom-Math.max(top,lower+3)),above=Math.max(0,Math.min(bottom,rect.top-3)-top);
    const desired=Math.min(190,shell.scrollHeight+2);
-   const up=below<desired&&above>below;
+   const up=below<Math.max(52,desired)&&above>below;
    const available=up?above:below;
    shell.style.position='fixed';shell.style.width=`${Math.min(rect.width,rightEdge-leftEdge)}px`;
    shell.style.left=`${Math.max(leftEdge,Math.min(rect.left,rightEdge-shell.offsetWidth))}px`;
    shell.style.maxHeight=`${Math.min(190,available)}px`;
-   const targetTop=up?rect.top-3-shell.offsetHeight:rect.bottom+3;
+   const targetTop=up?Math.min(bottom,rect.top-3)-shell.offsetHeight:Math.max(top,lower+3);
    shell.style.top=`${targetTop}px`;
    // Safari can offset fixed elements while panning to a focused input.
    // Measure the actual box in the same coordinates as the input.
@@ -219,7 +229,9 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
    shell.style.left=`${targetLeft+(targetLeft-actual.left)}px`;
    if(!assist.hidden){
     assist.style.position='fixed';assist.style.left=shell.style.left;
-    assist.style.top=`${Math.max(top,Math.min(bottom-assist.offsetHeight,up?rect.bottom+3:rect.top-3-assist.offsetHeight))}px`;
+    const statusTop=up?lower+3:rect.top-3-assist.offsetHeight;
+    assist.hidden=statusTop<top||statusTop+assist.offsetHeight>bottom;
+    assist.style.top=`${statusTop}px`;
    }
    return;
   }
@@ -230,6 +242,7 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
  function show({force=false}={}){
   if(composing||input.disabled||input.hidden||!input.isConnected){close();assist.hidden=true;return;}
   const caret=input.selectionStart??input.value.length;
+  shownSelection=[input.value,caret,input.selectionEnd];
   const argument=argumentContext(input.value,caret,context());const diagnostic=expressionDiagnostics(input.value);
   assist.hidden=!(argument||diagnostic);
   if(diagnostic?.severity==='error'){assist.textContent=translate(diagnostic.message);assist.dataset.severity='error';}
@@ -252,7 +265,7 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
   });
   shell.hidden=false;
   track(true);
-  place();
+  place();schedulePlace();
   input.setAttribute('aria-expanded','true');input.setAttribute('aria-activedescendant',`${shell.id}-${index}`);
  }
  function select(i){index=(i+suggestions.length)%suggestions.length;shell.querySelectorAll('[role=option]').forEach((el,n)=>el.dataset.selected=String(n===index));shell.children[index]?.scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant',`${shell.id}-${index}`);}
@@ -261,6 +274,14 @@ export function attachInputAssistant(input,context,translate=(s)=>s){
  // focusing an empty field. Examples remain available on typing and Ctrl+Space.
  input.addEventListener('focus',()=>{if(input.value.trim())show();});
  input.addEventListener('input',show);
+ const refreshSelection=()=>{
+  if(!mobile.matches||document.activeElement!==input||composing||!input.value.trim())return;
+  const current=[input.value,input.selectionStart,input.selectionEnd];
+  if(!shownSelection||current.some((v,i)=>v!==shownSelection[i]))show();
+ };
+ input.addEventListener('selectionchange',refreshSelection);
+ input.addEventListener('select',refreshSelection);
+ input.addEventListener('expression-caret-change',refreshSelection);
  input.addEventListener('click',()=>{if(document.activeElement===input&&input.value.trim())show();});
  input.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)&&document.activeElement===input)show();});
  input.addEventListener('keydown',e=>{

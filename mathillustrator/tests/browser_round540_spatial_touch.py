@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         page.touchscreen.tap(x,y)
         page.locator('[data-geometry3d-draft]').wait_for(state='attached')
         controls(lambda: page.locator('#geometry3d-plane').select_option('XZ'))
-        page.locator('[data-geometry3d-draft]').wait_for(state='detached')
+        page.locator('[data-geometry3d-draft]').wait_for(state='attached')
         assert not geometry(),geometry()
         controls(lambda: page.locator('#geometry3d-plane').select_option('XY'))
         controls(lambda: page.locator('#geometry3d-tool').select_option('point', force=True))
@@ -56,5 +56,5 @@ with sync_playwright() as pw:
         page.wait_for_function("JSON.parse(window.__round36Snapshot()).scene3d.geometry?.length===1")
         assert abs(geometry()[0]['xyz'][2]-2)<1e-8,geometry()
         assert not errors,errors
-        print('Round540 Chromium: pinch cancellation, plane change, invalid and valid offsets verified')
+        print('Round540 Chromium: pinch cancellation, plane change preserves uncommitted anchor, invalid and valid offsets verified')
     finally: browser.close()

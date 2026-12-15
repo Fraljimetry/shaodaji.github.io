@@ -1,18 +1,18 @@
-import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round48182592770965313038240614751';
+import {planarMeasurementTypes,planarMeasurementCommands,planarMeasurementAccepts} from './planar_measurement_types.mjs?cut=round71059057401118319315072415390';
 
-import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round48182592770965313038240614751';
-import {clone} from './project_snapshot.mjs?cut=round48182592770965313038240614751';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round48182592770965313038240614751';
-import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round48182592770965313038240614751';
-import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round48182592770965313038240614751';
-export {xmlTextSafe} from './object_naming.mjs?cut=round48182592770965313038240614751';
-import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round48182592770965313038240614751';
-import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round48182592770965313038240614751';
-import {planarPlotAdmits,compileRegionCondition} from './region_condition.mjs?cut=round48182592770965313038240614751';
-import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round48182592770965313038240614751';
-import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round48182592770965313038240614751';
-import {newScene3D,validate3D} from './plot3d.mjs?cut=round48182592770965313038240614751';
-import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlanarBounds} from './plot_modes.mjs?cut=round48182592770965313038240614751';
+import {newPointLabel,newGeometryLabel} from './math_labels.mjs?cut=round71059057401118319315072415390';
+import {clone} from './project_snapshot.mjs?cut=round71059057401118319315072415390';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round71059057401118319315072415390';
+import {validRasterResolution,validVectorDensity,validPlotPalette,unexpectedPlotProperties} from './plot_capabilities.mjs?cut=round71059057401118319315072415390';
+import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round71059057401118319315072415390';
+export {xmlTextSafe} from './object_naming.mjs?cut=round71059057401118319315072415390';
+import {validateAlgebra,evaluateAlgebra,bindMeasurement,splitAlgebraArguments,planarScalarDependent,spatialFormulaNames} from './algebra.mjs?cut=round71059057401118319315072415390';
+import {recognizedPlotGeometry,planarPlotPoint,planarPlotDifferential} from './plot_geometry.mjs?cut=round71059057401118319315072415390';
+import {planarPlotAdmits,compileRegionCondition} from './region_condition.mjs?cut=round71059057401118319315072415390';
+import {distinctPoints,independentEdges,perpendicularHeightNonzero,focalEllipseParameters,lineCircleRoots} from './numeric_geometry.mjs?cut=round71059057401118319315072415390';
+import {R50_TYPES,R50_POINT_TYPES,TRANSFORM_MODES,CENTER_KINDS,triangleCenter,circum as sharedCircum,pointOnObject,circleTangents,generalCrossings,r50SourceShape,r50Shape,hyperbolaPoints,transformPoint,PARALLEL_SINE_EPS,MAX_GENERAL_ROOTS} from './geometry_round50.mjs?cut=round71059057401118319315072415390';
+import {newScene3D,validate3D} from './plot3d.mjs?cut=round71059057401118319315072415390';
+import {parseCurveExpression,parseParametric,parseImplicit,parseVectorField,parseComplexExpression,validatePlanarBounds} from './plot_modes.mjs?cut=round71059057401118319315072415390';
 /** MathIllustrator document model, v1: deterministic, browser-independent, no eval. */
 /** Pure derived polygon vertices. Shared by the model's dynamic side segments
  * and the renderer/snapping module; never materialize virtual corners as points. */
@@ -194,7 +194,7 @@ export function upgradeRecoveredLegacyPalette(project){
  }
  return project;
 }
-export {clone} from './project_snapshot.mjs?cut=round48182592770965313038240614751';
+export {clone} from './project_snapshot.mjs?cut=round71059057401118319315072415390';
 export function newDoc(){return {format:'mathillustrator-project',version:VERSION,meta:{title:'Untitled illustration'},settings:{...PRESETS.General,namingConvention:'pascal',page:'infinite',background:'#ffffff',exportRegion:'viewport',exportPadding:12,exportGuides:true,exportScale:2,exportWidth:0,exportTransparent:false,showAxisLabels:false,showLabels:true,freehandClose:'near',labelPlacement:'avoid',snapAnchors:true,snapObjects:true,polygonSides:6,plot3dEnabled:false,fillByType:{},modules:{...PRESET_MODULES.General}},scene3d:newScene3D(),objects:[],nextId:1};}
 export function finite(v){return Number.isFinite(v)&&Math.abs(v)<1e9;}
 export function safeCoord(p){return Array.isArray(p)&&p.length===2&&p.every(finite);}

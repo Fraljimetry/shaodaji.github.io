@@ -1,4 +1,4 @@
-import {clone} from './project_snapshot.mjs?cut=round48182592770965313038240614751';
+import {clone} from './project_snapshot.mjs?cut=round71059057401118319315072415390';
 // Capture only selected roots and their transitive defining dependencies.
 // The caller supplies the validated dimension-specific graph and error policy.
 export function captureDependencySnapshot(graph,ids,errors){

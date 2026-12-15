@@ -13,6 +13,7 @@ with sync_playwright() as pw:
             page.evaluate('''([h,o])=>{const v=visualViewport;Object.defineProperty(v,'height',{configurable:true,get:()=>h});Object.defineProperty(v,'offsetTop',{configurable:true,get:()=>o});v.dispatchEvent(new Event('resize'));v.dispatchEvent(new Event('scroll'));}''',[visible,offset])
             entry.scroll_into_view_if_needed()
             popup=page.locator('#'+field_id+'-suggestions')
+            page.wait_for_function('''id=>{const f=document.getElementById(id).getBoundingClientRect(),p=document.getElementById(id+'-suggestions').getBoundingClientRect();return p.top>=f.bottom||p.bottom<=f.top}''',arg=field_id,timeout=3000)
             box=popup.bounding_box()
             assert box and box['y']>=offset and box['y']+box['height']<=visible+offset+1,(width,box)
             field=entry.bounding_box()

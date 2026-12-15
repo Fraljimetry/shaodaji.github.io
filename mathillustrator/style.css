@@ -1529,3 +1529,57 @@ html[data-theme="dark"] .header-actions .primary{color:#0d141a;background:var(--
 /* Round 1218: mobile expression suggestions escape scrolling drawer clipping. */
 .input-assist-popup.input-assist-mobile{position:fixed;min-width:0;max-width:none;z-index:100;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto}
 .input-assist-mobile .input-assist-option{font:inherit;letter-spacing:inherit;min-height:44px;padding:12px 7px;touch-action:pan-y}
+
+/* ML18: direct caret navigation for clipped Properties formulas on touch screens. */
+.expression-caret-controls{display:none}
+@media(max-width:700px),(pointer:coarse){
+ .formula-expression-field:focus-within + .expression-caret-controls,
+ #command-form:has(#plot-inputs input:focus) + .expression-caret-controls,
+ #object-entry-tools:has(#unified-algebra-input:focus) + .expression-caret-controls,
+ .expression-caret-controls:focus-within{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px;margin:0 0 8px}
+ .expression-caret-controls button{min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation;padding:4px}
+}
+
+@media(max-width:700px),(pointer:coarse){
+ #command-form + .expression-caret-controls{margin:4px 0 0}
+ #object-entry-tools + .expression-caret-controls{margin:0;padding:4px 8px;flex-shrink:0}
+}
+@media(max-width:700px),(pointer:coarse){
+ #object-entry-tools:not(:has(#unified-algebra-input:focus)) + .expression-caret-controls:not(:focus-within){display:none}
+}
+@media(max-width:700px),(pointer:coarse){
+ body.mobile-left-open .leftpanel>#object-entry-tools:has(#unified-algebra-input:focus) + .expression-caret-controls,
+ body.mobile-left-open .leftpanel>#object-entry-tools + .expression-caret-controls:focus-within{display:grid}
+}
+
+/* ML20–21: optional wrapped formula view and direct grammar-safe symbols. */
+.expression-full-preview{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6em;overflow:auto;font-family:monospace;font-size:14px;line-height:1.4;padding:6px;border:1px solid currentColor;border-radius:4px;user-select:text}
+.expression-full-preview[hidden]{display:none}
+
+/* ML20: explicit multiline draft editor, without changing desktop inputs. */
+.expression-caret-controls .expression-edit-open{grid-column:span 2;font-size:14px;white-space:normal;line-height:1.2}
+.expression-caret-controls .expression-symbol[hidden]{display:none}
+.expression-edit-open[hidden]{display:none}
+.expression-edit-dialog{box-sizing:border-box;width:min(94vw,480px);max-height:calc(var(--mi-visible-height,100dvh) - 16px);overflow:auto;padding:12px;border:1px solid currentColor;border-radius:8px;color:inherit;background:Canvas; color:CanvasText}
+.expression-edit-dialog h3{margin:0 0 8px;font-size:16px}
+.expression-edit-dialog textarea{box-sizing:border-box;width:100%;min-height:80px;max-height:30dvh;resize:vertical;font:16px/1.5 monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.expression-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.expression-edit-dialog::backdrop{background:#0008}
+/* The modal is positioned against the actual visible rectangle, not the
+   workspace's visible-bottom coordinate. Keep actions reachable while typing. */
+.expression-edit-dialog[open]{position:fixed;inset:auto;top:calc(var(--editor-top,0px) + var(--editor-height,100dvh)/2);left:calc(var(--editor-left,0px) + var(--editor-width,100vw)/2);transform:translate(-50%,-50%);margin:0;width:min(480px,calc(var(--editor-width,100vw) - 16px));max-height:max(0px,calc(var(--editor-height,100dvh) - 16px));display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}
+.expression-edit-dialog h3{flex:none;margin:0;font-size:16px}
+.expression-edit-dialog textarea{flex:1 1 auto;min-height:44px;max-height:30dvh;margin:0}
+.expression-edit-tools{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;flex:none}
+.expression-edit-tools button,.expression-edit-actions button{min-width:44px;min-height:44px;touch-action:manipulation;padding:4px}
+.expression-edit-tools button[hidden]{display:none}
+.expression-edit-actions{position:sticky;bottom:0;background:Canvas;flex:none;margin:0;flex-wrap:wrap}
+.expression-edit-actions button{flex:1 1 0;white-space:normal}
+@media(max-width:820px),(pointer:coarse){.expression-edit-dialog{padding:8px}.expression-edit-dialog textarea{resize:none}}
+
+/* Short landscape keyboard view: keep the default controls and actions on one row. */
+.expression-edit-dialog.expression-edit-short-wide[open]{display:grid;grid-template-columns:minmax(236px,1fr) minmax(150px,.65fr);grid-template-rows:auto minmax(44px,1fr) auto;align-items:start}
+.expression-edit-short-wide h3,.expression-edit-short-wide textarea{grid-column:1/-1}
+.expression-edit-short-wide textarea{height:100%;min-height:44px}
+.expression-edit-short-wide .expression-edit-actions{position:static;gap:4px;align-self:end}
+.expression-edit-short-wide .expression-edit-actions button{font-size:13px}

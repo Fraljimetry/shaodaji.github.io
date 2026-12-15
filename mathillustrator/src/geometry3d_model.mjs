@@ -1,14 +1,14 @@
-import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round48182592770965313038240614751';
-import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round48182592770965313038240614751';
-import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round48182592770965313038240614751';
-import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round48182592770965313038240614751';
-import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round48182592770965313038240614751';
-import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere,spatialTriangleCenter,spatialRegularPolygon,spatialQuadrilateral,spatialOrientedCircle,spatialConic,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round48182592770965313038240614751';
+import {spatialSolidArity,spatialPolyhedralSection,spatialCurvedSection} from './geometry3d_solids.mjs?cut=round71059057401118319315072415390';
+import {spatialTransformPoint,spatialTransformDerivedShape} from './geometry3d_transforms.mjs?cut=round71059057401118319315072415390';
+import {spatialDistance,spatialAngle,spatialObjectMeasurementTypes,spatialReferenceMeasurement} from './geometry3d_measurements.mjs?cut=round71059057401118319315072415390';
+import {spatialProjection,spatialRelatedLine,spatialLineIntersection,spatialLinePlaneIntersection,spatialPlaneIntersection,spatialCurvedIntersectionPoint,spatialPlaneSphereIntersection,spatialSphereIntersection,spatialAngleBisector,spatialRelatedPlane,spatialBisectorPlane,spatialCircleIntersectionPoint} from './geometry3d_relations.mjs?cut=round71059057401118319315072415390';
+import {validSpatialConstraint,resolveSpatialConstraint} from './geometry3d_constraints.mjs?cut=round71059057401118319315072415390';
+import {safeCoord3D,resolveSpatialConstruction,spatialCircumsphere,spatialTriangleCenter,spatialRegularPolygon,spatialQuadrilateral,spatialOrientedCircle,spatialConic,SPATIAL_CENTER_KINDS} from './geometry3d_constructions.mjs?cut=round71059057401118319315072415390';
 export {safeCoord3D};
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round48182592770965313038240614751';
-import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round48182592770965313038240614751';
-import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round48182592770965313038240614751';
-import {createDependencyGraph} from './dependency_graph.mjs?cut=round48182592770965313038240614751';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round71059057401118319315072415390';
+import {evaluateAlgebra,spatialFormulaNames} from './algebra.mjs?cut=round71059057401118319315072415390';
+import {compileSpatialPlotPoint,spatialPlotPointDependencies,spatialPlotDifferential,spatialLinePlotIntersection,spatialPlanePlotSection} from './plot_geometry3d.mjs?cut=round71059057401118319315072415390';
+import {createDependencyGraph} from './dependency_graph.mjs?cut=round71059057401118319315072415390';
 
 // Spatial geometry uses the same reference vocabulary as the 2D model.
 // Kept separate until the scene persistence and interaction contracts are ready.
