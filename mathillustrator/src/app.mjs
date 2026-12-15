@@ -5524,6 +5524,27 @@ $('objects-3d').addEventListener('scroll',()=>{if(!in3D()||!spatialListWindow)re
   const ok=update(()=>{const created=submitAlgebra(doc,source);if(in3D()){setSelectedPlots([]);if(created.id){Object.assign(created,newSpatialAppearance(created));setSliderSelection([]);spatialSelected={document:doc,id:created.id};}else{spatialSelected=null;setSliderSelection([created.name]);}}});if(ok)$('algebra-input').value='';
  };
  const algebraEntry=$('unified-algebra-input'),algebraSearch=$('object-search');
+ // ML35: On iOS Safari the construction caret toolbar expands while the
+ // finger is still down. That layout shift can retarget the eventual click
+ // to #command. Establish the intended editor before the touch ends, and
+ // recover only if Safari nevertheless redirects focus. Do not cancel the
+ // initial touch: native caret placement and keyboard activation must work.
+ let algebraTouch=null;
+ algebraEntry.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){algebraTouch=null;return;}
+  const t=e.changedTouches[0];
+  algebraTouch={id:t.identifier,x:t.clientX,y:t.clientY};
+  if(document.activeElement!==algebraEntry)algebraEntry.focus({preventScroll:true});
+ },{passive:true});
+ algebraEntry.addEventListener('touchcancel',()=>{algebraTouch=null;},{passive:true});
+ algebraEntry.addEventListener('touchend',e=>{
+  const t=Array.from(e.changedTouches).find(t=>t.identifier===algebraTouch?.id);
+  const tap=t&&Math.hypot(t.clientX-algebraTouch.x,t.clientY-algebraTouch.y)<=10;
+  algebraTouch=null;
+  if(tap&&document.activeElement!==algebraEntry){
+   e.preventDefault();algebraEntry.focus({preventScroll:true});
+  }
+ },{passive:false});
  const searchIcon=$('object-find-icon'),algebraIcon=$('object-algebra-icon'),inputToggle=$('object-input-toggle');
  function setObjectInputMode(mode,{focus=true}={}){
   objectInputMode=mode==='find'?'find':'algebra';
