@@ -3067,7 +3067,19 @@ function renderSliderProperties(root,item){
 }
 function renderProperties(){
  const root=$('properties');
- renderPropertiesContent();
+ // Rebuilding a property control must not jump the mobile Properties pane
+ // (or its enclosing panel) back to the top. Preserve all scroll owners.
+ const scrollOwners=[];
+ const pageScroll=document.scrollingElement;
+ for(let node=root;node;node=node.parentElement){
+  if(node.scrollHeight>node.clientHeight+1||node.scrollWidth>node.clientWidth+1)
+   scrollOwners.push([node,node.scrollTop,node.scrollLeft]);
+ }
+ if(pageScroll&&!scrollOwners.some(([node])=>node===pageScroll))scrollOwners.push([pageScroll,pageScroll.scrollTop,pageScroll.scrollLeft]);
+ try{renderPropertiesContent();}finally{
+  for(const [node,top,left] of scrollOwners){node.scrollTop=top;node.scrollLeft=left;}
+ }
+
  let locked=false,explanation="Locked — unlock in the three-dot menu.";
  if(in3D()?(mixedSpatialSelection()||spatialSelectionIds().length>1):planarSelectionKeys().length>1)return;
  if(selectedSlider){locked=!!doc.algebra?.sliders.find(s=>s.name===selectedSlider)?.locked;}
