@@ -24,15 +24,14 @@ with sync_playwright() as pw:
             toolbar.get_by_role('button',name='Move caret to start',exact=True).tap()
             assert field.evaluate('e=>e.selectionStart')==0
             expect(field).to_have_value(formula)
-            toolbar.get_by_role('button',name='Show or hide full expression',exact=True).tap()
-            expect(toolbar.locator('.expression-full-preview')).to_have_text(formula)
+            expect(toolbar.locator('.expression-edit-open')).to_be_visible()
+            expect(toolbar.locator('.expression-full-preview')).to_have_count(0)
             expect(field).to_be_focused()
             if toolbar.get_by_role('button',name='Show or hide mathematical symbols',exact=True).get_attribute('aria-expanded')=='false':
                 toolbar.get_by_role('button',name='Show or hide mathematical symbols',exact=True).tap()
             field.evaluate('e=>e.setSelectionRange(0,3)')
             toolbar.get_by_role('button',name='(',exact=True).tap()
             expect(field).to_have_value('('+formula[3:])
-            expect(toolbar.locator('.expression-full-preview')).to_have_text('('+formula[3:])
             toolbar.get_by_role('button',name='Move caret to end',exact=True).tap()
             toolbar.get_by_role('button',name=')',exact=True).tap()
             expect(field).to_have_value('('+formula[3:]+')')

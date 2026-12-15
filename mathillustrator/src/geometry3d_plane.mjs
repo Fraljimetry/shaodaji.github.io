@@ -1,4 +1,4 @@
-import {safeCoord3D} from './geometry3d_model.mjs?cut=round71059057401118319315072415390';
+import {safeCoord3D} from './geometry3d_model.mjs?cut=round31931256615146384710518366676';
 
 const axes=Object.freeze({XY:2,XZ:1,YZ:0});
 export function constructionPlane(name='XY',offset=0){

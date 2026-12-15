@@ -19,7 +19,7 @@ with sync_playwright() as pw:
                 bar=page.locator('#object-entry-tools + .expression-caret-controls')
                 expect(bar).to_be_visible()
                 result=bar.evaluate('''e=>{const r=e.getBoundingClientRect(),buttons=[...e.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>{const t=b.getBoundingClientRect();return {x:t.x,y:t.y,w:t.width,h:t.height,contained:t.left>=r.left-1&&t.right<=r.right+1}});return {h:r.height,buttons,overflow:e.scrollWidth>e.clientWidth+1}}''')
-                assert len(result['buttons'])==7 and result['h']<=105 and not result['overflow'],(lang,w,h,result)
+                assert len(result['buttons'])==6 and result['h']<=105 and not result['overflow'],(lang,w,h,result)
                 assert all(b['w']>=43.9 and b['h']>=43.9 and b['contained'] for b in result['buttons']),result
                 bar.locator('.expression-edit-open').tap()
                 dialog=page.locator('.expression-edit-dialog')

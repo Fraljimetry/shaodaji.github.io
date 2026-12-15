@@ -1,7 +1,7 @@
-import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round71059057401118319315072415390';
-import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round71059057401118319315072415390';
-import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round71059057401118319315072415390';
-import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType,spatialWholeTransformAppearance} from './geometry3d_model.mjs?cut=round71059057401118319315072415390';
+import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round31931256615146384710518366676';
+import {parseConstructor,submit2DAlgebra,displayCoordinate} from './construction_expression.mjs?cut=round31931256615146384710518366676';
+import {evaluateAlgebra,scalarValues,spatialFormulaNames} from './algebra.mjs?cut=round31931256615146384710518366676';
+import {validateGeometry3D,safeCoord3D,spatialRelationAccepts,spatialRelationArity,spatialTransformWholeType,spatialWholeTransformAppearance} from './geometry3d_model.mjs?cut=round31931256615146384710518366676';
 
 // Spatial names are dimension-local. Existing unnamed toolbar objects retain
 // their displayed ID as a reference; ambiguous legacy names never resolve silently.

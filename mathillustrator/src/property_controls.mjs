@@ -1,8 +1,8 @@
-import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round71059057401118319315072415390';
-import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round71059057401118319315072415390';
-import {compileRegionCondition} from './region_condition.mjs?cut=round71059057401118319315072415390';
-import {parse3DRangeExpression} from './plot3d.mjs?cut=round71059057401118319315072415390';
-import {translated} from './i18n.mjs?cut=round71059057401118319315072415390';
+import {MAX_OBJECT_NAME_LENGTH,xmlTextSafe} from './object_naming.mjs?cut=round31931256615146384710518366676';
+import {parseCurveExpression as r50ParseExpr} from './plot_modes.mjs?cut=round31931256615146384710518366676';
+import {compileRegionCondition} from './region_condition.mjs?cut=round31931256615146384710518366676';
+import {parse3DRangeExpression} from './plot3d.mjs?cut=round31931256615146384710518366676';
+import {translated} from './i18n.mjs?cut=round31931256615146384710518366676';
 
 // Capability adapters decide mathematical roles; common controls decide layout.
 export function appearanceCapabilities({point=false,raster=false,fill=false,opacity=false,range=false}={}){
@@ -64,15 +64,14 @@ export function addExpressionCaretControls(document,wrap,inputs,language){
  const fields=Array.isArray(inputs)?inputs:[inputs];let input=fields[0];
  for(const field of fields)field.addEventListener('focus',()=>{input=field;});
  const toolbar=document.createElement('div');toolbar.className='expression-caret-controls';
- const preview=document.createElement('div');preview.className='expression-full-preview';preview.hidden=true;
- let expanded=false,symbolsExpanded=false;
+ let symbolsExpanded=false;
  // The expanded editor is an isolated draft; only Apply copies into the
  // original control. Properties must not commit during the focus transfer.
  const dialog=document.createElement('dialog');dialog.className='expression-edit-dialog';
  const editor=configureMathInput(document.createElement('textarea'));editor.rows=4;
  const editorTools=document.createElement('div');editorTools.className='expression-edit-tools';
  const heading=document.createElement('h3'),actionsRow=document.createElement('div');actionsRow.className='expression-edit-actions';
- const apply=document.createElement('button'),cancel=document.createElement('button');apply.type=cancel.type='button';
+ const apply=document.createElement('button'),cancel=document.createElement('button');apply.type=cancel.type='button';apply.className='expression-edit-apply';
  const edit=document.createElement('button');edit.type='button';edit.className='expression-edit-open';
  let editing=null,originalSelection=null;
  const view=document.defaultView;
@@ -93,7 +92,6 @@ export function addExpressionCaretControls(document,wrap,inputs,language){
   if(accept)field.setSelectionRange(start,end);else if(originalSelection)field.setSelectionRange(...originalSelection);
   originalSelection=null;delete field.dataset.expandedExpressionEditing;
   if(accept)field.dispatchEvent(new Event('input',{bubbles:true}));
-  refresh();
  };
  const openEditor=()=>{
   if(input.disabled||input.readOnly||editing)return;
@@ -105,12 +103,14 @@ export function addExpressionCaretControls(document,wrap,inputs,language){
  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
  actionsRow.append(cancel,apply);dialog.append(heading,editor,editorTools,actionsRow);
 
- const refresh=()=>{preview.textContent=input.value;preview.hidden=!expanded;};
- for(const field of fields){field.addEventListener('input',refresh);field.addEventListener('focus',refresh);field.addEventListener('properties-synced',refresh);}
- const symbolButtons=[];
- const toggleSymbols=()=>{symbolsExpanded=!symbolsExpanded;for(const button of symbolButtons)button.hidden=!symbolsExpanded;symbolToggle.setAttribute('aria-expanded',String(symbolsExpanded));};
- const symbolToggle=document.createElement('button');symbolToggle.type='button';symbolToggle.className='expression-symbol-toggle';symbolToggle.textContent='±';symbolToggle.setAttribute('aria-expanded','false');
- const localizeSymbols=()=>{const label=translated('Show or hide mathematical symbols',language());symbolToggle.setAttribute('aria-label',label);symbolToggle.title=label;};localizeSymbols();for(const field of fields)field.addEventListener('focus',localizeSymbols);
+ const symbolButtons=[];let symbolPage=0;
+ const pageButton=()=>{const b=document.createElement('button');b.type='button';b.className='expression-symbol-page';b.hidden=true;return b;};
+ const inlinePage=pageButton(),modalPage=pageButton();
+ const renderPage=(buttons,page,visible,next)=>{for(const [i,b] of buttons.entries())b.hidden=!visible||Math.floor(i/3)!==page;next.hidden=!visible;next.textContent=`${page+1}/3 ›`;next.setAttribute('aria-label',`${translated('Symbols',language())} ${page+1}/3`);};
+ const setSymbols=visible=>{symbolsExpanded=visible;symbolPage=0;toolbar.classList.toggle('expression-symbols-open',visible);renderPage(symbolButtons,symbolPage,visible,inlinePage);symbolToggle.setAttribute('aria-expanded',String(visible));};
+ const toggleSymbols=()=>setSymbols(!symbolsExpanded);
+ const symbolToggle=document.createElement('button');symbolToggle.type='button';symbolToggle.className='expression-symbol-toggle';symbolToggle.setAttribute('aria-expanded','false');
+ const localizeSymbols=()=>{const label=translated('Show or hide mathematical symbols',language());symbolToggle.textContent=translated('Symbols',language());symbolToggle.setAttribute('aria-label',label);symbolToggle.title=label;};localizeSymbols();for(const field of fields)field.addEventListener('focus',()=>{localizeSymbols();setSymbols(false);});
  function bindTap(button,activate){
   button.addEventListener('pointerdown',e=>e.preventDefault());
   button.addEventListener('mousedown',e=>e.preventDefault());
@@ -121,32 +121,32 @@ export function addExpressionCaretControls(document,wrap,inputs,language){
   button.addEventListener('click',activate);
  }
  // The modal has its own selection and collapsed symbol shortcuts.
- const modalSymbols=[];
- const modalToggle=document.createElement('button');modalToggle.type='button';modalToggle.textContent='±';modalToggle.setAttribute('aria-expanded','false');
- const setModalSymbols=visible=>{modalToggle.setAttribute('aria-expanded',String(visible));for(const b of modalSymbols)b.hidden=!visible;};
+ const modalSymbols=[];let modalSymbolPage=0;
+ const modalToggle=document.createElement('button');modalToggle.type='button';modalToggle.className='expression-modal-toggle';modalToggle.textContent='±';modalToggle.setAttribute('aria-expanded','false');
+ const setModalSymbols=visible=>{modalSymbolPage=0;editorTools.classList.toggle('expression-symbols-open',visible);modalToggle.setAttribute('aria-expanded',String(visible));renderPage(modalSymbols,modalSymbolPage,visible,modalPage);};
  for(const [direction,glyph,label] of [['start','|←','Move caret to start'],['left','←','Move caret left'],['right','→','Move caret right'],['end','→|','Move caret to end']]){
-  const b=document.createElement('button');b.type='button';b.textContent=glyph;
+  const b=document.createElement('button');b.type='button';b.textContent=glyph;b.classList.add('expression-caret-key');
   const localize=()=>{b.setAttribute('aria-label',translated(label,language()));b.title=translated(label,language());};localize();for(const field of fields)field.addEventListener('focus',localize);
   bindTap(b,()=>moveExpressionCaret(editor,direction));editorTools.append(b);
  }
  const localizeModalToggle=()=>{const label=translated('Show or hide mathematical symbols',language());modalToggle.setAttribute('aria-label',label);modalToggle.title=label;};localizeModalToggle();for(const field of fields)field.addEventListener('focus',localizeModalToggle);
  bindTap(modalToggle,()=>setModalSymbols(modalToggle.getAttribute('aria-expanded')!=='true'));editorTools.append(modalToggle);
- for(const glyph of ['(',')','+','-','*','/','^']){const b=document.createElement('button');b.type='button';b.textContent=glyph;b.hidden=true;modalSymbols.push(b);bindTap(b,()=>insertExpressionSymbol(editor,glyph));editorTools.append(b);}
+ for(const glyph of ['(',')','+','-','*','/','^']){const b=document.createElement('button');b.type='button';b.textContent=glyph;b.className='expression-symbol';b.hidden=true;modalSymbols.push(b);bindTap(b,()=>insertExpressionSymbol(editor,glyph));editorTools.append(b);}
+ bindTap(modalPage,()=>{modalSymbolPage=(modalSymbolPage+1)%3;renderPage(modalSymbols,modalSymbolPage,true,modalPage);});editorTools.append(modalPage);
  for(const field of fields)field.addEventListener('focus',()=>setModalSymbols(false));
  bindTap(edit,openEditor);bindTap(symbolToggle,toggleSymbols);
- const actions=[['start','|←','Move caret to start'],['left','←','Move caret left'],['right','→','Move caret right'],['end','→|','Move caret to end'],['preview','≡','Show or hide full expression'],...['(',')','+','-','*','/','^'].map(symbol=>['symbol',symbol,symbol])];
+ const actions=[['start','|←','Move caret to start'],['left','←','Move caret left'],['right','→','Move caret right'],['end','→|','Move caret to end'],...['(',')','+','-','*','/','^'].map(symbol=>['symbol',symbol,symbol])];
  for(const [direction,glyph,label] of actions){
   const button=document.createElement('button');button.type='button';button.textContent=glyph;
   const localize=()=>{button.setAttribute('aria-label',translated(label,language()));button.title=translated(label,language());};localize();
   for(const field of fields)field.addEventListener('focus',localize);
-  if(direction==='symbol'){button.classList.add('expression-symbol');button.hidden=true;symbolButtons.push(button);}
-  if(direction==='preview'){button.classList.add('expression-preview-toggle');button.setAttribute('aria-expanded','false');}
-  const activate=()=>{if(direction==='preview'){expanded=!expanded;button.setAttribute('aria-expanded',String(expanded));refresh();}else if(direction==='symbol'){insertExpressionSymbol(input,glyph);refresh();}else moveExpressionCaret(input,direction);};
+  if(direction==='symbol'){button.classList.add('expression-symbol');button.hidden=true;symbolButtons.push(button);}else button.classList.add('expression-caret-key');
+  const activate=()=>{if(direction==='symbol')insertExpressionSymbol(input,glyph);else moveExpressionCaret(input,direction);};
   bindTap(button,activate);
-  if(direction==='preview')toolbar.append(edit,symbolToggle);
+  if(direction==='end'){toolbar.append(button,edit,symbolToggle);continue;}
   toolbar.append(button);
  }
- toolbar.append(preview);
+ bindTap(inlinePage,()=>{symbolPage=(symbolPage+1)%3;renderPage(symbolButtons,symbolPage,true,inlinePage);});toolbar.append(inlinePage);
  wrap.after(toolbar);
 }
 

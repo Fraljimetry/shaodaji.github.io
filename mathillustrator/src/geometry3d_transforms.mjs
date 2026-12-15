@@ -1,6 +1,6 @@
-import {sub,dot,cross} from './spatial_vector.mjs?cut=round71059057401118319315072415390';
+import {sub,dot,cross} from './spatial_vector.mjs?cut=round31931256615146384710518366676';
 // Euclidean point transformations in world coordinates.
-import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round71059057401118319315072415390';
+import {safeCoord3D} from './geometry3d_constructions.mjs?cut=round31931256615146384710518366676';
 const unit=v=>{if(!safeCoord3D(v))return null;const n=Math.hypot(...v);return n?v.map(x=>x/n):null;};
 export function spatialTransformPoint(type,p,parent,parameter){
  if(!safeCoord3D(p)||!parent)return null;

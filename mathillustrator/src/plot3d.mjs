@@ -1,16 +1,16 @@
-import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round71059057401118319315072415390';
-import {projectedArrow} from './export_fidelity.mjs?cut=round71059057401118319315072415390';
-import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round71059057401118319315072415390';
-import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round71059057401118319315072415390';
-import {validateGeometry3D} from './geometry3d_model.mjs?cut=round71059057401118319315072415390';
-import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round71059057401118319315072415390';
-import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round71059057401118319315072415390';
-import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round71059057401118319315072415390';
-import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round71059057401118319315072415390';
+import {compileParametricCurve3D,parametricCoordinateSystem,parametricCartesian} from './parametric_curve3d.mjs?cut=round31931256615146384710518366676';
+import {projectedArrow} from './export_fidelity.mjs?cut=round31931256615146384710518366676';
+import {orderProjectedFaces} from './projected_depth_order.mjs?cut=round31931256615146384710518366676';
+import {spatialPlotPointRanges} from './plot_geometry3d.mjs?cut=round31931256615146384710518366676';
+import {validateGeometry3D} from './geometry3d_model.mjs?cut=round31931256615146384710518366676';
+import {createWeightedCache,samplingKey} from './plot_cache.mjs?cut=round31931256615146384710518366676';
+import {validVectorDensity,validPlotPalette,unexpectedPlotProperties,IMPLICIT_COLOR_SCHEMES} from './plot_capabilities.mjs?cut=round31931256615146384710518366676';
+import {formatAutomaticName,xmlTextSafe,MAX_OBJECT_NAME_LENGTH} from './object_naming.mjs?cut=round31931256615146384710518366676';
+import {compileRegionCondition,segmentInRegion,clipConditionTriangle} from './region_condition.mjs?cut=round31931256615146384710518366676';
 /** Bounded CPU/SVG 3D plotting. No GPU claims, no arbitrary JavaScript execution.
  * Isolated from the 2D constraint graph; existing 2D objects are retained verbatim.
  */
-import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round71059057401118319315072415390';
+import {parseCurveExpression,parseComplexExpression,domainColor,scalarColorRGB,curveParameterNames,remapCurveSliders} from './plot_modes.mjs?cut=round31931256615146384710518366676';
 const ok=x=>Number.isFinite(x);
 export const PLOT3D_MODES=['surface3d','parametric3d','implicit3d','vector3d','domain3d','parametricCurve3d'];
 export const DEFAULT_3D_OPTIONS={yaw:-38,pitch:26,projection:'perspective',cube:true,lighting:true,mesh:false,opacity:.86,detail:22,zoom:1,grid:false,axes:false,showLabels:true};

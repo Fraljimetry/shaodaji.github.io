@@ -1,4 +1,4 @@
-import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round71059057401118319315072415390';
+import {sub,add,dot,cross,norm} from './spatial_vector.mjs?cut=round31931256615146384710518366676';
 
 // Bounded, normalized supporting-plane enumeration for interactive point sets.
 // Near-degenerate configurations are deliberately suppressed, not perturbed.
